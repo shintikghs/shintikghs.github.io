@@ -540,7 +540,7 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
  const wantCount=rows.filter(r=>planFor(r.e).want).length;
  const list=rows.filter(r=>filter==="全部排期"||(filter.includes("只看要抽")?planFor(r.e).want:filter==="只看有自推的池"?(r.e[1]==="混池"||favorites.includes(r.e[1])):r.e[2]===filter));
  $("page").innerHTML=`<div class="flex" style="margin-top:20px"><h2>卡池預測 <span class="heart">♡</span></h2>${dots("卡池預測說明",forecastNote())}</div>
- <p class="muted">此為依照玩家自行推測順序，以官方為準。</p>
+ <p class="muted">以下所有預測僅供參考，不要太依賴；此為依照玩家自行推測順序，實際排期以官方為準。</p>
  <div class="flex" style="background:#fff;border-radius:999px;padding:4px">${[1,2,3].map(v=>`<button class="ver ${version===v?'active':''}" style="flex:1" onclick="version=${v};localStorage.setItem('forecast-version',${v});render()">版本${v}</button>`).join("")}</div>
  <section class="card wantcard">${next?`<div class="flex"><b style="color:var(--want-text)">♥ 下一個要抽</b>
  ${dots("下一個要抽詳情",`<p>到時預估 ${next.inc.dia.toLocaleString()} 鑽${next.inc.tix?` ＋ ${next.inc.tix} 券`:""}${next.pack?` ＋ 禮包 ${next.pack} 抽`:""}，約 ${next.avail} 抽。</p><p>預計抽 ${next.planned} 抽，抽完後剩約 ${Math.max(0,next.inc.dia-Math.max(0,next.planned-next.pack-next.inc.tix)*150).toLocaleString()} 鑽。</p>`)}
@@ -559,7 +559,7 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
  ${list.length?list.map(r=>forecastCard(r)).join(""):`<p class="muted">這個篩選下沒有排期。切回「全部排期」可以把想抽的池子標記要抽。</p>`}`}
 function forecastNote(){const st=state.settings;const free=window.FORECAST[version].filter(e=>e[2]==="免五");
  return `<p>目前限定保底 ${70-chainPad("limited")} 抽，復刻保底 ${70-chainPad("rerun")} 抽。</p>
- <p>排期是玩家預測、非官方公告，日期可能變動；名稱用台服用字，自推的單人排期有 highlight。官方已公布的標「官方」、三個版本同步同一筆；以後收到官方排期消息會直接更新到這裡。</p>
+ <p>以下所有預測僅供參考，不要太依賴。排期是玩家預測、非官方公告，日期可能變動；名稱用台服用字，自推的單人排期有 highlight。官方已公布的標「官方」、三個版本同步同一筆；以後收到官方排期消息會直接更新到這裡。</p>
  <p>版本1／版本2／版本3是三份不同的玩家排期推測（2026-12-15 整理）：版本1延伸到 2027 年底，版本2、版本3 是另外兩份完整排期。切換版本後，鑽石試算與氪金建議照該版本的日期重算；同一池的要抽標記、疊階與預計抽數跨版本保留，不用重標。每池的標籤是三個版本的對照結果：多方一致＝多個版本都有這池且開始日相差 14 天內；日期分歧＝多個版本都有但開始日相差超過 14 天（點三點可看各版本日期）；單一來源＝只有一個版本有這池。秦徹免五已是官方簽到活動「寂夜花述」、三個版本同步；夏以晝、沈星回免五三個版本都列、日期相同。</p>
  <p>鑽石只算保底可重複獲取的收入（不含其他活動贈送、首通與運氣成分），並依順序扣掉前面「要抽」池子的預計抽數。許願券先扣：預計抽數先用券抵（1 券 = 1 抽），不足才扣鑽，券用完後全扣鑽；不買鎏金寶箱、不買週卡。免五送的鑽石在領取日計入（秦徹•寂夜花述•限定（🌙月卡）累計簽到 15 天才領 2,000 鑽、約 1/1，不是活動第一天就算）。</p>
  <p>收入明細（照目前版本${version}與預測設定即時算，切版本或改設定就會更新）：</p><ul>
