@@ -57,6 +57,10 @@ function forecastDisplay(e){const[name,char]=e;if(char==="混池")return name;
  if(quoted)return formatCard(quoted[1],{character:char,kind});
  if(name.startsWith(char+"・"))return formatCard(name,{character:char,kind});
  return name}
+// 社區風聲預設不顯示（怕暴雷）：只顯示「查看卡池社區風聲」，點開才看「網傳為××××」。官方消息不藏。
+function rumorHtml(e){if(!e[6]||e[6].startsWith("官方"))return"";
+ const text=formatTextCards(e[6].replace(/^社區風聲為/,"網傳為"));
+ return `<details class="rumor"><summary>查看卡池社區風聲</summary><p class="pink" style="font-weight:500">${esc(text)}</p></details>`}
 function cardItemsHtml(pool,fn,extra){const item=(c,sub,fmt)=>`<button type="button" role="option" class="pickerItem" data-search="${esc(c.name+" "+fmt+" "+c.character+" "+sub+" "+(c.name.includes("隱密日出")?"隱秘日出":""))}" onclick="${fn}('${esc(c.name)}','${esc(sub)}'${extra?",'"+extra+"'":""})"><b>${esc(fmt)}</b><small>${esc(sub)}</small></button>`;
  return pool.cards.map(c=>item(c,pool.name+"（"+pool.year+"）當期",formatPoolCard(c,pool))).join("")+window.PERMANENT_CARDS.map(c=>item(c,"常駐池",formatPermanentCard(c))).join("")}
 
@@ -420,7 +424,7 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
  ${dots("下一個要抽詳情",`<p>到時預估 ${next.inc.dia.toLocaleString()} 鑽${next.inc.tix?` ＋ ${next.inc.tix} 券`:""}${next.pack?` ＋ 禮包 ${next.pack} 抽`:""}，約 ${next.avail} 抽。</p><p>預計抽 ${next.planned} 抽，抽完後剩約 ${Math.max(0,next.inc.dia-Math.max(0,next.planned-next.pack-next.inc.tix)*150).toLocaleString()} 鑽。</p>`)}
  <span class="right font-num pink" style="font-size:24px">約 ${next.avail} 抽</span></div>
  <p><b>${EMOJI[next.e[1]]||""} ${esc(forecastDisplay(next.e))}</b> <span class="badge b-blue">${consensus(next.e[0])}</span></p>
- ${next.e[6]?`<p class="pink">${esc(next.e[6])}</p>`:""}
+ ${next.e[6].startsWith("官方")?`<p class="blue" style="font-weight:500">${esc(formatTextCards(next.e[6]))}</p>`:rumorHtml(next.e)}
  <p>${fmtD(next.e[3])} ~ ${fmtD(next.e[4])}</p>
  <p><b>預計抽 ${next.planned} 抽（平均約 ${avgPulls(next.e,planFor(next.e).rank).toFixed(1)} 抽可得${(next.e[0].includes("日卡")&&!next.e[0].includes("生日卡"))?"雙":""}${planFor(next.e).rank}階）</b></p>`
  :`<p style="color:var(--want-text)"><b>♥ 目前沒有即將到來的要抽排期，在下方排期點「標記要抽」就能加上。</b></p>`}</section>
@@ -447,8 +451,8 @@ function forecastNote(){const st=state.settings;const free=window.FORECAST[versi
  <p>禮包檔位：預測設定可依類型選通常買禮包買到第幾檔（限定／復刻 × 混池／單人月卡・生日卡／日卡，混池再依人數分）。什麼池就只有什麼禮包、不混用：生日卡只有單人月卡／生日卡禮包，不會有混池禮包。要抽池開池時禮包累計抽數加進可用抽數，預計抽數先扣禮包抽數、再扣原有許願券、最後才扣鑽；禮包抽數只算在該池，沒用完不帶到下一池。檔位照禮包表（@络绎不绝的洛弈）：每檔有最多可買個數，表上的 all抽數／累計抽數是該檔全部買滿的總抽數、不是買 1 個的抽數（例如最多買 3 個、每個 2 抽，買滿共 6 抽，總價是單個價格×3）；金額改用台幣約數：以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少，實際以台服商店價格為準。預設全部不買。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算。禮包範圍可選「只買有我推的卡池」：開啟後池內沒有自推的要抽池不買禮包（混池看池內名單，奔湧至昨夜盡頭是四人池、沒有夏以晝；其餘混池五人全員）。</p>
  <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池禮包抽數（要抽池才買）。密約不給鑽：勾選後每月 12 張許願券按天數比例累積（每 30 天 12 張、取整），加進當時剩餘券。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
  <p>預測設定預設全部空白，不會預填任何人的鑽石、許願券或日期；亮紅點的欄位一定要填（目前鑽石、深空許願券、起始日），有開月卡／年卡時剩餘天數也要填，填好紅點就會消失。</p>
- <p>社區風聲來自玩家貼文截圖（2026-12-15），是玩家推測、非官方；已標註到對應排期，統一寫法為「社區風聲為××××（預測日期月/日~月/日）」，日期照圖中預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。沒有對應排期的風聲：</p>
- <ul><li>12/14–12/17 其中一天 密約：秦徹（打雪仗、救助貓）、黎深（浴室發燒）</li><li>1/21 秦徹單人池（改裝吉普車）——與現有排期日期不同，未套到其他池子</li><li>8 月混池（節氣，有新髮型）——現有排期 8 月沒有混池，未套到其他池子</li></ul>`}
+ <p>社區風聲來自玩家貼文截圖（2026-12-15），是玩家推測、非官方；已標註到對應排期。怕有人不想被暴雷，每池預設只顯示「查看卡池社區風聲」，點開才看「網傳為××××（預測日期月/日~月/日）」；日期照圖中預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。</p>
+ <details class="rumor"><summary>查看卡池社區風聲（沒有對應排期的）</summary><ul><li>網傳 12/14–12/17 其中一天 密約：秦徹（打雪仗、救助貓）、黎深（浴室發燒）</li><li>網傳 1/21 秦徹單人池（改裝吉普車）——與現有排期日期不同，未套到其他池子</li><li>網傳 8 月混池（節氣，有新髮型）——現有排期 8 月沒有混池，未套到其他池子</li></ul></details>`}
 
 function worstPulls(e){const rank=planFor(e).rank;return (e[0].includes("日卡")&&!e[0].includes("生日卡"))?[150,420,700,980][rank]:140*(rank+1)}
 function advicePlan(rows,mode){
@@ -561,7 +565,7 @@ function forecastCard(r){const e=r.e,p=planFor(e);const isFree=e[2]==="免五";c
  ${r.noFav&&p.want?'<span class="badge">無自推・不買禮包</span>':""}
  ${official?'<span class="badge" style="background:var(--blue);color:#fff">官方</span>':`<span class="badge ${consensus(e[0])==="多方一致"?"b-blue":consensus(e[0])==="日期分歧"?"b-gold":""}">${consensus(e[0])}</span>`}
  ${e[3]<today()?'<span class="badge">已開始／已過</span>':""}</div>
- ${e[6]&&!official?`<p class="pink" style="font-weight:500">${esc(formatTextCards(e[6]))}</p>`:""}${official?`<p class="blue" style="font-weight:500">${esc(formatTextCards(e[6]))}</p>`:""}
+ ${official?`<p class="blue" style="font-weight:500">${esc(formatTextCards(e[6]))}</p>`:rumorHtml(e)}
  <div class="flex"><span>${fmtD(e[3])} ~ ${fmtD(e[4])}</span><span class="right">
  ${isFree?`<span class="badge b-gold" style="padding:6px 14px;font-size:14px">${e[0].includes("秦徹")?"2,000 鑽約 1/1 領，不用抽":"登入送 2,000 鑽，不用抽"}</span>`
  :`<button class="${p.want?"":"pill"}" style="${p.want?"background:var(--want-border);color:#fff":""}" onclick="togglePlan('${esc(e[0])}')">${p.want?"♥ 要抽":"♡ 標記要抽"}</button>`}</span></div>
