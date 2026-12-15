@@ -50,6 +50,8 @@ details summary{cursor:pointer;font-weight:700}.switch{width:56px;height:32px;bo
 
 .has-edit{position:relative}
 .edit-pencil{position:absolute;right:6px;bottom:2px}
-.edit-pencil i svg{width:9px;height:9px;fill:none;stroke:var(--dim);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.edit-pencil:hover i{border-color:var(--accent)}
-.edit-pencil:hover i svg{stroke:var(--accent)}
+.delete-icon{position:absolute;right:30px;bottom:2px}
+.edit-pencil i,.delete-icon i{width:17px;height:17px}
+.edit-pencil i svg,.delete-icon i svg{width:11px;height:11px;fill:none;stroke:var(--dim);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.edit-pencil:hover i,.delete-icon:hover i{border-color:var(--accent)}
+.edit-pencil:hover i svg,.delete-icon:hover i svg{stroke:var(--accent)}
