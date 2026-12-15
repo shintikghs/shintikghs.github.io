@@ -154,10 +154,21 @@ function unitStats(u){const ps=unitPulls(u).filter(p=>p.pull_count);const total=
  return{ps,total,avg:ps.length?actual.reduce((a,b)=>a+b,0)/ps.length:null,want:ps.filter(p=>p.wanted).length,not:ps.filter(p=>!p.wanted).length,pad:u.reportedPad??(ps.length?(u.pad||0):(u.openingPad||0)+(u.pad||0))}}
 function allStats(){const us=state.units.filter(u=>!u.exclude);const ps=us.flatMap(u=>unitPulls(u));const total=us.reduce((s,u)=>s+unitStats(u).total,0);
  const want=ps.filter(p=>p.wanted).length;return{total,count:ps.length,avg:ps.length?total/ps.length:null,want,not:ps.length-want}}
-function luck(){const s=allStats();if(!s.count)return["還沒開始抽","記錄第一張五星後就會有稱號"];
- const a=s.avg,main=a<=35?"天選之人":a<=42?"歐皇附體":a<=48?"運氣不錯":a<=55?"普普通通":a<=62?"有點非":"非酋本酋";
- const r=s.want/s.count*100,sub=r>=80?"本命召喚師，想要的幾乎都來":r>=65?"想要的卡大多有來":r>=50?"一半本命、一半路人":r>=35?"常被別人的卡攔截":"歪卡磁鐵，別人家的孩子一直來";return[main,sub]}
-const LUCK_DEF=`<p>主稱號依平均實際出卡抽數分級（含期初墊抽）：</p><ul><li>≤35 抽：天選之人</li><li>≤42 抽：歐皇附體</li><li>≤48 抽：運氣不錯</li><li>≤55 抽：普普通通</li><li>≤62 抽：有點非</li><li>&gt;62 抽：非酋本酋</li></ul><p>副稱號依想要率（想要的卡 ÷ 五星總數，依你自己的想要／不想要判定）：</p><ul><li>≥80%：本命召喚師，想要的幾乎都來</li><li>≥65%：想要的卡大多有來</li><li>≥50%：一半本命、一半路人</li><li>≥35%：常被別人的卡攔截</li><li>&lt;35%：歪卡磁鐵，別人家的孩子一直來</li></ul>`;
+function luck(){const s=allStats();if(!s.count)return["還沒開始抽","","記錄第一張五星後就會有稱號"];
+ const a=s.avg,mi=a<=35?0:a<=42?1:a<=48?2:a<=55?3:a<=62?4:5;
+ const main=["天選之人","歐皇附體","運氣不錯","普普通通","有點非","非酋本酋"][mi];
+ const r=s.want/s.count*100,si=r>=80?0:r>=65?1:r>=50?2:r>=35?3:4;
+ const sub=["本命召喚師","本命常客","一半本命、一半路人","攔截常客","歪卡磁鐵"][si];
+ const line=[
+  ["歐到像開外掛，本命還自己排隊上門","出卡快、本命也常來，卡池根本是自家客廳","歐氣爆棚，本命和路人輪流來報到","出卡超快，可惜常被別人的卡插隊","金光來得快，來的卻幾乎都是別人家的孩子"],
+  ["很歐，而且本命幾乎不缺席","歐氣在線，本命大多準時報到","很歐，但本命和路人各來一半","很歐，可惜常被別人的卡攔胡","歐是歐，歪也是真的歪，別人家的孩子一直來"],
+  ["運氣不錯，本命還幾乎全勤","運氣不錯，本命大多有來","運氣不錯，本命和路人各來一半","運氣不錯，可惜常被別人的卡攔截","運氣不錯，可惜來的幾乎都是別人家的孩子"],
+  ["普普通通，但本命幾乎都來，低調地幸福","普普通通，本命大多有來，不吵不鬧剛剛好","普普通通，本命和路人各來一半，主打一個平衡","普普通通，還常被別人的卡攔截，平凡中帶點委屈","普普通通，來的卻幾乎都是別人家的孩子"],
+  ["有點非，但至少來的都是本命，痛並快樂著","有點非，好在本命大多有來","有點非，本命和路人各來一半，抽得心很累","有點非，還常被別人的卡攔截，雪上加霜","有點非，來的還幾乎都是別人家的孩子"],
+  ["很非但至少來的都是本命","很非，好在本命大多有來，算是苦中作樂","很非，本命和路人各來一半，保底和歪卡輪流上班","很非，還常被別人的卡攔截，非酋的日常","很非，來的還幾乎都是別人家的孩子，非到沒朋友"]
+ ][mi][si];
+ return[main,sub,line]}
+const LUCK_DEF=`<p>主稱號依平均實際出卡抽數分級（含期初墊抽）：</p><ul><li>≤35 抽：天選之人</li><li>≤42 抽：歐皇附體</li><li>≤48 抽：運氣不錯</li><li>≤55 抽：普普通通</li><li>≤62 抽：有點非</li><li>&gt;62 抽：非酋本酋</li></ul><p>副稱號依想要率（想要的卡 ÷ 五星總數，依你自己的想要／不想要判定）：</p><ul><li>≥80%：本命召喚師</li><li>≥65%：本命常客</li><li>≥50%：一半本命、一半路人</li><li>≥35%：攔截常客</li><li>&lt;35%：歪卡磁鐵</li></ul><p>最後一句綜合主稱號和副稱號，例如「非酋本酋・本命召喚師，很非但至少來的都是本命」。</p>`;
 function chainPad(chain){const us=state.units.filter(u=>u.chain===chain&&!u.exclude).sort((a,b)=>(b.date||"").localeCompare(a.date||""));return us.length?unitStats(us[0]).pad:(state.guarantee[chain]?.initialPad||0)}
 function guaranteeInfo(chain){const us=state.units.filter(u=>u.chain===chain);const ps=us.flatMap(u=>unitPulls(u)).sort((a,b)=>(b.pull_date||"").localeCompare(a.pull_date||""));
  const last=ps[0];const manual=state.guarantee[chain];
@@ -207,7 +218,7 @@ window.createCurrentUnit=async(chain,record)=>{const def=CURRENT_POOLS.find(d=>d
  await saveState();render();if(record)document.getElementById('curPullForm-'+u.id)?.scrollIntoView({behavior:'smooth',block:'center'})};
 window.toggleCurrentPullForm=(pool,id)=>{selPool=pool;selUnit=id;showCreate=false;createStep=0;expanded[id]=true;expanded.pullForm=false;const open=!expanded['pullForm-'+id];Object.keys(expanded).filter(k=>k.startsWith('pullForm-')).forEach(k=>expanded[k]=false);expanded['pullForm-'+id]=open;render();if(open)document.getElementById('curPullForm-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})};
 window.toggleUnitPullForm=()=>{Object.keys(expanded).filter(k=>k.startsWith('pullForm-')).forEach(k=>expanded[k]=false);expanded.pullForm=!expanded.pullForm;render();if(expanded.pullForm)document.getElementById('pullForm')?.scrollIntoView({behavior:'smooth',block:'center'})};
-function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATALOG.some(p=>p.name===selPool))selPool=[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate))[0].name;const pool=window.CATALOG.find(p=>p.name===selPool);
+function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!window.CATALOG.some(p=>p.name===selPool))selPool=[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate))[0].name;const pool=window.CATALOG.find(p=>p.name===selPool);
  const units=state.units.filter(u=>u.pool===selPool);
  $("page").innerHTML=`
  <button class="primary addBtn" onclick="showCreate=true;createStep=1;createCard='';selUnit=null;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})">＋ 新增抽卡記錄</button>
@@ -230,7 +241,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  <p><button onclick="expanded['exp-${u.id}']=!expanded['exp-${u.id}'];render()">${expanded["exp-"+u.id]?"收起花費":`查看花費（NT$${exp.toLocaleString()}）`}</button></p>
 `} ${expanded["exp-"+u.id]?expenseHtml(u.label):""}`:""}</div>`}).join("")}</section>
  <div class="grid4" style="margin-top:20px">${[["總抽數（含墊抽）",s.total,""],["五星思念",s.count,"gold"],["平均出五星（實際）",s.avg?s.avg.toFixed(1):"—",""],["待確認是否想要",0,"pink"]].map(([k,v,c])=>`<div class="stat"><b class="font-num ${c}">${v}</b><div class="small">${k}</div></div>`).join("")}</div>
- <section class="card" style="background:linear-gradient(120deg,var(--blue-soft),var(--pink-soft))"><div class="flex"><span class="muted"><b>♡ 運氣稱號</b></span><span class="pink" style="font-size:24px;font-weight:900">${main}</span><b>${sub}</b>
+ <section class="card" style="background:linear-gradient(120deg,var(--blue-soft),var(--pink-soft))"><div class="flex"><span class="muted"><b>♡ 運氣稱號</b></span><span class="pink" style="font-size:24px;font-weight:900">${main}${sub?"・"+sub:""}</span><b>${luckLine}</b>
  ${dots("運氣稱號定義",`<p>平均實際 ${s.avg?s.avg.toFixed(1):"—"} 抽出一張五星（共 ${s.total} 抽、${s.count} 張五星）· 想要率 ${s.count?Math.round(s.want/s.count*100):"—"}%（想要 ${s.want}／${s.count} 張）</p>${LUCK_DEF}<p>平均依日期接鏈推算；夏以晝•萬里皆與你•限定（🌙月卡）抽數不明與未記錄復刻池可能影響推算，差異都有標明。</p>`)}</div></section>
  <div class="flex" style="margin-top:12px"><b>保底狀態</b>${guaranteeMissing().length?`<span class="req-dot" id="dotGuaranteeHead" title="必填" aria-label="必填"></span>`:""}${dots("抽卡機制與大保底判斷",`<p>自動判斷：看同一條鏈上一張五星出常駐還是限定——出常駐卡是大保底（下一張必出限定），出限定卡是小保底。新增五星後自動更新；判斷不對時可用卡片上的「手動覆蓋」改目前幾抽保底和大保底／小保底。</p><p>保底機制：70 抽一個保底，最非的情況是 140 抽一張限定。</p>`)}</div>
  ${guaranteeMissing().length&&!state.units.length?`<section class="card"><h3>先填目前保底狀態 <span class="req-dot" title="必填" aria-label="必填"></span></h3>
@@ -689,7 +700,7 @@ window.togglePlan=async name=>{const p=planFor([name]);state.plans[name]={...p,w
 window.setRank=async(name,rank)=>{state.plans[name]={...planFor([name]),rank,manual:null};await saveState();render()};
 window.setPlanFlag=async(name,k,v)=>{state.plans[name]={...planFor([name]),[k]:v,manual:null};await saveState();render()};
 window.setManual=async(name,v)=>{state.plans[name]={...planFor([name]),manual:v===""?null:+v};await saveState();render()};
-function renderStatsPage(){const s=allStats();const[main,sub]=luck();
+function renderStatsPage(){const s=allStats();const[main,sub,luckLine]=luck();
  const chains=[["limited","限定"],["rerun","復刻"]];
  const list=pulls.filter(p=>analysisTab==="全部"||p.chain===(analysisTab==="限定"?"limited":"rerun"));
  const byMonth={};expenses.forEach(e=>{const k=e.exp_date?e.exp_date.slice(0,7):"未記錄";byMonth[k]=(byMonth[k]||0)+e.amount});
@@ -699,7 +710,7 @@ function renderStatsPage(){const s=allStats();const[main,sub]=luck();
  $("page").innerHTML=`<div class="flex" style="margin-top:20px"><h2>抽卡分析 <span class="heart">♡</span></h2>
  ${dots("統計範圍說明","<p>依目前紀錄即時計算；抽數不明・不計入統計的備註單位不列入分析與抽卡圖表，也不會用估計數字填抽數。</p>")}</div>
  <section class="card"><div class="flex"><span class="badge" style="background:#d9f2e4;color:#276749">運氣稱號</span>
- <span class="pink" style="font-size:20px;font-weight:900">${main}・${sub}</span>
+ <span class="pink" style="font-size:20px;font-weight:900">${main}${sub?"・"+sub:""}，${luckLine}</span>
  ${dots("運氣稱號與平均定義",`<p>總消耗 ${s.total} 抽 · 平均出金 ${s.avg?s.avg.toFixed(1):"—"} · 五星 ${s.count} 張 · 歪 ${s.not} 張</p>${LUCK_DEF}<p>歪依每筆紀錄的想要／不想要判定：新紀錄會依自推自動判定（自推限定卡不是歪、常駐或非自推是歪），想偷吃可以自己改，統計照改完的判定算。</p><p>想要卡平均＝想要卡實際出卡抽數平均（含期初墊抽），看想要卡本身出得多快；每張想要卡花費＝總抽 ÷ 想要卡張數（含歪卡與墊抽），看平均花多少抽才拿到一張想要的。兩個定義不同。</p>`)}</div>
  <div class="grid2" style="margin-top:12px">${chains.map(([ch,name])=>{const ps=pulls.filter(p=>p.chain===ch);const total=state.units.filter(u=>u.chain===ch&&!u.exclude).reduce((a,u)=>a+unitStats(u).total,0);
  const want=ps.filter(p=>p.wanted);return `<div style="background:var(--surface-alt);border-radius:16px;padding:12px;text-align:center"><div class="muted"><b>${name}</b></div>
