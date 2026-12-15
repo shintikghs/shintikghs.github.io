@@ -90,7 +90,14 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=wind
  <p><b>${g.text}</b></p><button onclick="editGuarantee('${ch}')" style="background:none;text-decoration:underline">手動覆蓋／填定向</button><div id="g-${ch}"></div></div>`}).join("")}</div>
  <div style="text-align:right">${dots("平均與統計說明",`<p>想要的卡 ${s.want} 張 · 不是想要的卡 ${s.not} 張 · 待確認 0 張</p><p>平均出五星是實際出卡抽數的平均：第一張五星會加上上一單位帶進來的期初墊抽，依卡池日期接鏈推算。</p><p>萬里皆與你抽數不明、復刻鏈中間可能有未記錄池，推算可能與遊戲畫面差幾抽，差異都有標明，目前墊抽以遊戲畫面為準。</p><p>抽數不明・不計入統計的備註單位不進總抽數、五星數、平均與墊抽。</p>`)}</div>
  <h3 style="margin-top:28px">選擇卡池 ${dots(pool.name+"日期說明",`<p>${pool.firstDate?`首次開放 ${pool.firstDate}${pool.dateNote?`（${pool.dateNote}）`:""}`:pool.dateNote||"首次開放日期未提供"}${pool.rerunNote?` · ${pool.rerunNote}`:""}</p>`)}</h3>
- <input list="pools" placeholder="搜尋卡池或卡名…" value="${esc(selPool)}（${pool.year}）" onchange="pickPool(this.value)"><datalist id="pools">${[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate)).map(p=>`<option value="${esc(p.name)}（${p.year}）">${p.firstDate?p.firstDate+" 首次開放":"首次開放日期未提供"}・圖鑑${p.cards.length}張・${state.units.some(u=>u.pool===p.name)?`已記錄${state.units.filter(u=>u.pool===p.name).length}個單位`:"尚未記錄"}</option>`).join("")}</datalist>
+ <div class="picker" id="poolPickerWrap">
+ <button type="button" class="pickerBtn" aria-haspopup="listbox" aria-expanded="false" onclick="togglePicker('poolPicker',this)">
+ <span class="pickerMain"><b>${esc(selPool)}（${pool.year}）</b><small>${pool.firstDate?pool.firstDate+" 首次開放":"首次開放日期未提供"}・圖鑑${pool.cards.length}張・${units.length?`已記錄${units.length}個單位`:"尚未記錄"}</small></span><span class="pickerArrow">▾</span></button>
+ <div class="pickerPanel" id="poolPicker" hidden>
+ <input type="search" placeholder="搜尋卡池或卡名…" aria-label="搜尋卡池或卡名" oninput="filterPicker(this,'poolList')">
+ <div class="pickerList" id="poolList" role="listbox" aria-label="卡池清單（共 ${window.CATALOG.length} 個）">
+ ${[...window.CATALOG].sort((a,b)=>(b.sortDate||"").localeCompare(a.sortDate||"")).map(p=>`<button type="button" role="option" aria-selected="${p.name===selPool}" class="pickerItem ${p.name===selPool?'active':''}" data-search="${esc(p.name+" "+p.year+" "+p.cards.map(c=>c.name+" "+c.character).join(" "))}" onclick="pickPool('${esc(p.name)}')"><b>${esc(p.name)}（${p.year}）</b><small>${p.firstDate?p.firstDate+" 首次開放":"首次開放日期未提供"}・圖鑑${p.cards.length}張・${state.units.some(u=>u.pool===p.name)?`已記錄${state.units.filter(u=>u.pool===p.name).length}個單位`:"尚未記錄"}</small></button>`).join("")}
+ </div><p class="pickerEmpty muted" hidden>找不到符合的卡池，換個關鍵字試試。</p></div></div>
  <p><b class="small" style="color:var(--text);font-size:14px">${esc(selPool)} 的紀錄單位（各自計算）</b></p>
  <div class="flex">${units.map(u=>`<button class="pill ${selUnit===u.id?'active':''}" onclick="selUnit='${u.id}';showCreate=false;render()">${esc(u.label)} · ${u.exclude?"抽數不明":unitStats(u).total+" 抽"}</button>`).join("")}
  <button style="border:1px dashed var(--dim);background:#fff" onclick="showCreate=true;selUnit=null;render()">＋ 新增單位</button></div>
@@ -99,7 +106,10 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=wind
  ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(u.label)}</b></button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
  ${dots(u.label+"詳情",`<p>單位日期：${u.date||u.year+" 年"}</p><p>${u.chain==="limited"?"限定鏈":u.chain==="rerun"?"復刻鏈":"未接鏈"} · 期初墊 ${u.openingPad||0} → 結尾墊 ${st.pad} 抽 · 五星 ${st.ps.length} 張 · 平均實際 ${st.avg?st.avg.toFixed(1):"—"} 抽</p>${u.note?`<p>備註：${esc(u.note)}</p>`:""}${expenseHtml(u.label)}`)}</div>`}).join("")}`;
  renderUnitArea()}
-window.pickPool=v=>{const p=window.CATALOG.find(x=>v.startsWith(x.name));if(p){selPool=p.name;selUnit=null;render()}};
+window.pickPool=v=>{const p=window.CATALOG.find(x=>x.name===v)||window.CATALOG.find(x=>v.startsWith(x.name));if(p){selPool=p.name;selUnit=null;render()}};
+window.togglePicker=(id,btn)=>{const panel=$(id);const open=panel.hidden;document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true);document.querySelectorAll(".pickerBtn").forEach(x=>x.setAttribute("aria-expanded","false"));panel.hidden=!open;btn.setAttribute("aria-expanded",String(open))};
+window.filterPicker=(input,listId)=>{const q=input.value.trim();let shown=0;document.querySelectorAll("#"+listId+" .pickerItem").forEach(item=>{const hit=!q||item.dataset.search.includes(q);item.hidden=!hit;if(hit)shown++});const empty=input.closest(".pickerPanel").querySelector(".pickerEmpty");if(empty)empty.hidden=shown>0};
+document.addEventListener("click",e=>{if(!e.target.closest(".picker")){document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true);document.querySelectorAll(".pickerBtn").forEach(x=>x.setAttribute("aria-expanded","false"))}});
 window.bumpUnit=async(id,n)=>{const u=state.units.find(x=>x.id===id);u.pad=Math.max(0,(u.pad||0)+n);u.totalPulls=(u.totalPulls??unitStats(u).total)+n;await saveState();render()};
 window.setUnitTotal=async id=>{const u=state.units.find(x=>x.id===id);u.totalPulls=+$("cur-"+id).value||0;await saveState();render()};
 window.aiScreenshot=(input,id)=>{const el=$("ai-"+id);if(!input.files[0])return;el.textContent="AI 辨識中…";el.innerHTML=`AI 正在讀截圖裡的抽數…<br><label>本池總抽數（AI 填的，可改）<input id="aiTotal-${id}" type="number" placeholder="辨識不到就留空"></label><label>還差幾抽保底（AI 填的，可改）<input id="aiRemain-${id}" type="number" placeholder="例如畫面寫 47 抽內必得就填 47"></label><button class="primary" onclick="applyAi('${id}')">確認套用抽數</button>`};
@@ -161,9 +171,17 @@ window.editUnit=id=>{const u=state.units.find(x=>x.id===id);$("unitEdit").innerH
 window.saveUnit=async id=>{const u=state.units.find(x=>x.id===id);Object.assign(u,{label:$("eLabel").value,note:$("eNote").value,pad:+$("ePad").value||0,chain:$("eChain").value,openingPad:+$("eOpening").value||0,reportedPad:$("eReported").value?+$("eReported").value:undefined,date:$("eDate").value,exclude:$("eExclude").checked});await saveState();render()};
 function pullFormHtml(u){const pool=window.CATALOG.find(p=>p.name===u.pool);
  return `<div style="background:var(--surface-alt);border-radius:16px;padding:12px;margin-top:12px"><div class="grid2">
- <label style="grid-column:1/-1">抽到的五星思念 <input id="pCard" list="cards" placeholder="搜尋卡名或角色…" onchange="autoWant()"><datalist id="cards">
- ${pool.cards.map(c=>`<option value="${esc(c.name)}">${esc(u.pool)} 的五星思念</option>`).join("")}
- ${window.OTHER_CARDS.map(c=>`<option value="${esc(c.name)}">常駐／其他</option>`).join("")}<option value="其他常駐卡（手動新增）"></option></datalist></label>
+ <div style="grid-column:1/-1"><span class="pickerLabel">抽到的五星思念</span>
+ <div class="picker">
+ <input type="hidden" id="pCard" value="">
+ <button type="button" class="pickerBtn" aria-haspopup="listbox" aria-expanded="false" onclick="togglePicker('cardPicker',this)">
+ <span class="pickerMain"><b id="pCardLabel">搜尋卡名或角色…</b><small id="pCardSub">${esc(u.pool)} 的五星思念／常駐卡</small></span><span class="pickerArrow">▾</span></button>
+ <div class="pickerPanel" id="cardPicker" hidden>
+ <input type="search" placeholder="搜尋卡名或角色…" aria-label="搜尋卡名或角色" oninput="filterPicker(this,'cardList')">
+ <div class="pickerList" id="cardList" role="listbox" aria-label="五星思念清單">
+ ${pool.cards.map(c=>`<button type="button" role="option" class="pickerItem" data-search="${esc(c.name+" "+c.character)}" onclick="pickCard('${esc(c.name)}','${esc(u.pool)} 的五星思念')"><b>${esc(c.name)}</b><small>${esc(u.pool)} 的五星思念</small></button>`).join("")}
+ ${window.OTHER_CARDS.map(c=>`<button type="button" role="option" class="pickerItem" data-search="${esc(c.name+" "+(c.character||""))}" onclick="pickCard('${esc(c.name)}','常駐／其他')"><b>${esc(c.name)}</b><small>常駐／其他</small></button>`).join("")}
+ </div><p class="pickerEmpty muted" hidden>找不到符合的卡片，換個關鍵字試試。</p></div></div></div>
  <label>抽數（距離上一張五星）<input id="pCount" type="number" min="1"><span class="small">十連出兩張時，第二張填與上一張的間隔。</span></label>
  <label>獲得日期（可空白＝未記錄）<input id="pDate" type="date" value="${today()}"></label></div>
  <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
@@ -173,6 +191,7 @@ function pullFormHtml(u){const pool=window.CATALOG.find(p=>p.name===u.pool);
  <button class="primary" onclick="addPull('${u.id}')">記錄這張五星</button> <button onclick="expanded.pullForm=false;render()">取消</button><p id="pMsg" class="red"></p></div>`}
 let wantVal=null;
 window.setWant=v=>{wantVal=v;$("want1").classList.toggle("active",v===1);$("want0").classList.toggle("active",v===0);$("wantNote").textContent="判定已改成你選的，不會再自動蓋掉。"};
+window.pickCard=(name,sub)=>{$("pCard").value=name;$("pCardLabel").textContent=name;$("pCardSub").textContent=sub;document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true);autoWant()};
 window.autoWant=()=>{const card=$("pCard").value;const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0];const perm=window.OTHER_CARDS.some(c=>c.name===card);
  const want=!perm&&favorites.includes(char);wantVal=want?1:0;$("want1").classList.toggle("active",want);$("want0").classList.toggle("active",!want);
  $("wantNote").textContent=want?"已依自推自動判定：自推的限定卡，不是歪卡。想改可以直接點上面。":"已依自推自動判定：常駐或非自推，是歪卡。想偷吃可以直接改。"};
