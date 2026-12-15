@@ -39,3 +39,9 @@ details summary{cursor:pointer;font-weight:700}.switch{width:56px;height:32px;bo
 .req-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e03131;box-shadow:0 0 0 3px #ffe0e0,0 0 8px #e03131;vertical-align:middle;margin:0 2px;animation:reqPulse 1.2s ease-in-out infinite}
 .req-dot[hidden]{display:none}
 @keyframes reqPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+.pickerItem[hidden],.pickerEmpty[hidden]{display:none!important}
+.addBtn{font-size:15px;font-weight:900;padding:8px 18px;margin:14px 0 4px;border-radius:999px}
+.sentence{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:900;margin:12px 0}
+.sentence>input{width:92px;margin:0;text-align:center;font-size:17px;font-weight:900}
+.sentencePicker{flex:1;min-width:210px}
