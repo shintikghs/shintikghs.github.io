@@ -442,17 +442,14 @@ function worstPulls(e){const rank=planFor(e).rank;return (e[0].includes("日卡"
 function advicePlan(rows,mode){
  const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&r.e[4]>=today());
  const perPool={},lines=[];let extraCarry=0,cumDiff=0,monthlyTotal=0,totalPrice=0;
- const startD=state.settings.start?new Date(state.settings.start):new Date(today());
  for(const r of wants){
   const needPulls=mode==="worst"?worstPulls(r.e):r.planned;
   let short=Math.max(0,needPulls-(r.avail-cumDiff+extraCarry));
   const items=[];let boughtPulls=0;
   if(short>0){
-   // 鎏金卡最划算（約 NT$150／20 抽）：開池前來得及跑滿 30 天、且差額夠大時先建議
-   const daysUntil=Math.floor((new Date(r.e[3])-startD)/86400000);
-   const covered=state.settings.monthly?(Number(state.settings.monthlyDays)||0):0;
-   let maxCards=Math.max(0,Math.floor((daysUntil-covered)/30));
-   while(short>=15&&monthlyTotal<maxCards){
+   // 鎏金卡最划算（約 NT$150／20 抽）：不管開池前跑不跑得滿 30 天都先開，
+   // 沒跑完的鑽之後繼續領、留到後面的池，不會不見；差額夠大時優先於禮包
+   while(short>=15){
     items.push({label:"鎏金卡",count:1,price:150,pulls:20});monthlyTotal++;short-=20;boughtPulls+=20}
    // 該池禮包：基準檔位之外逐檔往上買（什麼池就只有什麼禮包；只買有我推時無自推池不買）
    if(!r.noFav){
@@ -480,8 +477,8 @@ function advicePlan(rows,mode){
 function adviceLineText(l){
  const packs=l.items.filter(x=>x.label!=="鎏金卡"),cards=l.items.filter(x=>x.label==="鎏金卡");
  const parts=[];
+ if(cards.length)parts.push(`建議先開鎏金卡 ×${cards[0].count}（不用等跑滿 30 天，沒跑完的鑽之後繼續領、留到後面的池）`);
  if(packs.length)parts.push(`建議「${esc(l.pool)}」購買 ${packs.map(x=>`${x.label} ×${x.count}`).join("、")}`);
- if(cards.length)parts.push(`建議購買鎏金卡 ×${cards[0].count}（在「${esc(l.pool)}」開池前買，跑滿 30 天）`);
  return parts.join("；")+`（共約 NT$${l.price.toLocaleString()}，+${fmtPulls(l.pulls)} 抽）`;
 }
 function adviceListHtml(plan,emptyText){
@@ -492,7 +489,7 @@ function adviceListHtml(plan,emptyText){
 function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&r.e[4]>=today());const avgPlan=advicePlan(rows,"avg"),worstPlan=advicePlan(rows,"worst");
  const need=wants.reduce((s,r)=>s+r.planned,0);
  return `<section class="card"><div class="flex"><b>氪金建議（照需要的鑽石長期算） <span class="heart">♡</span></b>
- ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。都以 0 墊、小保底起算，有墊抽或大保底實際會更少。</p><p>資源照卡池預測逐池扣：到時預估鑽石（目前鑽石＋保底收入＋免五贈送，扣掉前面要抽池）＋剩餘許願券＋基準禮包抽數，先扣基準禮包、再扣券、最後扣鑽。基準禮包就是預測設定選的「通常買到第幾檔」，視為你會買的；基準之外的未買禮包不會當成已經有的抽數先算進去，只會出現在下面額外補的清單裡。後面的收入和禮包不能拿來補前面的池，所以差額是逐池累計看的；買前面池的禮包能省下鑽石留給後面，長期一起挑最划算。</p><p>額外補的先推月卡（鎏金卡，最划算：沒買先買、剩餘天數到期後續買，一張 30 天，消費紀錄記到月卡會自動 +30 天），年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數），其餘依單抽價由便宜到貴挑。禮包會逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表，差額需要幾個就買幾個（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡你平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），台幣以 6r = NT$30 約算、取整數往上，實際以台服商店價格為準；五人混池復刻禮包表尚無、暫照四人混池復刻表。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
+ ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。都以 0 墊、小保底起算，有墊抽或大保底實際會更少。</p><p>資源照卡池預測逐池扣：到時預估鑽石（目前鑽石＋保底收入＋免五贈送，扣掉前面要抽池）＋剩餘許願券＋基準禮包抽數，先扣基準禮包、再扣券、最後扣鑽。基準禮包就是預測設定選的「通常買到第幾檔」，視為你會買的；基準之外的未買禮包不會當成已經有的抽數先算進去，只會出現在下面額外補的清單裡。後面的收入和禮包不能拿來補前面的池，所以差額是逐池累計看的；買前面池的禮包能省下鑽石留給後面，長期一起挑最划算。</p><p>額外補的先推月卡（鎏金卡，最划算：沒買先買、剩餘天數到期後續買，一張 30 天，消費紀錄記到月卡會自動 +30 天；不管開池前跑不跑得滿 30 天都先開，沒跑完的鑽之後繼續領、留到後面的池，不會不見，所以週年慶這種快開的池也會先建議鎏金卡、再補禮包），年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數），其餘依單抽價由便宜到貴挑。禮包會逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表，差額需要幾個就買幾個（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡你平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），台幣以 6r = NT$30 約算、取整數往上，實際以台服商店價格為準；五人混池復刻禮包表尚無、暫照四人混池復刻表。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
  ${wants.length?`<p>要抽 ${wants.length} 池平均共需要 ${need} 抽（約 ${(need*150).toLocaleString()} 鑽）。</p>
  <h4>建議購買清單（平均）</h4>${adviceListHtml(avgPlan,"平均不用額外買，照目前鑽石／券／基準禮包就夠。")}
  <h4>建議購買清單（最非最多・上限）</h4>${adviceListHtml(worstPlan,"最非也夠，不用額外買。")}
