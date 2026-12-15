@@ -86,22 +86,37 @@ function expenseHtml(label){const es=expenses.filter(e=>e.pool_name===label);con
  return `<div style="border-top:1px solid var(--border);padding-top:12px"><div class="flex"><h4>查看花費</h4><span class="right font-num pink" style="font-size:18px">共 NT$${total.toLocaleString()} <span class="muted">（${es.length} 筆）</span></span></div>
  ${es.length?es.map(e=>`<div class="row"><span><b>${esc(e.name)}</b><br><span class="muted">${e.exp_date||"日期未記錄"}</span></span><span class="font-num pink">NT$${e.amount}</span></div>`).join(""):`<p class="muted">還沒有連結到這個卡池的消費。買了禮包就用下面新增，或把既有消費連結過來。</p>`}
  <button class="primary" onclick="view='消費紀錄';render()">＋ 新增這個卡池的消費</button></div>`}
-function currentUnits(){return ["limited","rerun"].map(ch=>state.units.filter(u=>u.chain===ch).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0]).filter(Boolean)}
+const CURRENT_POOLS=[
+ {chain:"limited",pool:"3.0日卡",label:"不朽者的眠歌",match:u=>u.chain==="limited"&&u.pool==="3.0日卡"&&(u.label||"").includes("不朽者的眠歌")},
+ {chain:"rerun",pool:"單人池2",label:"復刻•黎深•脈脈傾音",match:u=>u.chain==="rerun"&&((u.label||"")==="復刻•黎深•脈脈傾音"||(u.pool==="單人池2"&&(u.label||"").includes("脈脈傾音")))}];
+function currentUnits(){return CURRENT_POOLS.map(def=>{
+ const unit=state.units.filter(def.match).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+ if(unit)return{...unit,displayLabel:def.label,placeholder:false};
+ return{id:"current-"+def.chain,pool:def.pool,label:def.label,displayLabel:def.label,chain:def.chain,note:"進行中",date:"",pad:0,totalPulls:0,openingPad:chainPad(def.chain),placeholder:true}})}
+window.createCurrentUnit=async(chain,record)=>{const def=CURRENT_POOLS.find(d=>d.chain===chain);
+ const pool=window.CATALOG.find(x=>x.name===def.pool);
+ const u={id:Date.now()+"",pool:def.pool,label:def.label,note:"進行中",chain:def.chain,openingPad:chainPad(def.chain),date:today(),exclude:false,pad:0,totalPulls:0,year:pool?.year};
+ state.units.push(u);selPool=def.pool;selUnit=u.id;expanded[u.id]=true;if(record)expanded.pullForm=true;
+ await saveState();render()};
 function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=window.CATALOG.find(p=>p.name===selPool);
  const units=state.units.filter(u=>u.pool===selPool);
  $("page").innerHTML=`
- <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定鏈與復刻鏈各自最新一個單位（含復刻），已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>新卡池建好後會成為該鏈最新單位，自動排到這裡。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p><p>上傳許願紀錄或卡池畫面截圖，AI 會讀出抽了多少並先填好，確認沒錯再按套用才會存；截圖只截到一部分時 AI 會標明不確定，不會自己猜。</p>")}</h2>
- ${currentUnits().length?currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
- <h3>${esc(u.label)} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定鏈":"復刻鏈"}</span> <span class="muted">${u.date||""}</span></h3>
- ${u.note?`<p class="pink">備註：${esc(u.note.split(/[，。；]/)[0])}</p>`:""}
+ <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」、復刻「復刻•黎深•脈脈傾音」，已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p><p>上傳許願紀錄或卡池畫面截圖，AI 會讀出抽了多少並先填好，確認沒錯再按套用才會存；截圖只截到一部分時 AI 會標明不確定，不會自己猜。</p>")}</h2>
+ ${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
+ <h3>${esc(u.displayLabel||u.label)} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定鏈":"復刻鏈"}</span> <span class="muted">${u.date||""}</span></h3>
+ <p class="pink">備註：${esc((u.note||"進行中").split(/[，。；]/)[0])}</p>
  <button onclick="expanded['${u.id}']=!expanded['${u.id}'];render()">${expanded[u.id]?"收起詳情 ▴":"展開詳情 ▾"}</button>
- ${expanded[u.id]?`<div class="grid4" style="margin-top:10px">${[["本池總抽數",u.exclude?"抽數不明":st.total+" 抽"],["目前墊抽",st.pad+" / 70"],["保底還差",(70-st.pad)+" 抽"],["此池花費","NT$"+exp.toLocaleString()]].map(([k,v])=>`<div style="background:var(--surface-alt);border-radius:16px;padding:8px"><div class="small">${k}</div><b class="font-num" style="font-size:18px">${v}</b></div>`).join("")}</div>
- <h4>隨時修改抽數</h4><label>本池總抽數 <input id="cur-${u.id}" type="number" value="${st.total}"></label>
+ ${expanded[u.id]?`<div class="grid4" style="margin-top:10px">${[["本池總抽數",u.placeholder?"尚未記錄":u.exclude?"抽數不明":st.total+" 抽"],["目前墊抽",(u.placeholder?chainPad(u.chain):st.pad)+" / 70"],["保底還差",(70-(u.placeholder?chainPad(u.chain):st.pad))+" 抽"],["此池花費","NT$"+exp.toLocaleString()]].map(([k,v])=>`<div style="background:var(--surface-alt);border-radius:16px;padding:8px"><div class="small">${k}</div><b class="font-num" style="font-size:18px">${v}</b></div>`).join("")}</div>
+ ${u.placeholder?`<p class="muted">還沒有這個池的紀錄。</p>
+ <div class="flex"><button class="primary" onclick="createCurrentUnit('${u.chain}')">＋ 新增抽卡記錄</button>
+ <button onclick="createCurrentUnit('${u.chain}',true)">記錄抽到的五星</button></div>
+ <p><button onclick="expanded['exp-${u.id}']=!expanded['exp-${u.id}'];render()">${expanded["exp-"+u.id]?"收起花費":`查看花費（NT$${exp.toLocaleString()}）`}</button></p>`
+ :` <h4>隨時修改抽數</h4><label>本池總抽數 <input id="cur-${u.id}" type="number" value="${st.total}"></label>
  <div class="flex"><button class="primary" onclick="setUnitTotal('${u.id}')">儲存抽數</button><button onclick="bumpUnit('${u.id}',1)">＋1 抽</button><button onclick="bumpUnit('${u.id}',10)">＋10 抽</button><button onclick="bumpUnit('${u.id}',-1)">－1</button>
  <button onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()">記錄抽到的五星</button></div>
  <div style="background:var(--surface-alt);border-radius:16px;padding:12px;margin-top:10px"><h4>上傳照片讓 AI 輸入抽了多少</h4><label class="primary" style="display:inline-block;border-radius:999px;padding:8px 16px;color:#fff;background:var(--grad)">上傳抽卡截圖<input type="file" accept="image/jpeg,image/png" hidden onchange="aiScreenshot(this,'${u.id}')"></label><p id="ai-${u.id}" class="muted"></p></div>
  <p><button onclick="expanded['exp-${u.id}']=!expanded['exp-${u.id}'];render()">${expanded["exp-"+u.id]?"收起花費":`查看花費（NT$${exp.toLocaleString()}）`}</button></p>
- ${expanded["exp-"+u.id]?expenseHtml(u.label):""}`:""}</div>`}).join(""):`<p class="muted">還沒有紀錄，先選自推再新增。</p>`}</section>
+`} ${expanded["exp-"+u.id]?expenseHtml(u.label):""}`:""}</div>`}).join("")}</section>
  <div class="grid4" style="margin-top:20px">${[["總抽數（含墊抽）",s.total,""],["五星思念",s.count,"gold"],["平均出五星（實際）",s.avg?s.avg.toFixed(1):"—",""],["待確認是否想要",0,"pink"]].map(([k,v,c])=>`<div class="stat"><b class="font-num ${c}">${v}</b><div class="small">${k}</div></div>`).join("")}</div>
  <section class="card" style="background:linear-gradient(120deg,var(--blue-soft),var(--pink-soft))"><div class="flex"><span class="muted"><b>♡ 運氣稱號</b></span><span class="pink" style="font-size:24px;font-weight:900">${main}</span><b>${sub}</b>
  ${dots("運氣稱號定義",`<p>平均實際 ${s.avg?s.avg.toFixed(1):"—"} 抽出一張五星（共 ${s.total} 抽、${s.count} 張五星）· 想要率 ${s.count?Math.round(s.want/s.count*100):"—"}%（想要 ${s.want}／${s.count} 張）</p>${LUCK_DEF}<p>平均依日期接鏈推算；萬里皆與你抽數不明與未記錄復刻池可能影響推算，差異都有標明。</p>`)}</div></section>
