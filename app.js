@@ -50,6 +50,46 @@ function formatCard(name,{character,permanent,kind}={}){const t=splitCard(name);
 function catalogCard(name){for(const pool of window.CATALOG){const c=pool.cards.find(x=>x.name===name);if(c)return{card:c,pool}}return null}
 function formatCardByName(name){const legacy=window.CATALOG.find(p=>p.poolTitle&&name.endsWith("・"+p.poolTitle));if(legacy)return formatCard(name,{kind:"日卡"});const perm=window.PERMANENT_CARDS.find(c=>c.name===name);if(perm)return formatCard(name,{character:perm.character,permanent:true,kind:perm.kind});const hit=catalogCard(name);if(hit)return formatCard(name,{character:hit.card.character,kind:poolKind(hit.pool)});return formatCard(name,{})}
 const formatPoolCard=(c,pool)=>formatCard(c.name,{character:c.character,kind:poolKind(pool)});
+// 舊紀錄卡名錯誤偵測：卡名等於池名／不在圖鑑（含常駐）就亮紅點，請使用者重新選卡。
+const normCardName=s=>String(s||"").trim().replace(/[•·]/g,"・");
+const VALID_CARD_NAMES=new Set([...window.CATALOG.flatMap(p=>p.cards.map(c=>normCardName(c.name))),...window.PERMANENT_CARDS.map(c=>normCardName(c.name)),"秦徹・寂夜花述"]);
+const VALID_CARD_SUFFIXES=new Set([...VALID_CARD_NAMES].map(n=>splitCard(n).card));
+function pullCardInvalid(p){const n=normCardName(p?.card_name);if(!n)return true;if(VALID_CARD_NAMES.has(n))return false;const t=splitCard(n);if(!t.character&&VALID_CARD_SUFFIXES.has(t.card))return false;return true}
+function invalidPulls(){return pulls.filter(pullCardInvalid)}
+const invalidDot=(title="卡名有誤，請重新選卡")=>`<span class="req-dot" title="${title}" aria-label="${title}"></span>`;
+function poolForPull(p){const u=state.units.find(x=>x.label===p.pool_name);return (u&&window.CATALOG.find(x=>x.name===u.pool))||window.CATALOG.find(x=>x.poolTitle&&normCardName(p.card_name).endsWith("・"+x.poolTitle))||window.CATALOG.find(x=>x.name===p.pool_name)||window.CATALOG[0]}
+// 五星紀錄編輯表單（卡名錯誤時就是重新選卡）：卡片／抽數／日期／歪不歪都能改。
+function fixPullFormHtml(p){const pool=poolForPull(p);const prefix="fix-"+p.id;const bad=pullCardInvalid(p);
+ return `<div id="fixPull-${p.id}" style="background:var(--surface-alt);border-radius:16px;padding:12px;margin:8px 0;outline:${bad?"2px solid var(--danger)":"none"}">
+ <b>${bad?invalidDot()+" 重新選卡（原紀錄卡名有誤）":"編輯這張五星"}</b>
+ <div class="sentence"><input id="${prefix}Count" type="number" min="1" inputmode="numeric" value="${p.pull_count||""}" aria-label="抽數（距離上一張五星）"><span>抽抽到</span>
+ <div class="picker sentencePicker"><input type="hidden" id="${prefix}Card" value="${bad?"":esc(p.card_name)}">
+ <button type="button" class="pickerBtn" aria-haspopup="listbox" aria-expanded="false" onclick="togglePicker('${prefix}CardPicker',this)">
+ <span class="pickerMain"><b id="${prefix}CardLabel">${bad?"重新選卡…（原紀錄："+esc(formatCardByName(p.card_name))+"）":esc(formatCardByName(p.card_name))}</b><small id="${prefix}CardSub">當期限定＋全部常駐卡（共 ${window.PERMANENT_CARDS.length} 張）</small></span><span class="pickerArrow">▾</span></button>
+ <div class="pickerPanel" id="${prefix}CardPicker" hidden>
+ <input type="search" placeholder="搜尋卡名或角色…（例如：夏）" aria-label="搜尋卡名或角色" oninput="filterPicker(this,'${prefix}CardList')" onsearch="filterPicker(this,'${prefix}CardList')">
+ <div class="pickerList" id="${prefix}CardList" role="listbox" aria-label="五星思念清單（當期限定與全部常駐卡）">
+ ${cardItemsHtml(pool,'pickCard',prefix)}
+ </div><p class="pickerEmpty muted" hidden>找不到符合的卡片，換個關鍵字試試。</p></div></div><span>卡</span></div>
+ <label>抽卡日期<input id="${prefix}Date" type="date" value="${p.pull_date||defaultPoolDate(pool,p.chain)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}。不在開池時間內的日期選不了。</span></label>
+ <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
+ <button class="pill ${p.wanted?"active":""}" id="${prefix}Want1" onclick="setWant(1,'${prefix}')">想要的卡</button><button class="pill ${p.wanted?"":"active"}" id="${prefix}Want0" onclick="setWant(0,'${prefix}')">不是想要的卡（歪）</button></div>
+ <input type="hidden" id="${prefix}WantVal" value="${p.wanted?1:0}">
+ <p id="${prefix}WantNote" class="small" role="status">重新選卡後會依自推（${favorites.join("、")}）自動判定歪不歪，也可以自己改；只改抽數／日期不會動到原判定。</p></fieldset>
+ <button class="primary" onclick="saveFixPull('${p.id}')">儲存修改</button> <button onclick="toggleFixPull('${p.id}')">取消</button><p id="${prefix}Msg" class="red"></p></div>`}
+window.toggleFixPull=id=>{expanded['fixPull-'+id]=!expanded['fixPull-'+id];render();if(expanded['fixPull-'+id])document.getElementById('fixPull-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})};
+window.gotoFixPull=(unitId,pullId)=>{const u=state.units.find(x=>x.id===unitId);if(u){selPool=u.pool;selUnit=u.id}showCreate=false;createStep=0;view="抽卡紀錄";expanded['fixPull-'+pullId]=true;render();document.getElementById('fixPull-'+pullId)?.scrollIntoView({behavior:'smooth',block:'center'})};
+window.saveFixPull=async id=>{const p=pulls.find(x=>x.id===id);const prefix="fix-"+id;const card=$(prefix+"Card").value,count=+$(prefix+"Count").value,date=$(prefix+"Date").value,msg=$(prefix+"Msg");
+ if(!card){msg.textContent="請從選單重新選擇正確的卡片";return}
+ if(!count||count<1){msg.textContent="請輸入抽數（距離上一張五星的抽數，至少 1）";return}
+ const pool=poolForPull(p);if(date&&date!==(p.pull_date||"")&&!dateInPool(pool,date)){msg.textContent="日期不在開池時間內（"+poolWindowText(pool)+"），請改選開池期間內的日期。";return}
+ const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
+ const{error}=await sb.from("pulls").update({card_name:card,character:char,pull_count:count,pull_date:date||null,wanted:$(prefix+"WantVal").value==="1"}).eq("id",id);
+ if(error){msg.textContent="儲存失敗，請再試一次。";return}
+ const u=state.units.find(x=>x.label===p.pool_name);
+ if(u&&u.totalPulls!=null&&count!==(p.pull_count||0)){u.totalPulls+=(count-(p.pull_count||0));await saveState()}
+ expanded['fixPull-'+id]=false;await load()};
+
 const formatPermanentCard=c=>formatCard(c.name,{character:c.character,permanent:true,kind:c.kind});
 function poolCardsText(pool){return pool.cards.map(c=>formatPoolCard(c,pool)).join("、")}
 function poolDisplay(pool){return pool.poolTitle?pool.poolTitle:pool.cards.length===1?formatPoolCard(pool.cards[0],pool):pool.name}
@@ -122,8 +162,8 @@ function guaranteeInfo(chain){const us=state.units.filter(u=>u.chain===chain);co
  const perm=window.OTHER_CARDS.some(c=>c.name===last.card_name);
  return{label:perm?"大保底":"小保底",text:perm?"大保底中，下一張必出限定":"小保底，下一張不保證限定",last}}
 function guaranteeMissing(){return ["limited","rerun"].filter(ch=>guaranteeInfo(ch).label.includes("無法判斷"))}
-function tabMissing(t){return t==="抽卡紀錄"?guaranteeMissing().length>0:t==="卡池預測"?settingsMissing().length>0:false}
-window.updateGuaranteeDots=()=>{let all=true;for(const ch of["limited","rerun"]){const pad=$("initRemain-"+ch),mode=$("initMode-"+ch);if(!pad)continue;const pd=$("dotInitPad-"+ch),md=$("dotInitMode-"+ch);if(pd)pd.hidden=pad.value!=="";if(md)md.hidden=mode.value!=="";if(pad.value===""||mode.value==="")all=false}const h=$("dotGuaranteeHead"),t=$("tabDot-抽卡紀錄");if(h)h.hidden=all;if(t)t.hidden=all};
+function tabMissing(t){return t==="抽卡紀錄"?(guaranteeMissing().length>0||invalidPulls().length>0):t==="卡池預測"?settingsMissing().length>0:false}
+window.updateGuaranteeDots=()=>{let all=true;for(const ch of["limited","rerun"]){const pad=$("initRemain-"+ch),mode=$("initMode-"+ch);if(!pad)continue;const pd=$("dotInitPad-"+ch),md=$("dotInitMode-"+ch);if(pd)pd.hidden=pad.value!=="";if(md)md.hidden=mode.value!=="";if(pad.value===""||mode.value==="")all=false}const h=$("dotGuaranteeHead"),t=$("tabDot-抽卡紀錄");if(h)h.hidden=all;if(t)t.hidden=all&&!invalidPulls().length};
 window.setInitMode=(ch,mode)=>{const el=$("initMode-"+ch);if(el)el.value=mode;$("initBig-"+ch)?.classList.toggle("active",mode==="big");$("initSmall-"+ch)?.classList.toggle("active",mode==="small");updateGuaranteeDots()};
 window.setGuaranteeMode=(ch,mode)=>{const el=$("gmode-"+ch);if(el)el.value=mode;$("gBig-"+ch)?.classList.toggle("active",mode==="big");$("gSmall-"+ch)?.classList.toggle("active",mode==="small");$("gAuto-"+ch)?.classList.toggle("active",mode==="")};
 function render(){
@@ -165,9 +205,12 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  const units=state.units.filter(u=>u.pool===selPool);
  $("page").innerHTML=`
  <button class="primary addBtn" onclick="showCreate=true;createStep=1;createCard='';selUnit=null;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})">＋ 新增抽卡記錄</button>
+ ${invalidPulls().length?`<section class="card" style="outline:2px solid var(--danger)"><b>${invalidDot()} 有 ${invalidPulls().length} 筆五星紀錄卡名有誤</b>
+ <p class="muted">卡名是池名或不在圖鑑裡（例如把池名記成卡名）。點「重新選卡」改成正確的卡，抽數和日期不會被改掉，改好紅點就會消失。</p>
+ ${invalidPulls().map(p=>{const u=state.units.find(x=>x.label===p.pool_name);return `<div class="row"><span>${invalidDot()} <b class="font-num">${p.pull_count} 抽</b> ${esc(formatCardByName(p.card_name))}<br><span class="muted">${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</span></span><button class="primary" onclick="${u?`gotoFixPull('${u.id}','${p.id}')`:`toggleFixPull('${p.id}')`}">重新選卡</button></div>${!u&&expanded['fixPull-'+p.id]?fixPullFormHtml(p):""}`}).join("")}</section>`:""}
  <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡），2026-12-03～2026-12-17）、復刻「黎深•脈脈傾音•限定（🌙月卡）」，已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p>")}</h2>
  ${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
- <h3>${esc(u.displayLabel||u.label)} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定鏈":"復刻鏈"}</span> <span class="muted">${u.date||""}</span></h3>
+ <h3>${esc(u.displayLabel||u.label)}${!u.placeholder&&unitPulls(u).some(pullCardInvalid)?invalidDot():""} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定鏈":"復刻鏈"}</span> <span class="muted">${u.date||""}</span></h3>
  <p class="pink">備註：${esc((u.note||"進行中").split(/[，。；]/)[0])}</p>
  <button onclick="expanded['${u.id}']=!expanded['${u.id}'];render()">${expanded[u.id]?"收起詳情 ▴":"展開詳情 ▾"}</button>
  ${expanded[u.id]?`<div class="grid4" style="margin-top:10px">${[["本池總抽數",u.placeholder?"尚未記錄":u.exclude?"抽數不明":st.total+" 抽"],["目前墊抽",(u.placeholder?chainPad(u.chain):st.pad)+" / 70"],["保底還差",(70-(u.placeholder?chainPad(u.chain):st.pad))+" 抽"],["此池花費","NT$"+exp.toLocaleString()]].map(([k,v])=>`<div style="background:var(--surface-alt);border-radius:16px;padding:8px"><div class="small">${k}</div><b class="font-num" style="font-size:18px">${v}</b></div>`).join("")}</div>
@@ -208,7 +251,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  ${[...window.CATALOG].sort((a,b)=>(b.sortDate||"").localeCompare(a.sortDate||"")).map(p=>`<button type="button" role="option" aria-selected="${p.name===selPool}" class="pickerItem ${p.name===selPool?'active':''}" data-search="${esc(p.name+" "+(p.poolTitle||"")+" "+p.year+" "+poolCardsText(p)+" "+p.cards.map(c=>c.name+" "+c.character).join(" "))}" onclick="pickPool('${esc(p.name)}')"><b>${esc(poolDisplay(p))}${p.cards.length===1?"":"（"+p.year+"）"}</b><small>${esc(p.name)}（${p.year}）・${p.firstDate?p.firstDate+" 首次開放":"首次開放日期未提供"}・圖鑑${p.cards.length}張・${state.units.some(u=>u.pool===p.name)?`已記錄${state.units.filter(u=>u.pool===p.name).length}個單位`:"尚未記錄"}<br>${esc(poolCardsText(p))}</small></button>`).join("")}
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡池，換個關鍵字試試。</p></div></div>
  <p><b class="small" style="color:var(--text);font-size:14px">${esc(poolDisplay(pool))} 的紀錄單位（各自計算）</b></p>
- <div class="flex">${units.map(u=>`<button class="pill ${selUnit===u.id?'active':''}" onclick="selUnit='${u.id}';showCreate=false;render()">${esc(unitDisplay(u))} · ${u.exclude?"抽數不明":unitStats(u).total+" 抽"}</button>`).join("")}
+ <div class="flex">${units.map(u=>`<button class="pill ${selUnit===u.id?'active':''}" onclick="selUnit='${u.id}';showCreate=false;render()">${esc(unitDisplay(u))}${unitPulls(u).some(pullCardInvalid)?invalidDot():""} · ${u.exclude?"抽數不明":unitStats(u).total+" 抽"}</button>`).join("")}
 </div>
  ${createStep>=2?`<section class="card" style="margin-top:16px"><h3 style="margin-top:0">在「${esc(poolDisplay(pool))}」抽到的卡</h3>
  <div class="sentence"><input id="cCount" type="number" min="1" inputmode="numeric" placeholder="抽數" aria-label="抽數"><span>抽抽到</span>
@@ -230,7 +273,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  <button class="primary" onclick="saveCreateRecord()">儲存這筆記錄</button> <button onclick="showCreate=false;createStep=0;createCard='';render()">取消</button><p id="cMsg" class="red"></p></section>`:`<p class="muted">先選卡池，選好就在這裡填「幾抽抽到哪張卡」。</p>`}
  </div>`:selUnit?`<div id="unitArea"></div>`:""}
  <h2 style="margin-top:32px;font-size:18px">各紀錄單位統計</h2>
- ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(unitDisplay(u))}</b></button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
+ ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);const bad=unitPulls(u).filter(pullCardInvalid).length;return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(unitDisplay(u))}</b>${bad?invalidDot()+` <span class="badge" style="background:#fff;color:var(--danger)">${bad} 筆卡名待修正</span>`:""}</button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
  ${dots(unitDisplay(u)+"詳情",`<p>單位日期：${u.date||u.year+" 年"}</p><p>${u.chain==="limited"?"限定鏈":u.chain==="rerun"?"復刻鏈":"未接鏈"} · 期初墊 ${u.openingPad||0} → 結尾墊 ${st.pad} 抽 · 五星 ${st.ps.length} 張 · 平均實際 ${st.avg?st.avg.toFixed(1):"—"} 抽</p>${u.note?`<p>備註：${esc(formatTextCards(u.note))}</p>`:""}${expenseHtml(u.label)}`)}</div>`}).join("")}`;
  renderUnitArea()}
 window.pickPool=v=>{const p=window.CATALOG.find(x=>x.name===v)||window.CATALOG.find(x=>v.startsWith(x.name));if(p){selPool=p.name;selUnit=null;createCard="";if(showCreate)createStep=2;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})}};
@@ -286,24 +329,37 @@ function renderUnitArea(){if(!$("unitArea"))return;const pool=window.CATALOG.fin
  <button onclick="toggleUnitPullForm()">${expanded.pullForm?"收起表單":"記錄抽到的五星"}</button></div>`}
  <div id="pullForm">${expanded.pullForm?pullFormHtml(u):""}</div>
  <h4 class="muted">五星紀錄（新到舊）</h4>
- ${st.ps.length?st.ps.map(p=>`<div class="row" style="background:var(--gold-soft);border-radius:16px;padding:8px 12px"><span><b class="font-num gold">${p.pull_count} 抽</b> ${esc(formatCardByName(p.card_name))} <span class="gold">♥♥♥♥♥</span>
- <span class="badge ${p.wanted?"b-pink":""}" style="${p.wanted?"":"background:#fff;color:var(--danger)"}">${p.wanted?"想要的卡":"不是想要的卡"}</span></span>
- <span>${dots(formatCardByName(p.card_name)+"詳情",`<p>實際 ${p.pull_count} 抽出卡。</p><p>${p.pull_date||"日期未記錄"}</p>`)}
- <button style="background:none;text-decoration:underline" onclick="delPull('${p.id}')">刪除</button></span></div>`).join("")
+ ${st.ps.length?st.ps.map(p=>{const bad=pullCardInvalid(p);return `<div class="row" style="background:var(--gold-soft);border-radius:16px;padding:8px 12px;${bad?"outline:2px solid var(--danger)":""}"><span>${bad?invalidDot():""}<b class="font-num gold">${p.pull_count} 抽</b> ${esc(formatCardByName(p.card_name))} <span class="gold">♥♥♥♥♥</span>
+ <span class="badge ${p.wanted?"b-pink":""}" style="${p.wanted?"":"background:#fff;color:var(--danger)"}">${p.wanted?"想要的卡":"不是想要的卡"}</span>${bad?` <span class="badge" style="background:#fff;color:var(--danger)">卡名有誤，請重新選卡</span>`:""}</span>
+ <span>${dots(formatCardByName(p.card_name)+"詳情",`<p>實際 ${p.pull_count} 抽出卡。</p><p>${p.pull_date||"日期未記錄"}</p>${bad?"<p>這筆卡名是池名或不在圖鑑裡，點「重新選卡」改成正確的卡。</p>":""}`)}
+ <button style="background:none;text-decoration:underline" onclick="toggleFixPull('${p.id}')">${bad?"重新選卡":"編輯"}</button>
+ <button style="background:none;text-decoration:underline" onclick="delPull('${p.id}')">刪除</button></span></div>${expanded['fixPull-'+p.id]?fixPullFormHtml(p):""}`}).join("")
  :`<p class="muted">${u.exclude?"沒有計入統計的五星紀錄。":"還沒有五星紀錄。"}</p>`}</section>`}
 window.createUnit=async()=>{const label=$("uLabel").value.trim();if(!label){$("uMsg").textContent="請輸入紀錄單位名稱";return}
  const pool=window.CATALOG.find(p=>p.name===selPool);
  const chain=$("uChain").value;const u={id:Date.now()+"",pool:selPool,label,note:"",chain,openingPad:chainPad(chain),date:$("uDate").value,exclude:$("uExclude").checked,pad:0,totalPulls:0,year:pool.year};
  state.units.push(u);selUnit=u.id;showCreate=false;createStep=0;if(createCard)expanded.pullForm=true;await saveState();render();if(createCard&&$("pCard"))pickCard(createCard,window.OTHER_CARDS.some(c=>c.name===createCard)?"常駐池":selPool+" 當期");createCard=""};
 window.delUnit=async id=>{if(!confirm("確定要刪除這個單位和裡面的五星紀錄嗎？這個動作無法復原。"))return;state.units=state.units.filter(u=>u.id!==id);selUnit=null;await saveState();render()};
-window.editUnit=id=>{const u=state.units.find(x=>x.id===id);$("unitEdit").innerHTML=`<div class="grid2"><label>紀錄單位名稱 <input id="eLabel" value="${esc(u.label)}"></label>
- <label>保底抽數 <input type="number" value="70"></label><label>本池目前墊抽 <input id="ePad" type="number" value="${u.pad||0}"><span class="small">最後一張五星之後的本池抽數（不含期初）。</span></label>
+window.editUnit=id=>{const u=state.units.find(x=>x.id===id);const pool=window.CATALOG.find(p=>p.name===u.pool);$("unitEdit").innerHTML=`<div class="grid2"><label>紀錄單位名稱 <input id="eLabel" value="${esc(u.label)}"><span class="small">改名會一起更新裡面的五星紀錄與連結消費，不會斷掉。</span></label>
+ <label>卡池 <select id="ePool">${[...window.CATALOG].sort((a,b)=>(b.sortDate||"").localeCompare(a.sortDate||"")).map(p=>`<option value="${esc(p.name)}" ${p.name===u.pool?"selected":""}>${esc(poolDisplay(p))}（${esc(p.name)}）</option>`).join("")}</select></label>
+ <label>期初墊抽 <input id="eOpening" type="number" min="0" value="${u.openingPad||0}"><span class="small">進這個池之前已經墊的抽數。</span></label>
+ <label>本池目前墊抽 <input id="ePad" type="number" value="${u.pad||0}"><span class="small">最後一張五星之後的本池抽數（不含期初）。</span></label>
  <label>墊抽鏈別 <select id="eChain"><option value="limited">限定鏈（混池／單人／生日／日卡延續）</option><option value="rerun">復刻鏈（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
  <label>遊戲畫面墊抽（可不填）<input id="eReported" type="number" value="${u.reportedPad??""}" placeholder="與推算不同時填"></label>
- <label>抽卡日期（依圖鑑開池時間）<input id="eDate" type="date" value="${u.date||defaultPoolDate(window.CATALOG.find(p=>p.name===u.pool))}" min="${poolDateMin(window.CATALOG.find(p=>p.name===u.pool))}" max="${poolDateMax(window.CATALOG.find(p=>p.name===u.pool))}"><span class="small">開池時間：${poolWindowText(window.CATALOG.find(p=>p.name===u.pool))}，不在開池時間內的日期選不了。</span></label></div>
+ <label>抽卡日期（依圖鑑開池時間）<input id="eDate" type="date" value="${u.date||defaultPoolDate(pool)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}，不在開池時間內的日期選不了。</span></label>
+ <label>備註（可不填）<input id="eNote" value="${esc(u.note||"")}"></label></div>
  <label><input id="eExclude" type="checkbox" ${u.exclude?"checked":""}> 抽數不明・不計入統計（只記備註）<br><span class="small">勾選後不進任何統計；取消後恢復計入。</span></label>
- <button class="primary" onclick="saveUnit('${id}')">儲存修改</button> <button onclick="render()">取消</button>`;$("eChain").value=u.chain};
-window.saveUnit=async id=>{const u=state.units.find(x=>x.id===id);const pool=window.CATALOG.find(p=>p.name===u.pool);if($("eDate").value&&!dateInPool(pool,$("eDate").value)){alert("日期不在開池時間內（"+poolWindowText(pool)+"），請改選開池期間內的日期。");return}Object.assign(u,{label:$("eLabel").value,pad:+$("ePad").value||0,chain:$("eChain").value,reportedPad:$("eReported").value?+$("eReported").value:undefined,date:$("eDate").value,exclude:$("eExclude").checked});await saveState();render()};
+ <button class="primary" onclick="saveUnit('${id}')">儲存修改</button> <button onclick="render()">取消</button><p id="eUnitMsg" class="red"></p>`;$("eChain").value=u.chain};
+window.saveUnit=async id=>{const u=state.units.find(x=>x.id===id);const pool=window.CATALOG.find(p=>p.name===$("ePool").value);const label=$("eLabel").value.trim(),msg=$("eUnitMsg");
+ if(!label){msg.textContent="請輸入紀錄單位名稱";return}
+ if(state.units.some(x=>x.id!==id&&x.label===label)){msg.textContent="已經有同名的紀錄單位，請換一個名稱。";return}
+ if($("eDate").value&&$("eDate").value!==(u.date||"")&&!dateInPool(pool,$("eDate").value)){msg.textContent="日期不在開池時間內（"+poolWindowText(pool)+"），請改選開池期間內的日期。";return}
+ if(label!==u.label){let r=await sb.from("pulls").update({pool_name:label}).eq("pool_name",u.label);if(r.error){msg.textContent="改名同步五星紀錄失敗，請再試一次。";return}
+  r=await sb.from("expenses").update({pool_name:label}).eq("pool_name",u.label);if(r.error){msg.textContent="改名同步消費紀錄失敗，請再試一次。";return}}
+ const chain=$("eChain").value;
+ if(chain!==u.chain){const r=await sb.from("pulls").update({chain}).eq("pool_name",label);if(r.error){msg.textContent="鏈別同步五星紀錄失敗，請再試一次。";return}}
+ Object.assign(u,{label,pool:pool.name,openingPad:+$("eOpening").value||0,pad:+$("ePad").value||0,chain,reportedPad:$("eReported").value?+$("eReported").value:undefined,date:$("eDate").value,note:$("eNote").value,exclude:$("eExclude").checked,year:pool.year});
+ selPool=pool.name;await saveState();await load()};
 function pullFormHtml(u,prefix="p"){const pool=window.CATALOG.find(p=>p.name===u.pool);
  return `<div style="background:var(--surface-alt);border-radius:16px;padding:12px;margin-top:12px">
  <div class="sentence"><input id="${prefix}Count" type="number" min="1" inputmode="numeric" placeholder="抽數" aria-label="抽數（距離上一張五星）"><span>抽抽到</span>
@@ -323,10 +379,10 @@ function pullFormHtml(u,prefix="p"){const pool=window.CATALOG.find(p=>p.name===u
  <label>備註（可不填）<input id="${prefix}Note" placeholder="例如：單抽出奇蹟！"></label>
  <button class="primary" onclick="addPull('${u.id}','${prefix}')">記錄這張五星</button> <button onclick="expanded.pullForm=false;expanded['pullForm-${u.id}']=false;render()">取消</button><p id="${prefix}Msg" class="red"></p></div>`}
 let wantVal=null;
-window.setWant=(v,prefix="p")=>{wantVal=v;$(prefix+"Want1").classList.toggle("active",v===1);$(prefix+"Want0").classList.toggle("active",v===0);$(prefix+"WantNote").textContent="判定已改成你選的，不會再自動蓋掉。"};
+window.setWant=(v,prefix="p")=>{wantVal=v;const _h=$(prefix+"WantVal");if(_h)_h.value=v;$(prefix+"Want1").classList.toggle("active",v===1);$(prefix+"Want0").classList.toggle("active",v===0);$(prefix+"WantNote").textContent="判定已改成你選的，不會再自動蓋掉。"};
 window.pickCard=(name,sub,prefix="p")=>{$(prefix+"Card").value=name;$(prefix+"CardLabel").textContent=formatCardByName(name);$(prefix+"CardSub").textContent=sub;document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true);autoWant(prefix)};
 window.autoWant=(prefix="p")=>{const card=$(prefix+"Card").value;const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0];const perm=window.OTHER_CARDS.some(c=>c.name===card);
- const want=!perm&&favorites.includes(char);wantVal=want?1:0;$(prefix+"Want1").classList.toggle("active",want);$(prefix+"Want0").classList.toggle("active",!want);
+ const want=!perm&&favorites.includes(char);wantVal=want?1:0;const _h=$(prefix+"WantVal");if(_h)_h.value=wantVal;$(prefix+"Want1").classList.toggle("active",want);$(prefix+"Want0").classList.toggle("active",!want);
  $(prefix+"WantNote").textContent=want?"已依自推自動判定：自推的限定卡，不是歪卡。想改可以直接點上面。":"已依自推自動判定：常駐或非自推，是歪卡。想偷吃可以直接改。"};
 window.addPull=async(id,prefix="p")=>{const u=state.units.find(x=>x.id===id);const card=$(prefix+"Card").value,count=+$(prefix+"Count").value;
  if(!card){$(prefix+"Msg").textContent="請從選單選擇抽到的卡片";return}if(!count){$(prefix+"Msg").textContent="請輸入抽數（距離上一張五星的抽數，至少 1）";return}
@@ -334,7 +390,7 @@ window.addPull=async(id,prefix="p")=>{const u=state.units.find(x=>x.id===id);con
  const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
  const{error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain:u.chain,pull_count:count,pull_date:$(prefix+"Date").value||null,wanted:!!wantVal});
  if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}u.totalPulls=unitStats(u).total+count;u.pad=0;const pd=$(prefix+"Date").value;if(pd&&(!u.date||pd>u.date))u.date=pd;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
-window.delPull=async id=>{await sb.from("pulls").delete().eq("id",id);await load()};
+window.delPull=async id=>{if(!confirm("確定要刪除這張五星紀錄嗎？這個動作無法復原。"))return;const p=pulls.find(x=>x.id===id);const{error}=await sb.from("pulls").delete().eq("id",id);if(error){alert("刪除失敗，請再試一次。");return}const u=p&&state.units.find(x=>x.label===p.pool_name);if(u&&u.totalPulls!=null){u.totalPulls-=(p.pull_count||0);await saveState()}await load()};
 function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
  const byMonth={};expenses.forEach(e=>{const k=e.exp_date?e.exp_date.slice(0,7):"未記錄";byMonth[k]=(byMonth[k]||0)+e.amount});
  const max=Math.max(1,...Object.values(byMonth));
@@ -346,10 +402,11 @@ function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
  <div class="grid4" style="margin-top:16px">${[[`總消費（${expenses.length} 筆）`,"NT$"+total.toLocaleString(),"pink"],["一般消費","NT$"+expenses.filter(e=>!e.pool_name).reduce((s,e)=>s+e.amount,0).toLocaleString(),""],["卡池相關消費","NT$"+expenses.filter(e=>e.pool_name).reduce((s,e)=>s+e.amount,0).toLocaleString(),"blue"],["平均每筆",expenses.length?"NT$"+Math.round(total/expenses.length).toLocaleString():"—",""]].map(([k,v,c])=>`<div class="stat"><b class="font-num ${c}" style="font-size:24px">${v}</b><div class="small">${k}</div></div>`).join("")}</div>
  <section class="card"><h3 style="font-size:16px">每月消費</h3>${Object.entries(byMonth).sort().reverse().map(([k,v])=>`<div class="row"><span>${k==="未記錄"?"日期未記錄":k.replace("-"," 年 ")+" 月"}</span><b class="font-num">NT$${v.toLocaleString()}</b></div><div class="progress"><i style="width:${Math.max(2,v/max*100)}%"></i></div>`).join("")}</section>
  <div class="flex" style="margin-top:24px">${["全部","一般消費","卡池相關"].map(f=>`<button class="pill ${expFilter===f?'active':''}" onclick="expFilter='${f}';render()">${f}</button>`).join("")}</div>
- ${list.length?list.map(e=>`<div class="card flex" style="padding:12px 16px"><span><b>${esc(e.name)}</b> <span class="badge ${e.pool_name?"b-blue":"b-pink"}">${e.pool_name?"卡池相關消費":"一般消費"}</span></span>
+ ${list.length?list.map(e=>`<div class="card flex" style="padding:12px 16px"><span><b>${esc(e.name)}</b> <span class="badge ${e.pool_name?"b-blue":"b-pink"}">${e.pool_name?"卡池相關消費":"一般消費"}</span><br><span class="muted">${e.exp_date||"日期未記錄"}${e.pool_name?" · "+esc(unitDisplayByLabel(e.pool_name)):""}</span></span>
  <span class="right font-num pink" style="font-size:20px">NT$${e.amount.toLocaleString()}</span>
  ${dots(e.name+"詳情",`<p>${e.exp_date||"日期未記錄"}${e.pool_name?` · 連結單位：${esc(unitDisplayByLabel(e.pool_name))}`:""}</p>`)}
- <button style="background:none;text-decoration:underline" onclick="delExp('${e.id}')">刪除</button></div>`).join("")
+ <button style="background:none;text-decoration:underline" onclick="expanded['expEdit-${e.id}']=!expanded['expEdit-${e.id}'];render()">編輯</button>
+ <button style="background:none;text-decoration:underline" onclick="delExp('${e.id}')">刪除</button></div>${expanded['expEdit-'+e.id]?expEditFormHtml(e):""}`).join("")
  :`<section class="card muted">${expenses.length?"這個分類還沒有消費紀錄。":"還沒有消費紀錄。用「新增消費」記下第一筆氪金。"}</section>`}`}
 let expSelName='',expSelAmt='';
 function expProductOptions(){const base=[["30天鎏金卡（月卡）",150,"30 天、+3,000 鑽，儲存後月卡剩餘天數 +30"],["密約",0,"每月 12 抽・許願券，沒有鑽"],["心跳密約",150,"約 NT$150（30r）、10 抽"],["年卡一檔・鑽輝華禮",0,"680 紫鑽：立得 680 鑽，每週 120 紅鑽"],["年卡二檔・啟願華禮",340,"約 NT$340：立得 680 鑽，每週 1 張許願券"],["年卡三檔・相伴華禮",340,"約 NT$340：立得 680 鑽＋1 心，每週 1 個相伴寶箱"],["周卡",225,"約 NT$225（45r）、7 抽"],["翻頁禮包・第1頁",15,"約 NT$15（3r）、2 抽"],["翻頁禮包・第2頁",30,"約 NT$30（6r）、3 抽"],["翻頁禮包・第3頁",90,"約 NT$90（18r）、6 抽"],["翻頁禮包・第4頁",150,"約 NT$150（30r）、7 抽"],["活動小額禮包",0,"活動小額，自行填金額"]];
@@ -381,9 +438,35 @@ window.addExp=async()=>{const name=$("eName").value.trim(),amt=+$("eAmt").value;
  if(!name){$("eMsg").textContent="請從選單選擇商品名稱";return}if(!amt||amt<1){$("eMsg").textContent="請輸入正確金額（NT$，至少 1）";return}
  const{error}=await sb.from("expenses").insert({user_id:user.id,name,amount:amt,exp_date:$("eDate").value||null,pool_name:expCat==="卡池相關消費"?($("ePool")?.value||null):null});
  if(error){$("eMsg").textContent="儲存失敗，請再試一次。";return}
- expSelName="";expSelAmt="";if(/月卡|鎏金卡/.test(name)){state.settings.monthly=true;state.settings.monthlyDays=(Number(state.settings.monthlyDays)||0)+30;await saveState()}
+ expSelName="";expSelAmt="";if(isMonthlyName(name)){adjustMonthlyDays(30);await saveState()}
  await load()};
-window.delExp=async id=>{await sb.from("expenses").delete().eq("id",id);await load()};
+const isMonthlyName=name=>/月卡|鎏金卡/.test(name||"");
+function adjustMonthlyDays(delta){state.settings.monthlyDays=Math.max(0,(Number(state.settings.monthlyDays)||0)+delta);if(delta>0)state.settings.monthly=true;if(state.settings.monthlyDays===0)state.settings.monthly=false}
+function expEditFormHtml(e){const prefix="xe-"+e.id;return `<section class="card" style="outline:2px solid var(--accent)"><h3 style="font-size:16px">編輯消費</h3>
+ <span class="pickerLabel">商品名稱</span><div class="picker">
+ <button type="button" class="pickerBtn" aria-haspopup="listbox" aria-expanded="false" onclick="togglePicker('${prefix}Picker',this)"><span class="pickerMain"><b id="${prefix}NameLabel">${esc(e.name)}</b><small>禮包／鎏金卡／密約／年卡，可搜尋，選了自動帶金額</small></span><span class="pickerArrow">▾</span></button>
+ <div class="pickerPanel" id="${prefix}Picker" hidden>
+ <input type="search" id="${prefix}Search" placeholder="搜尋禮包、鎏金卡、密約、年卡…" aria-label="搜尋商品名稱" oninput="filterPicker(this,'${prefix}List')" onsearch="filterPicker(this,'${prefix}List')">
+ <div class="pickerList" id="${prefix}List" role="listbox" aria-label="商品名稱清單">
+ ${expProductOptions().map(([name,price,sub])=>`<button type="button" role="option" class="pickerItem" data-search="${esc(name+" "+sub)}" onclick="pickEditExpProduct('${e.id}','${esc(name)}',${price||0})"><b>${esc(name)}</b><small>${esc(sub)}</small></button>`).join("")}
+ </div><p class="pickerEmpty muted" hidden>找不到符合的商品。<button type="button" onclick="pickCustomEditExpProduct('${e.id}')">用搜尋文字當商品名稱</button></p></div></div>
+ <input type="hidden" id="${prefix}Name" value="${esc(e.name)}">
+ <div class="grid2">
+ <label>金額（NT$）<input id="${prefix}Amt" type="number" placeholder="例如：150" value="${e.amount}"></label>
+ <label>日期（可空白＝未記錄）<input id="${prefix}Date" type="date" value="${e.exp_date||""}"></label></div>
+ <label>連結的紀錄單位（選了就是卡池相關消費，沒選是一般消費）<select id="${prefix}Pool"><option value="">未連結（一般消費）</option>${state.units.map(u=>`<option value="${esc(u.label)}" ${e.pool_name===u.label?"selected":""}>${esc(unitDisplay(u))}</option>`).join("")}</select></label>
+ <p class="small">商品名稱改成月卡／鎏金卡會自動把月卡剩餘天數 +30；從月卡改成其他商品會 −30。</p>
+ <button class="primary" onclick="saveExpEdit('${e.id}')">儲存修改</button> <button onclick="expanded['expEdit-${e.id}']=false;render()">取消</button><p id="${prefix}Msg" class="red"></p></section>`}
+window.pickEditExpProduct=(id,name,price)=>{const prefix="xe-"+id;$(prefix+"Name").value=name;$(prefix+"NameLabel").textContent=name;if(price)$(prefix+"Amt").value=price;document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true)};
+window.pickCustomEditExpProduct=id=>{const q=$("xe-"+id+"Search")?.value.trim();if(q)pickEditExpProduct(id,q,0)};
+window.saveExpEdit=async id=>{const e=expenses.find(x=>x.id===id);const prefix="xe-"+id;const name=$(prefix+"Name").value.trim(),amt=+$(prefix+"Amt").value,msg=$(prefix+"Msg");
+ if(!name){msg.textContent="請從選單選擇商品名稱";return}if(!amt||amt<1){msg.textContent="請輸入正確金額（NT$，至少 1）";return}
+ const{error}=await sb.from("expenses").update({name,amount:amt,exp_date:$(prefix+"Date").value||null,pool_name:$(prefix+"Pool").value||null}).eq("id",id);
+ if(error){msg.textContent="儲存失敗，請再試一次。";return}
+ if(isMonthlyName(name)&&!isMonthlyName(e.name)){adjustMonthlyDays(30);await saveState()}
+ else if(!isMonthlyName(name)&&isMonthlyName(e.name)){adjustMonthlyDays(-30);await saveState()}
+ expanded['expEdit-'+id]=false;await load()};
+window.delExp=async id=>{if(!confirm("確定要刪除這筆消費嗎？這個動作無法復原。"))return;const e=expenses.find(x=>x.id===id);const{error}=await sb.from("expenses").delete().eq("id",id);if(error){alert("刪除失敗，請再試一次。");return}if(e&&isMonthlyName(e.name)){adjustMonthlyDays(-30);await saveState()}await load()};
 // 禮包表每檔：[單個禮包約台幣, 最多可買個數, 每個禮包抽數]。
 // 注意：表上的「all抽數／累計抽數」是該檔全部買滿的總抽數，不是買 1 個的抽數；
 // 例如五人混池 6r 檔每個 2 抽、最多買 3 個，買滿共 6 抽、約 NT$30×3。
@@ -622,8 +705,8 @@ function renderStatsPage(){const s=allStats();const[main,sub]=luck();
  ${list.length?list.map(p=>{const color=p.pull_count<=30?"#f472a8":p.pull_count<=55?"#1b9aaa":"#d63d78";
  return `<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--border)">
  <span style="width:40px;height:40px;border-radius:16px;background:#ffe3b3;display:flex;align-items:center;justify-content:center">${EMOJI[p.character]||"♡"}</span>
- <span style="flex:1"><span class="small" style="font-size:14px;color:var(--text)">${esc(formatCardByName(p.card_name))}</span>
- ${dots(formatCardByName(p.card_name)+"詳情",`<p>${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</p><p>實際 ${p.pull_count} 抽出卡 · ${p.wanted?"想要的卡":"不是想要的卡（歪）"}</p>`)}
+ <span style="flex:1"><span class="small" style="font-size:14px;color:var(--text)">${pullCardInvalid(p)?invalidDot():""}${esc(formatCardByName(p.card_name))}</span>${pullCardInvalid(p)?` <span class="badge" style="background:#fff;color:var(--danger)">卡名有誤</span> <button style="background:none;text-decoration:underline" onclick="gotoFixPull('${(state.units.find(u=>u.label===p.pool_name)||{}).id||""}','${p.id}')">重新選卡</button>`:""}
+ ${dots(formatCardByName(p.card_name)+"詳情",`<p>${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</p><p>實際 ${p.pull_count} 抽出卡 · ${p.wanted?"想要的卡":"不是想要的卡（歪）"}</p>${pullCardInvalid(p)?"<p>這筆卡名是池名或不在圖鑑裡，點「重新選卡」改成正確的卡。</p>":""}`)}
  <div class="bar" style="width:${Math.max(18,p.pull_count/70*100)}%;background:repeating-linear-gradient(115deg,#ffffff26 0 10px,transparent 10px 20px),${color}">${p.pull_count} 抽
  ${p.pull_count>=65?'<span class="badge" style="background:#fff;color:#a63a55">超非</span>':p.pull_count<=20?'<span class="badge" style="background:#fff;color:#276749">超歐</span>':""}</div></span>
  <span style="width:36px">${p.wanted?"":'<span style="display:inline-flex;width:32px;height:32px;border:2px solid var(--pink);border-radius:50%;background:var(--pink-soft);color:var(--pink);align-items:center;justify-content:center;font-weight:900;transform:rotate(-12deg)">歪</span>'}</span></div>`}).join("")
