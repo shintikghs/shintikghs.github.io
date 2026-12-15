@@ -399,7 +399,7 @@ function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
  const max=Math.max(1,...Object.values(byMonth));
  const list=expenses.filter(e=>expFilter==="全部"||(expFilter==="卡池相關"?e.pool_name:!e.pool_name));
  $("page").innerHTML=`<div class="flex" style="margin-top:20px"><h2>消費紀錄 <span class="heart">♡</span></h2>
- ${dots("消費紀錄說明","<p>已匯入的訂單來自網頁儲值中心，遊戲內購可能未包含；截圖沒有日期的先標「日期未記錄」，分類先歸一般消費，可逐筆編輯改成卡池相關並連結紀錄單位。</p>")}
+
  <button class="primary right" onclick="expanded.expForm=!expanded.expForm;render()">${expanded.expForm?"收起表單":"＋ 新增消費"}</button></div>
  <div id="expForm">${expanded.expForm?expFormHtml():""}</div>
  <div class="grid4" style="margin-top:16px">${[[`總消費（${expenses.length} 筆）`,"NT$"+total.toLocaleString(),"pink"],["一般消費","NT$"+expenses.filter(e=>!e.pool_name).reduce((s,e)=>s+e.amount,0).toLocaleString(),""],["卡池相關消費","NT$"+expenses.filter(e=>e.pool_name).reduce((s,e)=>s+e.amount,0).toLocaleString(),"blue"],["平均每筆",expenses.length?"NT$"+Math.round(total/expenses.length).toLocaleString():"—",""]].map(([k,v,c])=>`<div class="stat"><b class="font-num ${c}" style="font-size:24px">${v}</b><div class="small">${k}</div></div>`).join("")}</div>
@@ -552,7 +552,7 @@ function forecastNote(){const st=state.settings;const free=window.FORECAST[versi
  <p>禮包檔位：預測設定可依類型選通常買禮包買到第幾檔（限定／復刻 × 混池／單人月卡・生日卡／日卡，混池再依人數分）。什麼池就只有什麼禮包、不混用：生日卡只有單人月卡／生日卡禮包，不會有混池禮包。要抽池開池時禮包累計抽數加進可用抽數，預計抽數先扣禮包抽數、再扣原有許願券、最後才扣鑽；禮包抽數只算在該池，沒用完不帶到下一池。檔位照禮包表（@络绎不绝的洛弈）：每檔有最多可買個數，表上的 all抽數／累計抽數是該檔全部買滿的總抽數、不是買 1 個的抽數（例如最多買 3 個、每個 2 抽，買滿共 6 抽，總價是單個價格×3）；金額改用台幣約數：以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少，實際以台服商店價格為準。預設全部不買。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算。禮包範圍可選「只買有我推的卡池」：開啟後池內沒有自推的要抽池不買禮包（混池看池內名單，奔湧至昨夜盡頭是四人池、沒有夏以晝；其餘混池五人全員）。</p>
  <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池禮包抽數（要抽池才買）。密約不給鑽：勾選後每月 12 張許願券按天數比例累積（每 30 天 12 張、取整），加進當時剩餘券。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
  <p>預測設定預設全部空白，不會預填任何人的鑽石、許願券或日期；亮紅點的欄位一定要填（目前鑽石、深空許願券、起始日），有開月卡／年卡時剩餘天數也要填，填好紅點就會消失。</p>
- <p>社區風聲來自玩家貼文截圖（2026-12-15），是玩家推測、非官方；已標註到對應排期。怕有人不想被暴雷，每池預設只顯示「查看卡池社區風聲」，點開才看「網傳為××××（預測日期月/日~月/日）」；日期照圖中預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。</p>
+ <p>社區風聲是玩家推測、非官方；已標註到對應排期。怕有人不想被暴雷，每池預設只顯示「查看卡池社區風聲」，點開才看「網傳為××××（預測日期月/日~月/日）」；日期照預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。</p>
  <details class="rumor"><summary>查看卡池社區風聲（沒有對應排期的）</summary><ul><li>網傳 12/14–12/17 其中一天 密約：秦徹（打雪仗、救助貓）、黎深（浴室發燒）</li><li>網傳 1/21 秦徹單人池（改裝吉普車）——與現有排期日期不同，未套到其他池子</li><li>網傳 8 月混池（節氣，有新髮型）——現有排期 8 月沒有混池，未套到其他池子</li></ul></details>`}
 
 function worstPulls(e){const rank=planFor(e).rank;return (e[0].includes("日卡")&&!e[0].includes("生日卡"))?[150,420,700,980][rank]:140*(rank+1)}
