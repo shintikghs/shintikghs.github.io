@@ -26,7 +26,7 @@ const fmtD=d=>d?d.replaceAll("-","/").replace(/\/0/g,"/"):"";
 const addDays=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const isStaggeredPool=pool=>/分批|伴生月卡|單人池|生日卡|日卡/.test((pool?.dateNote||"")+(pool?.name||""));
 function poolStarts(pool){return[...new Set([pool?.windowStart||pool?.firstDate||pool?.sortDate,...((pool?.rerunNote||"").match(/\d{4}-\d{2}-\d{2}/g)||[])].filter(Boolean))].sort()}
-function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map(s=>({start:s,end:addDays(s,isStaggeredPool(pool)?400:20)}))}
+function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map((s,i)=>({start:s,end:i===0&&pool.windowEnd?pool.windowEnd:addDays(s,isStaggeredPool(pool)?400:20)}))}
 const poolDateMin=pool=>poolWindows(pool)[0]?.start||"";
 const isCurrentPool=(pool,chain)=>(typeof CURRENT_POOLS!=="undefined"?CURRENT_POOLS:[]).some(d=>d.pool===pool?.name&&(!chain||d.chain===chain));
 const poolDateMax=pool=>{const m=poolWindows(pool).reduce((a,w)=>w.end>a?w.end:a,"");return isCurrentPool(pool)&&today()>m?today():m};
@@ -48,11 +48,11 @@ function splitCard(name){const t=String(name||"");const ch=CHAR_NAMES.find(n=>t.
 function poolKind(pool){return pool&&pool.name.includes("日卡")&&!pool.name.includes("生日卡")?"日卡":"月卡"}
 function formatCard(name,{character,permanent,kind}={}){const t=splitCard(name);const ch=character||t.character;return `${ch?ch+"•":""}${t.card}•${permanent?"常駐":"限定"}（${kind==="日卡"?"☀️日卡":"🌙月卡"}）`}
 function catalogCard(name){for(const pool of window.CATALOG){const c=pool.cards.find(x=>x.name===name);if(c)return{card:c,pool}}return null}
-function formatCardByName(name){const perm=window.PERMANENT_CARDS.find(c=>c.name===name);if(perm)return formatCard(name,{character:perm.character,permanent:true,kind:perm.kind});const hit=catalogCard(name);if(hit)return formatCard(name,{character:hit.card.character,kind:poolKind(hit.pool)});return formatCard(name,{})}
+function formatCardByName(name){const legacy=window.CATALOG.find(p=>p.poolTitle&&name.endsWith("・"+p.poolTitle));if(legacy)return formatCard(name,{kind:"日卡"});const perm=window.PERMANENT_CARDS.find(c=>c.name===name);if(perm)return formatCard(name,{character:perm.character,permanent:true,kind:perm.kind});const hit=catalogCard(name);if(hit)return formatCard(name,{character:hit.card.character,kind:poolKind(hit.pool)});return formatCard(name,{})}
 const formatPoolCard=(c,pool)=>formatCard(c.name,{character:c.character,kind:poolKind(pool)});
 const formatPermanentCard=c=>formatCard(c.name,{character:c.character,permanent:true,kind:c.kind});
 function poolCardsText(pool){return pool.cards.map(c=>formatPoolCard(c,pool)).join("、")}
-function poolDisplay(pool){return pool.cards.length===1?formatPoolCard(pool.cards[0],pool):pool.name}
+function poolDisplay(pool){return pool.poolTitle?pool.poolTitle:pool.cards.length===1?formatPoolCard(pool.cards[0],pool):pool.name}
 function unitDisplay(u){if(!u)return"";const pool=window.CATALOG.find(p=>p.name===u.pool);
  const all=[...(pool?pool.cards.map(c=>({name:c.name,fmt:formatPoolCard(c,pool)})):[]),...window.CATALOG.flatMap(p=>p.cards.map(c=>({name:c.name,fmt:formatPoolCard(c,p)})))];
  const hit=all.find(x=>{const card=splitCard(x.name).card;return card&&(u.label||"").includes(card)});
@@ -63,6 +63,7 @@ function unitDisplayByLabel(label){const u=state.units.find(x=>x.label===label);
 function formatTextCards(text){let t=String(text||"");const entries=[["秦徹・寂夜花述","秦徹•寂夜花述•限定（🌙月卡）"],...window.CATALOG.flatMap(p=>p.cards.map(c=>[c.name,formatPoolCard(c,p)])),...window.PERMANENT_CARDS.map(c=>[c.name,formatPermanentCard(c)])].sort((a,b)=>b[0].length-a[0].length);for(const[raw,fmt]of entries)t=t.split(raw).join(fmt);return t}
 function forecastDisplay(e){const[name,char]=e;if(char==="混池")return name;
  const quoted=name.match(/「([^」]+)」/);const kind=name.includes("日卡")&&!name.includes("生日卡")?"日卡":"月卡";
+ if(quoted&&window.CATALOG.some(p=>p.poolTitle===quoted[1]))return name;
  if(quoted)return formatCard(quoted[1],{character:char,kind});
  if(name.startsWith(char+"・"))return formatCard(name,{character:char,kind});
  return name}
@@ -71,7 +72,7 @@ function rumorHtml(e){if(!e[6]||e[6].startsWith("官方"))return"";
  const text=formatTextCards(e[6].replace(/^社區風聲為/,"網傳為"));
  return `<details class="rumor"><summary>查看卡池社區風聲</summary><p class="pink" style="font-weight:500">${esc(text)}</p></details>`}
 function cardItemsHtml(pool,fn,extra){const item=(c,sub,fmt)=>`<button type="button" role="option" class="pickerItem" data-search="${esc(c.name+" "+fmt+" "+c.character+" "+sub+" "+(c.name.includes("隱密日出")?"隱秘日出":""))}" onclick="${fn}('${esc(c.name)}','${esc(sub)}'${extra?",'"+extra+"'":""})"><b>${esc(fmt)}</b><small>${esc(sub)}</small></button>`;
- return pool.cards.map(c=>item(c,pool.name+"（"+pool.year+"）當期",formatPoolCard(c,pool))).join("")+window.PERMANENT_CARDS.map(c=>item(c,"常駐池",formatPermanentCard(c))).join("")}
+ return pool.cards.map(c=>item(c,(pool.poolTitle?pool.poolTitle+"・":"")+pool.name+"（"+pool.year+"）當期",formatPoolCard(c,pool))).join("")+window.PERMANENT_CARDS.map(c=>item(c,"常駐池",formatPermanentCard(c))).join("")}
 
 function dots(label,html){return `<button class="dots" aria-label="查看詳情：${esc(label)}" title="${esc(label)}" onclick="showDots(this)" data-label="${esc(label)}" data-html="${encodeURIComponent(html)}"><i><b></b><b></b><b></b></i></button>`}
 window.showDots=el=>{$("modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div><div class="flex"><h3>${esc(el.dataset.label)}</h3><button class="right" aria-label="關閉詳情" onclick="closeModal()">×</button></div><div class="body">${decodeURIComponent(el.dataset.html)}</div></div></div>`};
@@ -147,7 +148,7 @@ function expenseHtml(label){const es=expenses.filter(e=>e.pool_name===label);con
  ${es.length?es.map(e=>`<div class="row"><span><b>${esc(e.name)}</b><br><span class="muted">${e.exp_date||"日期未記錄"}</span></span><span class="font-num pink">NT$${e.amount}</span></div>`).join(""):`<p class="muted">還沒有連結到這個卡池的消費。買了禮包就用下面新增，或把既有消費連結過來。</p>`}
  <button class="primary" onclick="view='消費紀錄';render()">＋ 新增這個卡池的消費</button></div>`}
 const CURRENT_POOLS=[
- {chain:"limited",pool:"3.0日卡・沈星回",label:"不朽者的眠歌",display:"沈星回•不朽者的眠歌•限定（☀️日卡）",match:u=>u.chain==="limited"&&(u.pool==="3.0日卡・沈星回"||u.pool==="3.0日卡")&&(u.label||"").includes("不朽者的眠歌")},
+ {chain:"limited",pool:"3.0日卡・沈星回",label:"不朽者的眠歌",display:"不朽者的眠歌（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡））",match:u=>u.chain==="limited"&&(u.pool==="3.0日卡・沈星回"||u.pool==="3.0日卡")&&(u.label||"").includes("不朽者的眠歌")},
  {chain:"rerun",pool:"單人池2",label:"復刻•黎深•脈脈傾音",display:"黎深•脈脈傾音•限定（🌙月卡）",match:u=>u.chain==="rerun"&&((u.label||"")==="復刻•黎深•脈脈傾音"||(u.pool==="單人池2"&&(u.label||"").includes("脈脈傾音")))}];
 function currentUnits(){return CURRENT_POOLS.map(def=>{
  const unit=state.units.filter(def.match).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
@@ -164,7 +165,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  const units=state.units.filter(u=>u.pool===selPool);
  $("page").innerHTML=`
  <button class="primary addBtn" onclick="showCreate=true;createStep=1;createCard='';selUnit=null;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})">＋ 新增抽卡記錄</button>
- <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「沈星回•不朽者的眠歌•限定（☀️日卡）」、復刻「黎深•脈脈傾音•限定（🌙月卡）」，已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p>")}</h2>
+ <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡），2026-12-03～2026-12-17）、復刻「黎深•脈脈傾音•限定（🌙月卡）」，已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p>")}</h2>
  ${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
  <h3>${esc(u.displayLabel||u.label)} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定鏈":"復刻鏈"}</span> <span class="muted">${u.date||""}</span></h3>
  <p class="pink">備註：${esc((u.note||"進行中").split(/[，。；]/)[0])}</p>
@@ -204,7 +205,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  <div class="pickerPanel" id="poolPicker" hidden>
  <input type="search" placeholder="搜尋卡池、卡名或角色…" aria-label="搜尋卡池、卡名或角色" oninput="filterPicker(this,'poolList')" onsearch="filterPicker(this,'poolList')">
  <div class="pickerList" id="poolList" role="listbox" aria-label="卡池清單（共 ${window.CATALOG.length} 個）">
- ${[...window.CATALOG].sort((a,b)=>(b.sortDate||"").localeCompare(a.sortDate||"")).map(p=>`<button type="button" role="option" aria-selected="${p.name===selPool}" class="pickerItem ${p.name===selPool?'active':''}" data-search="${esc(p.name+" "+p.year+" "+poolCardsText(p)+" "+p.cards.map(c=>c.name+" "+c.character).join(" "))}" onclick="pickPool('${esc(p.name)}')"><b>${esc(poolDisplay(p))}${p.cards.length===1?"":"（"+p.year+"）"}</b><small>${esc(p.name)}（${p.year}）・${p.firstDate?p.firstDate+" 首次開放":"首次開放日期未提供"}・圖鑑${p.cards.length}張・${state.units.some(u=>u.pool===p.name)?`已記錄${state.units.filter(u=>u.pool===p.name).length}個單位`:"尚未記錄"}<br>${esc(poolCardsText(p))}</small></button>`).join("")}
+ ${[...window.CATALOG].sort((a,b)=>(b.sortDate||"").localeCompare(a.sortDate||"")).map(p=>`<button type="button" role="option" aria-selected="${p.name===selPool}" class="pickerItem ${p.name===selPool?'active':''}" data-search="${esc(p.name+" "+(p.poolTitle||"")+" "+p.year+" "+poolCardsText(p)+" "+p.cards.map(c=>c.name+" "+c.character).join(" "))}" onclick="pickPool('${esc(p.name)}')"><b>${esc(poolDisplay(p))}${p.cards.length===1?"":"（"+p.year+"）"}</b><small>${esc(p.name)}（${p.year}）・${p.firstDate?p.firstDate+" 首次開放":"首次開放日期未提供"}・圖鑑${p.cards.length}張・${state.units.some(u=>u.pool===p.name)?`已記錄${state.units.filter(u=>u.pool===p.name).length}個單位`:"尚未記錄"}<br>${esc(poolCardsText(p))}</small></button>`).join("")}
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡池，換個關鍵字試試。</p></div></div>
  <p><b class="small" style="color:var(--text);font-size:14px">${esc(poolDisplay(pool))} 的紀錄單位（各自計算）</b></p>
  <div class="flex">${units.map(u=>`<button class="pill ${selUnit===u.id?'active':''}" onclick="selUnit='${u.id}';showCreate=false;render()">${esc(unitDisplay(u))} · ${u.exclude?"抽數不明":unitStats(u).total+" 抽"}</button>`).join("")}
