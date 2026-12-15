@@ -278,7 +278,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  <label><input id="cExclude" type="checkbox"> 抽數不明・不計入統計（只記備註）</label>
  <button class="primary" onclick="saveCreateRecord()">儲存這筆記錄</button> <button onclick="showCreate=false;createStep=0;createCard='';render()">取消</button><p id="cMsg" class="red"></p></section>`:`<p class="muted">先選卡池，選好就在這裡填「幾抽抽到哪張卡」。</p>`}
  </div>`:selUnit?`<div id="unitArea"></div>`:""}
- <h2 style="margin-top:32px;font-size:18px">各紀錄單位統計</h2>
+ <h2 style="margin-top:32px;font-size:18px">資料紀錄</h2>
  ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);const bad=unitPulls(u).filter(pullCardInvalid).length;return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(unitDisplay(u))}</b>${bad?invalidDot()+` <span class="badge" style="background:#fff;color:var(--danger)">${bad} 筆卡名待修正</span>`:""}</button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
  ${dots(unitDisplay(u)+"詳情",`<p>單位日期：${u.date||u.year+" 年"}</p><p>${u.chain==="limited"?"限定":u.chain==="rerun"?"復刻":"未接鏈"} · 期初墊 ${u.openingPad||0} → 結尾墊 ${st.pad} 抽 · 五星 ${st.ps.length} 張 · 平均實際 ${st.avg?st.avg.toFixed(1):"—"} 抽</p>${u.note?`<p>備註：${esc(formatTextCards(u.note))}</p>`:""}${expenseHtml(u.label)}`)}</div>`}).join("")}
  <p style="text-align:center;margin:36px 0 8px"><button onclick="exportData()" style="background:none;border:0;padding:4px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">匯出抽卡資訊</button></p>`;
