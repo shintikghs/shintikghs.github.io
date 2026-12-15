@@ -36,3 +36,6 @@ details summary{cursor:pointer;font-weight:700}.switch{width:56px;height:32px;bo
 .pickerItem small{display:block;color:var(--dim);font-size:12px;font-weight:400;margin-top:2px}
 .pickerItem.active{background:var(--pink-soft)}
 .pickerEmpty{margin:8px 4px}
+.req-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e03131;box-shadow:0 0 0 3px #ffe0e0,0 0 8px #e03131;vertical-align:middle;margin:0 2px;animation:reqPulse 1.2s ease-in-out infinite}
+.req-dot[hidden]{display:none}
+@keyframes reqPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}

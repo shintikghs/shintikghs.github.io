@@ -5,7 +5,21 @@ const $=id=>document.getElementById(id);
 const CHARS=[["沈星回","⭐️"],["祁煜","🐟"],["黎深","🍐"],["秦徹","🚗"],["夏以晝","🍎"]];
 const EMOJI=Object.fromEntries([...CHARS,["混池","✨"]]);
 let user=null,pulls=[],expenses=[],favorites=[],view="抽卡紀錄",selPool=null,selUnit=null,showCreate=false,expanded={},advice=false,version=+(localStorage.getItem("forecast-version")||1),filter="全部排期",expFilter="全部",analysisTab="全部";
-let state={units:[],guarantee:{},plans:{},settings:{diamonds:56071,tickets:12,start:"2026-12-12",monthly:true,monthlyDays:30,annual:[true,true,true],annualDays:350,secret:false,packs:{},packScope:"all"}};
+const EMPTY_SETTINGS=()=>({diamonds:"",tickets:"",start:"",monthly:false,monthlyDays:"",annual:[false,false,false],annualDays:"",secret:false,packs:{},packScope:""});
+let state={units:[],guarantee:{},plans:{},settings:EMPTY_SETTINGS()};
+const isEmptyVal=v=>v===""||v===null||v===undefined;
+function settingsMissing(st=state.settings){const m=[];
+ if(isEmptyVal(st.diamonds))m.push("目前鑽石");
+ if(isEmptyVal(st.tickets))m.push("深空許願券");
+ if(!st.start)m.push("起始日");
+ if(st.monthly&&isEmptyVal(st.monthlyDays))m.push("月卡剩餘天數");
+ if((st.annual||[]).some(Boolean)&&isEmptyVal(st.annualDays))m.push("年卡剩餘天數");
+ if(Object.values(st.packs||{}).some(v=>+v>0)&&!st.packScope)m.push("禮包買給哪些池");
+ return m}
+const reqDot=(id,show)=>`<span class="req-dot" id="${id}" ${show?"":"hidden"} title="必填" aria-label="必填"></span>`;
+window.toggleReq=(inputId,dotId)=>{const el=$(inputId),dot=$(dotId);if(el&&dot)dot.hidden=el.value!==""};
+window.toggleMonthlyReq=()=>{const dot=$("dotMonthlyDays");if(dot)dot.hidden=!($("sMonthly").checked&&$("sMonthlyDays").value==="")};
+window.toggleAnnualReq=()=>{const dot=$("dotAnnualDays");if(dot)dot.hidden=!([0,1,2].some(i=>$("sAnnual"+i).checked)&&$("sAnnualDays").value==="")};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const fmtD=d=>d?d.replaceAll("-","/").replace(/\/0/g,"/"):"";
@@ -22,10 +36,17 @@ async function load(){$("login").hidden=true;$("app").hidden=false;$("root").inn
  r=await sb.from("profiles").select("*").eq("user_id",user.id).maybeSingle();favorites=r.data?.favorites||[];
  r=await sb.from("forecast_settings").select("*").eq("user_id",user.id).maybeSingle();
  if(r.data?.wants&&r.data.wants.units)state={...state,...r.data.wants};
- else if(r.data){state.settings.diamonds=r.data.diamonds||0;state.settings.tickets=r.data.tickets||0;state.settings.monthlyDays=r.data.monthly_days||0}
+ else if(r.data&&(r.data.diamonds!=null||r.data.tickets!=null||r.data.start_date)){state.settings.diamonds=r.data.diamonds??"";state.settings.tickets=r.data.tickets??"";state.settings.start=r.data.start_date||"";state.settings.monthlyDays=r.data.monthly_days??""}
+ state.settings={...EMPTY_SETTINGS(),...(state.settings||{})};
+ state.settings.annual=Array.isArray(state.settings.annual)?state.settings.annual:[false,false,false];
+ state.settings.packs=state.settings.packs||{};
+ // 舊版未填就自動帶入的預設值（從未自己填過）清成空白，避免新使用者看到別人的數字
+ const _st=state.settings;
+ if(+_st.diamonds===56071&&+_st.tickets===12&&_st.start==="2026-12-12"&&_st.monthly===true&&+_st.monthlyDays===30&&_st.annual.every(Boolean)&&+_st.annualDays===350&&!_st.secret&&!Object.values(_st.packs).some(v=>+v>0))
+  state.settings=EMPTY_SETTINGS();
  if(!selPool)selPool=[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate))[0].name;
  render()}
-async function saveState(){await sb.from("forecast_settings").upsert({user_id:user.id,diamonds:state.settings.diamonds,tickets:state.settings.tickets,start_date:state.settings.start,monthly_days:state.settings.monthlyDays,annual1:state.settings.annual[0],annual2:state.settings.annual[1],annual3:state.settings.annual[2],secret_pact:state.settings.secret,wants:state})}
+async function saveState(){await sb.from("forecast_settings").upsert({user_id:user.id,diamonds:Number(state.settings.diamonds)||0,tickets:Number(state.settings.tickets)||0,start_date:state.settings.start||null,monthly_days:Number(state.settings.monthlyDays)||0,annual1:state.settings.annual[0],annual2:state.settings.annual[1],annual3:state.settings.annual[2],secret_pact:state.settings.secret,wants:state})}
 async function saveFavs(){await sb.from("profiles").upsert({user_id:user.id,email:user.email,favorites})}
 function unitPulls(u){return pulls.filter(p=>p.pool_name===u.label)}
 function unitStats(u){const ps=unitPulls(u).filter(p=>p.pull_count);const total=u.totalPulls??ps.reduce((s,p)=>s+p.pull_count,0)+(u.pad||0);
@@ -244,7 +265,7 @@ window.addExp=async()=>{const name=$("eName").value.trim(),amt=+$("eAmt").value;
  if(!name){$("eMsg").textContent="請輸入商品名稱";return}if(!amt||amt<1){$("eMsg").textContent="請輸入正確金額（NT$，至少 1）";return}
  const{error}=await sb.from("expenses").insert({user_id:user.id,name,amount:amt,exp_date:$("eDate").value||null,pool_name:expCat==="卡池相關消費"?($("ePool")?.value||null):null});
  if(error){$("eMsg").textContent="儲存失敗，請再試一次。";return}
- if(/月卡|鎏金卡/.test(name)){state.settings.monthly=true;state.settings.monthlyDays=(state.settings.monthlyDays||0)+30;await saveState()}
+ if(/月卡|鎏金卡/.test(name)){state.settings.monthly=true;state.settings.monthlyDays=(Number(state.settings.monthlyDays)||0)+30;await saveState()}
  await load()};
 window.delExp=async id=>{await sb.from("expenses").delete().eq("id",id);await load()};
 const PACKS={"限定混池（五人）":[[15,6],[30,12],[150,42],[340,92],[440,152],[640,200],[1840,240],[940,440]],
@@ -262,9 +283,9 @@ function avgPulls(e,rank){const[name,char]=e;if(name.includes("日卡"))return[1
  return (char==="混池"?82.67:70.86)*(rank+1)}
 function planned(e){const p=planFor(e);if(p.manual!=null)return p.manual;let avg=avgPulls(e,p.rank);
  if(e[1]==="混池"){if(p.hair)avg=Math.max(avg,85);else if(p.outfit)avg=Math.max(avg,75)}return Math.ceil(avg)}
-function income(dateStr){const st=state.settings;const start=new Date(st.start),end=new Date(dateStr);
- const days=Math.max(0,(end-start)/86400000);let dia=st.diamonds+days*4330/30,tix=st.tickets;
- if(st.monthly)dia+=Math.min(days,st.monthlyDays)*100;
+function income(dateStr){const st=state.settings;const start=st.start?new Date(st.start):new Date(today()),end=new Date(dateStr);
+ const days=Math.max(0,(end-start)/86400000);let dia=(Number(st.diamonds)||0)+days*4330/30,tix=Number(st.tickets)||0;
+ if(st.monthly)dia+=Math.min(days,Number(st.monthlyDays)||0)*100;
  if(st.secret)tix+=Math.floor(days/30)*12;
  const aStart=new Date("2027-01-01");
  if(end>=aStart){const weeks=Math.min(50,Math.max(0,(end-aStart)/(7*86400000)));
@@ -298,6 +319,7 @@ function renderForecast(){const rows=forecastRows();const next=rows.find(r=>plan
  <section class="card flex"><span><b>氪金建議 <span class="heart">♡</span></b><br><span class="muted">開啟後，每個要抽池會顯示該池建議補的禮包（基準之外額外補，逐檔列幾個）。</span></span>
  <button class="switch ${advice?'on':''} right" aria-label="氪金建議開關" onclick="advice=!advice;render()"></button></section>
  ${advice?adviceHtml(rows):""}
+ ${settingsMissing().length?`<section class="card" style="outline:2px solid var(--danger)"><b><span class="req-dot" title="必填"></span> 預測設定還沒填完</b><p class="muted">還沒填：${settingsMissing().join("、")}。在下方「預測設定」把亮紅點的地方填好，試算才會照你的鑽石算。</p></section>`:""}
  ${settingsHtml()}
  <div class="flex" style="margin-top:20px">${["全部排期",`♥ 只看要抽（${wantCount}）`,"只看有自推的池","限定","復刻","免五"].map(f=>`<button class="pill ${filter===f?'active':''}" onclick="filter='${f}';render()">${f}</button>`).join("")}</div>
  ${list.length?list.map(r=>forecastCard(r)).join(""):`<p class="muted">這個篩選下沒有排期。切回「全部排期」可以把想抽的池子標記要抽。</p>`}`}
@@ -316,7 +338,7 @@ function forecastNote(){const st=state.settings;const free=window.FORECAST[versi
  <p>服裝／髮型門檻只有混池有：混池勾「要拿服裝」（累計 75 抽）；卡池推測有說會有頭髮的混池才另外勾「要拿髮型」（累計 85 抽），推測沒說頭髮就不以髮型門檻計。單人月卡／生日卡／日卡都沒有抽多少送服裝，不另外問、照平均抽數計。平均抽數小於要拿的門檻時，以較多者（門檻）計。預計抽數也能手動改，手動值優先；改疊階或服裝／髮型會回到平均估算。</p>
  <p>禮包檔位：預測設定可依類型選通常買禮包買到第幾檔（限定／復刻 × 混池／單人月卡・生日卡／日卡，混池再依人數分）。什麼池就只有什麼禮包、不混用：生日卡只有單人月卡／生日卡禮包，不會有混池禮包。要抽池開池時禮包累計抽數加進可用抽數，預計抽數先扣禮包抽數、再扣原有許願券、最後才扣鑽；禮包抽數只算在該池，沒用完不帶到下一池。檔位與抽數照禮包表（@络绎不绝的洛弈）累計，金額改用台幣約數：以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少，實際以台服商店價格為準。預設全部不買。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算。禮包範圍可選「只買有我推的卡池」：開啟後池內沒有自推的要抽池不買禮包（混池看池內名單，奔湧至昨夜盡頭是四人池、沒有夏以晝；其餘混池五人全員）。</p>
  <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池禮包抽數（要抽池才買）。密約不給鑽：勾選後每月 12 張許願券按天數比例累積（每 30 天 12 張、取整），加進當時剩餘券。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
- <p>預測設定預設值來自 2026-12-12 截圖：56,071 鑽、12 張許願券。</p>
+ <p>預測設定預設全部空白，不會預填任何人的鑽石、許願券或日期；亮紅點的欄位一定要填（目前鑽石、深空許願券、起始日），有開月卡／年卡時剩餘天數也要填，填好紅點就會消失。</p>
  <p>社區風聲來自玩家貼文截圖（2026-12-15），是玩家推測、非官方；已標註到對應排期，統一寫法為「社區風聲為××××（預測日期月/日~月/日）」，日期照圖中預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。沒有對應排期的風聲：</p>
  <ul><li>12/14–12/17 其中一天 密約：秦徹（打雪仗、救助貓）、黎深（浴室發燒）</li><li>1/21 秦徹單人池（改裝吉普車）——與現有排期日期不同，未套到其他池子</li><li>8 月混池（節氣，有新髮型）——現有排期 8 月沒有混池，未套到其他池子</li></ul>`}
 function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五");
@@ -327,31 +349,38 @@ function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=
  <h4>每池到時預估鑽石與需要</h4>${wants.map(r=>`<div class="row"><span><b>${esc(r.e[0])}</b> <span class="small">${r.e[3]}</span><br><span class="small">開池時預估鑽石（平均情境，已扣前面要抽池）；平均需要 ${r.planned} 抽（約 ${(r.planned*150).toLocaleString()} 鑽）</span></span><span class="font-num pink">約 ${r.inc.dia.toLocaleString()} 鑽</span></div>`).join("")}
  <h4>未來要買的月卡／年卡</h4><p class="muted">${state.settings.monthly?`續買月卡（鎏金卡）：剩餘 ${state.settings.monthlyDays} 天，到期後每月買一張（30 天 +3,000 鑽），約 NT$150/月。`:"開月卡（鎏金卡）：還沒開月卡，每月買一張（30 天 +3,000 鑽），約 NT$150/月。"}</p>`
  :`<p class="muted">先在下方排期標記要抽的池，這裡會照到時預估鑽石算平均夠不夠、最非在基準禮包之外最多額外補哪幾池的禮包。</p>`}</section>`}
-function settingsHtml(){const st=state.settings;
- return `<section class="card"><details><summary class="flex">預測設定 <span class="right muted">${st.diamonds.toLocaleString()} 鑽・${st.tickets} 券・${st.start} ▸</span></summary>
- <div class="grid2" style="margin-top:12px"><label>目前鑽石 <input id="sDia" type="number" value="${st.diamonds}"></label>
- <label>深空許願券（張）<input id="sTix" type="number" value="${st.tickets}"><span class="small">1 券 = 1 抽，抽卡先扣券、再扣鑽</span></label>
- <label>起始日 <input id="sStart" type="date" value="${st.start}"></label></div>
- <label><input id="sMonthly" type="checkbox" ${st.monthly?"checked":""}> 有開月卡（鎏金卡，+3,000 鑽/月）</label>
- <label style="margin-left:24px">剩餘 <input id="sMonthlyDays" type="number" value="${st.monthlyDays}" style="width:80px;display:inline"> 天<br><span class="small">到期後不再給鑽；在消費紀錄記月卡會自動 +30 天，未來續買列入氪金建議</span></label>
+function settingsHtml(){const st=state.settings;const missing=settingsMissing(st);
+ return `<section class="card"><details ${missing.length?"open":""}><summary class="flex">預測設定${missing.length?reqDot("dotSettings",true):""} <span class="right muted">${isEmptyVal(st.diamonds)?"鑽石未填":(+st.diamonds).toLocaleString()+" 鑽"}・${isEmptyVal(st.tickets)?"許願券未填":st.tickets+" 券"}・${st.start||"起始日未填"} ▸</span></summary>
+ ${missing.length?`<p class="red"><span class="req-dot" title="必填"></span> 還沒填：${missing.join("、")}。亮紅點的地方一定要填，填好才能照你的鑽石試算。</p>`:""}
+ <div class="grid2" style="margin-top:12px"><label>目前鑽石 ${reqDot("dotDia",isEmptyVal(st.diamonds))} <input id="sDia" type="number" min="0" placeholder="請填目前鑽石" value="${st.diamonds}" oninput="toggleReq('sDia','dotDia')"></label>
+ <label>深空許願券（張）${reqDot("dotTix",isEmptyVal(st.tickets))}<input id="sTix" type="number" min="0" placeholder="請填許願券張數" value="${st.tickets}" oninput="toggleReq('sTix','dotTix')"><span class="small">1 券 = 1 抽，抽卡先扣券、再扣鑽</span></label>
+ <label>起始日 ${reqDot("dotStart",!st.start)} <input id="sStart" type="date" value="${st.start}" oninput="toggleReq('sStart','dotStart')"><span class="small">上面鑽石／許願券是哪一天的數字，就填那天</span></label></div>
+ <label><input id="sMonthly" type="checkbox" ${st.monthly?"checked":""} onchange="toggleMonthlyReq()"> 有開月卡（鎏金卡，+3,000 鑽/月）</label>
+ <label style="margin-left:24px">剩餘 ${reqDot("dotMonthlyDays",st.monthly&&isEmptyVal(st.monthlyDays))} <input id="sMonthlyDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.monthlyDays}" style="width:110px;display:inline" oninput="toggleMonthlyReq()"> 天<br><span class="small">到期後不再給鑽；在消費紀錄記月卡會自動 +30 天，未來續買列入氪金建議</span></label>
  <fieldset style="border:0"><legend>年卡（2027-01-01 起計；只有年初週年慶能開，三檔可分開勾選）</legend>
- ${["年卡一檔・鑽輝華禮（680 紫鑽）：立得 680 鑽，每週 120 紅鑽（50 週）","年卡二檔・啟願華禮（約 NT$340（¥68））：立得 680 鑽，每週 1 張許願券（50 週）","年卡三檔・相伴華禮（約 NT$340（¥68））：立得 680 鑽＋1 心，每週 1 個相伴寶箱（不計鑽）（50 週）"].map((l,i)=>`<label><input id="sAnnual${i}" type="checkbox" ${st.annual[i]?"checked":""}> ${l}</label>`).join("")}
- <label style="margin-left:24px">剩餘 <input id="sAnnualDays" type="number" value="${st.annualDays}" style="width:80px;display:inline"> 天</label></fieldset>
+ ${["年卡一檔・鑽輝華禮（680 紫鑽）：立得 680 鑽，每週 120 紅鑽（50 週）","年卡二檔・啟願華禮（約 NT$340（¥68））：立得 680 鑽，每週 1 張許願券（50 週）","年卡三檔・相伴華禮（約 NT$340（¥68））：立得 680 鑽＋1 心，每週 1 個相伴寶箱（不計鑽）（50 週）"].map((l,i)=>`<label><input id="sAnnual${i}" type="checkbox" ${st.annual[i]?"checked":""} onchange="toggleAnnualReq()"> ${l}</label>`).join("")}
+ <label style="margin-left:24px">剩餘 ${reqDot("dotAnnualDays",(st.annual||[]).some(Boolean)&&isEmptyVal(st.annualDays))} <input id="sAnnualDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.annualDays}" style="width:110px;display:inline" oninput="toggleAnnualReq()"> 天</label></fieldset>
  <label><input id="sSecret" type="checkbox" ${st.secret?"checked":""}> 有開密約（每月 12 抽・許願券，沒有鑽）</label>
  <h4>通常買禮包買到第幾檔 ${dots("禮包檔位說明",`<p>什麼池就只有什麼禮包、不混用：混池用混池禮包（依人數分，復刻用復刻表）、單人月卡與生日卡用單人月卡禮包（復刻用復刻表）、日卡用日卡禮包（復刻用日卡復刻表）。例如生日卡只有單人月卡／生日卡禮包，不會有混池禮包。</p><p>檔位與累計抽數照禮包表（@络绎不绝的洛弈）：原表檔位是人民幣、以 r 標示，介面改用台幣約數，以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少（3r 約 NT$15、6r 約 NT$30、30r 約 NT$150、60r 約 NT$300、68r 約 NT$340、88r 約 NT$440、128r 約 NT$640、188r 約 NT$940、368r 約 NT$1,840），實際以台服商店價格為準；「買到第幾檔」的累計抽數是買齊該檔以下所有禮包的總抽數。預設全部不買。</p><p>選了之後，該類型的要抽池開池時，禮包累計抽數會加進可用抽數；預計抽數先扣禮包抽數、再扣原有許願券、最後才扣鑽。禮包抽數只算在該池，沒用完不帶到下一池；沒標記要抽的池不買禮包。</p><p>禮包範圍選「只買有我推的卡池」時，池內沒有自推的要抽池不買禮包：單人月卡／生日卡／日卡看該角色是不是自推；混池看池內名單——限定混池與五人復刻混池是五人全員（一定有自推），奔湧至昨夜盡頭是四人池（沈星回／黎深／祁煜／秦徹，沒有夏以晝）。被跳過的池會標「無自推・不買禮包」。</p><p>目前排期的限定混池都是五人；復刻混池有四人（奔湧至昨夜盡頭）與五人（明日無處可逃／春天對花所做的事／于深空見證的）。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算，實際以官方為準。</p>`)}</h4>
- <fieldset style="border:0"><legend>禮包買給哪些池</legend>
- <label><input type="radio" name="packScope" value="all" ${st.packScope!=="fav"?"checked":""}> 要抽池都買（照下面各類型檔位）</label>
- <label><input type="radio" name="packScope" value="fav" ${st.packScope==="fav"?"checked":""}> 只買有我推的卡池（自推：${favorites.join("、")}；沒有自推的要抽池不買禮包）</label></fieldset>
+ <fieldset style="border:0"><legend>禮包買給哪些池 ${reqDot("dotPackScope",Object.values(st.packs||{}).some(v=>+v>0)&&!st.packScope)}</legend>
+ <label><input type="radio" name="packScope" value="all" ${st.packScope==="all"?"checked":""} onchange="document.getElementById('dotPackScope').hidden=true"> 要抽池都買（照下面各類型檔位）</label>
+ <label><input type="radio" name="packScope" value="fav" ${st.packScope==="fav"?"checked":""} onchange="document.getElementById('dotPackScope').hidden=true"> 只買有我推的卡池（自推：${favorites.join("、")}；沒有自推的要抽池不買禮包）</label></fieldset>
  <div class="grid2">${Object.entries(PACKS).map(([k,tiers])=>`<label>${k} <select id="pack-${k}"><option value="0">不買</option>${tiers.map(([price,cum],i)=>`<option value="${i+1}" ${st.packs[k]===i+1?"selected":""}>買到約 NT$${price.toLocaleString()} 檔（累計 ${cum} 抽）</option>`).join("")}</select></label>`).join("")}</div>
  <p><b>每月保底收入：2026 年 12 月 ${(4330+(st.monthly?3000:0)).toLocaleString()} 鑽/月、2027-01 起 ${(4330+(st.monthly?3000:0)+(st.annual[0]?520:0)+(st.annual[1]?600:0)).toLocaleString()} 鑽/月${st.secret?" ＋ 密約 12 張許願券/月（12 抽，不給鑽）":""}</b>
  ${dots("每月保底收入明細",`<p>免費 4,330 鑽${st.monthly?` ＋ 月卡 3,000（剩 ${st.monthlyDays} 天，到期後不再給鑽，未來續買列入氪金建議）`:""} ＝ 2026 年 12 月 ${(4330+(st.monthly?3000:0)).toLocaleString()} 鑽/月。每抽 150 鑽。</p>${st.secret?"<p>密約不給鑽、不算在上面鑽石裡：每月 12 張許願券（12 抽），試算按天數比例累積（每 30 天 12 張、取整），開池時加進剩餘券，先扣券再扣鑽。</p>":""}<p>免費收入明細（每月 4,330 鑽）：</p><ul><li>日常（50×30）：1,500 鑽</li><li>週常（150×4）：600 鑽</li><li>家園週常（50×4）：200 鑽</li><li>簽到：190 鑽</li><li>分享（10×4）：40 鑽</li><li>免費禮包（30×4）：120 鑽</li><li>錦標賽（840×2）：1,680 鑽</li></ul><p>只算保底可重複獲取的收入，不含活動贈送與首通。</p>`)}</p>
- <button class="primary" onclick="saveSettings()">儲存設定</button> <span class="muted">設定已儲存，重新整理也會保留。</span>
+ <button class="primary" onclick="saveSettings()">儲存設定</button> ${missing.length?'<span class="muted">亮紅點的欄位填好再儲存。</span>':'<span class="muted">設定已儲存，重新整理也會保留。</span>'}<p id="sMsg" class="red"></p>
  </details></section>`}
-window.saveSettings=async()=>{const st=state.settings;st.diamonds=+$("sDia").value||0;st.tickets=+$("sTix").value||0;st.start=$("sStart").value;
- st.monthly=$("sMonthly").checked;st.monthlyDays=+$("sMonthlyDays").value||0;st.annual=[0,1,2].map(i=>$("sAnnual"+i).checked);
- st.annualDays=+$("sAnnualDays").value||0;st.secret=$("sSecret").checked;
- st.packScope=document.querySelector("input[name=packScope]:checked")?.value||"all";
- Object.keys(PACKS).forEach(k=>st.packs[k]=+$("pack-"+k).value||0);await saveState();render()};
+window.saveSettings=async()=>{const st=state.settings;
+ st.diamonds=$("sDia").value===""?"":+$("sDia").value;st.tickets=$("sTix").value===""?"":+$("sTix").value;st.start=$("sStart").value;
+ st.monthly=$("sMonthly").checked;st.monthlyDays=$("sMonthlyDays").value===""?"":+$("sMonthlyDays").value;st.annual=[0,1,2].map(i=>$("sAnnual"+i).checked);
+ st.annualDays=$("sAnnualDays").value===""?"":+$("sAnnualDays").value;st.secret=$("sSecret").checked;
+ st.packScope=document.querySelector("input[name=packScope]:checked")?.value||"";
+ Object.keys(PACKS).forEach(k=>st.packs[k]=+$("pack-"+k).value||0);
+ const missing=settingsMissing(st);
+ if(missing.length){render();const msg=$("sMsg");if(msg)msg.textContent="還沒填："+missing.join("、")+"。亮紅點的地方一定要填。";
+  const first=missing.includes("目前鑽石")?"sDia":missing.includes("深空許願券")?"sTix":missing.includes("起始日")?"sStart":missing.includes("月卡剩餘天數")?"sMonthlyDays":missing.includes("年卡剩餘天數")?"sAnnualDays":null;
+  if(first&&$(first))$(first).focus();return}
+ await saveState();render()};
 function forecastCard(r){const e=r.e,p=planFor(e);const isFree=e[2]==="免五";const official=e[6].startsWith("官方");
  const hairTheme=/髮|頭髮|髮型|束髮/.test(e[6]);
  return `<section class="card ${p.want?"wantcard":""}" style="padding:12px 16px;${e[3]<today()?"opacity:.55":""}">
