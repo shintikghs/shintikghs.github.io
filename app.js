@@ -25,11 +25,11 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fmtD=d=>d?d.replaceAll("-","/").replace(/\/0/g,"/"):"";
 const addDays=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const isStaggeredPool=pool=>/分批|伴生月卡|單人池|生日卡|日卡/.test((pool?.dateNote||"")+(pool?.name||""));
-function poolStarts(pool){return[...new Set([pool?.firstDate||pool?.sortDate,...((pool?.rerunNote||"").match(/\d{4}-\d{2}-\d{2}/g)||[])].filter(Boolean))].sort()}
+function poolStarts(pool){return[...new Set([pool?.windowStart||pool?.firstDate||pool?.sortDate,...((pool?.rerunNote||"").match(/\d{4}-\d{2}-\d{2}/g)||[])].filter(Boolean))].sort()}
 function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map(s=>({start:s,end:addDays(s,isStaggeredPool(pool)?400:20)}))}
 const poolDateMin=pool=>poolWindows(pool)[0]?.start||"";
 const poolDateMax=pool=>poolWindows(pool).reduce((m,w)=>w.end>m?w.end:m,"");
-function poolWindowText(pool){const ws=poolWindows(pool);if(!ws.length)return"圖鑑未提供開池日期";if(isStaggeredPool(pool))return poolStarts(pool).map(s=>s+" 起分批開放／復刻").join("；");return ws.map(w=>w.start+"～"+w.end).join("；")}
+function poolWindowText(pool){const ws=poolWindows(pool);if(!ws.length)return"圖鑑未提供開池日期";if(isStaggeredPool(pool))return poolStarts(pool).map(s=>s+(pool.name.includes("・")?" 起開放／復刻":" 起分批開放／復刻")).join("；");return ws.map(w=>w.start+"～"+w.end).join("；")}
 function defaultPoolDate(pool){const ws=poolWindows(pool);if(!ws.length)return today();const t=today();if(ws.some(w=>t>=w.start&&t<=w.end))return t;const past=poolStarts(pool).filter(s=>s<=t);return past.length?past[past.length-1]:ws[0].start}
 const dateInPool=(pool,d)=>!d||!poolWindows(pool).length||poolWindows(pool).some(w=>d>=w.start&&d<=w.end);
 const isPermanentCard=name=>window.PERMANENT_CARDS.some(c=>c.name===name);
@@ -40,7 +40,7 @@ function dots(label,html){return `<button class="dots" aria-label="查看詳情�
 window.showDots=el=>{$("modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div><div class="flex"><h3>${esc(el.dataset.label)}</h3><button class="right" aria-label="關閉詳情" onclick="closeModal()">×</button></div><div class="body">${decodeURIComponent(el.dataset.html)}</div></div></div>`};
 window.closeModal=()=>$("modal").innerHTML="";
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-$("headDots").innerHTML=dots("圖鑑與墊抽鏈說明",`<p>台服卡池圖鑑共 ${window.CATALOG.length} 個卡池、${window.CATALOG.reduce((s,p)=>s+p.cards.length,0)} 張五星思念，依首次開放日期新到舊排序；同一卡池的不同角色／復刻可分成多個紀錄單位，各自計算。</p><p>墊抽分<strong>限定鏈</strong>（混池／單人池／生日池／日卡互相延續）與<strong>復刻鏈</strong>（復刻池自己延續）兩條鏈，不互通。已照卡池日期接鏈重算，平均出卡抽數含期初墊抽。</p>`);
+$("headDots").innerHTML=dots("圖鑑與墊抽鏈說明",`<p>台服卡池圖鑑共 ${window.CATALOG.length} 個卡池、${window.CATALOG.reduce((s,p)=>s+p.cards.length,0)} 張五星思念，依首次開放日期新到舊排序；日卡與生日卡每位男主各是一個卡池；同一卡池的復刻可分成多個紀錄單位，各自計算。</p><p>墊抽分<strong>限定鏈</strong>（混池／單人池／生日池／日卡互相延續）與<strong>復刻鏈</strong>（復刻池自己延續）兩條鏈，不互通。已照卡池日期接鏈重算，平均出卡抽數含期初墊抽。</p>`);
 $("googleBtn").onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}});if(error)$("loginMsg").textContent=error.message};
 async function init(){const{data}=await sb.auth.getSession();if(data.session){user=data.session.user;await load()}sb.auth.onAuthStateChange(async(_e,s)=>{if(s&&!user){user=s.user;await load()}})}
 async function load(){$("login").hidden=true;$("app").hidden=false;$("root").innerHTML="<p class='muted' style='text-align:center;padding:40px'>載入中…</p>";
@@ -57,7 +57,12 @@ async function load(){$("login").hidden=true;$("app").hidden=false;$("root").inn
  const _st=state.settings;
  if(+_st.diamonds===56071&&+_st.tickets===12&&_st.start==="2026-12-12"&&_st.monthly===true&&+_st.monthlyDays===30&&_st.annual.every(Boolean)&&+_st.annualDays===350&&!_st.secret&&!Object.values(_st.packs).some(v=>+v>0))
   state.settings=EMPTY_SETTINGS();
- if(!selPool)selPool=[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate))[0].name;
+ // 日卡／生日卡已拆成每位男主一個池：舊單位（pool 為彙總名）依標籤／五星紀錄對應到新池
+ for(const u of state.units||[]){if(!["24生日卡","25生日卡","26生日卡","1.0日卡","2.0日卡","3.0日卡"].includes(u.pool))continue;
+  const hit=window.CATALOG.filter(p=>p.name.startsWith(u.pool+"・")).find(p=>{const ch=p.cards[0].character,card=p.cards[0].name;
+   return (u.label||"").includes(ch)||(u.label||"").includes(card.split("・")[1])||pulls.some(x=>x.pool_name===u.label&&(x.character===ch||x.card_name===card))});
+  if(hit)u.pool=hit.name}
+ if(!selPool||!window.CATALOG.some(p=>p.name===selPool))selPool=[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate))[0].name;
  render()}
 async function saveState(){await sb.from("forecast_settings").upsert({user_id:user.id,diamonds:Number(state.settings.diamonds)||0,tickets:Number(state.settings.tickets)||0,start_date:state.settings.start||null,monthly_days:Number(state.settings.monthlyDays)||0,annual1:state.settings.annual[0],annual2:state.settings.annual[1],annual3:state.settings.annual[2],secret_pact:state.settings.secret,wants:state})}
 async function saveFavs(){await sb.from("profiles").upsert({user_id:user.id,email:user.email,favorites})}
@@ -103,7 +108,7 @@ function expenseHtml(label){const es=expenses.filter(e=>e.pool_name===label);con
  ${es.length?es.map(e=>`<div class="row"><span><b>${esc(e.name)}</b><br><span class="muted">${e.exp_date||"日期未記錄"}</span></span><span class="font-num pink">NT$${e.amount}</span></div>`).join(""):`<p class="muted">還沒有連結到這個卡池的消費。買了禮包就用下面新增，或把既有消費連結過來。</p>`}
  <button class="primary" onclick="view='消費紀錄';render()">＋ 新增這個卡池的消費</button></div>`}
 const CURRENT_POOLS=[
- {chain:"limited",pool:"3.0日卡",label:"不朽者的眠歌",match:u=>u.chain==="limited"&&u.pool==="3.0日卡"&&(u.label||"").includes("不朽者的眠歌")},
+ {chain:"limited",pool:"3.0日卡・沈星回",label:"不朽者的眠歌",match:u=>u.chain==="limited"&&(u.pool==="3.0日卡・沈星回"||u.pool==="3.0日卡")&&(u.label||"").includes("不朽者的眠歌")},
  {chain:"rerun",pool:"單人池2",label:"復刻•黎深•脈脈傾音",match:u=>u.chain==="rerun"&&((u.label||"")==="復刻•黎深•脈脈傾音"||(u.pool==="單人池2"&&(u.label||"").includes("脈脈傾音")))}];
 function currentUnits(){return CURRENT_POOLS.map(def=>{
  const unit=state.units.filter(def.match).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
@@ -114,7 +119,7 @@ window.createCurrentUnit=async(chain,record)=>{const def=CURRENT_POOLS.find(d=>d
  const u={id:Date.now()+"",pool:def.pool,label:def.label,note:"進行中",chain:def.chain,openingPad:chainPad(def.chain),date:today(),exclude:false,pad:0,totalPulls:0,year:pool?.year};
  state.units.push(u);selPool=def.pool;selUnit=u.id;expanded[u.id]=true;if(record)expanded.pullForm=true;
  await saveState();render()};
-function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=window.CATALOG.find(p=>p.name===selPool);
+function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATALOG.some(p=>p.name===selPool))selPool=[...window.CATALOG].sort((a,b)=>b.sortDate.localeCompare(a.sortDate))[0].name;const pool=window.CATALOG.find(p=>p.name===selPool);
  const units=state.units.filter(u=>u.pool===selPool);
  $("page").innerHTML=`
  <button class="primary addBtn" onclick="showCreate=true;createStep=1;createCard='';selUnit=null;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})">＋ 新增抽卡記錄</button>
