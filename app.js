@@ -171,12 +171,12 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  <p class="muted">照遊戲畫面填就好：每條鏈目前已墊幾抽、是大保底還是小保底。之後新增紀錄會自動接著算，填錯也能用下方「手動覆蓋／填定向」改。</p>
  <div class="grid2">
  ${[["limited","限定鏈"],["rerun","復刻鏈"]].map(([ch,name])=>`<div><b>${name}</b>
- <label>目前已墊幾抽 <span class="req-dot" id="dotInitPad-${ch}" title="必填" aria-label="必填"></span> <input id="initPad-${ch}" type="number" min="0" max="69" placeholder="例如：23" oninput="document.getElementById('initRemain-${ch}').textContent=this.value===''? '' : '還差 '+(70-Math.min(69,Math.max(0,+this.value||0)))+' 抽保底';updateGuaranteeDots()"><span class="small" id="initRemain-${ch}"></span></label>
+ <label>目前已墊幾抽 <span class="req-dot" id="dotInitPad-${ch}" title="必填" aria-label="必填"></span> <input id="initPad-${ch}" type="number" min="0" max="69" placeholder="例如：23" oninput="document.getElementById('initRemain-${ch}').textContent=this.value===''? '' : (70-Math.min(69,Math.max(0,+this.value||0)))+'抽保底';updateGuaranteeDots()"><span class="small" id="initRemain-${ch}"></span></label>
  <label>保底狀態 <span class="req-dot" id="dotInitMode-${ch}" title="必填" aria-label="必填"></span> <select id="initMode-${ch}" onchange="updateGuaranteeDots()"><option value="">請選擇大保底／小保底</option><option value="big">大保底</option><option value="small">小保底</option></select></label></div>`).join("")}
  </div>
  <button class="primary" onclick="saveInitialGuarantee()">儲存保底狀態</button><p id="initMsg" class="red"></p></section>`:""}
- <div class="grid2">${[["limited","限定鏈","blue"],["rerun","復刻鏈","pink"]].map(([ch,name,c])=>{const g=guaranteeInfo(ch);const pad=chainPad(ch);return `<div class="card" style="margin-top:8px"><div class="flex"><b class="${c}">${name}</b>${g.label.includes("無法判斷")?`<span class="req-dot" title="必填" aria-label="必填"></span>`:""}<span class="font-num" style="font-size:20px">墊 ${pad} 抽</span><span class="badge ${g.label.includes("大")?"b-gold":ch==="limited"?"b-blue":"b-pink"} right">${g.label}</span>
- ${dots(name+"判斷依據",`<p>目前墊 ${pad} 抽，${70-pad} 抽內必得五星。</p><p>判斷依據：${g.last?`上一張五星是${esc(formatCardByName(g.last.card_name))}（${g.last.pull_date||"日期未記錄"}）→ ${g.label.replace("（手動覆蓋）","")}。`:"鏈上還沒有五星紀錄，無法自動判斷。"}</p>`)}</div>
+ <div class="grid2">${[["limited","限定鏈","blue"],["rerun","復刻鏈","pink"]].map(([ch,name,c])=>{const g=guaranteeInfo(ch);const pad=chainPad(ch);const mode=g.label.includes("大")?"大保":g.label.includes("小")?"小保":"無法判斷";return `<div class="card" style="margin-top:8px"><div class="flex"><b class="${c}">${name}</b>${g.label.includes("無法判斷")?`<span class="req-dot" title="必填" aria-label="必填"></span>`:""}<span class="font-num right" style="font-size:20px">${70-pad}抽保底（${mode}）</span>
+ ${dots(name+"判斷依據",`<p>${70-pad}抽保底（${mode}）。</p><p>判斷依據：${g.last?`上一張五星是${esc(formatCardByName(g.last.card_name))}（${g.last.pull_date||"日期未記錄"}）→ ${g.label.replace("（手動覆蓋）","")}。`:"鏈上還沒有五星紀錄，無法自動判斷。"}</p>`)}</div>
  <p><b>${g.text}</b></p><button onclick="editGuarantee('${ch}')" style="background:none;text-decoration:underline">手動覆蓋／填定向</button><div id="g-${ch}"></div></div>`}).join("")}</div>
  <div style="text-align:right">${dots("平均與統計說明",`<p>想要的卡 ${s.want} 張 · 不是想要的卡 ${s.not} 張 · 待確認 0 張</p><p>平均出五星是實際出卡抽數的平均：第一張五星會加上上一單位帶進來的期初墊抽，依卡池日期接鏈推算。</p><p>夏以晝•萬里皆與你•限定（🌙月卡）抽數不明、復刻鏈中間可能有未記錄池，推算可能與遊戲畫面差幾抽，差異都有標明，目前墊抽以遊戲畫面為準。</p><p>抽數不明・不計入統計的備註單位不進總抽數、五星數、平均與墊抽。</p>`)}</div>
  ${showCreate?`<div id="createArea">
@@ -447,8 +447,7 @@ function advicePlan(rows,mode){
   let short=Math.max(0,needPulls-(r.avail-cumDiff+extraCarry));
   const items=[];let boughtPulls=0;
   if(short>0){
-   // 鎏金卡最划算（約 NT$150／20 抽）：不管開池前跑不跑得滿 30 天都先開，
-   // 沒跑完的鑽之後繼續領、留到後面的池，不會不見；差額夠大時優先於禮包
+   // 鎏金卡最划算（約 NT$150／20 抽）：先開，差額夠大時優先於禮包
    while(short>=15){
     items.push({label:"鎏金卡",count:1,price:150,pulls:20});monthlyTotal++;short-=20;boughtPulls+=20}
    // 該池禮包：基準檔位之外逐檔往上買（什麼池就只有什麼禮包；只買有我推時無自推池不買）
@@ -477,7 +476,7 @@ function advicePlan(rows,mode){
 function adviceLineText(l){
  const packs=l.items.filter(x=>x.label!=="鎏金卡"),cards=l.items.filter(x=>x.label==="鎏金卡");
  const parts=[];
- if(cards.length)parts.push(`建議先開鎏金卡 ×${cards[0].count}（不用等跑滿 30 天，沒跑完的鑽之後繼續領、留到後面的池）`);
+ if(cards.length)parts.push(`建議先開鎏金卡 ×${cards[0].count}`);
  if(packs.length)parts.push(`建議「${esc(l.pool)}」購買 ${packs.map(x=>`${x.label} ×${x.count}`).join("、")}`);
  return parts.join("；")+`（共約 NT$${l.price.toLocaleString()}，+${fmtPulls(l.pulls)} 抽）`;
 }
@@ -489,7 +488,7 @@ function adviceListHtml(plan,emptyText){
 function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&r.e[4]>=today());const avgPlan=advicePlan(rows,"avg"),worstPlan=advicePlan(rows,"worst");
  const need=wants.reduce((s,r)=>s+r.planned,0);
  return `<section class="card"><div class="flex"><b>氪金建議（照需要的鑽石長期算） <span class="heart">♡</span></b>
- ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。都以 0 墊、小保底起算，有墊抽或大保底實際會更少。</p><p>資源照卡池預測逐池扣：到時預估鑽石（目前鑽石＋保底收入＋免五贈送，扣掉前面要抽池）＋剩餘許願券＋基準禮包抽數，先扣基準禮包、再扣券、最後扣鑽。基準禮包就是預測設定選的「通常買到第幾檔」，視為你會買的；基準之外的未買禮包不會當成已經有的抽數先算進去，只會出現在下面額外補的清單裡。後面的收入和禮包不能拿來補前面的池，所以差額是逐池累計看的；買前面池的禮包能省下鑽石留給後面，長期一起挑最划算。</p><p>額外補的先推月卡（鎏金卡，最划算：沒買先買、剩餘天數到期後續買，一張 30 天，消費紀錄記到月卡會自動 +30 天；不管開池前跑不跑得滿 30 天都先開，沒跑完的鑽之後繼續領、留到後面的池，不會不見，所以週年慶這種快開的池也會先建議鎏金卡、再補禮包），年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數），其餘依單抽價由便宜到貴挑。禮包會逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表，差額需要幾個就買幾個（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡你平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），台幣以 6r = NT$30 約算、取整數往上，實際以台服商店價格為準；五人混池復刻禮包表尚無、暫照四人混池復刻表。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
+ ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。都以 0 墊、小保底起算，有墊抽或大保底實際會更少。</p><p>資源照卡池預測逐池扣：到時預估鑽石（目前鑽石＋保底收入＋免五贈送，扣掉前面要抽池）＋剩餘許願券＋基準禮包抽數，先扣基準禮包、再扣券、最後扣鑽。基準禮包就是預測設定選的「通常買到第幾檔」，視為你會買的；基準之外的未買禮包不會當成已經有的抽數先算進去，只會出現在下面額外補的清單裡。後面的收入和禮包不能拿來補前面的池，所以差額是逐池累計看的；買前面池的禮包能省下鑽石留給後面，長期一起挑最划算。</p><p>額外補的先推月卡（鎏金卡，最划算：沒買先買、剩餘天數到期後續買，一張 30 天，消費紀錄記到月卡會自動 +30 天；週年慶這種快開的池也會先建議鎏金卡、再補禮包），年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數），其餘依單抽價由便宜到貴挑。禮包會逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表，差額需要幾個就買幾個（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡你平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），台幣以 6r = NT$30 約算、取整數往上，實際以台服商店價格為準；五人混池復刻禮包表尚無、暫照四人混池復刻表。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
  ${wants.length?`<p>要抽 ${wants.length} 池平均共需要 ${need} 抽（約 ${(need*150).toLocaleString()} 鑽）。</p>
  <h4>建議購買清單（平均）</h4>${adviceListHtml(avgPlan,"平均不用額外買，照目前鑽石／券／基準禮包就夠。")}
  <h4>建議購買清單（最非最多・上限）</h4>${adviceListHtml(worstPlan,"最非也夠，不用額外買。")}
