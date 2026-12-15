@@ -151,7 +151,7 @@ async function saveFavs(){await sb.from("profiles").upsert({user_id:user.id,emai
 function unitPulls(u){return pulls.filter(p=>p.pool_name===u.label)}
 function unitStats(u){const ps=unitPulls(u).filter(p=>p.pull_count);const total=u.totalPulls??ps.reduce((s,p)=>s+p.pull_count,0)+(u.pad||0);
  const actual=ps.map((p,i)=>p.pull_count+(i===ps.length-1?(u.openingPad||0):0));
- return{ps,total,avg:ps.length?actual.reduce((a,b)=>a+b,0)/ps.length:null,want:ps.filter(p=>p.wanted).length,not:ps.filter(p=>!p.wanted).length,pad:u.reportedPad??u.pad??0}}
+ return{ps,total,avg:ps.length?actual.reduce((a,b)=>a+b,0)/ps.length:null,want:ps.filter(p=>p.wanted).length,not:ps.filter(p=>!p.wanted).length,pad:u.reportedPad??(ps.length?(u.pad||0):(u.openingPad||0)+(u.pad||0))}}
 function allStats(){const us=state.units.filter(u=>!u.exclude);const ps=us.flatMap(u=>unitPulls(u));const total=us.reduce((s,u)=>s+unitStats(u).total,0);
  const want=ps.filter(p=>p.wanted).length;return{total,count:ps.length,avg:ps.length?total/ps.length:null,want,not:ps.length-want}}
 function luck(){const s=allStats();if(!s.count)return["還沒開始抽","記錄第一張五星後就會有稱號"];
@@ -299,14 +299,14 @@ window.saveCreateRecord=async()=>{const pool=window.CATALOG.find(p=>p.name===sel
  if(card&&!exclude){const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
   const{error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain,pull_count:count,pull_date:date||null,wanted:!!(createWantVal??(!isPermanentCard(card)&&favorites.includes(char)))});
   if(error){if(isNew)state.units=state.units.filter(x=>x.id!==u.id);msg.textContent="儲存失敗，請再試一次。";return}
-  u.totalPulls=prevTotal+count;u.pad=0}
- else if(!exclude){u.totalPulls=prevTotal+count;u.pad=(u.pad||0)+count}
+  u.totalPulls=prevTotal+count;u.pad=0;delete u.reportedPad}
+ else if(!exclude){u.totalPulls=prevTotal+count;u.pad=(u.pad||0)+count;if(u.reportedPad!=null)u.reportedPad+=count}
  if(date&&(!u.date||date>u.date))u.date=date;
  selUnit=u.id;showCreate=false;createStep=0;createCard="";createWantVal=null;await saveState();await load()};
 window.togglePicker=(id,btn)=>{const panel=$(id);const open=panel.hidden;document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true);document.querySelectorAll(".pickerBtn").forEach(x=>x.setAttribute("aria-expanded","false"));panel.hidden=!open;btn.setAttribute("aria-expanded",String(open));if(open)panel.querySelector("input[type=search]")?.focus()};
 window.filterPicker=(input,listId)=>{const norm=s=>String(s||"").toLowerCase().replace(/[\s・·.\-—]/g,"");const q=norm(input.value);let shown=0;document.querySelectorAll("#"+listId+" .pickerItem").forEach(item=>{const hit=!q||norm(item.dataset.search).includes(q);item.hidden=!hit;item.style.display=hit?"":"none";if(hit)shown++});const empty=input.closest(".pickerPanel").querySelector(".pickerEmpty");if(empty){empty.hidden=shown>0;empty.style.display=shown>0?"none":""}};
 document.addEventListener("click",e=>{if(!e.target.closest(".picker")){document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true);document.querySelectorAll(".pickerBtn").forEach(x=>x.setAttribute("aria-expanded","false"))}});
-window.bumpUnit=async(id,n)=>{const u=state.units.find(x=>x.id===id);u.pad=Math.max(0,(u.pad||0)+n);u.totalPulls=(u.totalPulls??unitStats(u).total)+n;await saveState();render()};
+window.bumpUnit=async(id,n)=>{const u=state.units.find(x=>x.id===id);u.pad=Math.max(0,(u.pad||0)+n);if(u.reportedPad!=null)u.reportedPad=Math.max(0,u.reportedPad+n);u.totalPulls=(u.totalPulls??unitStats(u).total)+n;await saveState();render()};
 window.saveInitialGuarantee=async()=>{const miss=[];for(const ch of["limited","rerun"]){const name=ch==="limited"?"限定鏈":"復刻鏈";if($("initRemain-"+ch).value==="")miss.push(name+"目前幾抽保底");if(!$("initMode-"+ch).value)miss.push(name+"大保底／小保底")}if(miss.length){$("initMsg").textContent="還沒填："+miss.join("、")+"。亮紅點的地方一定要填。";updateGuaranteeDots();return}for(const ch of["limited","rerun"]){const remain=Math.min(70,Math.max(1,+$("initRemain-"+ch).value||70));state.guarantee[ch]={...(state.guarantee[ch]||{}),mode:$("initMode-"+ch).value,initialPad:70-remain}}state.guarantee.initialDone=true;await saveState();render()};
 window.skipInitialGuarantee=async()=>{state.guarantee.initialDone=true;await saveState();render()};
 window.editGuarantee=ch=>{const cur=state.guarantee[ch]?.mode||"";$("g-"+ch).innerHTML=`<div style="background:var(--surface-alt);border-radius:16px;padding:12px"><p class="small">${ch==="limited"?"限定鏈":"復刻鏈"}保底狀態</p>
@@ -392,7 +392,7 @@ window.addPull=async(id,prefix="p")=>{const u=state.units.find(x=>x.id===id);con
  const pool=window.CATALOG.find(p=>p.name===u.pool);if($(prefix+"Date").value&&!dateInPool(pool,$(prefix+"Date").value)){$(prefix+"Msg").textContent="日期不在開池時間內（"+poolWindowText(pool)+"），請改選開池期間內的日期。";return}
  const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
  const{error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain:u.chain,pull_count:count,pull_date:$(prefix+"Date").value||null,wanted:!!wantVal});
- if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}u.totalPulls=unitStats(u).total+count;u.pad=0;const pd=$(prefix+"Date").value;if(pd&&(!u.date||pd>u.date))u.date=pd;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
+ if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}u.totalPulls=unitStats(u).total+count;u.pad=0;delete u.reportedPad;const pd=$(prefix+"Date").value;if(pd&&(!u.date||pd>u.date))u.date=pd;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
 window.delPull=async id=>{if(!confirm("確定要刪除這張五星紀錄嗎？這個動作無法復原。"))return;const p=pulls.find(x=>x.id===id);const{error}=await sb.from("pulls").delete().eq("id",id);if(error){alert("刪除失敗，請再試一次。");return}const u=p&&state.units.find(x=>x.label===p.pool_name);if(u&&u.totalPulls!=null){u.totalPulls-=(p.pull_count||0);await saveState()}await load()};
 function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
  const byMonth={};expenses.forEach(e=>{const k=e.exp_date?e.exp_date.slice(0,7):"未記錄";byMonth[k]=(byMonth[k]||0)+e.amount});
@@ -537,7 +537,7 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
  <div class="flex" style="margin-top:20px">${["全部排期",`♥ 只看要抽（${wantCount}）`,"只看有自推的池","限定","復刻","免五"].map(f=>`<button class="pill ${filter===f?'active':''}" onclick="filter='${f}';render()">${f}</button>`).join("")}</div>
  ${list.length?list.map(r=>forecastCard(r)).join(""):`<p class="muted">這個篩選下沒有排期。切回「全部排期」可以把想抽的池子標記要抽。</p>`}`}
 function forecastNote(){const st=state.settings;const free=window.FORECAST[version].filter(e=>e[2]==="免五");
- return `<p>目前限定鏈墊 ${chainPad("limited")} 抽、復刻鏈墊 ${chainPad("rerun")} 抽，保底 70 抽。</p>
+ return `<p>目前限定保底 ${70-chainPad("limited")} 抽，復刻保底 ${70-chainPad("rerun")} 抽。</p>
  <p>排期是玩家預測、非官方公告，日期可能變動；名稱用台服用字，自推的單人排期有 highlight。官方已公布的標「官方」、三個版本同步同一筆；以後收到官方排期消息會直接更新到這裡。</p>
  <p>版本1／版本2／版本3是三份不同的玩家排期推測（2026-12-15 整理）：版本1延伸到 2027 年底，版本2、版本3 是另外兩份完整排期。切換版本後，鑽石試算與氪金建議照該版本的日期重算；同一池的要抽標記、疊階與預計抽數跨版本保留，不用重標。每池的標籤是三個版本的對照結果：多方一致＝多個版本都有這池且開始日相差 14 天內；日期分歧＝多個版本都有但開始日相差超過 14 天（點三點可看各版本日期）；單一來源＝只有一個版本有這池。秦徹免五已是官方簽到活動「寂夜花述」、三個版本同步；夏以晝、沈星回免五三個版本都列、日期相同。</p>
  <p>鑽石只算保底可重複獲取的收入（不含其他活動贈送、首通與運氣成分），並依順序扣掉前面「要抽」池子的預計抽數。許願券先扣：預計抽數先用券抵（1 券 = 1 抽），不足才扣鑽，券用完後全扣鑽；不買鎏金寶箱、不買週卡。免五送的鑽石在領取日計入（秦徹•寂夜花述•限定（🌙月卡）累計簽到 15 天才領 2,000 鑽、約 1/1，不是活動第一天就算）。</p>
