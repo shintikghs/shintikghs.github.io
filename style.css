@@ -47,3 +47,9 @@ details summary{cursor:pointer;font-weight:700}.switch{width:56px;height:32px;bo
 .sentencePicker{flex:1;min-width:210px}
 
 .rumor{margin:6px 0}.rumor summary{cursor:pointer;color:var(--pink);font-size:14px;font-weight:700;width:fit-content}.rumor p{margin:6px 0 0}
+
+.has-edit{position:relative}
+.edit-pencil{position:absolute;right:6px;bottom:2px}
+.edit-pencil i svg{width:9px;height:9px;fill:none;stroke:var(--dim);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.edit-pencil:hover i{border-color:var(--accent)}
+.edit-pencil:hover i svg{stroke:var(--accent)}
