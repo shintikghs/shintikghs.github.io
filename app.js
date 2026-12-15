@@ -37,7 +37,7 @@ function luck(){const s=allStats();if(!s.count)return["還沒開始抽","記錄�
  const a=s.avg,main=a<=35?"天選之人":a<=42?"歐皇附體":a<=48?"運氣不錯":a<=55?"普普通通":a<=62?"有點非":"非酋本酋";
  const r=s.want/s.count*100,sub=r>=80?"本命召喚師，想要的幾乎都來":r>=65?"想要的卡大多有來":r>=50?"一半本命、一半路人":r>=35?"常被別人的卡攔截":"歪卡磁鐵，別人家的孩子一直來";return[main,sub]}
 const LUCK_DEF=`<p>主稱號依平均實際出卡抽數分級（含期初墊抽）：</p><ul><li>≤35 抽：天選之人</li><li>≤42 抽：歐皇附體</li><li>≤48 抽：運氣不錯</li><li>≤55 抽：普普通通</li><li>≤62 抽：有點非</li><li>&gt;62 抽：非酋本酋</li></ul><p>副稱號依想要率（想要的卡 ÷ 五星總數，依你自己的想要／不想要判定）：</p><ul><li>≥80%：本命召喚師，想要的幾乎都來</li><li>≥65%：想要的卡大多有來</li><li>≥50%：一半本命、一半路人</li><li>≥35%：常被別人的卡攔截</li><li>&lt;35%：歪卡磁鐵，別人家的孩子一直來</li></ul>`;
-function chainPad(chain){const us=state.units.filter(u=>u.chain===chain&&!u.exclude).sort((a,b)=>(b.date||"").localeCompare(a.date||""));return us.length?unitStats(us[0]).pad:0}
+function chainPad(chain){const us=state.units.filter(u=>u.chain===chain&&!u.exclude).sort((a,b)=>(b.date||"").localeCompare(a.date||""));return us.length?unitStats(us[0]).pad:(state.guarantee[chain]?.initialPad||0)}
 function guaranteeInfo(chain){const us=state.units.filter(u=>u.chain===chain);const ps=us.flatMap(u=>unitPulls(u)).sort((a,b)=>(b.pull_date||"").localeCompare(a.pull_date||""));
  const last=ps[0];const manual=state.guarantee[chain];
  if(manual?.mode)return{label:manual.mode==="big"?"大保底（手動覆蓋）":"小保底（手動覆蓋）",text:manual.mode==="big"?"大保底中，下一張必出限定（混池不一定是定向、單人池必出 UP）":"小保底，下一張不保證限定",last};
@@ -85,6 +85,14 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=wind
  <section class="card" style="background:linear-gradient(120deg,var(--blue-soft),var(--pink-soft))"><div class="flex"><span class="muted"><b>♡ 運氣稱號</b></span><span class="pink" style="font-size:24px;font-weight:900">${main}</span><b>${sub}</b>
  ${dots("運氣稱號定義",`<p>平均實際 ${s.avg?s.avg.toFixed(1):"—"} 抽出一張五星（共 ${s.total} 抽、${s.count} 張五星）· 想要率 ${s.count?Math.round(s.want/s.count*100):"—"}%（想要 ${s.want}／${s.count} 張）</p>${LUCK_DEF}<p>平均依日期接鏈推算；萬里皆與你抽數不明與未記錄復刻池可能影響推算，差異都有標明。</p>`)}</div></section>
  <div class="flex" style="margin-top:12px"><b>保底狀態</b>${dots("抽卡機制與大保底判斷",`<p>自動判斷：看同一條鏈上一張五星出常駐還是限定——出常駐卡是大保底（下一張必出限定；混池不一定是定向、單人池必出 UP），出限定卡是小保底。新增五星後自動更新；判斷不對時可用卡片上的「手動覆蓋」改，定向角色／卡片也可自己填。</p><p>保底機制（70 抽小保底／140 抽最非限定）：</p><ul><li>70 抽一個小保底：上一池最後一張是常駐卡 → 大保底進下一池；最後一張是限定卡 → 小保底。最非的情況是 140 抽一張限定。</li><li>混池另有定向計數：小保底進混池，出常駐 → 定向 1/1、下一池大保底；出定向 → 0/1、下一池小保底；出非定向限定 → 1/1、下一池小保底（但定向已累積 1/1）。</li><li>大保底進混池，出當期限定不一定是定向：出定向 → 0/1、出非定向 → 1/1，下一池都是小保底。</li><li>單人池：大保底進池必出 UP；小保底進池拚 50%。</li><li>定向計數只有混池出常駐時能從紀錄直接判斷（1/1）；出限定時是 0/1 還是 1/1 要看當池定向設定，紀錄沒記就不猜。</li></ul>`)}</div>
+ ${!state.guarantee.initialDone&&!state.units.length?`<section class="card"><h3>先填目前保底狀態</h3>
+ <p class="muted">照遊戲畫面填就好：每條鏈目前已墊幾抽、是大保底還是小保底。之後新增紀錄會自動接著算，填錯也能用下方「手動覆蓋／填定向」改。</p>
+ <div class="grid2">
+ ${[["limited","限定鏈"],["rerun","復刻鏈"]].map(([ch,name])=>`<div><b>${name}</b>
+ <label>目前已墊幾抽 <input id="initPad-${ch}" type="number" min="0" max="69" placeholder="例如：23" oninput="document.getElementById('initRemain-${ch}').textContent=this.value===''? '' : '還差 '+(70-Math.min(69,Math.max(0,+this.value||0)))+' 抽保底'"><span class="small" id="initRemain-${ch}"></span></label>
+ <label>保底狀態 <select id="initMode-${ch}"><option value="">無法判斷</option><option value="big">大保底</option><option value="small">小保底</option></select></label></div>`).join("")}
+ </div>
+ <button class="primary" onclick="saveInitialGuarantee()">儲存保底狀態</button> <button onclick="skipInitialGuarantee()">先跳過</button></section>`:""}
  <div class="grid2">${[["limited","限定鏈","blue"],["rerun","復刻鏈","pink"]].map(([ch,name,c])=>{const g=guaranteeInfo(ch);const pad=chainPad(ch);return `<div class="card" style="margin-top:8px"><div class="flex"><b class="${c}">${name}</b><span class="font-num" style="font-size:20px">墊 ${pad} 抽</span><span class="badge ${g.label.includes("大")?"b-gold":ch==="limited"?"b-blue":"b-pink"} right">${g.label}</span>
  ${dots(name+"判斷依據",`<p>目前墊 ${pad} 抽，${70-pad} 抽內必得五星。</p><p>判斷依據：${g.last?`上一張五星是「${esc(g.last.pool_name)}」的${esc(g.last.card_name)}（${window.OTHER_CARDS.some(x=>x.name===g.last.card_name)?"常駐卡":"限定卡"}，${g.last.pull_date||"日期未記錄"}）→ ${g.label.replace("（手動覆蓋）","")}。`:"鏈上還沒有五星紀錄，無法自動判斷。"}</p>`)}</div>
  <p><b>${g.text}</b></p><button onclick="editGuarantee('${ch}')" style="background:none;text-decoration:underline">手動覆蓋／填定向</button><div id="g-${ch}"></div></div>`}).join("")}</div>
@@ -100,7 +108,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=wind
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡池，換個關鍵字試試。</p></div></div>
  <p><b class="small" style="color:var(--text);font-size:14px">${esc(selPool)} 的紀錄單位（各自計算）</b></p>
  <div class="flex">${units.map(u=>`<button class="pill ${selUnit===u.id?'active':''}" onclick="selUnit='${u.id}';showCreate=false;render()">${esc(u.label)} · ${u.exclude?"抽數不明":unitStats(u).total+" 抽"}</button>`).join("")}
- <button style="border:1px dashed var(--dim);background:#fff" onclick="showCreate=true;selUnit=null;render()">＋ 新增單位</button></div>
+ <button style="border:1px dashed var(--dim);background:#fff" onclick="showCreate=true;selUnit=null;render()">＋ 新增抽卡記錄</button></div>
  <div id="unitArea"></div>
  <h2 style="margin-top:32px;font-size:18px">各紀錄單位統計</h2>
  ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(u.label)}</b></button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
@@ -115,13 +123,16 @@ window.setUnitTotal=async id=>{const u=state.units.find(x=>x.id===id);u.totalPul
 window.aiScreenshot=(input,id)=>{const el=$("ai-"+id);if(!input.files[0])return;el.textContent="AI 辨識中…";el.innerHTML=`AI 正在讀截圖裡的抽數…<br><label>本池總抽數（AI 填的，可改）<input id="aiTotal-${id}" type="number" placeholder="辨識不到就留空"></label><label>還差幾抽保底（AI 填的，可改）<input id="aiRemain-${id}" type="number" placeholder="例如畫面寫 47 抽內必得就填 47"></label><button class="primary" onclick="applyAi('${id}')">確認套用抽數</button>`};
 window.applyAi=async id=>{const u=state.units.find(x=>x.id===id);const t=$("aiTotal-"+id).value,r=$("aiRemain-"+id).value;
  if(t)u.totalPulls=+t;if(r)u.reportedPad=70-(+r);await saveState();render()};
+window.saveInitialGuarantee=async()=>{for(const ch of["limited","rerun"]){const pad=Math.min(69,Math.max(0,+$("initPad-"+ch).value||0));state.guarantee[ch]={...(state.guarantee[ch]||{}),mode:$("initMode-"+ch).value,initialPad:pad}}state.guarantee.initialDone=true;await saveState();render()};
+window.skipInitialGuarantee=async()=>{state.guarantee.initialDone=true;await saveState();render()};
 window.editGuarantee=ch=>{$("g-"+ch).innerHTML=`<div style="background:var(--surface-alt);border-radius:16px;padding:12px"><p class="small">${ch==="limited"?"限定鏈":"復刻鏈"}大保底判斷方式</p>
  ${[["","自動判斷"],["big","手動覆蓋：大保底"],["small","手動覆蓋：小保底"]].map(([v,l])=>`<label><input type="radio" name="gm-${ch}" value="${v}"> ${l}</label>`).join("")}
+ <label>目前已墊幾抽 <input id="gpad-${ch}" type="number" min="0" max="69" value="${state.guarantee[ch]?.initialPad??chainPad(ch)}"></label>
  <label>定向角色（可不選）<select id="gc-${ch}"><option>未指定</option>${CHARS.map(c=>`<option>${c[0]}</option>`).join("")}</select></label>
  <label>定向卡片（可不填）<input id="gcard-${ch}" placeholder="例如：構夢協議"></label>
  <label>備註（可不填）<input id="gnote-${ch}" placeholder="例如：下次混池定向夏以晝"></label>
  <button class="primary" onclick="saveGuarantee('${ch}')">儲存</button> <button onclick="render()">取消</button></div>`};
-window.saveGuarantee=async ch=>{const mode=document.querySelector(`input[name=gm-${ch}]:checked`)?.value||"";state.guarantee[ch]={mode};await saveState();render()};
+window.saveGuarantee=async ch=>{const mode=document.querySelector(`input[name=gm-${ch}]:checked`)?.value||"";state.guarantee[ch]={...(state.guarantee[ch]||{}),mode,initialPad:Math.min(69,Math.max(0,+$("gpad-"+ch).value||0))};state.guarantee.initialDone=true;await saveState();render()};
 function renderUnitArea(){const pool=window.CATALOG.find(p=>p.name===selPool);const u=state.units.find(x=>x.id===selUnit);
  if(showCreate||!u){$("unitArea").innerHTML=`<section class="card"><h3>${esc(selPool)} ${dots(selPool+"說明",`<p>${pool.year} 年</p><p>${pool.firstDate?`首次開放 ${pool.firstDate}${pool.dateNote?`（${pool.dateNote}）`:""}`:pool.dateNote||"首次開放日期未提供"}${pool.rerunNote?` · ${pool.rerunNote}`:""}</p><p>${state.units.some(x=>x.pool===selPool)?"新增一個分開計算的紀錄單位。":"這個卡池還沒有抽卡紀錄。"}</p>`)}</h3>
  <p><b class="small" style="font-size:14px;color:var(--text)">此池五星思念</b></p><div class="flex">${pool.cards.map(c=>`<span class="badge b-blue">${esc(c.name)}</span>`).join("")}</div>
