@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星海紀錄｜戀與深空抽卡記錄</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body>
+<div class="doodle d1"></div><div class="doodle d2"></div><div class="doodle d3"></div><div class="doodle d4"></div>
+<main>
+<section id="login" class="card center">
+<h1>星海紀錄</h1><p>戀與深空抽卡記錄・兩人共用圖鑑，私人紀錄分開</p>
+<button id="googleBtn" class="primary">用 Google 登入</button>
+<p id="loginMsg" class="muted"></p>
+</section>
+<section id="app" hidden>
+<header><h1>星海紀錄</h1><div><span id="who"></span> <button id="logout">登出</button></div></header>
+<nav>
+<button data-tab="pulls" class="tab active">抽卡紀錄</button>
+<button data-tab="spend" class="tab">消費紀錄</button>
+<button data-tab="forecast" class="tab">卡池預測</button>
+<button data-tab="stats" class="tab">統計圖表</button>
+<button data-tab="atlas" class="tab">共同圖鑑</button>
+</nav>
+
+<div id="tab-pulls" class="panel">
+<div class="card"><h2>我的自推（可多選）</h2><div id="favs"></div>
+<p class="muted">抽到自推限定卡自動記不是歪卡，常駐或非自推自動記歪卡，可手動改，改過不被覆蓋。</p></div>
+<div class="card"><h2>新增五星紀錄</h2>
+<label>卡池 <input id="poolSearch" list="poolList" placeholder="搜尋卡池"></label><datalist id="poolList"></datalist>
+<label>卡片 <input id="cardSearch" list="cardList" placeholder="先選卡池，再搜尋卡片"></label><datalist id="cardList"></datalist>
+<label>鏈別 <select id="chain"><option value="limited">限定鏈</option><option value="rerun">復刻鏈</option></select></label>
+<label>抽數（距上一張五星，含墊抽）<input id="pullCount" type="number" min="1" max="140"></label>
+<label>日期 <input id="pullDate" type="date"></label>
+<label>想要嗎 <select id="want"><option value="auto">自動判定</option><option value="1">想要（不是歪卡）</option><option value="0">不想要（歪卡）</option></select></label>
+<button id="addPull" class="primary">新增紀錄</button><p id="pullMsg" class="muted"></p></div>
+<div class="card"><h2>保底狀態</h2><div id="guarantee"></div></div>
+<div class="card"><h2>我的紀錄</h2><div id="pullList"></div></div>
+</div>
+
+<div id="tab-spend" class="panel" hidden>
+<div class="card"><h2>新增消費</h2>
+<label>商品 <input id="expName" placeholder="例如：月卡（鎏金卡）"></label>
+<label>金額 NT$ <input id="expAmt" type="number" min="0"></label>
+<label>日期 <input id="expDate" type="date"></label>
+<label>連結卡池（可留空＝一般消費）<input id="expPool" list="poolList"></label>
+<button id="addExp" class="primary">新增消費</button>
+<p class="muted">記到月卡／鎏金卡會自動把預測的月卡剩餘天數 +30 天。</p></div>
+<div class="card"><h2>我的消費</h2><div id="expList"></div></div>
+</div>
+
+<div id="tab-forecast" class="panel" hidden>
+<div class="card"><h2>卡池預測</h2><p>此為依照玩家自行推測順序，以官方為準。</p>
+<div>版本：<button class="ver primary" data-v="1">版本1</button><button class="ver" data-v="2">版本2</button><button class="ver" data-v="3">版本3</button></div>
+<details><summary>預測設定</summary>
+<label>目前鑽石 <input id="fDiamonds" type="number" value="0"></label>
+<label>許願券 <input id="fTickets" type="number" value="0"></label>
+<label>起始日 <input id="fStart" type="date"></label>
+<label>月卡剩餘天數 <input id="fMonthlyDays" type="number" value="0"></label>
+<label><input id="fAnnual1" type="checkbox"> 年卡一檔鑽輝華禮（680紫鑽，立得680紅鑽＋每週120）</label>
+<label><input id="fAnnual2" type="checkbox"> 年卡二檔啟願華禮（約NT$340，立得680鑽＋每週1券）</label>
+<label><input id="fAnnual3" type="checkbox"> 年卡三檔相伴華禮（約NT$340，立得680鑽＋每週寶箱不計鑽）</label>
+<label><input id="fSecret" type="checkbox"> 有開密約（每月12抽・許願券，沒有鑽）</label>
+<button id="saveForecast" class="primary">儲存設定</button>
+<p class="muted">免費保底每月4,330鑽（日常1,500＋週常600＋家園200＋簽到190＋分享40＋免費禮包120＋錦標賽1,680）按天比例；免五每筆登入送2,000鑽不用抽；預計抽數先扣禮包、再扣券、最後扣鑽。氪金建議不把未買禮包算成已有抽數，沒月卡先建議買月卡，年卡只在年初週年慶推薦。</p>
+</details>
+<label><input id="adviceToggle" type="checkbox"> 開啟氪金建議（每池顯示建議禮包）</label>
+<div id="forecastList"></div></div>
+</div>
+
+<div id="tab-stats" class="panel" hidden><div class="card"><h2>統計</h2><div id="statsBox"></div><div id="charts"></div></div></div>
+
+<div id="tab-atlas" class="panel" hidden><div class="card"><h2>共同卡池圖鑑</h2>
+<p class="muted" id="atlasNote">兩人共用；只有管理者 Tai 可新增／編輯／刪除。</p>
+<div id="adminBox" hidden>
+<label>新卡池名稱 <input id="newPool"></label><label>年份 <input id="newYear" type="number"></label>
+<label>類型 <input id="newType"></label><button id="addPool" class="primary">新增卡池</button></div>
+<div id="atlasList"></div></div></div>
+</section>
+</main>
+<script src="catalog.js"></script><script src="app.js"></script>
+</body></html>

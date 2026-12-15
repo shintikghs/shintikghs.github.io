@@ -1,0 +1,13 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#fff8ec;color:#26324a}
+main{max-width:880px;margin:auto;padding:16px;position:relative;z-index:1}
+.card{background:#fff;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #0001}
+.center{text-align:center;margin-top:18vh}h1{font-size:32px}header{display:flex;justify-content:space-between;align-items:center}
+button{border:0;border-radius:999px;padding:9px 16px;background:#e8f1ff;cursor:pointer;font-size:15px}
+button.primary,.tab.active{background:linear-gradient(90deg,#ff8a5c,#ff6fa5);color:#fff}
+nav{display:flex;gap:8px;flex-wrap:wrap}label{display:block;margin:10px 0}input,select{width:100%;padding:10px;border:1px solid #ccd6ea;border-radius:12px;margin-top:4px}
+.muted{color:#71809c;font-size:14px}.row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eef1f7;flex-wrap:wrap}
+.bar{height:14px;border-radius:99px;background:#ffe1ec;overflow:hidden}.bar i{display:block;height:100%;background:#39b5a8}
+.doodle{position:fixed;border-radius:45% 55% 60% 40%;opacity:.5;z-index:0}
+.d1{width:220px;height:220px;background:#ffd6e7;left:-80px;top:60px}.d2{width:180px;height:180px;background:#bfe8ff;right:-70px;top:180px}
+.d3{width:150px;height:150px;background:#ffe9a8;left:-50px;bottom:80px}.d4{width:130px;height:130px;background:#c9f0e4;right:-40px;bottom:40px}
+.chip{display:inline-block;background:#fff0f6;border-radius:99px;padding:2px 10px;margin:2px}
