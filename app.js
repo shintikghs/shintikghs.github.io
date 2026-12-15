@@ -280,8 +280,13 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  </div>`:selUnit?`<div id="unitArea"></div>`:""}
  <h2 style="margin-top:32px;font-size:18px">各紀錄單位統計</h2>
  ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);const bad=unitPulls(u).filter(pullCardInvalid).length;return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(unitDisplay(u))}</b>${bad?invalidDot()+` <span class="badge" style="background:#fff;color:var(--danger)">${bad} 筆卡名待修正</span>`:""}</button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
- ${dots(unitDisplay(u)+"詳情",`<p>單位日期：${u.date||u.year+" 年"}</p><p>${u.chain==="limited"?"限定":u.chain==="rerun"?"復刻":"未接鏈"} · 期初墊 ${u.openingPad||0} → 結尾墊 ${st.pad} 抽 · 五星 ${st.ps.length} 張 · 平均實際 ${st.avg?st.avg.toFixed(1):"—"} 抽</p>${u.note?`<p>備註：${esc(formatTextCards(u.note))}</p>`:""}${expenseHtml(u.label)}`)}</div>`}).join("")}`;
+ ${dots(unitDisplay(u)+"詳情",`<p>單位日期：${u.date||u.year+" 年"}</p><p>${u.chain==="limited"?"限定":u.chain==="rerun"?"復刻":"未接鏈"} · 期初墊 ${u.openingPad||0} → 結尾墊 ${st.pad} 抽 · 五星 ${st.ps.length} 張 · 平均實際 ${st.avg?st.avg.toFixed(1):"—"} 抽</p>${u.note?`<p>備註：${esc(formatTextCards(u.note))}</p>`:""}${expenseHtml(u.label)}`)}</div>`}).join("")}
+ <p style="text-align:center;margin:36px 0 8px"><button onclick="exportData()" style="background:none;border:0;padding:4px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">匯出抽卡資訊</button></p>`;
  renderUnitArea()}
+// 匯出備份（搬家用）：抽卡、消費、紀錄單位、保底、我推與預測設定一次匯出成 JSON 檔。
+window.exportData=()=>{const data={app:"星海紀錄",exportedAt:new Date().toISOString(),email:user?.email||"",favorites,pulls,expenses,units:state.units,guarantee:state.guarantee,plans:state.plans,settings:state.settings,forecastVersion:version};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="星海紀錄-匯出-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.pickPool=v=>{const p=window.CATALOG.find(x=>x.name===v)||window.CATALOG.find(x=>v.startsWith(x.name));if(p){selPool=p.name;selUnit=null;createCard="";if(showCreate)createStep=2;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})}};
 let createWantVal=null;
 window.setCreateWant=v=>{createWantVal=v;$("cWant1")?.classList.toggle("active",v===1);$("cWant0")?.classList.toggle("active",v===0);const n=$("cWantNote");if(n)n.textContent="判定已改成你選的，不會再自動蓋掉。"};
