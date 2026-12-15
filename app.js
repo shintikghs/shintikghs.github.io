@@ -170,7 +170,9 @@ function tabMissing(t){return t==="抽卡紀錄"?(guaranteeMissing().length>0||i
 window.updateGuaranteeDots=()=>{let all=true;for(const ch of["limited","rerun"]){const pad=$("initRemain-"+ch),mode=$("initMode-"+ch);if(!pad)continue;const pd=$("dotInitPad-"+ch),md=$("dotInitMode-"+ch);if(pd)pd.hidden=pad.value!=="";if(md)md.hidden=mode.value!=="";if(pad.value===""||mode.value==="")all=false}const h=$("dotGuaranteeHead"),t=$("tabDot-抽卡紀錄");if(h)h.hidden=all;if(t)t.hidden=all&&!invalidPulls().length};
 window.setInitMode=(ch,mode)=>{const el=$("initMode-"+ch);if(el)el.value=mode;$("initBig-"+ch)?.classList.toggle("active",mode==="big");$("initSmall-"+ch)?.classList.toggle("active",mode==="small");updateGuaranteeDots()};
 window.setGuaranteeMode=(ch,mode)=>{const el=$("gmode-"+ch);if(el)el.value=mode;$("gBig-"+ch)?.classList.toggle("active",mode==="big");$("gSmall-"+ch)?.classList.toggle("active",mode==="small");$("gAuto-"+ch)?.classList.toggle("active",mode==="")};
-function render(){
+// 頁首代表物：顯示我推男主的代表物（沈星回⭐️／黎深🍐／祁煜🐟／秦徹🚗／夏以晝🍎），選推中顯示暫選的。
+function updateFavEmoji(){const el=$("favEmoji");if(!el)return;const list=favorites.length?favorites:tempFavs;el.textContent=list.map(n=>EMOJI[n]||"").join("");el.title=list.length?"我推："+list.join("、"):"";el.setAttribute("aria-label",list.length?"我推："+list.join("、"):"")}
+function render(){updateFavEmoji();
  if(!favorites.length){$("root").innerHTML=`<section class="card"><h2>先選你推誰 <span class="heart">♡</span></h2>
  <p class="muted">可以多選。選好之後，抽限定／復刻池時抽到<strong>自推的限定卡</strong>會自動記成不是歪卡，抽到<strong>常駐卡或非自推</strong>會自動記成歪卡——想偷吃其他人的時候，記錄時還是可以自己改判定。卡池預測的禮包也能設定成只買有自推的卡池。之後隨時可以更改自推，已經記錄好的舊紀錄判定不會被改掉。</p>
  <div class="grid2">${CHARS.map(([n,e])=>`<button aria-label="自推 ${n}" class="${tempFavs.includes(n)?'primary':''}" onclick="toggleFav('${n}')">${e} ${n}${tempFavs.includes(n)?' ✓':''}</button>`).join("")}
