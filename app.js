@@ -101,6 +101,7 @@ window.createCurrentUnit=async(chain,record)=>{const def=CURRENT_POOLS.find(d=>d
 function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=window.CATALOG.find(p=>p.name===selPool);
  const units=state.units.filter(u=>u.pool===selPool);
  $("page").innerHTML=`
+ <button class="primary" style="display:block;width:100%;font-size:20px;font-weight:900;padding:16px;margin:4px 0 16px;border-radius:999px" onclick="showCreate=true;selUnit=null;render();document.getElementById('unitArea')?.scrollIntoView({behavior:'smooth'})">＋ 新增抽卡記錄</button>
  <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」、復刻「復刻•黎深•脈脈傾音」，已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p><p>上傳許願紀錄或卡池畫面截圖，AI 會讀出抽了多少並先填好，確認沒錯再按套用才會存；截圖只截到一部分時 AI 會標明不確定，不會自己猜。</p>")}</h2>
  ${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
  <h3>${esc(u.displayLabel||u.label)} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定鏈":"復刻鏈"}</span> <span class="muted">${u.date||""}</span></h3>
@@ -144,7 +145,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();const pool=wind
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡池，換個關鍵字試試。</p></div></div>
  <p><b class="small" style="color:var(--text);font-size:14px">${esc(selPool)} 的紀錄單位（各自計算）</b></p>
  <div class="flex">${units.map(u=>`<button class="pill ${selUnit===u.id?'active':''}" onclick="selUnit='${u.id}';showCreate=false;render()">${esc(u.label)} · ${u.exclude?"抽數不明":unitStats(u).total+" 抽"}</button>`).join("")}
- <button style="border:1px dashed var(--dim);background:#fff" onclick="showCreate=true;selUnit=null;render()">＋ 新增抽卡記錄</button></div>
+</div>
  <div id="unitArea"></div>
  <h2 style="margin-top:32px;font-size:18px">各紀錄單位統計</h2>
  ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(u.label)}</b></button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
@@ -173,9 +174,7 @@ function renderUnitArea(){const pool=window.CATALOG.find(p=>p.name===selPool);co
  if(showCreate||!u){$("unitArea").innerHTML=`<section class="card"><h3>${esc(selPool)} ${dots(selPool+"說明",`<p>${pool.year} 年</p><p>${pool.firstDate?`首次開放 ${pool.firstDate}${pool.dateNote?`（${pool.dateNote}）`:""}`:pool.dateNote||"首次開放日期未提供"}${pool.rerunNote?` · ${pool.rerunNote}`:""}</p><p>${state.units.some(x=>x.pool===selPool)?"新增一個分開計算的紀錄單位。":"這個卡池還沒有抽卡紀錄。"}</p>`)}</h3>
  <p><b class="small" style="font-size:14px;color:var(--text)">此池五星思念</b></p><div class="flex">${pool.cards.map(c=>`<span class="badge b-blue">${esc(c.name)}</span>`).join("")}</div>
  <div class="grid2"><label>紀錄單位名稱 <input id="uLabel" placeholder="例如：${esc(selPool)}・卡名（角色）" value="${esc(selPool)}"></label>
- <label>單位備註（可不填）<input id="uNote" placeholder="例如：開盒雙0階"></label>
  <label>墊抽鏈別 <select id="uChain"><option value="limited">限定鏈（混池／單人／生日／日卡延續）</option><option value="rerun">復刻鏈（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
- <label>期初墊抽（上一單位帶進來的）<input id="uOpening" type="number" value="${chainPad("limited")}"><span class="small">預設帶入該鏈目前墊抽（限定 ${chainPad("limited")}、復刻 ${chainPad("rerun")}）。</span></label>
  <label>單位日期（開池／記錄日，可不填）<input id="uDate" type="date" value="${today()}"><span class="small">預設今天，新池會排到第一頁最上面；補記舊池可改日期或清空，不要猜開池日。</span></label></div>
  <label><input id="uExclude" type="checkbox"> 抽數不明・不計入統計（只記備註）<br><span class="small">忘記抽數時用這個，不用估計數字。</span></label>
  <button class="primary" onclick="createUnit()">開始記錄這個單位</button> <button onclick="showCreate=false;render()">取消</button><p id="uMsg" class="red"></p></section>`;return}
@@ -203,19 +202,17 @@ function renderUnitArea(){const pool=window.CATALOG.find(p=>p.name===selPool);co
  :`<p class="muted">${u.exclude?"沒有計入統計的五星紀錄。":"還沒有五星紀錄。"}</p>`}</section>`}
 window.createUnit=async()=>{const label=$("uLabel").value.trim();if(!label){$("uMsg").textContent="請輸入紀錄單位名稱";return}
  const pool=window.CATALOG.find(p=>p.name===selPool);
- const u={id:Date.now()+"",pool:selPool,label,note:$("uNote").value,chain:$("uChain").value,openingPad:+$("uOpening").value||0,date:$("uDate").value,exclude:$("uExclude").checked,pad:0,totalPulls:0,year:pool.year};
+ const chain=$("uChain").value;const u={id:Date.now()+"",pool:selPool,label,note:"",chain,openingPad:chainPad(chain),date:$("uDate").value,exclude:$("uExclude").checked,pad:0,totalPulls:0,year:pool.year};
  state.units.push(u);selUnit=u.id;showCreate=false;await saveState();render()};
 window.delUnit=async id=>{if(!confirm("確定要刪除這個單位和裡面的五星紀錄嗎？這個動作無法復原。"))return;state.units=state.units.filter(u=>u.id!==id);selUnit=null;await saveState();render()};
 window.editUnit=id=>{const u=state.units.find(x=>x.id===id);$("unitEdit").innerHTML=`<div class="grid2"><label>紀錄單位名稱 <input id="eLabel" value="${esc(u.label)}"></label>
- <label>單位備註（可不填）<input id="eNote" value="${esc(u.note||"")}" placeholder="例如：開盒雙0階"></label>
  <label>保底抽數 <input type="number" value="70"></label><label>本池目前墊抽 <input id="ePad" type="number" value="${u.pad||0}"><span class="small">最後一張五星之後的本池抽數（不含期初）。</span></label>
  <label>墊抽鏈別 <select id="eChain"><option value="limited">限定鏈（混池／單人／生日／日卡延續）</option><option value="rerun">復刻鏈（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
- <label>期初墊抽（上一單位帶進來的）<input id="eOpening" type="number" value="${u.openingPad||0}"><span class="small">第一張五星的實際出卡抽數 = 期初 ＋ 本池抽數。</span></label>
  <label>遊戲畫面墊抽（可不填）<input id="eReported" type="number" value="${u.reportedPad??""}" placeholder="與推算不同時填"></label>
  <label>單位日期（開池／記錄日，可不填）<input id="eDate" type="date" value="${u.date||""}"><span class="small">不知道就留空，不要猜。</span></label></div>
  <label><input id="eExclude" type="checkbox" ${u.exclude?"checked":""}> 抽數不明・不計入統計（只記備註）<br><span class="small">勾選後不進任何統計；取消後恢復計入。</span></label>
  <button class="primary" onclick="saveUnit('${id}')">儲存修改</button> <button onclick="render()">取消</button>`;$("eChain").value=u.chain};
-window.saveUnit=async id=>{const u=state.units.find(x=>x.id===id);Object.assign(u,{label:$("eLabel").value,note:$("eNote").value,pad:+$("ePad").value||0,chain:$("eChain").value,openingPad:+$("eOpening").value||0,reportedPad:$("eReported").value?+$("eReported").value:undefined,date:$("eDate").value,exclude:$("eExclude").checked});await saveState();render()};
+window.saveUnit=async id=>{const u=state.units.find(x=>x.id===id);Object.assign(u,{label:$("eLabel").value,pad:+$("ePad").value||0,chain:$("eChain").value,reportedPad:$("eReported").value?+$("eReported").value:undefined,date:$("eDate").value,exclude:$("eExclude").checked});await saveState();render()};
 function pullFormHtml(u){const pool=window.CATALOG.find(p=>p.name===u.pool);
  return `<div style="background:var(--surface-alt);border-radius:16px;padding:12px;margin-top:12px"><div class="grid2">
  <div style="grid-column:1/-1"><span class="pickerLabel">抽到的五星思念</span>
