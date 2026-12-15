@@ -21,17 +21,26 @@ window.toggleReq=(inputId,dotId)=>{const el=$(inputId),dot=$(dotId);if(el&&dot)d
 window.toggleMonthlyReq=()=>{const dot=$("dotMonthlyDays");if(dot)dot.hidden=!($("sMonthly").checked&&$("sMonthlyDays").value==="")};
 window.toggleAnnualReq=()=>{const dot=$("dotAnnualDays");if(dot)dot.hidden=!([0,1,2].some(i=>$("sAnnual"+i).checked)&&$("sAnnualDays").value==="")};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=d=>d?d.replaceAll("-","/").replace(/\/0/g,"/"):"";
 const addDays=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const isStaggeredPool=pool=>/分批|伴生月卡|單人池|生日卡|日卡/.test((pool?.dateNote||"")+(pool?.name||""));
 function poolStarts(pool){return[...new Set([pool?.windowStart||pool?.firstDate||pool?.sortDate,...((pool?.rerunNote||"").match(/\d{4}-\d{2}-\d{2}/g)||[])].filter(Boolean))].sort()}
 function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map(s=>({start:s,end:addDays(s,isStaggeredPool(pool)?400:20)}))}
 const poolDateMin=pool=>poolWindows(pool)[0]?.start||"";
-const poolDateMax=pool=>poolWindows(pool).reduce((m,w)=>w.end>m?w.end:m,"");
+const isCurrentPool=(pool,chain)=>(typeof CURRENT_POOLS!=="undefined"?CURRENT_POOLS:[]).some(d=>d.pool===pool?.name&&(!chain||d.chain===chain));
+const poolDateMax=pool=>{const m=poolWindows(pool).reduce((a,w)=>w.end>a?w.end:a,"");return isCurrentPool(pool)&&today()>m?today():m};
 function poolWindowText(pool){const ws=poolWindows(pool);if(!ws.length)return"圖鑑未提供開池日期";if(isStaggeredPool(pool))return poolStarts(pool).map(s=>s+(pool.name.includes("・")?" 起開放／復刻":" 起分批開放／復刻")).join("；");return ws.map(w=>w.start+"～"+w.end).join("；")}
-function defaultPoolDate(pool){const ws=poolWindows(pool);if(!ws.length)return today();const t=today();if(ws.some(w=>t>=w.start&&t<=w.end))return t;const past=poolStarts(pool).filter(s=>s<=t);return past.length?past[past.length-1]:ws[0].start}
-const dateInPool=(pool,d)=>!d||!poolWindows(pool).length||poolWindows(pool).some(w=>d>=w.start&&d<=w.end);
+// 抽卡日期自動帶入：進行中的池帶當天，過往卡池帶開池日（復刻鏈帶復刻開池日）。
+function defaultPoolDate(pool,chain){const t=today();const starts=poolStarts(pool);if(!starts.length)return t;
+ if(isCurrentPool(pool,chain||"limited"))return t;
+ const openStarts=chain==="rerun"?starts.slice(1):chain==="limited"?starts.slice(0,1):starts;
+ if(openStarts.some(s=>t>=s&&t<=addDays(s,20)))return t;
+ const past=starts.filter(s=>s<=t);if(!past.length)return starts[0];
+ if(chain==="rerun"&&past.length>1)return past[past.length-1];
+ return past[0]}
+window.defaultPoolDateForCreate=chain=>{const pool=window.CATALOG.find(p=>p.name===selPool);return pool?defaultPoolDate(pool,chain):today()};
+const dateInPool=(pool,d)=>!d||(d===today()&&isCurrentPool(pool))||!poolWindows(pool).length||poolWindows(pool).some(w=>d>=w.start&&d<=w.end);
 const isPermanentCard=name=>window.PERMANENT_CARDS.some(c=>c.name===name);
 // 卡片統一表達：男主名•卡名•限定／常駐（☀️日卡／🌙月卡）；不是日卡的都是月卡🌙。只改顯示，內部卡名／池名鍵值不變。
 const CHAR_NAMES=CHARS.map(c=>c[0]);
@@ -211,8 +220,8 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  ${cardItemsHtml(pool,'pickCreateCard')}
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡片，換個關鍵字試試。</p></div></div><span>卡</span></div>
  <p class="small">還沒出五星可不選卡，只填抽數就會記成目前墊抽。</p>
- <div class="grid2"><label>墊抽鏈別 <select id="cChain"><option value="limited">限定鏈（混池／單人／生日／日卡延續）</option><option value="rerun">復刻鏈（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
- <label>抽卡日期（依圖鑑開池時間自動帶入）<input id="cDate" type="date" value="${defaultPoolDate(pool)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}。不在開池時間內的日期選不了。</span></label></div>
+ <div class="grid2"><label>墊抽鏈別 <select id="cChain" onchange="document.getElementById('cDate').value=defaultPoolDateForCreate(this.value)"><option value="limited">限定鏈（混池／單人／生日／日卡延續）</option><option value="rerun">復刻鏈（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
+ <label>抽卡日期（自動帶入當天／開池日）<input id="cDate" type="date" value="${defaultPoolDate(pool)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}。不在開池時間內的日期選不了。</span></label></div>
  <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
  <button class="pill" id="cWant1" onclick="setCreateWant(1)">想要的卡</button><button class="pill" id="cWant0" onclick="setCreateWant(0)">不是想要的卡（歪）</button></div>
  <p id="cWantNote" class="small" role="status">選好卡片後會依自推（${favorites.join("、")}）自動判定歪不歪，也可以自己改。</p></fieldset>
@@ -306,7 +315,7 @@ function pullFormHtml(u,prefix="p"){const pool=window.CATALOG.find(p=>p.name===u
  ${cardItemsHtml(pool,'pickCard',prefix)}
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡片，換個關鍵字試試。</p></div></div><span>卡</span></div>
  <p class="small">抽數是距離上一張五星的抽數；十連出兩張時，第二張填與上一張的間隔。</p>
- <label>抽卡日期（依圖鑑開池時間自動帶入）<input id="${prefix}Date" type="date" value="${u.date&&dateInPool(pool,u.date)?u.date:defaultPoolDate(pool)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}。不在開池時間內的日期選不了。</span></label>
+ <label>抽卡日期（自動帶入當天／開池日）<input id="${prefix}Date" type="date" value="${defaultPoolDate(pool,u.chain)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}。不在開池時間內的日期選不了。</span></label>
  <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
  <button class="pill" id="${prefix}Want1" onclick="setWant(1,'${prefix}')">想要的卡</button><button class="pill" id="${prefix}Want0" onclick="setWant(0,'${prefix}')">不是想要的卡（歪）</button><button class="pill">待確認</button></div>
  <p id="${prefix}WantNote" class="small" role="status">選好卡片後會依自推（${favorites.join("、")}）自動判定歪不歪，也可以自己改。</p></fieldset>
@@ -323,7 +332,7 @@ window.addPull=async(id,prefix="p")=>{const u=state.units.find(x=>x.id===id);con
  const pool=window.CATALOG.find(p=>p.name===u.pool);if($(prefix+"Date").value&&!dateInPool(pool,$(prefix+"Date").value)){$(prefix+"Msg").textContent="日期不在開池時間內（"+poolWindowText(pool)+"），請改選開池期間內的日期。";return}
  const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
  const{error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain:u.chain,pull_count:count,pull_date:$(prefix+"Date").value||null,wanted:!!wantVal});
- if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}u.totalPulls=unitStats(u).total+count;u.pad=0;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
+ if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}u.totalPulls=unitStats(u).total+count;u.pad=0;const pd=$(prefix+"Date").value;if(pd&&(!u.date||pd>u.date))u.date=pd;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
 window.delPull=async id=>{await sb.from("pulls").delete().eq("id",id);await load()};
 function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
  const byMonth={};expenses.forEach(e=>{const k=e.exp_date?e.exp_date.slice(0,7):"未記錄";byMonth[k]=(byMonth[k]||0)+e.amount});
