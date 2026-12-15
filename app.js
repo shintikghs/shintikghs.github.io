@@ -270,7 +270,7 @@ function renderPulls(){const s=allStats();const[main,sub]=luck();if(!window.CATA
  ${cardItemsHtml(pool,'pickCreateCard')}
  </div><p class="pickerEmpty muted" hidden>找不到符合的卡片，換個關鍵字試試。</p></div></div><span>卡</span></div>
  <p class="small">還沒出五星可不選卡，只填抽數就會記成目前墊抽。</p>
- <div class="grid2"><label>墊抽鏈別 <select id="cChain" onchange="document.getElementById('cDate').value=defaultPoolDateForCreate(this.value)"><option value="limited">限定（混池／單人／生日／日卡延續）</option><option value="rerun">復刻（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
+ <div class="grid2"><label>墊抽鏈別 <select id="cChain" onchange="document.getElementById('cDate').value=defaultPoolDateForCreate(this.value)"><option value="limited">限定</option><option value="rerun">復刻</option><option value="none">未接鏈</option></select></label>
  <label>抽卡日期（自動帶入當天／開池日）<input id="cDate" type="date" value="${defaultPoolDate(pool)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}。不在開池時間內的日期選不了。</span></label></div>
  <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
  <button class="pill" id="cWant1" onclick="setCreateWant(1)">想要的卡</button><button class="pill" id="cWant0" onclick="setCreateWant(0)">不是想要的卡（歪）</button></div>
@@ -354,7 +354,7 @@ window.editUnit=id=>{const u=state.units.find(x=>x.id===id);const pool=window.CA
  <label>卡池 <select id="ePool">${[...window.CATALOG].sort((a,b)=>(b.sortDate||"").localeCompare(a.sortDate||"")).map(p=>`<option value="${esc(p.name)}" ${p.name===u.pool?"selected":""}>${esc(poolDisplay(p))}（${esc(p.name)}）</option>`).join("")}</select></label>
  <label>期初墊抽 <input id="eOpening" type="number" min="0" value="${u.openingPad||0}"><span class="small">進這個池之前已經墊的抽數。</span></label>
  <label>本池目前墊抽 <input id="ePad" type="number" value="${u.pad||0}"><span class="small">最後一張五星之後的本池抽數（不含期初）。</span></label>
- <label>墊抽鏈別 <select id="eChain"><option value="limited">限定（混池／單人／生日／日卡延續）</option><option value="rerun">復刻（復刻池自己延續）</option><option value="none">未接鏈（順序不明）</option></select></label>
+ <label>墊抽鏈別 <select id="eChain"><option value="limited">限定</option><option value="rerun">復刻</option><option value="none">未接鏈</option></select></label>
  <label>遊戲畫面墊抽（可不填）<input id="eReported" type="number" value="${u.reportedPad??""}" placeholder="與推算不同時填"></label>
  <label>抽卡日期（依圖鑑開池時間）<input id="eDate" type="date" value="${u.date||defaultPoolDate(pool)}" min="${poolDateMin(pool)}" max="${poolDateMax(pool)}"><span class="small">開池時間：${poolWindowText(pool)}，不在開池時間內的日期選不了。</span></label>
  <label>備註（可不填）<input id="eNote" value="${esc(u.note||"")}"></label></div>
