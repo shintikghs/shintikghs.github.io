@@ -193,7 +193,7 @@ window.setGuaranteeMode=(ch,mode)=>{const el=$("gmode-"+ch);if(el)el.value=mode;
 function updateFavEmoji(){const el=$("favEmoji");if(!el)return;const list=favorites.length?favorites:tempFavs;el.textContent=list.map(n=>EMOJI[n]||"").join("");el.title=list.length?"我推："+list.join("、"):"";el.setAttribute("aria-label",list.length?"我推："+list.join("、"):"")}
 function render(){updateFavEmoji();
  if(!favorites.length){$("root").innerHTML=`<section class="card"><h2>先選你推誰 <span class="heart">♡</span></h2>
- <p class="muted">可以多選。選好之後，抽限定／復刻池時抽到<strong>自推的限定卡</strong>會自動記成不是歪卡，抽到<strong>常駐卡或非自推</strong>會自動記成歪卡——想偷吃其他人的時候，記錄時還是可以自己改判定。卡池預測的禮包也能設定成只買有自推的卡池。之後隨時可以更改自推，已經記錄好的舊紀錄判定不會被改掉。</p>
+ <p class="muted">可以多選</p>
  <div class="grid2">${CHARS.map(([n,e])=>`<button aria-label="自推 ${n}" class="${tempFavs.includes(n)?'primary':''}" onclick="toggleFav('${n}')">${e} ${n}${tempFavs.includes(n)?' ✓':''}</button>`).join("")}
  <button aria-label="全選五位" onclick="tempFavs=CHARS.map(c=>c[0]);render()">全推（五位都選）</button></div>
  <p><button class="primary" ${tempFavs.length?"":"disabled"} onclick="confirmFavs()">選好了，開始記錄</button> ${tempFavs.length?"":"<span class='muted'>至少選一位（可以多選）</span>"}</p></section>`;return}
