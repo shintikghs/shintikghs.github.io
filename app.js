@@ -302,12 +302,59 @@ function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!wi
  <h2 style="margin-top:32px;font-size:18px">資料紀錄</h2>
  ${[...state.units].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(u=>{const st=unitStats(u);const bad=unitPulls(u).filter(pullInvalid).length;return `<div class="card flex" style="padding:12px 16px"><button style="background:none;flex:1;text-align:left" onclick="selPool='${esc(u.pool)}';selUnit='${u.id}';render()"><b>${esc(unitDisplay(u))}</b>${bad?invalidDot()+` <span class="badge" style="background:#fff;color:var(--danger)">${bad} 筆待修正</span>`:""}</button><span class="font-num" style="font-size:18px">${u.exclude?'<span class="badge b-gold">抽數不明・不計入統計</span>':st.total+" 抽"}</span>
  ${dots(unitDisplay(u)+"詳情",`<p>單位日期：${u.date||u.year+" 年"}</p><p>${u.chain==="limited"?"限定":u.chain==="rerun"?"復刻":"未接鏈"} · 期初墊 ${u.openingPad||0} → 結尾墊 ${st.pad} 抽 · 五星 ${st.ps.length} 張 · 平均實際 ${st.avg?st.avg.toFixed(1):"—"} 抽</p>${u.note?`<p>備註：${esc(formatTextCards(u.note))}</p>`:""}${expenseHtml(u.label)}`)}</div>`}).join("")}
- <p style="text-align:center;margin:36px 0 8px"><button onclick="exportData()" style="background:none;border:0;padding:4px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">匯出抽卡資訊</button></p>`;
+ <p style="text-align:center;margin:36px 0 8px"><button onclick="exportData()" style="background:none;border:0;padding:4px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">匯出抽卡資訊</button> <button onclick="document.getElementById('importFile').click()" style="background:none;border:0;padding:4px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">匯入抽卡資訊</button><input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(this)"><br><span id="importMsg" class="small" role="status"></span></p>`;
  renderUnitArea()}
 // 匯出備份（搬家用）：抽卡、消費、紀錄單位、保底、我推與預測設定一次匯出成 JSON 檔。
 window.exportData=()=>{const data={app:"星海紀錄",exportedAt:new Date().toISOString(),email:user?.email||"",favorites,pulls,expenses,units:state.units,guarantee:state.guarantee,plans:state.plans,settings:state.settings,forecastVersion:version};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="星海紀錄-匯出-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+// 匯入備份（搬家用）：上傳匯出 JSON，覆寫目前登入帳號自己的抽卡、消費、單位、保底、我推與預測設定。
+window.importData=async input=>{const file=input.files?.[0];input.value="";if(!file||!user)return;
+ const msg=$("importMsg");const fail=t=>{if(msg)msg.textContent=t;alert(t)};
+ let data;try{data=JSON.parse(await file.text())}catch{fail("匯入失敗：這不是有效的 JSON 檔。");return}
+ const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+ const str=(v,max=200)=>typeof v==="string"&&v.length<=max?v:null;
+ const dateOk=v=>v==null||v===""||/^\d{4}-\d{2}-\d{2}$/.test(v);
+ if(!isObj(data)||!Array.isArray(data.pulls)||!Array.isArray(data.expenses)||!Array.isArray(data.units)||!Array.isArray(data.favorites)||!isObj(data.settings)){fail("匯入失敗：檔案格式不對，請上傳「匯出抽卡資訊」下載的 JSON。");return}
+ if(data.pulls.length>5000||data.expenses.length>5000||data.units.length>1000){fail("匯入失敗：資料筆數異常，已取消。");return}
+ const newPulls=[];
+ for(const p of data.pulls){if(!isObj(p)||!str(p.pool_name)||!str(p.card_name)||!dateOk(p.pull_date)||![null,"limited","rerun","none"].includes(p.chain??null)){fail("匯入失敗：抽卡紀錄格式不對，已取消（原資料未更動）。");return}
+  const count=p.pull_count==null?null:+p.pull_count;
+  if(count!==null&&(!Number.isFinite(count)||count<0||count>10000)){fail("匯入失敗：抽數格式不對，已取消（原資料未更動）。");return}
+  newPulls.push({user_id:user.id,pool_name:p.pool_name,card_name:p.card_name,character:str(p.character,20)||"",chain:p.chain||null,pull_count:count,pull_date:p.pull_date||null,wanted:!!p.wanted})}
+ const newExpenses=[];
+ for(const e of data.expenses){const amount=+e?.amount;
+  if(!isObj(e)||!str(e.name)||!Number.isFinite(amount)||amount<0||amount>10000000||!dateOk(e.exp_date)||(e.pool_name!=null&&!str(e.pool_name))){fail("匯入失敗：消費紀錄格式不對，已取消（原資料未更動）。");return}
+  newExpenses.push({user_id:user.id,name:e.name,amount,exp_date:e.exp_date||null,pool_name:e.pool_name||null})}
+ const seenIds=new Set(),newUnits=[];
+ for(const u of data.units){if(!isObj(u)||!str(u.pool)||!str(u.label)){fail("匯入失敗：紀錄單位格式不對，已取消（原資料未更動）。");return}
+  const copy={...u};copy.id=String(copy.id||("import-"+Date.now()+"-"+newUnits.length));if(seenIds.has(copy.id))copy.id+="-"+newUnits.length;seenIds.add(copy.id);newUnits.push(copy)}
+ const newFavorites=[...new Set(data.favorites.filter(n=>CHARS.some(([c])=>c===n)))];
+ const newState={units:newUnits,guarantee:isObj(data.guarantee)?data.guarantee:{},plans:isObj(data.plans)?data.plans:{},settings:{...EMPTY_SETTINGS(),...data.settings}};
+ newState.settings.annual=Array.isArray(newState.settings.annual)?newState.settings.annual.slice(0,3):[false,false,false];
+ while(newState.settings.annual.length<3)newState.settings.annual.push(false);
+ newState.settings.packs=isObj(newState.settings.packs)?newState.settings.packs:{};
+ const newVersion=[1,2,3].includes(+data.forecastVersion)?+data.forecastVersion:version;
+ if(!confirm(`匯入會覆寫你目前帳號的全部資料（抽卡 ${pulls.length} 筆、消費 ${expenses.length} 筆），改成檔案裡的抽卡 ${newPulls.length} 筆、消費 ${newExpenses.length} 筆。確定匯入？`))return;
+ if(msg)msg.textContent="匯入中…";
+ const oldPulls=pulls.map(({pool_name,card_name,character,chain,pull_count,pull_date,wanted})=>({user_id:user.id,pool_name,card_name,character,chain,pull_count,pull_date,wanted}));
+ const oldExpenses=expenses.map(({name,amount,exp_date,pool_name})=>({user_id:user.id,name,amount,exp_date,pool_name}));
+ const oldFavorites=[...favorites],oldState=JSON.parse(JSON.stringify(state)),oldVersion=version;
+ const insertAll=async(table,rows)=>{for(let i=0;i<rows.length;i+=200){const{error}=await sb.from(table).insert(rows.slice(i,i+200));if(error)throw error}};
+ try{
+  let r=await sb.from("pulls").delete().eq("user_id",user.id);if(r.error)throw r.error;
+  r=await sb.from("expenses").delete().eq("user_id",user.id);if(r.error)throw r.error;
+  await insertAll("pulls",newPulls);await insertAll("expenses",newExpenses);
+  favorites=newFavorites;state=newState;version=newVersion;localStorage.setItem("forecast-version",String(version));
+  await saveFavs();await saveState();
+ }catch(err){
+  try{await sb.from("pulls").delete().eq("user_id",user.id);await sb.from("expenses").delete().eq("user_id",user.id);
+   await insertAll("pulls",oldPulls);await insertAll("expenses",oldExpenses);
+   favorites=oldFavorites;state=oldState;version=oldVersion;localStorage.setItem("forecast-version",String(version));await saveFavs();await saveState();
+   fail("匯入失敗，已回復原本資料。請確認檔案後再試一次。");
+  }catch{fail("匯入失敗，回復也未完成，請先不要再匯入，並截圖聯絡協助。")}
+  await load();return}
+ await load();alert(`匯入完成：抽卡 ${newPulls.length} 筆、消費 ${newExpenses.length} 筆，已覆寫目前帳號資料。`)};
 window.pickPool=v=>{const p=window.CATALOG.find(x=>x.name===v)||window.CATALOG.find(x=>v.startsWith(x.name));if(p){selPool=p.name;selUnit=null;createCard="";if(showCreate)createStep=2;render();document.getElementById('createArea')?.scrollIntoView({behavior:'smooth'})}};
 let createWantVal=null;
 window.setCreateWant=v=>{createWantVal=v;$("cWant1")?.classList.toggle("active",v===1);$("cWant0")?.classList.toggle("active",v===0);const n=$("cWantNote");if(n)n.textContent="判定已改成你選的，不會再自動蓋掉。"};
