@@ -26,11 +26,11 @@ const fmtD=d=>d?d.replaceAll("-","/").replace(/\/0/g,"/"):"";
 const addDays=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const isStaggeredPool=pool=>/分批|伴生月卡|單人池|生日卡|日卡/.test((pool?.dateNote||"")+(pool?.name||""));
 function poolStarts(pool){return[...new Set([pool?.windowStart||pool?.firstDate||pool?.sortDate,...((pool?.rerunNote||"").match(/\d{4}-\d{2}-\d{2}/g)||[])].filter(Boolean))].sort()}
-function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map((s,i)=>({start:s,end:i===0&&pool.windowEnd?pool.windowEnd:addDays(s,isStaggeredPool(pool)?400:20)}))}
+function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map((s,i)=>({start:s,end:i===0&&pool.windowEnd?pool.windowEnd:s===pool.rerunWindowStart&&pool.rerunWindowEnd?pool.rerunWindowEnd:addDays(s,isStaggeredPool(pool)?400:20)}))}
 const poolDateMin=pool=>poolWindows(pool)[0]?.start||"";
-const isCurrentPool=(pool,chain)=>(typeof CURRENT_POOLS!=="undefined"?CURRENT_POOLS:[]).some(d=>d.pool===pool?.name&&(!chain||d.chain===chain));
+const isCurrentPool=(pool,chain)=>(typeof CURRENT_POOLS!=="undefined"?CURRENT_POOLS:[]).some(d=>d.pool===pool?.name&&(!chain||d.chain===chain)&&(!d.from||today()>=d.from)&&(!d.to||today()<=d.to));
 const poolDateMax=pool=>{const m=poolWindows(pool).reduce((a,w)=>w.end>a?w.end:a,"");return isCurrentPool(pool)&&today()>m?today():m};
-function poolWindowText(pool){const ws=poolWindows(pool);if(!ws.length)return"圖鑑未提供開池日期";if(isStaggeredPool(pool))return poolStarts(pool).map(s=>s+(pool.name.includes("・")?" 起開放／復刻":" 起分批開放／復刻")).join("；");return ws.map(w=>w.start+"～"+w.end).join("；")}
+function poolWindowText(pool){const ws=poolWindows(pool);if(!ws.length)return"圖鑑未提供開池日期";if(pool.rerunWindowStart&&pool.rerunWindowEnd)return poolStarts(pool)[0]+" 起開放；復刻 "+pool.rerunWindowStart+"～"+pool.rerunWindowEnd;if(isStaggeredPool(pool))return poolStarts(pool).map(s=>s+(pool.name.includes("・")?" 起開放／復刻":" 起分批開放／復刻")).join("；");return ws.map(w=>w.start+"～"+w.end).join("；")}
 // 抽卡日期自動帶入：進行中的池帶當天，過往卡池帶開池日（復刻帶復刻開池日）。
 function defaultPoolDate(pool,chain){const t=today();const starts=poolStarts(pool);if(!starts.length)return t;
  if(isCurrentPool(pool,chain||"limited"))return t;
@@ -213,13 +213,15 @@ function expenseHtml(label){const es=expenses.filter(e=>e.pool_name===label);con
  ${es.length?es.map(e=>`<div class="row"><span><b>${esc(e.name)}</b><br><span class="muted">${e.exp_date||"日期未記錄"}</span></span><span class="font-num pink">NT$${e.amount}</span></div>`).join(""):`<p class="muted">還沒有連結到這個卡池的消費。買了禮包就用下面新增，或把既有消費連結過來。</p>`}
  <button class="primary" onclick="view='消費紀錄';render()">＋ 新增這個卡池的消費</button></div>`}
 const CURRENT_POOLS=[
- {chain:"limited",pool:"3.0日卡・沈星回",label:"不朽者的眠歌",display:"不朽者的眠歌（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡））",match:u=>u.chain==="limited"&&(u.pool==="3.0日卡・沈星回"||u.pool==="3.0日卡")&&(u.label||"").includes("不朽者的眠歌")},
- {chain:"rerun",pool:"單人池2",label:"復刻•黎深•脈脈傾音",display:"黎深•脈脈傾音•限定（🌙月卡）",match:u=>u.chain==="rerun"&&((u.label||"")==="復刻•黎深•脈脈傾音"||(u.pool==="單人池2"&&(u.label||"").includes("脈脈傾音")))}];
-function currentUnits(){return CURRENT_POOLS.map(def=>{
+ {chain:"limited",pool:"3.0日卡・沈星回",label:"不朽者的眠歌",display:"不朽者的眠歌（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡））",from:"2026-12-03",to:"2026-12-17",match:u=>u.chain==="limited"&&(u.pool==="3.0日卡・沈星回"||u.pool==="3.0日卡")&&(u.label||"").includes("不朽者的眠歌")},
+ {chain:"rerun",pool:"單人池2",label:"復刻•黎深•脈脈傾音",display:"黎深•脈脈傾音•限定（🌙月卡）",to:"2026-12-17",match:u=>u.chain==="rerun"&&((u.label||"")==="復刻•黎深•脈脈傾音"||(u.pool==="單人池2"&&(u.label||"").includes("脈脈傾音")))},
+ {chain:"rerun",pool:"2.0日卡・夏以晝",label:"復刻•夏以晝•萬鬼行絕",display:"萬鬼行絕（夏以晝•沉冥幽眷•限定（☀️日卡）、夏以晝•沉冥相遙•限定（☀️日卡））",from:"2026-12-18",to:"2026-12-25",match:u=>u.chain==="rerun"&&u.pool==="2.0日卡・夏以晝"&&((u.label||"").includes("萬鬼行絕")||(u.label||"").includes("沉冥"))}];
+const activeCurrentPools=()=>CURRENT_POOLS.filter(d=>(!d.from||today()>=d.from)&&(!d.to||today()<=d.to));
+function currentUnits(){return activeCurrentPools().map(def=>{
  const unit=state.units.filter(def.match).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
  if(unit)return{...unit,displayLabel:def.display,placeholder:false};
  return{id:"current-"+def.chain,pool:def.pool,label:def.label,displayLabel:def.display,chain:def.chain,note:"進行中",date:"",pad:0,totalPulls:0,openingPad:chainPad(def.chain),placeholder:true}})}
-window.createCurrentUnit=async(chain,record)=>{const def=CURRENT_POOLS.find(d=>d.chain===chain);
+window.createCurrentUnit=async(chain,record)=>{const def=activeCurrentPools().find(d=>d.chain===chain);if(!def)return;
  const pool=window.CATALOG.find(x=>x.name===def.pool);
  const u={id:Date.now()+"",pool:def.pool,label:def.label,note:"進行中",chain:def.chain,openingPad:chainPad(def.chain),date:today(),exclude:false,pad:0,totalPulls:0,year:pool?.year};
  state.units.push(u);selPool=def.pool;selUnit=u.id;showCreate=false;createStep=0;expanded[u.id]=true;expanded.pullForm=false;if(record)expanded['pullForm-'+u.id]=true;
@@ -233,8 +235,8 @@ function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!wi
  ${invalidPulls().length?`<section class="card" style="outline:2px solid var(--danger)"><b>${invalidDot()} 有 ${invalidPulls().length} 筆五星紀錄有誤</b>
  <p class="muted">卡名是池名或不在圖鑑裡（例如把池名記成卡名），或抽數超過 70（每張五星最多 70 抽）。統計先以 70 抽封頂計算；點「重新記錄」改正確，改好紅點就會消失。</p>
  ${invalidPulls().map(p=>{const u=state.units.find(x=>x.label===p.pool_name);return `<div class="row"><span>${invalidDot()} <b class="font-num">${cap70(p.pull_count)} 抽</b> ${esc(formatCardByName(p.card_name))}<br><span class="muted">${esc(pullInvalidText(p))} · ${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</span></span><button class="primary" onclick="${u?`gotoFixPull('${u.id}','${p.id}')`:`toggleFixPull('${p.id}')`}">重新記錄</button></div>${!u&&expanded['fixPull-'+p.id]?fixPullFormHtml(p):""}`}).join("")}</section>`:""}
- <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡），2026-12-03～2026-12-17）、復刻「黎深•脈脈傾音•限定（🌙月卡）」，已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p>")}</h2>
- ${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
+ <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡），2026-12-03～2026-12-17）；復刻 12/17 前是「黎深•脈脈傾音•限定（🌙月卡）」，12/18 起換官方復刻「萬鬼行絕」（夏以晝•沉冥幽眷•限定（☀️日卡）、夏以晝•沉冥相遙•限定（☀️日卡），2026-12-18 05:00～2026-12-25 04:59）。已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p>")}</h2>
+ ${currentUnits().length?"":'<p class="muted">目前沒有進行中的卡池。</p>'}${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
  <h3>${esc(u.displayLabel||u.label)}${!u.placeholder&&unitPulls(u).some(pullInvalid)?invalidDot():""} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定":"復刻"}</span> <span class="muted">${u.date||""}</span></h3>
  <p class="pink">備註：${esc((u.note||"進行中").split(/[，。；]/)[0])}</p>
  <button onclick="expanded['${u.id}']=!expanded['${u.id}'];render()">${expanded[u.id]?"收起詳情 ▴":"展開詳情 ▾"}</button>
