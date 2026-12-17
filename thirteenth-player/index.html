@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>第十三位玩家</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060c;color:#f3ead8;
+font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block;touch-action:none}
+#grade{position:fixed;inset:0;z-index:7;pointer-events:none;mix-blend-mode:soft-light;
+background:linear-gradient(180deg,rgba(70,90,160,.55),rgba(0,0,0,.55) 55%,rgba(90,40,60,.45))}
+#vignette{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,8,.88) 100%)}
+.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;z-index:30;overflow:auto;
+background:radial-gradient(ellipse 60% 42% at 72% 20%,rgba(255,183,197,.16),transparent 60%),
+radial-gradient(ellipse 55% 40% at 20% 80%,rgba(110,140,255,.18),transparent 60%),
+linear-gradient(180deg,rgba(5,6,14,.88),rgba(10,12,24,.72) 45%,rgba(5,5,10,.92))}
+.card{position:relative;background:linear-gradient(165deg,rgba(26,30,48,.88),rgba(12,14,24,.92));
+backdrop-filter:blur(18px);border:1px solid rgba(216,183,120,.42);border-radius:22px;
+padding:34px;max-width:640px;width:100%;max-height:94vh;overflow:auto;
+box-shadow:0 40px 90px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,240,210,.14);animation:rise .7s both}
+.card:before{content:"";position:absolute;inset:10px;border:1px solid rgba(216,183,120,.26);border-radius:16px;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.kicker{letter-spacing:.42em;font-size:11px;color:#d8b778;text-transform:uppercase;margin:0 0 10px;font-weight:600}
+h1{margin:0 0 8px;font-size:42px;letter-spacing:.08em;color:#f7efdd;text-shadow:0 0 28px rgba(255,214,150,.35);
+font-family:"Noto Serif TC","Songti TC",serif}
+h2{margin:18px 0 8px;font-size:17px;letter-spacing:.14em;color:#e8dcc0;font-family:"Noto Serif TC",serif}
+.sub{color:#c9c2b2;line-height:1.9;font-size:15px}.sub b{color:#ecd9a8}
+.rule{height:1px;background:linear-gradient(90deg,transparent,rgba(216,183,120,.65),transparent);margin:18px 0}
+button{border:1px solid rgba(216,183,120,.45);border-radius:12px;padding:13px 16px;font-size:15.5px;font-weight:700;
+letter-spacing:.08em;cursor:pointer;background:linear-gradient(180deg,#3a3f58,#232740);color:#f3ead8;position:relative;overflow:hidden}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
+button.gold{background:linear-gradient(180deg,#c9a45c,#9a7a38);color:#1c1608;border-color:#e6c98a}
+button.ghost{background:rgba(255,255,255,.05);color:#cfc7b2}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.dungeon{border:1px solid rgba(216,183,120,.35);border-radius:16px;padding:16px;margin:10px 0;
+background:linear-gradient(150deg,rgba(216,183,120,.10),rgba(255,255,255,.03));cursor:pointer}
+.dungeon:hover{border-color:#d8b778}.dungeon.locked{opacity:.5;cursor:default}
+.dungeon h3{margin:0 0 6px;font-family:"Noto Serif TC",serif;letter-spacing:.1em;color:#f2dfae}
+.hidden{display:none!important}.small{font-size:12.5px;color:#9d9684;line-height:1.8}
+.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1;background:rgba(255,255,255,.04);color:#b9b09a}
+.tabs button.on{background:linear-gradient(180deg,rgba(216,183,120,.3),rgba(216,183,120,.12));color:#f2dfae;border-color:#d8b778}
+#hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(8,10,18,.78);
+border:1px solid rgba(216,183,120,.42);border-radius:999px;padding:9px 20px;font-weight:700;font-size:14px;white-space:nowrap;max-width:96vw}
+#guide{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:11;
+background:linear-gradient(180deg,rgba(201,164,92,.96),rgba(154,122,56,.96));color:#1c1608;border-radius:999px;
+padding:9px 18px;font-weight:800;font-size:14.5px;box-shadow:0 10px 26px rgba(0,0,0,.5);white-space:nowrap;max-width:96vw;overflow:hidden}
+#guideArrow{display:inline-block;margin-right:7px;transition:transform .15s}
+#msg{position:fixed;bottom:19%;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,12,22,.9);
+color:#f2dfae;border:1px solid rgba(216,183,120,.5);border-radius:16px;padding:12px 20px;font-size:15px;
+max-width:92vw;text-align:center;line-height:1.7}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;color:rgba(255,244,214,.95);text-shadow:0 1px 6px #000;font-size:18px;pointer-events:none}
+#joy{position:fixed;left:24px;bottom:30px;width:138px;height:138px;border-radius:50%;z-index:11;touch-action:none;
+background:radial-gradient(circle,rgba(255,255,255,.1),rgba(10,12,20,.35));border:1.5px solid rgba(240,220,180,.55)}
+#stick{position:absolute;left:42px;top:42px;width:54px;height:54px;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#fff8e6,#d8c491 70%,#a98d55);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.btns{position:fixed;right:16px;bottom:24px;z-index:11;display:grid;grid-template-columns:72px 72px;gap:10px}
+.btns button{width:72px;height:72px;border-radius:50%;padding:0;font-size:14px;background:rgba(12,14,24,.7);backdrop-filter:blur(6px)}
+#actBtn{background:rgba(154,122,56,.92)!important;color:#fff7e2!important;font-size:16px}
+.topBtns{position:fixed;right:12px;top:12px;z-index:12;display:flex;gap:8px}
+.topBtns button{padding:8px 14px;font-size:13.5px}
+#scare{position:fixed;inset:0;z-index:40;background:radial-gradient(circle,rgba(20,0,0,.25),#000 75%);
+display:flex;align-items:center;justify-content:center;font-size:46vmin;pointer-events:none}
+.shake{animation:shake .45s}@keyframes shake{0%,100%{transform:none}25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,-3px)}}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.numpad button{padding:14px;font-size:20px}
+#codeDisplay{font-size:34px;letter-spacing:.5em;text-align:center;background:rgba(0,0,0,.5);
+border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height:64px}
+.choice{width:100%;margin:6px 0;text-align:left}
+.clue{border-left:3px solid #d8b778;padding:8px 12px;margin:10px 0;background:rgba(216,183,120,.08);line-height:1.8}
+@media(max-width:560px){.card{padding:26px 22px}h1{font-size:33px}.menu{grid-template-columns:1fr}}
+</style></head><body>
+<div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
+<div id="scare" class="hidden">👻</div>
+<div id="cross" class="hidden">＋</div>
+<div id="hud" class="hidden"></div>
+<div id="guide" class="hidden"><span id="guideArrow">➤</span><span id="guideText"></span></div>
+<div id="msg" class="hidden"></div>
+<div class="topBtns hidden" id="topBtns">
+<button id="journalBtn" class="ghost">線索紀錄</button>
+<button id="hintBtnTop" class="ghost">提示</button>
+<button id="leaveBtn" class="ghost">離開副本</button></div>
+<div id="joy" class="hidden"><div id="stick"></div></div>
+<div class="btns hidden" id="btns">
+<button id="runBtn">跑</button><button id="actBtn">互動</button>
+<button id="voteBtn">投票</button><button id="journalBtn2">線索</button></div>
+
+<!-- 中轉站 -->
+<div class="panel" id="hubPanel"><div class="card">
+<p class="kicker">Transfer Station · 中轉站</p>
+<h1>第十三位玩家</h1>
+<p class="sub">歡迎來到遊戲世界。中轉站的燈永遠只亮一半——門外，每個副本都在等你。<b>請確認，你身邊的人還是人類。</b></p>
+<div class="rule"></div>
+<div class="tabs"><button id="tabNormal" class="on">一般強度</button><button id="tabHorror">恐怖強度 · 戴耳機</button></div>
+<div class="menu">
+<button id="enterBtn" class="gold">進入副本</button>
+<button id="profileBtn">角色檔案</button>
+<button id="atlasBtn">世界圖鑑</button>
+<button id="truthBtn">真相紀錄</button>
+</div>
+<p class="small">操作：電腦 WASD＋滑鼠看四周（點畫面鎖定）、F 互動；手機左搖桿＋右邊拖曳看四周、按「互動」。<br>
+跟著金色箭頭走就不會迷路，卡住隨時按「提示」，提示會越來越清楚。</p>
+</div></div>
+
+<div class="panel hidden" id="dungeonPanel"><div class="card">
+<p class="kicker">Choose Your Dungeon</p><h1>選擇副本</h1><div class="rule"></div>
+<div class="dungeon" id="trainCard"><h3>副本一 · 午夜列車</h3>
+<p class="sub">凌晨的列車上，廣播說：9 人之中，只有 8 名真正乘客。凌晨三點到站前，找出不存在的人。</p>
+<p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局</p></div>
+<div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
+<p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
+<p class="small">可連線 · 點我前往</p></div>
+<div class="dungeon locked"><h3>副本二 · 無人學院 🔒</h3><p class="sub">放學後，教室裡多了一張椅子。</p></div>
+<div class="dungeon locked"><h3>副本三 · 永不日落的海鎮 🔒</h3><p class="sub">太陽停在海平面上，已經第七天了。</p></div>
+<div class="dungeon locked"><h3>副本四 · 第七號房間 🔒</h3><p class="sub">旅館沒有第七號房間。但你聽見裡面有人敲門。</p></div>
+<div class="dungeon locked"><h3>副本五 · 失聯的星際站 🔒</h3><p class="sub">求救訊號來自三年前，發訊人是你。</p></div>
+<button class="ghost" style="width:100%" onclick="showPanel('hubPanel')">回中轉站</button>
+</div></div>
+
+<div class="panel hidden" id="infoPanel"><div class="card">
+<h1 id="infoTitle"></h1><div class="rule"></div><div class="sub" id="infoBody"></div>
+<button class="ghost" style="width:100%;margin-top:14px" onclick="showPanel('hubPanel')">回中轉站</button>
+</div></div>
+
+<div class="panel hidden" id="storyPanel"><div class="card">
+<p class="kicker">副本一 · 午夜列車</p><h1>凌晨 0:13</h1><div class="rule"></div>
+<p class="sub" id="storyText"></p>
+<button id="storyOk" class="gold" style="width:100%">睜開眼睛</button>
+</div></div>
+
+<div class="panel hidden" id="dialogPanel"><div class="card">
+<p class="kicker" id="dialogWho"></p><h1 id="dialogName" style="font-size:30px"></h1><div class="rule"></div>
+<p class="sub" id="dialogText"></p><div id="dialogChoices"></div>
+<button class="ghost" style="width:100%;margin-top:10px" onclick="closeDialog()">離開對話</button>
+</div></div>
+
+<div class="panel hidden" id="puzzlePanel"><div class="card">
+<p class="kicker">Puzzle</p><h1 id="puzzleTitle" style="font-size:30px"></h1><div class="rule"></div>
+<p class="sub" id="puzzleText"></p>
+<div id="codeDisplay">____</div><div class="numpad" id="numpad"></div><div id="choiceBox"></div>
+<button id="puzzleHint" class="ghost" style="width:100%;margin-top:14px">再給一點提示</button>
+<p class="sub" id="hintText"></p>
+<button class="ghost" style="width:100%" onclick="closePuzzle()">先離開</button>
+</div></div>
+
+<div class="panel hidden" id="journalPanel"><div class="card">
+<p class="kicker">Clue Journal</p><h1 style="font-size:30px">線索紀錄</h1><div class="rule"></div>
+<div id="journalBody" class="sub"></div>
+<button class="ghost" style="width:100%;margin-top:12px" onclick="closeJournal()">關閉</button>
+</div></div>
+
+<div class="panel hidden" id="votePanel"><div class="card">
+<p class="kicker">Final Vote</p><h1 style="font-size:30px">誰不存在？</h1><div class="rule"></div>
+<p class="sub">凌晨三點將至。投出你認為<b>不存在的那個人</b>。投錯，你會被留在這班列車上。</p>
+<div id="voteList"></div>
+<button class="ghost" style="width:100%;margin-top:8px" onclick="closeVote()">再想想（繼續調查）</button>
+</div></div>
+
+<div class="panel hidden" id="endPanel"><div class="card" style="text-align:center">
+<p class="kicker" id="endKind"></p><h1 id="endTitle"></h1><div class="rule"></div>
+<p class="sub" id="endText"></p>
+<button id="againBtn" class="gold" style="width:100%">再進一次副本</button>
+<button class="ghost" style="width:100%;margin-top:10px" onclick="backHub()">回中轉站</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let horror=false,playing=false,stage=0,clues=[],talked=new Set(),hintIdx=0,role="記錄者",ended=false;
+const ANOMALY="lin";
+const NPCS=[
+ {id:"chen",name:"陳伯",title:"列車長",x:0,z:-16.5,color:0x33526e,face:0,
+  desc:"在這條線跑了三十年，什麼都見過——但今晚他的手在抖。",
+  lines:["廣播不是我播的。我查過了，駕駛室裡……沒有人。","乘客名單我鎖在紀錄櫃裡，密碼是到站時間。","你數過人數嗎？連你，九個。但車票只賣了八張。"]},
+ {id:"lin",name:"林晚晴",title:"乘客 · 白裙子",x:-1.9,z:-6,color:0xe8e2d4,face:1,
+  desc:"一直看著窗外，笑得很溫柔。她的影子好像慢了半拍。",
+  lines:["我要去看海。票？我買的是 2 月 30 日的票喔。","我坐這班車很多年了，每天都坐。","你看，窗外那個人……跟我長得好像。"]},
+ {id:"gao",name:"高志遠",title:"乘客 · 西裝男",x:1.9,z:-3,color:0x2c3242,face:2,
+  desc:"一直看錶，公事包抱得很緊。",
+  lines:["我趕著去開會，這車怎麼還不到站？","那個白裙子的女生，我上車時沒看到她。","我的行李在架上，密碼是車次，你別亂碰。"]},
+ {id:"su",name:"蘇小滿",title:"乘客 · 學生",x:-1.9,z:2,color:0xc47a8a,face:3,
+  desc:"抱著書包，耳朵裡塞著耳機，卻沒在聽歌。",
+  lines:["我剛剛數人數，數到九，可是我記得上車時只有八個。","林姐姐說她每天坐這班車，可是我從來沒見過她。","窗外剛剛有人貼著玻璃看我……"]},
+ {id:"wu",name:"吳醫生",title:"乘客 · 醫生",x:1.9,z:6,color:0x3f6b4f,face:0,
+  desc:"冷靜得不像話，一直在筆記本上寫東西。",
+  lines:["心跳、呼吸、體溫——有一個人的數據不對。","我檢查過了，有人沒有脈搏。但我不說是誰，你自己查。","凌晨三點是界線，過了就回不去了。"]},
+ {id:"tang",name:"唐阿姨",title:"乘客 · 賣便當",x:-1.9,z:10,color:0x94502e,face:1,
+  desc:"推著餐車，笑咪咪的，餐車上少了一份便當。",
+  lines:["便當少了一份，可是沒人買。誰吃的？","那個姑娘啊，她不吃東西的，我看她一整晚沒碰過食物。","車票我都看過，有一張日期怪怪的。"]},
+ {id:"zhou",name:"周子衡",title:"乘客 · 攝影師",x:1.9,z:12,color:0x5b4a7a,face:2,
+  desc:"相機一直對著車廂，螢幕上的人數好像不對。",
+  lines:["我拍的照片裡，永遠多一個人。","你看這張——白裙子那位，照片裡是模糊的。","行李架上有個沒人認領的箱子，鎖著。"]},
+ {id:"he",name:"何奶奶",title:"乘客 · 老奶奶",x:-1.9,z:15,color:0x7a6a8a,face:3,
+  desc:"織著毛線，織的圖案像一條沒有盡頭的鐵軌。",
+  lines:["孩子，這班車我年輕時就坐過，那時就出過事。","不要跟不存在的人說話太久，她會記住你的名字。","到站前投票，是老規矩了。"]}];
+const STAGES=[
+ {guide:"去車頭找列車長陳伯，問他發生什麼事",target:"chen",
+  hints:["跟著金色箭頭往車頭走。","陳伯站在車廂最前面。","走到陳伯面前按「互動」。"]},
+ {guide:"訪談乘客：至少跟 3 位乘客說話",target:null,
+  hints:["走到任何乘客面前按「互動」。","注意誰說的話前後矛盾。","蘇小滿、唐阿姨、周子衡的線索很重要。"]},
+ {guide:"調查車票：去餐車旁的票根桌檢查",target:"tickets",
+  hints:["票根桌在唐阿姨的餐車旁邊。","看每張票的日期。","2 月沒有 30 日。"]},
+ {guide:"檢查行李架上沒人認領的箱子（密碼鎖）",target:"luggage",
+  hints:["箱子在車廂中段的行李架下。","高志遠說過密碼跟車次有關。","車次是 1313，密碼就是 1313。"]},
+ {guide:"打開列車紀錄櫃，確認乘客名單",target:"records",
+  hints:["紀錄櫃在車頭陳伯旁邊。","陳伯說密碼是到站時間。","凌晨三點，密碼 0300。"]},
+ {guide:"證據夠了！按「投票」，投出不存在的人",target:null,
+  hints:["想想：誰的票日期不存在？誰不在名單上？","照片裡模糊、沒脈搏、不吃東西的是同一個人。","答案是林晚晴。"]}];
+const SPOTS={tickets:{x:-1.6,z:8.2,name:"票根桌"},luggage:{x:2.0,z:4.2,name:"行李箱"},records:{x:1.6,z:-15.6,name:"列車紀錄櫃"}};
+
+
+// ---------- audio ----------
+let audioCtx=null;
+function ensureAudio(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume()}
+function tone(f,d,type,v,slide){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||"sine";o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,audioCtx.currentTime+d);
+  g.gain.setValueAtTime(v||.05,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+d);
+  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}
+function noiseBurst(d,v,ff){if(!audioCtx)return;const len=audioCtx.sampleRate*d,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=ff||900;f.Q.value=5;
+  const g=audioCtx.createGain();g.gain.value=v||.05;
+  src.connect(f).connect(g).connect(audioCtx.destination);src.start()}
+function sting(){tone(880,.7,"sawtooth",.06,110);noiseBurst(.5,.09,1600)}
+function whisper(){noiseBurst(1.1,.04,2400);setTimeout(()=>noiseBurst(.8,.03,1800),350)}
+addEventListener("pointerdown",ensureAudio);
+
+// ---------- 3D ----------
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x05070f);
+scene.fog=new THREE.Fog(0x05070f,8,46);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.08,200);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;$("game").appendChild(renderer.domElement);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const hemi=new THREE.HemisphereLight(0xbfd0e8,0x3a2f28,.55);scene.add(hemi);
+const moon=new THREE.DirectionalLight(0x9db8e8,.35);moon.position.set(20,26,-14);scene.add(moon);
+const carLights=[];
+for(let z=-15;z<=15;z+=7.5){const l=new THREE.PointLight(0xffe2b8,.75,13,1.7);l.position.set(0,2.55,z);scene.add(l);carLights.push(l)}
+const flash=new THREE.SpotLight(0xffe9bf,0,24,.5,.55,1.1);scene.add(flash);scene.add(flash.target);
+const colliders=[];
+function stdMat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.75:r})}
+function box(x,y,z,w,h,d,color,opts){opts=opts||{};
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+    opts.mat||new THREE.MeshStandardMaterial({color:color,roughness:opts.rough==null?.78:opts.rough,
+      metalness:opts.metal||0,transparent:!!opts.transparent,opacity:opts.opacity||1,
+      emissive:opts.emissive||0x000000,emissiveIntensity:opts.ei||0}));
+  m.position.set(x,y,z);if(opts.ry)m.rotation.y=opts.ry;
+  m.castShadow=!opts.noShadow;m.receiveShadow=true;scene.add(m);
+  if(opts.collide)colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+  return m}
+function cyl(x,y,z,r1,r2,h,mat,parent){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,14),mat);
+  m.position.set(x,y,z);m.castShadow=true;(parent||scene).add(m);return m}
+function makeLabel(name,scale){const cv=document.createElement("canvas");cv.width=320;cv.height=80;
+  const g=cv.getContext("2d");g.fillStyle="rgba(10,12,22,.8)";
+  g.beginPath();if(g.roundRect)g.roundRect(20,10,280,58,28);else g.rect(20,10,280,58);g.fill();
+  g.fillStyle="#f3ead8";g.font="600 32px sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.fillText(name.slice(0,10),160,40);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+  const sc=scale||1.6;sp.scale.set(sc,sc*.25,1);return sp}
+
+const passingLights=[];
+function buildTrain(){
+  // floor + carpet aisle
+  const floor=box(0,-.05,0,6.4,.1,40,0x4a4038,{rough:.5});
+  box(0,.01,0,1.7,.02,39,0x6e2430,{rough:.95,noShadow:true});
+  box(0,3.05,0,6.4,.12,40,0xd8d2c2,{rough:.9}); // ceiling
+  for(let z=-18;z<=18;z+=4){const lamp=box(0,2.96,z,1.8,.05,.5,0xfff3d0,{noShadow:true,emissive:0xffe9b8,ei:.9});
+    lamp.material=new THREE.MeshBasicMaterial({color:0xfff3d0});carLights.push(lamp)}
+  // side walls with windows
+  [-3.1,3.1].forEach(x=>{
+    box(x,.55,0,.25,1.1,40,0x8a7a63,{rough:.85,collide:true});
+    box(x,2.62,0,.25,.85,40,0xe3d7bd,{rough:.9});
+    for(let z=-17.5;z<=17.5;z+=5){
+      box(x,1.68,z+2.5,.25,1.05,.7,0xe3d7bd,{rough:.9});
+      const win=box(x,1.68,z,.08,1.05,3.6,0x101a2c,{rough:.08,metal:.3,noShadow:true,
+        emissive:0x1c2c48,ei:.55,transparent:true,opacity:.92});
+      box(x,2.24,z,.3,.09,3.8,0x6e4f33,{noShadow:true});
+      box(x,1.12,z,.3,.09,3.8,0x6e4f33,{noShadow:true});
+    }
+    // luggage rack
+    box(x*.82,2.42,0,1.0,.06,38,0x9aa4ae,{metal:.6,rough:.4});
+    for(let z=-16;z<=16;z+=6.5)if(Math.random()<.8)
+      box(x*.82,2.68,z,.72,.46,1.1,[0x7a3b3b,0x33526e,0x8a6d3b,0x3f6b4f][Math.floor(Math.random()*4)],{rough:.8});
+  });
+  // end walls + doors
+  [-20,20].forEach(z=>{
+    box(-2,1.5,z,2.4,3,.3,0xe3d7bd,{collide:true});box(2,1.5,z,2.4,3,.3,0xe3d7bd,{collide:true});
+    box(0,2.75,z,1.7,.6,.3,0xe3d7bd,{});
+    const door=box(0,1.25,z,1.55,2.5,.12,0x5d7268,{metal:.4,rough:.45,collide:true});
+    box(0,1.85,z+(z<0?.09:-.09),.9,.8,.04,0x101a2c,{emissive:0x24365a,ei:.6,noShadow:true});
+  });
+  // seats rows
+  for(let z=-13;z<=16;z+=3.1){[-2.05,2.05].forEach(x=>{
+    if(Math.abs(z-8.2)<1.6&&x<0)return; // ticket table space
+    box(x,.52,z,1.85,.16,1.05,0x5d2f3a,{rough:.92,collide:true});
+    box(x,1.02,z+.55,1.85,1.05,.18,0x6e3542,{rough:.92,collide:true});
+    box(x,.82,z+.44,1.7,.5,.1,0xe8dcc0,{rough:.95,noShadow:true}); // headrest cloth
+    [[-.8,-.4],[.8,-.4],[-.8,.4],[.8,.4]].forEach(l=>cyl(x+l[0],.24,z+l[1],.035,.035,.48,stdMat(0x8a949e,.4)));
+    box(x+(x<0?.98:-.98),.72,z,.09,.07,1.0,0x6e4f33,{rough:.6}); // armrest
+  })}
+  // ticket table + luggage + records cabinet props
+  box(SPOTS.tickets.x,.78,SPOTS.tickets.z,1.3,.07,1.0,0x6e4f33,{collide:true});
+  box(SPOTS.tickets.x,.92,SPOTS.tickets.z,.7,.03,.5,0xf5f2ea,{noShadow:true,ry:.3});
+  const tl=makeLabel("票根桌",1.3);tl.position.set(SPOTS.tickets.x,1.7,SPOTS.tickets.z);scene.add(tl);
+  box(SPOTS.luggage.x,.42,SPOTS.luggage.z,.95,.84,.62,0x7a3b3b,{rough:.7,collide:true});
+  box(SPOTS.luggage.x,.86,SPOTS.luggage.z,.99,.06,.66,0xd8b778,{metal:.5,rough:.4});
+  const ll=makeLabel("沒人認領的行李",1.5);ll.position.set(SPOTS.luggage.x,1.5,SPOTS.luggage.z);scene.add(ll);
+  box(SPOTS.records.x,1.05,SPOTS.records.z,1.5,2.1,.7,0x76838f,{metal:.65,rough:.4,collide:true});
+  const rl=makeLabel("列車紀錄櫃",1.5);rl.position.set(SPOTS.records.x,2.5,SPOTS.records.z);scene.add(rl);
+  // outside: ground, poles, passing lights, moon
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),stdMat(0x141a16,1));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.55;scene.add(ground);
+  for(let z=-90;z<=90;z+=15){[-7,7].forEach(x=>{
+    cyl(x,2.2,z,.07,.09,5.4,stdMat(0x3a414c,.7));
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),new THREE.MeshBasicMaterial({color:0xffd9a0}));
+    bulb.position.set(x,4.9,z);scene.add(bulb);passingLights.push(bulb);
+  })}
+  const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(4,20,16),
+    new THREE.MeshBasicMaterial({color:0xe8eef8}));
+  moonMesh.position.set(-55,38,-95);scene.add(moonMesh);
+  const sign=makeLabel("13 號車廂 · 車次 1313",2.6);sign.position.set(0,2.72,-19.6);scene.add(sign);
+}
+buildTrain();
+// ghostly figure outside window
+const windowGhost=new THREE.Group();
+{const gm=new THREE.MeshStandardMaterial({color:0xdfe6f2,transparent:true,opacity:.5,emissive:0x8fa8cc,emissiveIntensity:.4});
+ const robe=new THREE.Mesh(new THREE.CylinderGeometry(.3,.6,1.8,16,1,true),gm);robe.position.y=.95;windowGhost.add(robe);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.27,18,14),gm);head.position.y=2.2;head.scale.set(.88,1.18,.94);windowGhost.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12,0,Math.PI*2,0,Math.PI*.62),
+   new THREE.MeshStandardMaterial({color:0x0c0e16,transparent:true,opacity:.9}));
+ hair.position.set(0,2.3,-.03);windowGhost.add(hair);
+ [-.095,.095].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),
+   new THREE.MeshBasicMaterial({color:0x000000}));eye.position.set(dx,2.24,.24);eye.scale.y=1.8;windowGhost.add(eye)});
+ windowGhost.visible=false;scene.add(windowGhost);}
+const marker=new THREE.Mesh(new THREE.TorusGeometry(.62,.07,10,28),new THREE.MeshBasicMaterial({color:0xffd166}));
+marker.rotation.x=Math.PI/2;marker.position.y=.1;marker.visible=false;scene.add(marker);
+const markerArrow=new THREE.Mesh(new THREE.ConeGeometry(.28,.7,12),new THREE.MeshBasicMaterial({color:0xff5470}));
+markerArrow.rotation.x=Math.PI;markerArrow.visible=false;scene.add(markerArrow);
+
+// characters (semi-realistic stylized)
+function makeMesh(npc){
+  const grp=new THREE.Group();
+  const skin=new THREE.MeshStandardMaterial({color:0xf2cdb2,roughness:.42,emissive:0x8a5a44,emissiveIntensity:.07});
+  const outfit=new THREE.MeshStandardMaterial({color:npc.color,roughness:.8});
+  const dark=stdMat(0x2c3242,.85);
+  const hairM=stdMat([0x241a14,0x14100d,0x3a2a1c,0x6a625a][npc.face%4],.92);
+  const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;grp.add(m);return m};
+  const legL=add(new THREE.CylinderGeometry(.085,.07,.78,10),dark,-.13,.42,0);
+  const legR=add(new THREE.CylinderGeometry(.085,.07,.78,10),dark,.13,.42,0);
+  add(new THREE.BoxGeometry(.15,.09,.3),stdMat(0x1e1e24,.6),-.13,.045,.05);
+  add(new THREE.BoxGeometry(.15,.09,.3),stdMat(0x1e1e24,.6),.13,.045,.05);
+  const torso=add(new THREE.CylinderGeometry(.235,.295,.68,18),outfit,0,1.12,0);torso.scale.z=.76;
+  add(new THREE.BoxGeometry(.2,.36,.03),stdMat(0xf8f4ec,.8),0,1.29,.195);
+  const lapL=add(new THREE.BoxGeometry(.11,.4,.025),outfit,-.13,1.27,.2);lapL.rotation.z=.32;
+  const lapR=add(new THREE.BoxGeometry(.11,.4,.025),outfit,.13,1.27,.2);lapR.rotation.z=-.32;
+  add(new THREE.BoxGeometry(.075,.32,.04),stdMat(0x8a2f35,.65),0,1.21,.22);
+  const waist=add(new THREE.CylinderGeometry(.3,.38,.26,18),dark,0,.79,0);waist.scale.z=.8;
+  const skirt=add(new THREE.CylinderGeometry(.34,.46,.34,18,1,true),dark,0,.62,0);skirt.scale.z=.82;
+  const armGeo=new THREE.CylinderGeometry(.065,.05,.66,10);armGeo.translate(0,-.28,0);
+  const armL=add(armGeo,outfit,-.33,1.38,0),armR=add(armGeo.clone(),outfit,.33,1.38,0);
+  armL.rotation.z=.14;armR.rotation.z=-.14;
+  const handL=add(new THREE.SphereGeometry(.055,12,10),skin,-.42,.82,0);handL.scale.y=1.35;
+  const handR=add(new THREE.SphereGeometry(.055,12,10),skin,.42,.82,0);handR.scale.y=1.35;
+  add(new THREE.CylinderGeometry(.07,.085,.18,12),skin,0,1.5,0);
+  const head=add(new THREE.SphereGeometry(.235,24,18),skin,0,1.74,0);head.scale.set(.9,1.1,.94);
+  const jaw=add(new THREE.SphereGeometry(.16,18,12),skin,0,1.58,.035);jaw.scale.set(.82,.9,.85);
+  const hair=add(new THREE.SphereGeometry(.258,24,16,0,Math.PI*2,0,Math.PI*.6),hairM,0,1.82,-.02);
+  hair.scale.set(.97,1.08,1.02);
+  const fringe=add(new THREE.SphereGeometry(.24,20,12,0,Math.PI*2,0,Math.PI*.42),hairM,0,1.86,.045);
+  fringe.scale.set(.95,.85,.95);fringe.rotation.x=.5;
+  [-1,1].forEach(sd=>{
+    const st=add(new THREE.CylinderGeometry(.045,.028,.52,10),hairM,sd*.215,1.56,.06);st.rotation.z=sd*.08;
+  });
+  add(new THREE.CylinderGeometry(.225,.27,.72,16,1,true),hairM,0,1.42,-.14);
+  if(npc.face%2===1){const pony=add(new THREE.CylinderGeometry(.07,.035,.62,12),hairM,0,1.62,-.3);pony.rotation.x=.35}
+  const irisC=[0x4a2f1d,0x2e4a6e,0x3f6b4f,0x5b4a7a][npc.face%4];
+  [-.082,.082].forEach(dx=>{
+    const white=add(new THREE.SphereGeometry(.042,12,10),stdMat(0xffffff,.25),dx,1.75,.2);white.scale.set(1,1.25,.45);
+    const iris=add(new THREE.SphereGeometry(.027,12,10),
+      new THREE.MeshStandardMaterial({color:irisC,roughness:.15,emissive:irisC,emissiveIntensity:.25}),dx,1.75,.228);
+    iris.scale.set(1,1.3,.4);
+    add(new THREE.SphereGeometry(.013,8,8),new THREE.MeshBasicMaterial({color:0x0a0a0a}),dx,1.75,.242);
+    add(new THREE.SphereGeometry(.009,8,8),new THREE.MeshBasicMaterial({color:0xffffff}),dx+.012,1.775,.248);
+    const lash=add(new THREE.BoxGeometry(.085,.014,.012),stdMat(0x1c1410,.6),dx,1.805,.215);lash.rotation.z=dx<0?-.12:.12;
+    const brow=add(new THREE.BoxGeometry(.08,.013,.012),hairM,dx,1.85,.21);brow.rotation.z=dx<0?.1:-.1;
+    const blush=add(new THREE.SphereGeometry(.045,10,8),
+      new THREE.MeshStandardMaterial({color:0xf0a8a0,roughness:1,transparent:true,opacity:.5}),dx*1.75,1.66,.185);
+    blush.scale.set(1,.55,.3);
+  });
+  add(new THREE.SphereGeometry(.02,8,8),skin,0,1.685,.225);
+  const lips=add(new THREE.SphereGeometry(.038,12,8),stdMat(0xc46a72,.45),0,1.605,.21);lips.scale.set(1.25,.5,.5);
+  const label=makeLabel(npc.name);label.position.y=2.24;grp.add(label);
+  grp.position.set(npc.x,0,npc.z);
+  grp.rotation.y=npc.x<0?Math.PI/2.4:-Math.PI/2.4;
+  if(npc.id==="chen")grp.rotation.y=0;
+  grp.visible=false;scene.add(grp);npc.mesh=grp;npc.parts={armL:armL,armR:armR};
+  npc.baseY=0;npc.phase=Math.random()*6;
+}
+NPCS.forEach(makeMesh);
+
+// cozy home-like details (warm lived-in interior)
+{
+  // rugs, plants, lamps, books, mugs in train lounge areas
+  [[0,-9],[0,7]].forEach(a=>{
+    const rug=new THREE.Mesh(new THREE.CircleGeometry(1.55,26),
+      new THREE.MeshStandardMaterial({color:0x9a6a7a,roughness:1}));
+    rug.rotation.x=-Math.PI/2;rug.position.set(a[0],.025,a[1]);rug.receiveShadow=true;scene.add(rug);
+    const rug2=new THREE.Mesh(new THREE.CircleGeometry(1.05,26),
+      new THREE.MeshStandardMaterial({color:0xe8dcc8,roughness:1}));
+    rug2.rotation.x=-Math.PI/2;rug2.position.set(a[0],.032,a[1]);scene.add(rug2);
+  });
+  [[-2.6,-12],[2.6,-12],[-2.6,14],[2.6,14],[-2.6,-1]].forEach(a=>{
+    cyl(a[0],.3,a[1],.34,.26,.6,stdMat(0x9a5a42,.9));
+    cyl(a[0],.85,a[1],.045,.06,.55,stdMat(0x5d4630,.95));
+    [[0,1.45,0,.55],[.3,1.25,.15,.4],[-.3,1.3,-.15,.42]].forEach(f=>{
+      const leaf=new THREE.Mesh(new THREE.SphereGeometry(f[3],12,10),stdMat(0x4a7a4a,.95));
+      leaf.position.set(a[0]+f[0],f[1],a[1]+f[2]);leaf.castShadow=true;scene.add(leaf)});
+    colliders.push({minX:a[0]-.4,maxX:a[0]+.4,minZ:a[1]-.4,maxZ:a[1]+.4});
+  });
+  [[-2.55,5.5],[2.55,-8]].forEach(a=>{ // floor lamps warm glow
+    cyl(a[0],.8,a[1],.04,.05,1.6,stdMat(0x8a6d3b,.5));
+    const shade=new THREE.Mesh(new THREE.CylinderGeometry(.26,.36,.5,16,1,true),
+      new THREE.MeshStandardMaterial({color:0xffe2b8,roughness:.9,emissive:0xb8a8c8,emissiveIntensity:.3,side:THREE.DoubleSide}));
+    shade.position.set(a[0],1.75,a[1]);scene.add(shade);
+    const glow=new THREE.PointLight(0xc8b8d8,.32,7,1.8);glow.position.set(a[0],1.7,a[1]);scene.add(glow);
+    colliders.push({minX:a[0]-.3,maxX:a[0]+.3,minZ:a[1]-.3,maxZ:a[1]+.3});
+  });
+  // books + mugs on seat tables
+  for(let z=-11;z<=15;z+=6.2){[-2.05,2.05].forEach(x=>{
+    box(x+(Math.random()-.5),.66,z,.42,.06,.3,[0x7a3b3b,0x33526e,0x3f6b4f][Math.floor(Math.random()*3)],{rough:.85,ry:Math.random()*.6});
+    cyl(x+.55,.68,z+.3,.07,.06,.13,stdMat(0xf5f2ea,.4));
+  })}
+  // curtains
+  for(let z=-17.5;z<=17.5;z+=5){[-2.92,2.92].forEach(x=>{
+    box(x,1.75,z-1.95,.07,1.5,.55,0x8a5a6a,{rough:1,noShadow:true});
+    box(x,1.75,z+1.95,.07,1.5,.55,0x8a5a6a,{rough:1,noShadow:true});
+  })}
+}
+
+// ---------- player ----------
+const me={x:0,z:17.5,yaw:0,pitch:0,run:false};
+const keys={};let joyVec={x:0,y:0};
+function collide(nx,nz){const r=.34;
+  for(const c of colliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
+  return nx<-2.65||nx>2.65||nz<-19.2||nz>19.2}
+function anyPanelOpen(){return ["dialogPanel","puzzlePanel","journalPanel","votePanel","storyPanel","endPanel"]
+  .some(id=>!$(id).classList.contains("hidden"))}
+function updateMe(dt){
+  if(!playing||anyPanelOpen())return;
+  let ix=joyVec.x,iz=joyVec.y;
+  if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
+  if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
+  const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}
+  const speed=(keys.ShiftLeft||keys.ShiftRight||me.run)?5.6:3.6;
+  const sin=Math.sin(me.yaw),cos=Math.cos(me.yaw);
+  const dx=(sin*iz+cos*ix)*speed*dt,dz=(cos*iz-sin*ix)*speed*dt;
+  if(!collide(me.x+dx,me.z))me.x+=dx;
+  if(!collide(me.x,me.z+dz))me.z+=dz;
+}
+addEventListener("keydown",e=>{keys[e.code]=true;
+  if(e.code==="KeyF")interact();
+  if(e.code==="KeyJ")openJournal();
+  if(e.code==="KeyV")openVote();
+});
+addEventListener("keyup",e=>keys[e.code]=false);
+let dragging=null;const cvs=renderer.domElement;
+cvs.addEventListener("pointerdown",e=>{dragging={id:e.pointerId,x:e.clientX,y:e.clientY};
+  if(e.pointerType==="mouse"&&playing&&!anyPanelOpen()&&document.pointerLockElement!==cvs){
+    try{cvs.requestPointerLock()}catch(err){}}});
+addEventListener("mousemove",e=>{
+  if(document.pointerLockElement===cvs&&playing){
+    me.yaw-=e.movementX*.0026;
+    me.pitch=Math.max(-1.2,Math.min(1.2,me.pitch-e.movementY*.0026))}});
+addEventListener("pointermove",e=>{
+  if(!dragging||e.pointerId!==dragging.id)return;
+  me.yaw-=(e.clientX-dragging.x)*.0062;
+  me.pitch=Math.max(-1.2,Math.min(1.2,me.pitch-(e.clientY-dragging.y)*.0062));
+  dragging.x=e.clientX;dragging.y=e.clientY});
+addEventListener("pointerup",e=>{if(dragging&&e.pointerId===dragging.id)dragging=null});
+cvs.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+const joy=$("joy"),stick=$("stick");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joyMove(e);e.preventDefault()});
+addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+addEventListener("pointerup",e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};
+  stick.style.left="42px";stick.style.top="42px"}});
+function joyMove(e){const r=joy.getBoundingClientRect();
+  let dx=(e.clientX-(r.left+r.width/2))/44,dy=(e.clientY-(r.top+r.height/2))/44;
+  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
+  joyVec={x:dx,y:dy};stick.style.left=(42+dx*40)+"px";stick.style.top=(42+dy*40)+"px"}
+$("runBtn").onclick=()=>{me.run=!me.run;$("runBtn").style.background=me.run?"rgba(201,164,92,.9)":""};
+$("actBtn").onclick=interact;
+$("voteBtn").onclick=openVote;
+$("journalBtn").onclick=openJournal;$("journalBtn2").onclick=openJournal;
+$("hintBtnTop").onclick=showHint;
+$("leaveBtn").onclick=backHub;
+
+// ---------- UI flow ----------
+function showPanel(id){
+  ["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel"]
+    .forEach(p=>$(p).classList.toggle("hidden",p!==id));
+}
+function hidePanels(){["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel"]
+  .forEach(p=>$(p).classList.add("hidden"))}
+$("tabNormal").onclick=()=>{horror=false;$("tabNormal").classList.add("on");$("tabHorror").classList.remove("on")};
+$("tabHorror").onclick=()=>{horror=true;$("tabHorror").classList.add("on");$("tabNormal").classList.remove("on");ensureAudio();whisper()};
+$("enterBtn").onclick=()=>showPanel("dungeonPanel");
+$("schoolCard").onclick=()=>{location.href="../undercover/"};
+$("trainCard").onclick=startStory;
+$("profileBtn").onclick=()=>{
+  $("infoTitle").textContent="角色檔案";
+  $("infoBody").innerHTML="編號：第十三位玩家<br>身分：<b>"+role+"</b>（每局隨機）<br>"+
+   "能力：預言者每局可得到一次直覺提示；記錄者線索紀錄更完整。<br>"+
+   "狀態：存活。請確認，你身邊的人還是人類。";
+  showPanel("infoPanel")};
+$("atlasBtn").onclick=()=>{
+  $("infoTitle").textContent="世界圖鑑";
+  $("infoBody").innerHTML="🌙 午夜列車：9 人只有 8 名真正乘客。<br>🏫 無人學院：多了一張椅子。<br>"+
+   "🌅 永不日落的海鎮：太陽停了七天。<br>🚪 第七號房間：不存在的房間有人敲門。<br>"+
+   "🛰 失聯的星際站：求救訊號來自三年前的你。";
+  showPanel("infoPanel")};
+$("truthBtn").onclick=()=>{
+  const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
+  $("infoTitle").textContent="真相紀錄";
+  $("infoBody").innerHTML=got.length?("已收集結局：<br>"+got.map(e=>"✦ "+e).join("<br>"))
+    :"還沒有結局紀錄。進入副本，活著回來。";
+  showPanel("infoPanel")};
+function startStory(){
+  role=Math.random()<.5?"預言者":"記錄者";
+  $("storyText").innerHTML="你在一班深夜列車上醒來。車廂裡有 8 位乘客，加上你，共 9 人。<br><br>"+
+   "廣播突然響起，聲音像隔著水：<br><b>「本班列車只有 8 名真正乘客。凌晨三點到站前，請找出不存在的人，並投票。投錯的人，將永遠留在車上。」</b><br><br>"+
+   "你的身分是<b>「"+role+"」</b>"+(role==="預言者"?"，你會得到一次直覺提示。":"，你的線索紀錄會更完整。")+
+   "<br>跟著金色箭頭調查，卡住就按「提示」。";
+  showPanel("storyPanel");
+}
+$("storyOk").onclick=startGame;
+function startGame(){
+  playing=true;ended=false;stage=0;clues=[];talked=new Set();hintIdx=0;
+  me.x=0;me.z=17.5;me.yaw=0;me.pitch=0;
+  NPCS.forEach(n=>{n.mesh.visible=true;n.talkIdx=0});
+  hidePanels();
+  ["hud","guide","cross","joy","btns","topBtns"].forEach(id=>$(id).classList.remove("hidden"));
+  $("vignette").classList.toggle("hidden",!horror);
+  flash.intensity=horror?2.4:0;
+  hemi.intensity=horror?.2:.38;
+  carLights.forEach(l=>{if(l.isPointLight)l.intensity=horror?.4:.75});
+  tone(392,1.4,"triangle",.06,370);
+  setTimeout(()=>flashMsg("廣播：「9 人之中，只有 8 名真正乘客…」"),700);
+  if(role==="預言者")setTimeout(()=>flashMsg("🔮 預言者直覺：不存在的人，影子慢了半拍。"),3600);
+  updateGuide();
+}
+function backHub(){
+  playing=false;NPCS.forEach(n=>n.mesh.visible=false);
+  ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
+  $("vignette").classList.add("hidden");flash.intensity=0;
+  showPanel("hubPanel");
+}
+$("againBtn").onclick=startStory;
+let msgTimer=null;
+function flashMsg(t){const m=$("msg");m.textContent=t;m.classList.remove("hidden");
+  clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add("hidden"),4200)}
+function addClue(text){
+  if(clues.includes(text))return;clues.push(text);
+  flashMsg("📓 新線索已記錄："+text);tone(880,.3,"sine",.06,1174);
+}
+function advanceStage(){
+  stage++;hintIdx=0;updateGuide();
+  if(stage<STAGES.length)flashMsg("下一步："+STAGES[stage].guide);
+}
+function targetPos(){
+  const t=STAGES[Math.min(stage,STAGES.length-1)].target;
+  if(!t)return null;
+  const npc=NPCS.find(n=>n.id===t);if(npc)return{x:npc.x,z:npc.z};
+  return SPOTS[t]||null;
+}
+function updateGuide(){
+  if(!playing)return;
+  const st=STAGES[Math.min(stage,STAGES.length-1)];
+  $("guideText").textContent=st.guide;
+  $("hud").textContent="午夜列車｜"+role+"｜線索 "+clues.length+"｜已訪談 "+talked.size+"/8"+
+    (horror?"｜恐怖強度":"");
+}
+function showHint(){
+  const st=STAGES[Math.min(stage,STAGES.length-1)];
+  flashMsg("💡 "+st.hints[Math.min(hintIdx,st.hints.length-1)]);
+  hintIdx++;
+}
+function openJournal(){
+  if(!playing)return;
+  $("journalBody").innerHTML=clues.length
+    ?clues.map(c=>'<div class="clue">'+c+"</div>").join("")
+    :"還沒有線索。跟著金色箭頭調查，訪談乘客、檢查車票和行李。";
+  showPanel("journalPanel");
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+function closeJournal(){hidePanels()}
+function closeDialog(){hidePanels()}
+function closePuzzle(){hidePanels()}
+function closeVote(){hidePanels()}
+
+// ---------- interaction ----------
+function nearestInteract(){
+  let best=null,bd=2.6;
+  NPCS.forEach(n=>{const d=Math.hypot(n.x-me.x,n.z-me.z);if(d<bd){bd=d;best={kind:"npc",npc:n}}});
+  Object.keys(SPOTS).forEach(k=>{const sp=SPOTS[k];
+    const d=Math.hypot(sp.x-me.x,sp.z-me.z);if(d<bd){bd=d;best={kind:"spot",id:k}}});
+  return best;
+}
+function interact(){
+  if(!playing||anyPanelOpen())return;
+  const hit=nearestInteract();
+  if(!hit){flashMsg("靠近乘客或發光的調查點，再按「互動」");return}
+  if(hit.kind==="npc")talkTo(hit.npc);
+  else investigate(hit.id);
+}
+function talkTo(npc){
+  const first=!talked.has(npc.id);
+  talked.add(npc.id);
+  npc.talkIdx=npc.talkIdx||0;
+  const line=npc.lines[Math.min(npc.talkIdx,npc.lines.length-1)];
+  npc.talkIdx++;
+  $("dialogWho").textContent=npc.title;
+  $("dialogName").textContent=npc.name;
+  $("dialogText").innerHTML=npc.desc+"<br><br>「"+line+"」";
+  const box=$("dialogChoices");box.innerHTML="";
+  const b=document.createElement("button");b.className="ghost choice";b.textContent="繼續問";
+  b.onclick=()=>talkTo(npc);box.appendChild(b);
+  showPanel("dialogPanel");
+  if(document.pointerLockElement)document.exitPointerLock();
+  if(npc.id==="chen"&&stage===0){addClue("廣播不是列車長播的，駕駛室沒有人。車票只賣了 8 張。");advanceStage()}
+  else if(stage===1&&talked.size>=3){addClue("多位乘客提到：白裙子女生上車時不在、照片裡模糊。");advanceStage()}
+  if(npc.id==="lin")addClue("林晚晴說她的票是 2 月 30 日——這天不存在。");
+  if(npc.id==="wu")addClue("吳醫生：有一個人沒有脈搏。");
+  if(npc.id==="tang")addClue("唐阿姨：便當少了一份沒人買；有人一整晚沒吃東西。");
+  updateGuide();
+}
+function investigate(id){
+  if(id==="tickets"){
+    if(stage<2){flashMsg("先訪談乘客，再來查車票。");return}
+    openChoicePuzzle("調查車票","桌上有 9 張票根。哪一張有問題？",
+      ["12 月 17 日 · 高志遠","2 月 30 日 · 林晚晴","12 月 17 日 · 蘇小滿"],1,
+      ["看日期，月份天數對嗎？","2 月最多 29 天。","2 月 30 日不存在。"],
+      ()=>{addClue("林晚晴的車票日期是 2 月 30 日——不存在的日子。");
+        if(stage===2)advanceStage()});
+  }else if(id==="luggage"){
+    if(stage<3){flashMsg("先查車票，再檢查行李。");return}
+    openCodePuzzle("沒人認領的行李箱","四位數密碼鎖。高志遠說密碼跟車次有關。","1313",
+      ["車廂牌子上寫著車次。","車次 1313。","密碼就是 1313。"],
+      ()=>{addClue("行李箱裡只有一件白裙子，和一張寫著「我每天都坐這班車」的紙條。");
+        if(stage===3)advanceStage()});
+  }else if(id==="records"){
+    if(stage<4){flashMsg("先檢查行李，再開紀錄櫃。");return}
+    openCodePuzzle("列車紀錄櫃","四位數密碼。陳伯說密碼是到站時間。","0300",
+      ["廣播說凌晨幾點到站？","凌晨三點。","密碼 0300。"],
+      ()=>{addClue("乘客名單只有 8 人：陳伯、高志遠、蘇小滿、吳醫生、唐阿姨、周子衡、何奶奶——和你。沒有林晚晴。");
+        if(stage===4)advanceStage()});
+  }
+}
+let puzzleCb=null,puzzleHints=[],puzzleHintIdx=0,puzzleCode="",puzzleAnswer="";
+function openChoicePuzzle(title,text,choices,answer,hints,cb){
+  puzzleCb=cb;puzzleHints=hints;puzzleHintIdx=0;
+  $("puzzleTitle").textContent=title;$("puzzleText").textContent=text;$("hintText").textContent="";
+  $("codeDisplay").classList.add("hidden");$("numpad").innerHTML="";
+  const box=$("choiceBox");box.innerHTML="";
+  choices.forEach((c,i)=>{const b=document.createElement("button");b.className="ghost choice";b.textContent=c;
+    b.onclick=()=>{if(i===answer){hidePanels();cb()}
+      else{$("hintText").textContent="不對喔，再想想，或按「再給一點提示」。";tone(180,.3,"sawtooth",.05,120)}};
+    box.appendChild(b)});
+  showPanel("puzzlePanel");
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+function openCodePuzzle(title,text,code,hints,cb){
+  puzzleCb=cb;puzzleHints=hints;puzzleHintIdx=0;puzzleCode="";puzzleAnswer=code;
+  $("puzzleTitle").textContent=title;$("puzzleText").textContent=text;$("hintText").textContent="";
+  $("codeDisplay").classList.remove("hidden");$("codeDisplay").textContent="____";
+  $("choiceBox").innerHTML="";
+  const pad=$("numpad");pad.innerHTML="";
+  [1,2,3,4,5,6,7,8,9,"清除",0,"確定"].forEach(k=>{
+    const b=document.createElement("button");b.textContent=k;
+    b.onclick=()=>{
+      if(k==="清除")puzzleCode="";
+      else if(k==="確定"){
+        if(puzzleCode===puzzleAnswer){hidePanels();puzzleCb()}
+        else{$("hintText").textContent="密碼不對…按「再給一點提示」。";tone(180,.3,"sawtooth",.05,120);puzzleCode=""}
+      }else if(puzzleCode.length<6)puzzleCode+=k;
+      $("codeDisplay").textContent=(puzzleCode+"____").slice(0,Math.max(4,puzzleCode.length))};
+    pad.appendChild(b)});
+  showPanel("puzzlePanel");
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+$("puzzleHint").onclick=()=>{
+  $("hintText").textContent="💡 "+puzzleHints[Math.min(puzzleHintIdx,puzzleHints.length-1)];
+  puzzleHintIdx++;
+};
+function openVote(){
+  if(!playing||ended)return;
+  if(stage<5){flashMsg("證據還不夠。先完成調查（目前第 "+(stage+1)+" 步），不然很容易投錯。");return}
+  const list=$("voteList");list.innerHTML="";
+  NPCS.forEach(n=>{
+    const b=document.createElement("button");b.className="ghost choice";
+    b.textContent="投給 "+n.name+"（"+n.title+"）";
+    b.onclick=()=>finalVote(n.id);list.appendChild(b)});
+  showPanel("votePanel");
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+function finalVote(id){
+  ended=true;hidePanels();
+  let kind,title,text;
+  if(id===ANOMALY&&clues.length>=6){
+    kind="隱藏結局";title="黎明之前";
+    text="你把所有證據攤在桌上。林晚晴愣了很久，輕輕笑了：「被你發現了。我只是……想再坐一次這班車。」"+
+      "凌晨三點，列車停下，窗外是清晨的海。她把白裙子的影子留給你，消失在晨光裡。"+
+      "中轉站的門為你打開——你帶回了完整的真相。";
+  }else if(id===ANOMALY){
+    kind="真結局";title="到站了";
+    text="投票結果公布的瞬間，燈全滅了。再亮起時，林晚晴的座位空著，只剩一張 2 月 30 日的車票。"+
+      "列車緩緩停下，廣播恢復正常：「終點站到了。」你活著下車了。";
+  }else{
+    kind="壞結局";title="你被留下了";
+    text="你投錯了人。被投出去的乘客在門口回頭看你，眼神裡全是絕望。"+
+      "凌晨三點，列車沒有停。林晚晴坐到你對面，溫柔地說：「以後，我們每天一起坐這班車吧。」"+
+      "（提示：重玩時把線索查完整再投票。）";
+    sting();
+  }
+  const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
+  if(!got.includes(kind+" · "+title)){got.push(kind+" · "+title);
+    localStorage.setItem("tp-endings",JSON.stringify(got))}
+  $("endKind").textContent=kind;$("endTitle").textContent=title;$("endText").textContent=text;
+  showPanel("endPanel");
+}
+
+// ---------- loop ----------
+let lastT=performance.now(),flickerT=0,tunnelT=6,ghostT=9,heartT=0,guideT=0;
+function loop(nowMs){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(nowMs-lastT)/1000);lastT=nowMs;
+  const now=Date.now();
+  updateMe(dt);
+  // passing lights move (train moving)
+  passingLights.forEach(b=>{b.position.z+=dt*22;if(b.position.z>95)b.position.z=-95});
+  // NPC idle sway + face player when close
+  NPCS.forEach(n=>{
+    if(!n.mesh.visible)return;
+    n.phase+=dt*1.6;
+    n.mesh.position.y=Math.sin(n.phase)*.02;
+    if(n.parts){n.parts.armL.rotation.x=Math.sin(n.phase)*.08;n.parts.armR.rotation.x=-Math.sin(n.phase)*.08}
+    const d=Math.hypot(n.x-me.x,n.z-me.z);
+    if(playing&&d<4)n.mesh.rotation.y=Math.atan2(me.x-n.x,me.z-n.z);
+  });
+  // marker + guide arrow
+  const tp=playing?targetPos():null;
+  if(tp&&stage<5){
+    marker.visible=true;markerArrow.visible=true;
+    marker.position.set(tp.x,.1,tp.z);
+    markerArrow.position.set(tp.x,2.5+Math.sin(nowMs/300)*.16,tp.z);
+  }else{marker.visible=false;markerArrow.visible=false}
+  if(playing&&nowMs-guideT>140){
+    guideT=nowMs;updateGuide();
+    if(tp){
+      const ang=Math.atan2(tp.x-me.x,tp.z-me.z);
+      let rel=ang-(me.yaw+Math.PI);
+      $("guideArrow").style.transform="rotate("+(-rel*180/Math.PI-90)+"deg)";
+      const d=Math.hypot(tp.x-me.x,tp.z-me.z);
+      if(d<2.6)$("guideText").textContent=STAGES[stage].guide+"（到了！按「互動」）";
+    }
+  }
+  // horror / suspense effects
+  if(playing){
+    flickerT-=dt;
+    if(flickerT<=0){flickerT=.08+Math.random()*(horror?.45:1.4);
+      const dim=horror?(Math.random()<.22?.12:.3+Math.random()*.25):.45+Math.random()*.3;
+      carLights.forEach(l=>{if(l.isPointLight)l.intensity=dim})}
+    tunnelT-=dt;
+    if(tunnelT<=0){tunnelT=horror?7+Math.random()*8:14+Math.random()*14;
+      hemi.intensity=.06;noiseBurst(1.8,.07,220);
+      setTimeout(()=>{hemi.intensity=horror?.2:.38},2600);
+      if(horror&&Math.random()<.6)whisper()}
+    ghostT-=dt;
+    if(ghostT<=0){ghostT=horror?6+Math.random()*7:16+Math.random()*16;
+      const side=Math.random()<.5?-4.4:4.4;
+      windowGhost.position.set(side,0,me.z+(Math.random()*10-5));
+      windowGhost.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+      windowGhost.visible=true;
+      if(horror){whisper();if(Math.random()<.35){sting();
+        const el=$("scare");el.classList.remove("hidden");
+        document.body.classList.remove("shake");void document.body.offsetWidth;
+        document.body.classList.add("shake");
+        if(navigator.vibrate)navigator.vibrate([100,50,160]);
+        setTimeout(()=>el.classList.add("hidden"),520)}}
+      setTimeout(()=>windowGhost.visible=false,horror?2600:1600)}
+    if(horror&&now>heartT){heartT=now+1150;tone(56,.16,"sine",.1,42);
+      setTimeout(()=>tone(50,.14,"sine",.08,40),160)}
+  }
+  camera.position.set(me.x,1.58,me.z);
+  camera.rotation.order="YXZ";camera.rotation.y=me.yaw;camera.rotation.x=me.pitch;
+  if(horror&&playing){
+    flash.position.copy(camera.position);
+    const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+    flash.target.position.copy(camera.position).add(dir.multiplyScalar(10));
+    flash.intensity=2.4+(Math.random()<.05?-1.4:Math.random()*.2);
+  }
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+</script></body></html>
