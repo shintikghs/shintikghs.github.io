@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-2345-dialog-run">
+<meta name="tp-build" content="20261217-2355-hubfix">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -435,12 +435,33 @@ input{box-sizing:border-box;max-width:100%}
 .hubAccount{position:absolute;left:14px;bottom:64px;z-index:5;font-size:12px;color:#c6d2f2}
 .hubAccount button{margin-left:8px;border-radius:8px;border:1px solid rgba(170,195,255,.45);background:rgba(8,12,28,.6);color:#e8ecf6;padding:4px 10px}
 @media(max-width:640px){
- .hubAnnounce{top:150px}.hubBanner{top:150px;padding:7px 12px}.hubBanner b{font-size:16px}
- .hubLeft{top:224px}.hubLeft button{width:50px;font-size:16px}
- .hubGate{top:52%;padding:9px 13px}.hubGate b{font-size:17px}
- .hubTitle{display:none}.hubChat{bottom:92px}
- .hubBottom{left:8px;right:8px;justify-content:space-between}.hubBottom button{width:18.5%;font-size:18px}
- .hubPlayer b{font-size:13px}.hubRes .res{font-size:12px;padding:5px 6px 5px 9px}
+ #hubPanel .hubWrap{width:100vw;height:100dvh}
+ .hubTop{display:grid;grid-template-columns:172px 1fr;gap:6px;padding:8px}
+ .hubPlayer{gap:6px;padding:5px 8px 5px 5px;border-radius:12px}
+ .hubAvatar{width:34px;height:34px;font-size:16px;flex:none}
+ .hubPlayer b{font-size:13px;white-space:nowrap}.hubPlayer small{font-size:10px;white-space:nowrap}
+ .hubIcons{gap:6px;margin-top:6px}.hubIcon{flex:1;width:auto;height:44px;font-size:14px;padding:2px 0}
+ .hubRes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-content:start;min-width:0}
+ .hubRes .res{justify-content:center;gap:3px;padding:5px 3px 5px 6px;font-size:11.5px;min-height:32px;box-sizing:border-box;min-width:0;overflow:hidden;white-space:nowrap}
+ .hubRes .res button{width:19px;height:19px;flex:none}
+ .hubRes .hubIcon{width:auto!important;height:32px!important}
+ .hubBanner{top:118px;left:8px;width:calc(50% - 11px);height:56px;box-sizing:border-box;padding:8px 10px}
+ .hubBanner b{font-size:16px}.hubBanner span{font-size:11px;white-space:nowrap}
+ .hubAnnounce{top:118px;right:8px;width:calc(50% - 11px);height:56px;box-sizing:border-box;padding:8px 10px}
+ .hubAnnounce b{font-size:12px;white-space:nowrap}.hubAnnounce span{font-size:11px}
+ .hubLeft{left:8px;top:186px;gap:6px}
+ .hubLeft button{width:50px;height:50px;padding:5px 0 4px;font-size:16px}
+ .hubGate{right:8px;top:292px;width:150px;box-sizing:border-box;padding:10px 12px}
+ .hubGate b{font-size:18px}.hubGate span{font-size:11px}
+ .hubTitle{left:12px;bottom:172px;pointer-events:none}
+ .hubTitle b{font-size:20px}.hubTitle span{font-size:8px}
+ .hubChat{left:8px;right:8px;bottom:128px;width:auto;height:36px;box-sizing:border-box;padding:8px 10px;font-size:12px}
+ .hubAccount{left:8px;right:92px;bottom:86px;height:34px;display:flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap;overflow:hidden}
+ .hubAccount span{overflow:hidden;text-overflow:ellipsis}
+ .hubAccount button{margin-left:0;padding:6px 8px;flex:none}
+ #prologueBtn{right:8px!important;bottom:86px!important;height:34px;width:76px;padding:6px 4px!important}
+ .hubBottom{left:8px;right:8px;bottom:10px;justify-content:space-between;gap:6px}
+ .hubBottom button{flex:1;width:auto;height:64px;padding:8px 0 6px;font-size:18px}
 }
 .hubList{display:flex;flex-direction:column;gap:10px;margin-top:12px;text-align:left}
 .hubRow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(20,28,54,.55);border:1px solid rgba(170,195,255,.28);border-radius:12px;padding:11px 14px}
@@ -461,12 +482,6 @@ input{box-sizing:border-box;max-width:100%}
 .chatSend{display:flex;gap:8px;margin-top:12px}.chatSend input{flex:1;border-radius:10px;border:1px solid rgba(170,195,255,.4);background:rgba(8,12,28,.7);color:#fff;padding:10px 12px}
 .chatSend button{border-radius:10px;border:1px solid rgba(231,207,154,.7);background:linear-gradient(180deg,#e7cf9a,#b9975a);color:#17130c;font-weight:700;padding:0 18px}
 
-.hubBanner{top:196px!important;width:43%!important}
-.hubAnnounce{top:196px!important;width:49%!important}
-.hubLeft{top:300px!important}
-.hubChat{bottom:208px!important;width:60%!important}
-.hubTitle{display:block!important;bottom:150px!important}
-.hubAccount{bottom:104px!important;font-size:11px;opacity:.9}
 .hubPlayer b{white-space:nowrap}
 </style></head><body>
 <div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與午夜列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
@@ -1400,7 +1415,7 @@ function showPanel(id){
 function hidePanels(){["hubPanel","dungeonPanel","infoPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
   .forEach(p=>$(p).classList.add("hidden"))}
 $("enterBtn").onclick=()=>showPanel("dungeonPanel");
-$("schoolCard").onclick=()=>{location.href="../undercover/"};
+$("schoolCard").onclick=()=>{location.href="../undercover/?v=20261217-2355"};
 $("trainCard").onclick=startStory;
 $("profileBtn").onclick=()=>{
   $("infoTitle").textContent="角色檔案";
@@ -2303,6 +2318,10 @@ $("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();enterGame()};
  }else{renderAccount();}
  let loginReturn=false;try{loginReturn=localStorage.getItem("tp-login-return")==="1";
   if(loginReturn)localStorage.removeItem("tp-login-return")}catch(e){}
+ if(new URLSearchParams(location.search).get("hub")==="1"){ /* 從特殊副本返回：直接回中轉站主介面 */
+  const lo=$("loading");if(lo)lo.style.display="none";
+  $("entryOverlay").classList.add("hidden");$("prologueOverlay").classList.add("hidden");
+  renderAccount();showPanel("hubPanel");return}
  if(loginReturn&&window.__tpUser){enterGame();return} /* 登入回來直接進 intro/中轉站 */
  const fade=$("fadeBlack");fade.classList.remove("instant","on");
  showEntry(); /* 查完仍停在入場畫面，等玩家按繼續/登入/訪客 */

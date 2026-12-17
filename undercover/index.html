@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="tp-build" content="20261217-2355-backhub">
 <title>學校臥底：誰偷了東西？</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -101,7 +102,13 @@ ul{line-height:1.95;font-size:16.5px;color:#eee4cc}.voteBtn{width:100%;margin:6p
 .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.numpad button{padding:14px;font-size:20px}
 #codeDisplay{font-size:34px;letter-spacing:.5em;text-align:center;background:rgba(0,0,0,.5);border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height:64px}
 @media(max-width:560px){#minimap{width:104px;height:82px}#areaName{width:104px;top:144px}#guide{top:100px;font-size:13px}}{.card{padding:26px 22px 22px}h1{font-size:32px}.btns{grid-template-columns:62px 62px 62px}.btns button{width:62px;height:62px}#objective{max-width:205px;font-size:12.5px}}
+
+/* back to hub + scrollable panels (phone) */
+#backHubBtn{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:60;padding:10px 16px;border-radius:999px;font-size:15px;background:rgba(8,12,28,.88);color:#ffe9b8;border:1px solid rgba(231,207,154,.75);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.panel{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:68px 14px calc(24px + env(safe-area-inset-bottom))}
+.card{margin:0 auto;max-height:none;overflow:visible}
 </style></head><body>
+<button id="backHubBtn" onclick="location.href='../thirteenth-player/?hub=1&v=20261217-2355'">← 回中轉站</button>
 <div id="game"></div><div id="grade"></div><div id="scare" class="hidden">👻</div><div id="vignette" class="hidden"></div><div id="dark" class="hidden"></div>
 <div id="cross" class="hidden">＋</div>
 <div id="hud" class="hidden"></div><div id="guide" class="hidden"><span id="guideArrow">➤</span><span id="guideText"></span></div><canvas id="minimap" class="hidden" width="264" height="208"></canvas><div id="areaName" class="hidden"></div><div id="objective" class="hidden"></div><div id="msg" class="hidden"></div>
