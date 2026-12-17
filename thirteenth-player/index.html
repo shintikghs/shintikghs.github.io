@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-phase3">
+<meta name="tp-build" content="20261217-academy">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -562,7 +562,7 @@ input{box-sizing:border-box;max-width:100%}
 <div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
 <p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
 <p class="small">可連線 · 點我前往</p></div>
-<div class="dungeon locked"><h3>副本二 · 無人學院<span class="lockBadge">未開放</span></h3><p class="sub">尋找被抹除的學生。放學後，教室裡多了一張椅子。</p></div>
+<div class="dungeon" id="academyCard"><h3>副本二 · 無人學院</h3><p class="sub">探索型校園懸疑：應到13人、實到12人，第十三個名字被塗掉了。教室、圖書館、地下檔案室、鐘塔自由探索。</p><p class="small">危險等級 B · 探索 / 推理 / 四結局 · 首次免費 · 重玩 ↯30 · 完成午夜列車後開放</p></div>
 <div class="dungeon locked"><h3>副本三 · 永不日落的海鎮<span class="lockBadge">未開放</span></h3><p class="sub">解開時間的謎題。太陽停在海平面上，已經第七天了。</p></div>
 <div class="dungeon locked"><h3>副本四 · 第七號房間<span class="lockBadge">未開放</span></h3><p class="sub">找出多出來的房客。旅館沒有第七號房間，但你聽見裡面有人敲門。</p></div>
 <div class="dungeon locked"><h3>副本五 · 失聯的星際站<span class="lockBadge">未開放</span></h3><p class="sub">調查來自未來的訊號。求救訊號來自三年前，發訊人是你。</p></div>
@@ -1349,6 +1349,10 @@ function fabricTexture(hex){const cv=document.createElement("canvas");cv.width=c
 const me={x:0,z:17.5,yaw:0,pitch:0,run:false};
 const keys={};let joyVec={x:0,y:0};
 function collide(nx,nz){const r=.45;
+  if(typeof academyMode!=="undefined"&&academyMode){
+    for(const c of academyColliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
+    for(const n of AC_NPCS){const dx=nx-n.x,dz=nz-n.z;if(dx*dx+dz*dz<.45*.45)return true}
+    return nx<AX-30||nx>AX+30||nz<-31||nz>38}
   for(const c of colliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
   for(const n of NPCS){if(!n.mesh||!n.mesh.visible)continue;const dx=nx-n.x,dz=nz-n.z;if(dx*dx+dz*dz<.45*.45)return true}
   return nx<-2.45||nx>2.45||nz<-18.4||nz>18.4}
@@ -1435,6 +1439,7 @@ function hidePanels(){["hubPanel","dungeonPanel","infoPanel","dialogPanel","puzz
 $("enterBtn").onclick=()=>showPanel("dungeonPanel");
 $("schoolCard").onclick=()=>{location.href="../undercover/?v=20261217-2359"};
 $("trainCard").onclick=()=>enterDungeon("midnight-train");
+$("academyCard").onclick=()=>enterDungeon("forgotten-academy");
 $("profileBtn").onclick=()=>{
   $("infoTitle").textContent="角色檔案";
   const chars=[
@@ -1491,7 +1496,8 @@ const ECON_CONFIG={staminaMax:240,staminaRegenMs:300000,
  refill:{amount:60,crystalCost:30,dailyLimit:3,enabled:true}}; // Phase3 正式採用：◆30 補 60，每日 3 次
 const DUNGEON_CONFIG={
  "midnight-train":{dungeon_id:"midnight-train",stamina_cost:30,first_clear_free:true,tutorial_free:true,replay_cost:30,unlock_condition:"always"},
- "school-undercover":{dungeon_id:"school-undercover",stamina_cost:0,first_clear_free:true,tutorial_free:true,replay_cost:0,unlock_condition:"hub_unlocked"}};
+ "school-undercover":{dungeon_id:"school-undercover",stamina_cost:0,first_clear_free:true,tutorial_free:true,replay_cost:0,unlock_condition:"hub_unlocked"},
+ "forgotten-academy":{dungeon_id:"forgotten-academy",stamina_cost:30,first_clear_free:true,tutorial_free:false,replay_cost:30,unlock_condition:"first_done"}};
 let tpServerOffset=0;
 async function tpSyncServerTime(){try{const r=await fetch(TP_SB_URL+"/auth/v1/health",{method:"HEAD"});
  const d=r.headers.get("date");if(d)tpServerOffset=new Date(d).getTime()-Date.now()}catch(e){}}
@@ -1599,7 +1605,9 @@ const HUB_ITEMS={pass:{ic:"▣",name:"中轉站通行卡",desc:"陸予安給的�
  lens:{ic:"◎",name:"線索放大鏡",desc:"調查收藏品"},
  shard:{ic:"◆",name:"記憶碎片",desc:"給陸予安看看也許有反應"},
  badge:{ic:"✦",name:"引導員徽章",desc:"銀星徽章"},
- ticket:{ic:"▣",name:"舊車票",desc:"座位 13"}};
+ ticket:{ic:"▣",name:"舊車票",desc:"座位 13"},
+ "nameless-id":{ic:"▣",name:"無名學生證",desc:"無人學院收藏品：編號013，姓名被塗掉"},
+ "thirteenth-photo":{ic:"▦",name:"第十三位學生的照片",desc:"無人學院隱藏獎勵：臉被刮掉，衣服和你一樣"}};
 function tpProduct(id){return HUB_SHOP.find(x=>x.id===id)}
 function tpOwned(h,id){return !!(h.owned&&h.owned[id])}
 function tpPriceLabel(it){return (it.currency==="crystal"?"◆ 金石 ":"● 金幣 ")+it.amount}
@@ -1930,17 +1938,19 @@ $("cineSkip").onclick=e=>{e.stopPropagation();endCine()};
 function enterDungeon(dungeonId){
  const cfg=DUNGEON_CONFIG[dungeonId];if(!cfg)return;
  const h=hubState();const run=h.dungeonRuns[dungeonId];
- const first=!firstDone();
+ if(dungeonId==="forgotten-academy"&&!firstDone()){flashMsg("先完成第一副本「午夜列車」，無人學院才會開放。");return}
+ const first=dungeonId==="forgotten-academy"?!(academy.endings&&academy.endings.length):!firstDone();
  const cost=(first&&(cfg.first_clear_free||cfg.tutorial_free))?0:cfg.replay_cost;
- if(run&&run.active){startStory();return} // resume/re-enter: no double deduct
- if(cost>0&&h.energy<cost){hubInfo("體力不足",'<p class="sub">重玩午夜列車需要 ↯'+cost+'，目前 ↯'+h.energy+'/240。<br>每 5 分鐘回復 1 點；背包能量飲料可回復 60；金石補充待價格確認後開放。</p>'
+ const startFn=dungeonId==="forgotten-academy"?startAcademy:startStory;
+ if(run&&run.active){startFn();return} // resume/re-enter: no double deduct
+ if(cost>0&&h.energy<cost){hubInfo("體力不足",'<p class="sub">重玩副本需要 ↯'+cost+'，目前 ↯'+h.energy+'/240。<br>每 5 分鐘回復 1 點；背包能量飲料可回復 60；金石補充待價格確認後開放。</p>'
   +'<button class="gold" data-act="shopPanel" style="width:100%">去商店</button>'
   +'<button class="ghost" onclick="showPanel(\'dungeonPanel\')" style="width:100%;margin-top:10px">回副本</button>');return}
  const runId=dungeonId+":"+Date.now();
  if(cost>0){const r=tpTxn(h,"stamina",-cost,"dungeon:"+dungeonId,"dungeon-entry:"+runId);
   if(!r.ok){flashMsg("體力不足");return}}
  h.dungeonRuns[dungeonId]={active:true,run_id:runId,started_at:Date.now(),cost:cost};
- hubSave(h);startStory()}
+ hubSave(h);startFn()}
 window.enterDungeon=enterDungeon;
 function closeDungeonRun(){const h=hubState();let ch=false;
  for(const k in h.dungeonRuns)if(h.dungeonRuns[k].active){h.dungeonRuns[k].active=false;ch=true}
@@ -1972,7 +1982,7 @@ function startGame(){
 }
 function firstDone(){try{return ended||JSON.parse(localStorage.getItem("tp-endings")||"[]").length>0}catch(e){return ended}}
 function updateLeaveBtn(){const b=$("leaveBtn");if(b)b.style.display=firstDone()?"":"none"}
-function backHub(){closeDungeonRun();if(!firstDone()){flashMsg("還不能離開。先完成第一副本「午夜列車」。");return;}
+function backHub(){if(typeof academyMode!=="undefined"&&academyMode){exitAcademy();return}closeDungeonRun();if(!firstDone()){flashMsg("還不能離開。先完成第一副本「午夜列車」。");return;}
   playing=false;NPCS.forEach(n=>n.mesh.visible=false);
   ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
   $("vignette").classList.add("hidden");flash.intensity=0;
@@ -1997,13 +2007,14 @@ function targetPos(){
   return SPOTS[t]||null;
 }
 function updateGuide(){updateLeaveBtn();
+  if(typeof academyMode!=="undefined"&&academyMode){academyGuide();return}
   if(!playing)return;
   const st=STAGES[Math.min(stage,STAGES.length-1)];
   $("guideText").textContent=st.guide;
   $("hud").textContent="午夜列車｜"+role+"｜線索 "+clues.length+"｜已訪談 "+talked.size+"/8"+
     "";
 }
-function showHint(){
+function showHint(){if(typeof academyMode!=="undefined"&&academyMode){flashMsg("提示："+AC_STAGES[Math.min(academy.stage,AC_STAGES.length-1)].hint);return}
   const st=STAGES[Math.min(stage,STAGES.length-1)];
   flashMsg("提示："+st.hints[Math.min(hintIdx,st.hints.length-1)]);
   hintIdx++;
@@ -2029,7 +2040,7 @@ function nearestInteract(){
     const d=Math.hypot(sp.x-me.x,sp.z-me.z);if(d<bd){bd=d;best={kind:"spot",id:k}}});
   return best;
 }
-function interact(){
+function interact(){if(typeof academyMode!=="undefined"&&academyMode){academyInteract();return}
   if(!playing||anyPanelOpen())return;
   const hit=nearestInteract();
   if(!hit){flashMsg("靠近乘客或發光的調查點，再按「互動」");return}
@@ -2150,7 +2161,7 @@ $("puzzleHint").onclick=()=>{
   $("hintText").textContent="提示："+puzzleHints[Math.min(puzzleHintIdx,puzzleHints.length-1)];
   puzzleHintIdx++;
 };
-function openVote(){
+function openVote(){if(typeof academyMode!=="undefined"&&academyMode){if(academy.stage<5)flashMsg("最後一次點名在鐘塔。先完成調查（目前第 "+(academy.stage+1)+" 章）。");else academyFinale();return}
   if(!playing||ended)return;
   if(stage<5){flashMsg("證據還不夠。先完成調查（目前第 "+(stage+1)+" 步），不然很容易投錯。");return}
   const list=$("voteList");list.innerHTML="";
@@ -2188,13 +2199,396 @@ function finalVote(id){
   showPanel("endPanel");
 }
 
+
+/* ===== 副本二《無人學院》探索型校園懸疑 ===== */
+let academyMode=false,academyGroup=null,academyBuilt=false;
+const AX=200;
+const AC_PHASES=["早自習 07:30","上課 09:00","午休 12:30","放學 16:40","黃昏 18:13","夜晚 00:13"];
+let academy={stage:0,phase:0,clues:[],talked:[],choices:{},endings:[],rewarded:false,started:false};
+try{academy=Object.assign(academy,JSON.parse(localStorage.getItem("tp-academy-v1")||"{}"))}catch(e){}
+function academySave(){try{localStorage.setItem("tp-academy-v1",JSON.stringify(academy))}catch(e){}
+if(window.updateGameState)updateGameState()}
+const AC_STAGES=[
+{guide:"去警衛室領學生證，看公告欄校規",target:"guard",hint:"校門右側警衛室桌上有學生證；公告欄在左側。"},
+{guide:"進 101 教室：點名簿應到13、實到12，查座位表",target:"seat",hint:"數桌子：12張。看最後一排地面磨痕與桌面刻字。"},
+{guide:"調查教師辦公室與廣播室",target:"office",hint:"辦公室在教學大樓右側，廣播室在走廊盡頭。"},
+{guide:"去圖書館比對三份互相矛盾的紀錄",target:"records",hint:"名冊說沒有第十三人，借閱紀錄卻有他的名字。哪份被改過？"},
+{guide:"下地下檔案室，面對第十三條校規",target:"archive",hint:"檔案室在圖書館後方地下入口。校規可能本身就是謊言。"},
+{guide:"去鐘塔完成最後一次點名",target:"bell",hint:"鐘聲響起時，選擇你要如何回答。"}];
+const AC_SPOTS={
+guard:{x:AX-7,z:24,name:"警衛室"},notice:{x:AX+6,z:25,name:"公告欄"},
+seat:{x:AX-14,z:6,name:"101教室・座位表"},office:{x:AX-6,z:2,name:"教師辦公室"},
+broadcast:{x:AX-20,z:-2,name:"廣播室"},records:{x:AX+14,z:6,name:"圖書館・借閱紀錄"},
+archive:{x:AX+15,z:-13,name:"地下檔案室"},rules:{x:AX+11,z:-10,name:"校規牆"},
+bell:{x:AX,z:-24,name:"鐘塔"},photo:{x:AX+3,z:27,name:"校門畢業合照"}};
+const AC_NPCS=[
+{id:"ac-lin",name:"林晚晴",title:"轉學生",color:0x8fb7d9,hair:0x3a2a22,skirt:true,
+pos:[[AX-11,10],[AX-16,4],[AX+10,10],[AX-4,18],[AX-13,7],[AX-13,7]],
+lines:["你也聽見點名了？……第十三個名字，我好像記得。","這所學校我明明第一次來，卻知道圖書館鑰匙放在哪。","如果有人問起不存在的同學——你會回答嗎？"],
+qa:[["你記得被塗掉的名字嗎？","只記得一個筆畫。像「十」，也像一個人站在門口。"],["你為什麼熟悉這裡？","我也想知道。有些走廊，我閉著眼睛都走得完。"]]},
+{id:"ac-xu",name:"許知遠",title:"班長",color:0x2c3e5e,hair:0x14161c,
+pos:[[AX-8,12],[AX-8,6],[AX-2,14],[AX-8,0],[AX-8,12],[AX-8,12]],patrol:true,
+lines:["遲到者將永久失去學籍。請遵守校規，跟我巡視教室。","點名簿不會錯。應到十三，實到十二——缺席的那個，必須找到。","校規第十二條之後，沒有第十三條。不准再問。"],
+qa:[["你的點名簿有兩個版本？","……一個是給老師看的。另一個，是給「他」看的。"],["缺席者會怎樣？","失去學籍。也就是——被所有人忘記。"]]},
+{id:"ac-zhou",name:"周老師",title:"圖書館管理員",color:0x5e4a3a,hair:0x777777,
+pos:[[AX+13,9],[AX+13,9],[AX+16,4],[AX+13,9],[AX+12,-8],[AX+13,9]],
+lines:["圖書館可以查，地下檔案室不行。那裡的灰，沾上了洗不掉。","那一年的學生檔案，是我整理的。……我應該整理完了才對。","你找到借閱紀錄了？那就更不能下去了。"],
+qa:[["第十三位學生借過什麼書？","《如何被記住》。歸還日期，寫的是明天。"],["你刪除了他的檔案嗎？","我只是……照校規做。校規說，不要回答。"]]},
+{id:"ac-empty",name:"空座位的學生",title:"最後一排",color:0xd8dce8,hair:0x222630,ghost:true,
+pos:[[AX-16.5,3.4],[AX-16.5,3.4],[AX-16.5,3.4],[AX-16.5,3.4],[AX-1,-21],[AX-1,-21]],
+lines:["……你看得見我？","他們每天點名，每天跳過我。","第十三個座位，一直都是你的。"],
+qa:[["你是誰？","我是缺席的那一個。或者——你是。"],["為什麼只有我看得見你？","因為你的編號，和我一樣。013。"]]}];
+const academyColliders=[];
+function abox(x,y,z,w,h,d,color,opts){opts=opts||{};
+const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.max(.004,Math.min(.05,Math.min(w,h,d)/2.15))),
+new THREE.MeshStandardMaterial({color:color,roughness:opts.rough==null?.85:opts.rough,metalness:opts.metal||0,
+transparent:!!opts.transparent,opacity:opts.opacity||1,emissive:opts.emissive||0,emissiveIntensity:opts.ei||0}));
+m.position.set(x,y,z);if(opts.ry)m.rotation.y=opts.ry;m.castShadow=!opts.noShadow;m.receiveShadow=true;
+academyGroup.add(m);
+if(opts.collide)academyColliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+return m}
+function acyl(x,y,z,r,h,color,opts){opts=opts||{};
+const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),
+new THREE.MeshStandardMaterial({color:color,roughness:.85,transparent:!!opts.transparent,opacity:opts.opacity||1}));
+m.position.set(x,y,z);m.castShadow=true;academyGroup.add(m);
+if(opts.collide)academyColliders.push({minX:x-r,maxX:x+r,minZ:z-r,maxZ:z+r});return m}
+function atext(txt,x,y,z,w,color,ry){const cv=document.createElement("canvas");cv.width=640;cv.height=160;
+const g=cv.getContext("2d");g.fillStyle="rgba(16,20,34,.92)";g.fillRect(0,0,640,160);
+g.strokeStyle="#c9a45c";g.lineWidth=6;g.strokeRect(8,8,624,144);
+g.fillStyle=color||"#f0e6cc";g.font="600 52px 'Noto Serif TC',serif";g.textAlign="center";g.textBaseline="middle";
+const lines=String(txt).split("\n");lines.forEach((l,i)=>g.fillText(l,320,80+(i-(lines.length-1)/2)*58));
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));
+m.position.set(x,y,z);if(ry)m.rotation.y=ry;academyGroup.add(m);return m}
+function aroom(cx,cz,w,d,wallC,floorC,label){
+abox(cx,-.06,cz,w,.12,d,floorC,{rough:.9});
+const H=3.4,T=.25;
+abox(cx,H/2,cz-d/2,w,H,T,wallC,{collide:true});abox(cx,H/2,cz+d/2,w,H,T,wallC,{collide:true});
+abox(cx-w/2,H/2,cz,T,H,d,wallC,{collide:true});abox(cx+w/2,H/2,cz,T,H,d,wallC,{collide:true});
+// doorway gaps are faked with dark door slabs on south wall + teleport-free wide openings via split south wall
+atext(label,cx,2.9,cz+d/2+.2,4.4);
+// windows glow
+for(let i=-1;i<=1;i++)abox(cx+i*w/3.4,1.9,cz-d/2+.14,1.7,1.3,.06,0xbfd4e8,{emissive:0x8fb7d9,ei:.35,noShadow:true});
+}
+function buildAcademy(){
+if(academyBuilt)return;academyBuilt=true;
+academyGroup=new THREE.Group();scene.add(academyGroup);
+// ground / plaza / paths
+abox(AX,-.12,0,64,.2,72,0x3d4a3a,{rough:1});
+abox(AX,.01,8,5,.06,46,0x8a7f6e,{rough:.95});abox(AX,.01,-16,34,.06,4,0x8a7f6e,{rough:.95});
+abox(AX-11,.01,8,18,.05,4,0x7d7264,{});abox(AX+11,.01,8,18,.05,4,0x7d7264,{});
+// gate + guard + notice
+[-4,4].forEach(dx=>{acyl(AX+dx,2.2,29,.45,4.4,0x6e6258,{collide:true});
+abox(AX+dx,4.7,29,1.2,.6,1.2,0x4a4238,{})});
+abox(AX,4.9,29,10,.7,.5,0x33415e,{collide:false});atext("無 人 學 院",AX,4.9,29.3,7,"#e7cf9a");
+abox(AX-7,1.3,26,4,2.6,3,0xd8cfbc,{collide:true});abox(AX-7,2.85,26,4.6,.35,3.6,0x5e3a3a,{});
+atext("警衛室",AX-7,2.2,27.6,2.6);abox(AX-7,.75,24.2,2.2,.08,1,0x6e4a2e,{collide:true});
+abox(AX+6,1.5,26.5,4.4,2.4,.25,0x2e3a2e,{collide:true});atext("校規\n缺席者，永久失去學籍",AX+6,1.6,26.2,4,"#ffb3ba",Math.PI);
+// trees + lamps
+[[-18,22],[18,22],[-20,-6],[20,-6],[-10,-18],[10,-18]].forEach(p=>{
+acyl(AX+p[0],1.4,p[1],.28,2.8,0x4a3626,{collide:true});
+const s=new THREE.Mesh(new THREE.SphereGeometry(1.9,14,12),stdMat(0x2e4a34,.95));
+s.position.set(AX+p[0],3.8,p[1]);s.castShadow=true;academyGroup.add(s)});
+[[-3,18],[3,18],[-3,-2],[3,-2],[-3,-18],[3,-18]].forEach(p=>{
+acyl(AX+p[0],1.6,p[1],.09,3.2,0x222630,{});
+const b=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),
+new THREE.MeshBasicMaterial({color:0xffe9b8}));b.position.set(AX+p[0],3.35,p[1]);academyGroup.add(b)});
+// classroom 101 (west) — open-front room: remove south collider illusion by building custom
+buildClassroom();
+// library (east)
+buildLibrary();
+// basement archive (southeast, dark)
+buildArchive();
+// bell tower (north)
+buildTower();
+// NPC figures
+AC_NPCS.forEach((n,i)=>{n.mesh=makeAcademyFigure(n);n.phase=i*1.7;n.talkIdx=0;
+n.label=makeLabel(n.name,1.5);n.label.position.y=2.15;n.mesh.add(n.label);
+academyGroup.add(n.mesh)});
+academyGroup.visible=false;
+}
+function roomShell(cx,cz,w,d,wallC,floorC,label,doorSide){
+abox(cx,-.05,cz,w,.1,d,floorC,{rough:.9});
+const H=3.4,T=.25,gap=2.2;
+abox(cx,H/2,cz-d/2,w,H,T,wallC,{collide:true});
+// south wall with door gap
+const seg=(w-gap)/2;
+abox(cx-gap/2-seg/2,H/2,cz+d/2,seg,H,T,wallC,{collide:true});
+abox(cx+gap/2+seg/2,H/2,cz+d/2,seg,H,T,wallC,{collide:true});
+abox(cx,H-.35,cz+d/2,gap,.7,T,wallC,{});
+abox(cx-w/2,H/2,cz,T,H,d,wallC,{collide:true});abox(cx+w/2,H/2,cz,T,H,d,wallC,{collide:true});
+abox(cx,H+.08,cz,w+.6,.18,d+.6,0x4a3a34,{});
+atext(label,cx,2.95,cz+d/2+.22,4.6);
+const rl=new THREE.PointLight(0xffe0b8,26,20,1.4);rl.position.set(cx,3,cz);academyGroup.add(rl);
+for(let i=-1;i<=1;i++)abox(cx+i*w/3.4,1.95,cz-d/2+.15,1.8,1.35,.06,0xbfd4e8,{emissive:0x8fb7d9,ei:.3,noShadow:true});
+}
+function buildClassroom(){
+const cx=AX-14,cz=6;
+roomShell(cx,cz,13,11,0xd8cfbc,0x9a7a52,"101 教室");
+// blackboard with roll call
+abox(cx,1.8,cz-5.2,7,2,.12,0x1e3328,{collide:true});
+atext("應到 13 人\n實到 12 人",cx,1.85,cz-5.05,5.4,"#ffffff");
+// 12 desks (3x4) + missing 13th spot outline
+for(let r=0;r<4;r++)for(let c=0;c<3;c++){
+const x=cx-3.6+c*3.6,z=cz-2.6+r*2.2;
+abox(x,.72,z,1.5,.08,.85,0xc8a878,{collide:true});
+abox(x-.6,.36,z,.09,.72,.7,0x5e4a34,{});abox(x+.6,.36,z,.09,.72,.7,0x5e4a34,{});
+abox(x,.45,z+.85,1,.08,.5,0x7a5c3e,{collide:true});abox(x,.85,z+1.12,1,.75,.08,0x7a5c3e,{});
+if((r+c)%3===0)abox(x-.3,.8,z,.5,.06,.36,0xf0e6cc,{ry:.2}); // homework left behind
+}
+// floor scar where 13th desk was
+abox(cx-3.6,.02,cz+4.6,1.6,.03,1,0x4a3a2a,{noShadow:true});
+atext("第十三個座位",cx-3.6,.5,cz+4.6,2.6,"#ffb3ba");
+// teacher office + broadcast annexes (west strip)
+roomShell(AX-6,-4,7,7,0xcfc4ae,0x8a6a48,"教師辦公室");
+abox(AX-6,.75,-5.5,3,.1,1.2,0x6e4a2e,{collide:true});
+abox(AX-8,1.1,-2,1.4,2.2,.6,0x5e6a72,{collide:true});
+roomShell(AX-20,-4,6,7,0xc4bcae,0x7a6248,"廣播室");
+abox(AX-20,.8,-5.5,2.4,.1,1,0x3a3f4a,{collide:true});
+atext("廣播中",AX-20,2,-7.2,2.4,"#ffb3ba");
+}
+function buildLibrary(){
+const cx=AX+14,cz=6;
+roomShell(cx,cz,13,11,0xcbbfa8,0x7a5c40,"圖書館");
+for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+const x=cx-4+c*4,z=cz-3+r*3;
+abox(x,1.25,z,3.2,2.5,.7,0x5e4028,{collide:true});
+for(let s=0;s<3;s++)for(let b=0;b<7;b++)
+abox(x-1.3+b*.42,.55+s*.75,z+.42,.3,.55,.18,[0x7a3b3b,0x33526e,0x3f6b4f,0x8a6a2e][(b+s+r)%4],{noShadow:true});
+}
+abox(cx,.75,cz+3.8,4,.1,1.4,0x6e4a2e,{collide:true});
+atext("借閱紀錄",cx,1.5,cz+3.8,3);
+}
+function buildArchive(){
+const cx=AX+15,cz=-14;
+roomShell(cx,cz,12,10,0x6e6a62,0x4a4640,"地下檔案室");
+for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+const x=cx-3.8+c*3.8,z=cz-2.8+r*2.8;
+abox(x,1.15,z,3,2.3,.65,0x565e66,{metal:.4,collide:true});
+for(let s=0;s<4;s++)abox(x,.4+s*.5,z+.36,2.6,.34,.05,0x8a929c,{metal:.5,noShadow:true});
+}
+abox(AX+11,1.6,-9.2,4.6,2.6,.25,0x2e2a26,{collide:true});
+atext("校規十二條\n……第十三條？",AX+11,1.7,-9.45,4.2,"#ffb3ba",Math.PI);
+const l=new THREE.PointLight(0xffc98a,14,18,1.6);l.position.set(cx,2.8,cz);academyGroup.add(l);
+}
+function buildTower(){
+const cx=AX,cz=-25;
+abox(cx,5,cz,6,10,6,0x8a7f72,{collide:true});
+abox(cx,10.6,cz,7.4,.7,7.4,0x33415e,{});
+const roof=new THREE.Mesh(new THREE.ConeGeometry(5,3.4,4),stdMat(0x27334e,.8));
+roof.position.set(cx,12.6,cz);roof.rotation.y=Math.PI/4;roof.castShadow=true;academyGroup.add(roof);
+const bell=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.15,1.7,18),
+new THREE.MeshStandardMaterial({color:0xc9a45c,metalness:.75,roughness:.3}));
+bell.position.set(cx,8.6,cz+3.4);bell.castShadow=true;academyGroup.add(bell);
+atext("鐘塔",cx,6.8,cz+3.25,3.4);
+abox(cx,1.4,cz+3.1,2,2.8,.2,0x2a2118,{collide:true});
+// graduation photo board near gate
+abox(AX+3,1.5,28.6,3.4,2.2,.18,0xe8e0cc,{collide:true});
+atext("畢業合照\n13 人",AX+3,1.6,28.45,3,"#33415e",Math.PI);
+}
+function makeAcademyFigure(n){
+const g=new THREE.Group();
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,transparent:!!n.ghost,opacity:n.ghost?.55:1});
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.30,.62,6,14),mat(n.color));
+body.position.y=1.02;body.castShadow=true;g.add(body);
+if(n.skirt){const sk=new THREE.Mesh(new THREE.CylinderGeometry(.30,.52,.62,16),mat(0x33415e));
+sk.position.y=.62;sk.castShadow=true;g.add(sk)}
+[-1,1].forEach(s=>{const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.5,4,10),mat(0x2a2e3a));
+leg.position.set(s*.15,.38,0);g.add(leg);
+const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,10),mat(n.color));
+arm.position.set(s*.42,1.08,0);arm.rotation.z=s*.28;arm.name=s<0?"armL":"armR";g.add(arm)});
+const head=new THREE.Mesh(new THREE.SphereGeometry(.27,20,16),mat(0xf2c9a8));
+head.position.y=1.72;head.castShadow=true;g.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.29,20,14,0,Math.PI*2,0,Math.PI*.62),mat(n.hair));
+hair.position.set(0,1.78,-.02);g.add(hair);
+if(n.skirt){const lh=new THREE.Mesh(new THREE.CapsuleGeometry(.20,.5,4,10),mat(n.hair));
+lh.position.set(0,1.35,-.20);g.add(lh)}
+[-1,1].forEach(s=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.028,8,8),
+new THREE.MeshBasicMaterial({color:0x14161c}));eye.position.set(s*.09,1.74,.25);g.add(eye)});
+return g}
+function academyClue(t){if(academy.clues.includes(t))return;academy.clues.push(t);
+if(!clues.includes(""+t))clues.push(""+t);
+recordDialog("線索發現",t,"無人學院","線索");if(window.grantExp)grantExp(15);
+flashMsg("新線索："+t);tone(880,.3,"sine",.06,1174);academySave()}
+function academyPhaseSet(p){academy.phase=Math.max(0,Math.min(AC_PHASES.length-1,p));
+const sky=[0x9db8d8,0xaec6e2,0xc2d2e0,0xe0a878,0x8a5a6e,0x141c30][academy.phase];
+scene.background=new THREE.Color(sky);scene.fog.color=new THREE.Color(sky);
+hemi.intensity=[1.05,1.15,1.1,.95,.7,.38][academy.phase];
+AC_NPCS.forEach(n=>{const p2=n.pos[academy.phase];n.x=p2[0];n.z=p2[1];
+if(n.mesh)n.mesh.position.set(n.x,0,n.z)});
+academySave();academyGuide()}
+function academyGuide(){if(!academyMode)return;
+const st=AC_STAGES[Math.min(academy.stage,AC_STAGES.length-1)];
+$("guideText").textContent=st.guide;
+$("hud").textContent="無人學院｜"+AC_PHASES[academy.phase]+"｜線索 "+academy.clues.length+"｜應到13 實到12";
+const b=$("leaveBtn");if(b)b.style.display=""}
+function academyTarget(){const st=AC_STAGES[Math.min(academy.stage,AC_STAGES.length-1)];
+return AC_SPOTS[st.target]||null}
+function startAcademy(){
+buildAcademy();academyMode=true;playing=true;ended=false;
+academy.started=true;clues=academy.clues.map(c=>""+c);
+NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
+academyGroup.visible=true;
+me.x=AX;me.z=36;me.yaw=0;me.pitch=.02;
+hidePanels();["hud","guide","cross","joy","btns","topBtns"].forEach(id=>$(id).classList.remove("hidden"));
+$("voteBtn").textContent="點名";
+academyPhaseSet(academy.phase||0);
+recordDialog("中轉站系統","偵測到未知世界邀請函。歡迎來到無人學院。","無人學院 · 校門","副本開場");
+recordDialog("廣播","一年一班，準備點名。應到：13人。實到：12人。……第十三位同學，請回答。","無人學院 · 校門","廣播");
+setTimeout(()=>{flashMsg("副本載入完成：無人學院。學生編號：013");if(!academy.introSeen){academy.introSeen=true;academySave();academyChoice("偵測到未知世界邀請函","中轉站警示：未知世界邀請函。紙面逐漸展開——「歡迎來到無人學院。本校今日正常上課，請於07:30前完成點名。缺席者，將永久失去學籍。」學生編號：013",["接受邀請，進入學院"],()=>{flashMsg("廣播：「第十三位同學，請回答。」")})}},600);
+academySave();academyGuide();
+}
+function exitAcademy(){academyMode=false;playing=false;
+if(academyGroup)academyGroup.visible=false;
+scene.background=new THREE.Color(0x35405c);scene.fog.color=new THREE.Color(0x46536e);hemi.intensity=.85;
+$("voteBtn").textContent="投票";hideNpcAsk();
+["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
+closeDungeonRun();showPanel("hubPanel")}
+function academyChoice(title,text,options,cb){
+$("puzzleTitle").textContent=title;$("puzzleText").textContent=text;$("hintText").textContent="";
+$("codeDisplay").classList.add("hidden");$("numpad").innerHTML="";
+const box=$("choiceBox");box.innerHTML="";
+options.forEach((o,i)=>{const b=document.createElement("button");b.className="ghost choice";
+b.textContent=o;b.onclick=()=>{hidePanels();cb(i)};box.appendChild(b)});
+showPanel("puzzlePanel");if(document.pointerLockElement)document.exitPointerLock()}
+function academyAdvance(){academy.stage=Math.min(AC_STAGES.length-1,academy.stage+1);
+academyPhaseSet(Math.min(AC_PHASES.length-1,academy.stage));
+flashMsg("校園時間推進："+AC_PHASES[academy.phase]+"｜"+AC_STAGES[academy.stage].guide);academySave()}
+function academyTalk(n){
+if(!academy.talked.includes(n.id))academy.talked.push(n.id);
+n.talkIdx=n.talkIdx||0;const line=n.lines[Math.min(n.talkIdx,n.lines.length-1)];n.talkIdx++;
+recordDialog(n.name,line,"無人學院","訪談");activeNpc=n;
+showNpcBubble(n,"「"+line+"」",7000);
+const box=$("npcAsk");
+box.innerHTML='<div class="askHead"><b>'+n.name+"</b><small>"+n.title+"</small></div>";
+box.classList.remove("hidden");
+n.qa.forEach(t=>{const b=document.createElement("button");
+b.textContent="問他（"+t[0]+"）";
+b.onclick=()=>{recordDialog("我",t[0],"無人學院","提問");
+recordDialog(n.name,t[1],"無人學院","回答");showNpcBubble(n,"「"+t[1]+"」",8000);
+if(n.id==="ac-lin")academyClue("林晚晴記得被塗掉名字的筆畫，也熟悉這所學校。");
+if(n.id==="ac-xu")academyClue("許知遠的點名簿有兩個版本：一本給老師，一本給「他」。");
+if(n.id==="ac-zhou")academyClue("第十三位學生借過《如何被記住》，歸還日期是明天。");
+if(n.id==="ac-empty")academyClue("空座位的學生說：第十三個座位一直都是你的，編號013。")};
+box.appendChild(b)});
+const cb=document.createElement("button");cb.className="askClose";cb.textContent="離開";
+cb.onclick=hideNpcAsk;box.appendChild(cb);academySave();academyGuide()}
+function academyInteract(){
+if(!academyMode||anyPanelOpen())return;
+let best=null,bd=3.2;
+AC_NPCS.forEach(n=>{const d=Math.hypot(n.x-me.x,n.z-me.z);if(d<bd){bd=d;best={kind:"npc",npc:n}}});
+Object.keys(AC_SPOTS).forEach(k=>{const sp=AC_SPOTS[k];
+const d=Math.hypot(sp.x-me.x,sp.z-me.z);if(d<bd){bd=d;best={kind:"spot",id:k}}});
+if(!best){flashMsg("靠近人物或調查點，再按「互動」");return}
+if(best.kind==="npc"){academyTalk(best.npc);return}
+const id=best.id;
+if(id==="guard"){
+academyClue("學生證：編號013，發證日期是20年前，照片是你現在的樣子。");
+flashMsg("學生證編號013，發證日期——20年前。照片裡的人，和你一模一樣。");
+if(academy.stage===0)academyAdvance();
+}else if(id==="notice"){
+academyClue("異常校規：缺席者，將永久失去學籍。");
+flashMsg(academy.phase===0?"公告欄：今日正常上課。07:30 前完成點名。":"公告欄的字變了：不要回答第十三位同學。");
+}else if(id==="seat"){
+if(academy.stage<1){flashMsg("先去警衛室領學生證。");return}
+openChoicePuzzle("謎題一：座位表","101教室有12張桌子，點名簿卻有13個名字。觀察桌面刻字、椅子排列與地面磨痕——結論是？",
+["第13名學生從沒存在過","有一張桌子曾經被移走，座位被抹除","點名簿寫錯了"],
+1,["數一數桌子，再看最後一排地面。","地面有拖移磨痕，桌面刻著013。","第13個座位存在過，只是被移走。"],
+()=>{academyClue("座位表：12張桌子、13個名字；第13張桌子被移走，刻字013。黑板浮現：「你終於回來了。」");
+if(academy.stage===1)academyAdvance()});
+}else if(id==="office"){
+academyClue("兩份名冊：一份13人、一份12人；被塗掉的姓氏只剩「林」字。教師紀錄：曾有一位學生要求轉學。");
+flashMsg("辦公室有兩份名冊。被塗掉的姓氏，只看得出是「林」。");
+if(academy.stage===2)academyAdvance();
+}else if(id==="broadcast"){
+academyClue("廣播錯誤：廣播室沒人，錄音在播20年前的點名，唸到第13個名字只剩雜訊。");
+flashMsg("廣播室空無一人，錄音唸到第十三個名字時變成雜訊。");
+}else if(id==="records"){
+if(academy.stage<3){flashMsg("先調查教室與辦公室，再來圖書館。");return}
+openChoicePuzzle("謎題二：借閱紀錄","三份紀錄互相矛盾：名冊沒有第十三位學生；借閱紀錄有他借書；教師紀錄說他要求轉學。哪份被修改過？",
+["借閱紀錄是假的","教師紀錄是假的","學生名冊被刪改過"],
+2,["借閱與轉學紀錄互相印證。","兩份獨立紀錄都指向他存在。","被改的是名冊——名字被塗掉。"],
+()=>{academyClue("借閱紀錄：編號013借過《如何被記住》，歸還日期明天；學生名冊被刪改。");
+if(academy.stage===3)academyAdvance()});
+}else if(id==="archive"){
+if(academy.stage<4){flashMsg("地下檔案室鎖著。先在圖書館拼湊紀錄。");return}
+if(!academy.archiveOpen){openCodePuzzle("地下檔案室・密碼鎖","四位數密碼。提示：實到人數，寫成四位數。","0012",["應到13，實到12。","密碼由實到人數組成。","輸入 0012。"],()=>{academy.archiveOpen=true;academySave();flashMsg("已解鎖：地下檔案室");academyClue("地下檔案：密碼0012。被刪除學生的資料只剩空白名冊與照片底片。")});return}
+academyClue("地下檔案：被刪除學生的資料只剩空白名冊與一張照片底片。");
+flashMsg("歷屆檔案中，第十三名學生的那一格是空的。");
+}else if(id==="rules"){
+if(academy.stage<4){flashMsg("校規牆只有十二條。……真的嗎？");return}
+academyChoice("第十三條校規","檔案中出現第13條：「如果有人問起不存在的同學，請不要回答。」你要怎麼做？",
+["遵守校規，不回答","違反校規，公開追問","調查校規來源"],
+i=>{academy.choices.rule13=["obey","break","investigate"][i];
+academyClue("第十三條校規：不要回答不存在的同學。你選擇了"+["遵守","違反","調查來源"][i]+"。");
+if(i===2)academyClue("校規來源：第十三條是後來加上去的，墨水與塗掉名字的相同。");
+if(academy.stage===4)academyAdvance()});
+}else if(id==="bell"){
+if(academy.stage<5){flashMsg("鐘塔的門打不開。最後一次點名還沒到。");return}
+academyFinale();
+}else if(id==="photo"){
+academyClue("畢業合照：13個人，第十三人站在最後一排，臉被刮掉，衣服與你一模一樣。");
+flashMsg("合照裡第十三個人的衣服，和你穿的一模一樣。");
+}
+academySave();academyGuide()}
+function academyFinale(){
+academyChoice("最後一次點名","鐘聲響起。廣播：「第十三位同學，請回答。」空座位的學生站在鐘塔下，看著你。",
+["回答：我在這裡","交出空白名冊，念出被塗掉的名字","坐上第十三個座位","不回答，直接離校"],
+i=>{
+let kind,title,text;
+const key=academy.clues.length;
+if(i===2&&key>=7){kind="隱藏結局";title="第十三個座位";
+text="你坐下的一瞬間，12張桌子變回13張。所有人轉頭看你——他們終於想起來了。第十三位學生從來不是別人：是你，一次又一次回到這所學院的人。校門口的畢業合照裡，被刮掉的臉，慢慢浮現出你的樣子。"}
+else if(i===1){kind="真相結局";title="空白名冊";
+text="你念出那個名字。鐘聲停了，黑墨從名冊上退去，第十三名學生的資料一頁頁回來。周老師在圖書館門口低聲說：「……對不起。」學院放你離開，但你知道，還有人沒被想起來。"}
+else if(i===0){kind="特殊結局";title="缺席者";
+text="「我在這裡。」你回答了。廣播沉默三秒：「……點名完成。應到13，實到13。」校門打開，你走出去——但從那天起，中轉站的名冊上，你的名字旁邊多了一個黑點。缺席者，換人了。"}
+else{kind="普通結局";title="順利畢業";
+text="你沒有回答，推開校門。身後傳來整齊的下課鐘聲，彷彿什麼都沒發生。你順利畢業了——只是偶爾會夢見一間教室，12張桌子，和一個空著的座位。"}
+academyEnd(kind,title,text,i===2&&key>=7);
+})}
+function academyEnd(kind,title,text,hidden){
+ended=true;hidePanels();hideNpcAsk();
+if(!academy.endings.includes(kind+" · "+title))academy.endings.push(kind+" · "+title);
+const h=hubState();h.academyEndings=academy.endings;
+h.inv=h.inv||{};h.inv["nameless-id"]=1;h.owned=h.owned||{};h.owned["academy-file"]=true;
+if(hidden)h.inv["thirteenth-photo"]=1;
+let rewardText="";
+if(!academy.rewarded){academy.rewarded=true;
+hubGrant(h,{coin:500,crystal:30},"dungeon:forgotten-academy","academy-first-clear");
+rewardText="<br><br>—— 離校證明 ——<br>金幣 ●500 · 金石 ◆30 · 經驗 +300<br>收藏品：無名學生證 · 檔案：無人學院事件紀錄"+(hidden?"<br>隱藏獎勵：第十三位學生的照片":"");
+setTimeout(()=>grantExp(300),50);
+}else rewardText="<br><br>（首通獎勵已領取）收藏品：無名學生證"+(hidden?" · 第十三位學生的照片":"");
+hubSave(h);academySave();closeDungeonRun();
+recordDialog("結局 · "+kind,title+"——"+text,"無人學院 · 鐘塔","結局");
+$("endKind").textContent=kind+" · 無人學院";$("endTitle").textContent=title;
+$("endText").innerHTML=escHtml(text)+"<br><br>離開學院前，校門口的畢業合照裡有十三個人。十二張臉清楚可見，第十三個人站在最後一排，臉被刮掉了——但他的衣服，和你進入副本時穿的一模一樣。"+rewardText;
+$("againBtn").textContent="再進一次無人學院";
+$("againBtn").onclick=()=>{academy.stage=0;academy.phase=0;academy.clues=[];academy.talked=[];academy.choices={};
+academySave();enterDungeon("forgotten-academy")};
+showPanel("endPanel");
+}
+function academyTick(nowMs){
+if(!academyMode)return;
+AC_NPCS.forEach(n=>{if(!n.mesh)return;
+n.mesh.position.y=Math.sin(nowMs/900+n.phase)*.02;
+const arm=n.mesh.getObjectByName("armR");if(arm)arm.rotation.x=Math.sin(nowMs/1100+n.phase)*.18;
+if(n.patrol&&academy.phase<4){n.z=6+Math.sin(nowMs/6000)*6;n.mesh.position.z=n.z}
+const d=Math.hypot(n.x-me.x,n.z-me.z);
+n.mesh.rotation.y=d<6?Math.atan2(me.x-n.x,me.z-n.z):Math.sin(nowMs/3000+n.phase)*.4;
+if(n.label)n.label.visible=d<12;
+});
+}
+window.__academy={start:startAcademy,state:()=>academy,interact:academyInteract,
+setStage:s=>{academy.stage=s;academyPhaseSet(s)},finale:academyFinale};
+
 // ---------- loop ----------
 let lastT=performance.now(),flickerT=0,tunnelT=6,ghostT=9,heartT=0,guideT=0;
 function loop(nowMs){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(nowMs-lastT)/1000);lastT=nowMs;
   const now=Date.now();
-  updateMe(dt);
+  updateMe(dt);academyTick(nowMs);
   // passing lights move (train moving)
   passingLights.forEach(b=>{b.position.z+=dt*22;if(b.position.z>95)b.position.z=-95});
   // NPC idle sway + face player when close
@@ -2210,15 +2604,15 @@ function loop(nowMs){
   });
   updateNpcBubble();
   // marker + guide arrow
-  const tp=playing?targetPos():null;
-  if(tp&&stage<5){
+  const tp=playing?(academyMode?academyTarget():targetPos()):null;
+  if(tp&&(academyMode||stage<5)){
     marker.visible=true;markerArrow.visible=true;
     marker.position.set(tp.x,.1,tp.z);
     markerArrow.position.set(tp.x,2.5+Math.sin(nowMs/300)*.16,tp.z);
   }else{marker.visible=false;markerArrow.visible=false}
   if(playing&&nowMs-guideT>140){
     guideT=nowMs;updateGuide();
-    if(tp){
+    if(tp&&!academyMode){
       const ang=Math.atan2(tp.x-me.x,tp.z-me.z);
       let rel=ang-(me.yaw+Math.PI);
       $("guideArrow").style.transform="rotate("+(-rel*180/Math.PI-90)+"deg)";
@@ -2227,7 +2621,7 @@ function loop(nowMs){
     }
   }
   // horror / suspense effects
-  if(playing){
+  if(playing&&!academyMode){
     flickerT-=dt;
     if(flickerT<=0){flickerT=.08+Math.random()*(horror?.45:1.4);
       const dim=horror?(Math.random()<.22?1.5:4+Math.random()*4):9+Math.random()*7;
@@ -2491,7 +2885,7 @@ function buildGameState(){
   resources:{crystals:hub.crystal,coins:hub.coin,stamina:hub.energy,stamina_max:240,stamina_updated_at:hub.energyAt,stamina_remainder:hub.stamina_remainder||0,daily_refill_count:hub.daily_refill_count||0,crystal:hub.crystal,coin:hub.coin,energy:hub.energy,energyAt:hub.energyAt},transactions:hub.txns||[],
   characters:{shenTrust:+(localStorage.getItem("tp-shen-trust")||0),shenOutfit:shenPrefOutfit(),photoChoice:localStorage.getItem("tp-photo-choice")||""},
   inventory:hub.inv||{},dungeon:{stage:stage,clues:clues,talked:[...talked],endings:tpParse("tp-endings",[]),chapterEventDone:chapterEventDone,unlockedSpots:tpParse("tp-unlocked-spots",[]),settledCh1:!!localStorage.getItem("tp-settled-ch1"),horror:horror},
-  clues:{items:clues,links:tpParse("tp-clue-links",[])},
+  clues:{items:clues,links:tpParse("tp-clue-links",[])},academy:tpParse("tp-academy-v1",{}),
   dialogues:{archive:dialogArchive.slice(-600),current:dialogLog.slice(-80)},
   quests:{taskClaimed:hub.taskClaimed||[]},achievements:{achClaimed:hub.achClaimed||[]},
    shop:{owned:hub.owned||{},equipped:hub.equipped||{}},memories:Object.keys(hub.owned||{}).filter(k=>k.indexOf("memory-")===0),
@@ -2578,6 +2972,7 @@ function applyProgress(prog){if(!prog)return;
  if(Array.isArray(prog.clueLinks))localStorage.setItem("tp-clue-links",JSON.stringify(prog.clueLinks));
  if(Array.isArray(prog.unlockedSpots))localStorage.setItem("tp-unlocked-spots",JSON.stringify(prog.unlockedSpots));
  if(prog.hub)localStorage.setItem("tp-hub-v1",JSON.stringify(prog.hub));
+ if(prog.academy){localStorage.setItem("tp-academy-v1",JSON.stringify(prog.academy));try{academy=Object.assign(academy,prog.academy)}catch(e){}}
  try{localStorage.setItem(TP_STATE_KEY,JSON.stringify(prog))}catch(e){}
  GameState=prog;if(typeof renderHub==="function")renderHub();updateLeaveBtn();}
 function renderAccount(){const bar=$("accountBar");if(!bar)return;
@@ -2760,4 +3155,5 @@ window.__qa={me,NPCS,scene,camera,startGame,poseNPC,showPanel,hubPanel,renderHub
  },300)}
 Object.assign(window,{startPrologue,showPanel,closeDialog,closePuzzle,openHistory,closeJournal,closeHistory,closeVote,backHub});
 requestAnimationFrame(loop);
+try{if(new URLSearchParams(location.search).get("qa")==="academy"){setTimeout(()=>{document.getElementById("entryOverlay").classList.add("hidden");(document.getElementById("loading")||{classList:{add(){}}}).classList.add("hidden");academy.introSeen=true;startAcademy();var q=new URLSearchParams(location.search).get("pos");var P={class:[186,10.8,0],library:[214,10.6,0],archive:[215,-6,0],tower:[200,-14,0]}[q];if(P){me.x=P[0];me.z=P[1];me.yaw=P[2]}},800)}}catch(e){}
 </script></body></html>
