@@ -505,7 +505,7 @@ input{box-sizing:border-box;max-width:100%}
 <button id="journalBtn" class="ghost">線索紀錄</button>
 <button id="historyBtnTop" class="ghost">對話紀錄</button>
 <button id="hintBtnTop" class="ghost">提示</button>
-<button id="leaveBtn" class="ghost">離開副本</button></div>
+<button id="leaveBtn" class="ghost" style="display:none">離開副本</button></div>
 <div id="joy" class="hidden"><div id="stick"></div></div>
 <div class="btns hidden" id="btns">
 <button id="runBtn" aria-pressed="false">跑：關</button><button id="actBtn">互動</button>
@@ -658,7 +658,7 @@ try{dialogLog=JSON.parse(localStorage.getItem("tp-dialog-current")||"[]")}catch(
 try{dialogArchive=JSON.parse(localStorage.getItem("tp-dialog-archive")||"[]")}catch(e){dialogArchive=[]}
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function locName(x,z){if(z<-13)return"午夜列車 · 車頭";if(z>12)return"午夜列車 · 車尾";if(z>5)return"午夜列車 · 餐車附近";return"午夜列車 · 車廂中段"}
-function saveDialogLog(){if(!window.__tpUser)return;try{localStorage.setItem("tp-dialog-current",JSON.stringify(dialogLog));
+function saveDialogLog(){try{localStorage.setItem("tp-dialog-current",JSON.stringify(dialogLog));
   localStorage.setItem("tp-dialog-archive",JSON.stringify(dialogArchive.slice(-600)))}catch(e){}}
 function recordDialog(speaker,text,loc,type){
   if(!speaker||!text)return;
@@ -883,9 +883,12 @@ function buildTrain(){
       box(x+dx,.88,z+.47,.5,.12,.07,0xe8dcc0,{rough:1,map:fabricTex,noShadow:true}); // headrest
       box(x+dx,.76,z+.43,.66,.24,.05,0xffffff,{rough:1,map:fabricTex,noShadow:true}); // antimacassar
     });
-    [[-.82,-.42],[.82,-.42],[-.82,.42],[.82,.42]].forEach(l=>cyl(x+l[0],.17,z+l[1],.04,.05,.34,stdMat(0x6a747e,.35)));
     [-.98,0,.98].forEach(dx=>{box(x+dx,.72,z,.09,.07,1.02,0x5d4630,{rough:.55,map:woodTex});
-      cyl(x+dx,.68,z+.42,.03,.03,.28,stdMat(0x8a949e,.35))}); // armrests
+}); // armrests
+    // seat table (restored): wooden top in front of seats, brass edge, two legs
+    box(x,.74,z-.78,1.72,.07,.62,0xffffff,{rough:.42,map:woodTex,collide:true});
+    box(x,.705,z-.78,1.76,.025,.66,0xc9a45c,{metal:.65,rough:.35,noShadow:true});
+    [-.72,.72].forEach(dx=>box(x+dx,.37,z-.78,.09,.74,.5,0x4a382c,{rough:.6,map:woodTex}));
     
   })}
   // vintage luxury decor: emerald curtains, brass sconces, chandeliers
@@ -921,11 +924,10 @@ function buildTrain(){
   }
   // ticket table + luggage + records cabinet props
   box(SPOTS.tickets.x,.78,SPOTS.tickets.z,1.35,.08,1.05,0xffffff,{collide:true,map:woodTex,rough:.45});
-  [[-.58,-.42],[.58,-.42],[-.58,.42],[.58,.42]].forEach(l=>cyl(SPOTS.tickets.x+l[0],.38,SPOTS.tickets.z+l[1],.045,.055,.76,stdMat(0x4a382c,.6)));
+  [-.58,.58].forEach(dx=>box(SPOTS.tickets.x+dx,.38,SPOTS.tickets.z,.09,.76,.85,0x4a382c,{rough:.6,map:woodTex}));
   box(SPOTS.tickets.x,.58,SPOTS.tickets.z+.48,1.1,.3,.06,0x6e4f33,{rough:.6});
   box(SPOTS.tickets.x,.6,SPOTS.tickets.z+.53,.34,.045,.04,0xc9a45c,{metal:.7,rough:.35,noShadow:true});
   for(let i=0;i<5;i++)box(SPOTS.tickets.x-.35+i*.17,.84,SPOTS.tickets.z-.18+(i%2)*.3,.3,.015,.2,i===2?0xf2d8d8:0xf5f2ea,{noShadow:true,ry:i*.22});
-  cyl(SPOTS.tickets.x+.48,.9,SPOTS.tickets.z+.3,.055,.045,.16,stdMat(0x33526e,.4));
   const tl=makeLabel("票根桌",1.3);tl.position.set(SPOTS.tickets.x,1.35,SPOTS.tickets.z);scene.add(tl);
   box(SPOTS.luggage.x,.42,SPOTS.luggage.z,.95,.84,.62,0x7a3b3b,{rough:.55,collide:true});
   [-.3,.3].forEach(dx=>box(SPOTS.luggage.x+dx,.42,SPOTS.luggage.z,.09,.88,.66,0x3a2c22,{rough:.8,noShadow:true}));
@@ -978,14 +980,14 @@ NPCS.forEach(npc=>{const grp=new THREE.Group();
 // plus 3D geometry for cap/hood/glasses/headphones/tie/coat/newspaper/luggage.
 const RPM="https://cdn.jsdelivr.net/gh/croquet/microverse@main/assets/rpm-avatars/";
 const NPC_MODELS={
- chen:{model:"62f56a823e172e00545c2055",h:1.76,stand:true,hair:0xc9ccd4,top:0x1d2c52,pants:0x182544,shoes:0x0e0e12,face:[125,55,75,95],activity:"watch",props:["uniform","conductorcap","tie","clipboard"]},
+ chen:{model:"62f56a823e172e00545c2055",h:1.76,stand:true,hair:0xc9ccd4,top:0x1d2c52,pants:0x182544,shoes:0x0e0e12,face:[125,55,75,95],activity:"watch",props:["uniform","conductorcap","tie"]},
  lin:{model:"62f56aaf3e172e00545c2502",h:1.66,hair:0x6b4a38,top:0xf0e6d2,pants:0x2a2320,shoes:0x4a3428,face:[150,85,65,90],activity:"window",props:["coat","longhair"]},
- gao:{model:"62f56a0f3e172e00545c12d4",h:1.74,hair:0x2e2a28,top:0x2c2f36,pants:0x1e2126,shoes:0x141414,face:[165,70,70,90],activity:"newspaper",props:["suit","glasses","tie","newspaper"]},
- su:{model:"62f56ad53e172e00545c297d",h:1.56,hair:0x8a5f42,top:0xb3a6d6,pants:0x4a4258,shoes:0x333040,face:[165,95,70,90],activity:"phone",props:["cardigan","phone"],bow:.30},
- wu:{model:"62f56a4e3e172e00545c1a11",h:1.78,hair:0x1c2438,top:0x1a1d24,pants:0x14161c,shoes:0x0c0c10,face:[140,90,65,90],activity:"notebook",props:["suit","notebook","luggage"],bow:.22},
+ gao:{model:"62f56a0f3e172e00545c12d4",h:1.74,hair:0x2e2a28,top:0x2c2f36,pants:0x1e2126,shoes:0x141414,face:[165,70,70,90],activity:"newspaper",props:["suit","glasses","tie"]},
+ su:{model:"62f56ad53e172e00545c297d",h:1.56,hair:0x8a5f42,top:0xb3a6d6,pants:0x4a4258,shoes:0x333040,face:[165,95,70,90],activity:"phone",props:["cardigan"],bow:.30},
+ wu:{model:"62f56a4e3e172e00545c1a11",h:1.78,hair:0x1c2438,top:0x1a1d24,pants:0x14161c,shoes:0x0c0c10,face:[140,90,65,90],activity:"notebook",props:["suit"],bow:.22},
  tang:{model:"62fd6a133e172e0054443e36",h:1.68,hair:0x141824,top:0x1d2c52,pants:0x182544,shoes:0x0e1220,face:[155,165,70,85],activity:"fidget",props:["uniform","conductorcap","tie","longhair"]},
- zhou:{model:"62fd66f93e172e005443e7cc",h:1.66,hair:0x3a3230,top:0x1a1a1e,pants:0x222228,shoes:0x2a2a30,face:[180,130,70,85],activity:"music",props:["hoodie","headphones","hooddown","camera"],bow:.16},
- he:{model:"62f56b0a3e172e00545c2fc9",h:1.68,hair:0x8a8a90,top:0x3a3348,pants:0x2a2633,shoes:0x101012,face:[200,145,55,75],activity:"sleepknit",props:["coat","knitting"],bow:.34}};
+ zhou:{model:"62fd66f93e172e005443e7cc",h:1.66,hair:0x3a3230,top:0x1a1a1e,pants:0x222228,shoes:0x2a2a30,face:[180,130,70,85],activity:"music",props:["hoodie","headphones","hooddown"],bow:.16},
+ he:{model:"62f56b0a3e172e00545c2fc9",h:1.68,hair:0x8a8a90,top:0x3a3348,pants:0x2a2633,shoes:0x101012,face:[200,145,55,75],activity:"sleepknit",props:["coat"],bow:.34}};
 const SEAT_POSE={rpm:[-1.45,-1.45]};
 function boneOf(root,name){let r=null;root.traverse(o=>{if(o.name===name||o.name==="mixamorig"+name)r=o});return r}
 function shapeMesh(points,color,z,rough){
@@ -1330,18 +1332,10 @@ function fabricTexture(hex){const cv=document.createElement("canvas");cv.width=c
       leaf.position.set(a[0]+f[0],f[1],a[1]+f[2]);leaf.castShadow=true;scene.add(leaf)});
     colliders.push({minX:a[0]-.4,maxX:a[0]+.4,minZ:a[1]-.4,maxZ:a[1]+.4});
   });
-  [[-2.55,5.5],[2.55,-8]].forEach(a=>{ // floor lamps warm glow
-    cyl(a[0],.8,a[1],.04,.05,1.6,stdMat(0x8a6d3b,.5));
-    const shade=new THREE.Mesh(new THREE.CylinderGeometry(.26,.36,.5,16,1,true),
-      new THREE.MeshStandardMaterial({color:0xffe2b8,roughness:.9,emissive:0xb8a8c8,emissiveIntensity:.3,side:THREE.DoubleSide}));
-    shade.position.set(a[0],1.75,a[1]);scene.add(shade);
-    const glow=new THREE.PointLight(0xffd9a8,5,7,1.8);glow.position.set(a[0],1.7,a[1]);scene.add(glow);
-    colliders.push({minX:a[0]-.3,maxX:a[0]+.3,minZ:a[1]-.3,maxZ:a[1]+.3});
-  });
   // books + mugs on seat tables
-  for(let z=-11;z<=15;z+=6.2){[-2.05,2.05].forEach(x=>{
-    box(x+(Math.random()-.5),.66,z,.42,.06,.3,[0x7a3b3b,0x33526e,0x3f6b4f][Math.floor(Math.random()*3)],{rough:.85,ry:Math.random()*.6});
-    cyl(x+.55,.68,z+.3,.07,.06,.13,stdMat(0xf5f2ea,.4));
+  for(let z=-13;z<=16;z+=6.2){[-2.05,2.05].forEach(x=>{
+    if(Math.abs(z-8.2)<1.6&&x<0)return;
+    box(x-.35,.81,z-.78,.42,.06,.3,[0x7a3b3b,0x33526e,0x3f6b4f][Math.floor(Math.random()*3)],{rough:.85,ry:.15});
   })}
   // curtains
   for(let z=-17.5;z<=17.5;z+=5){[-2.92,2.92].forEach(x=>{
@@ -1478,18 +1472,24 @@ $("truthBtn").onclick=()=>{
 // ===== 中轉站主介面：資源 / 信箱 / 簽到 / 成就 / 任務 / 商店 / 背包 / 世界聊天 =====
 const HUB_KEY="tp-hub-v1";
 function hubState(){let h;try{h=JSON.parse(localStorage.getItem(HUB_KEY)||"null")}catch(e){}
- if(!h)h={crystal:320,coin:5200,energy:240,energyAt:Date.now(),sign:[],mailClaimed:[],taskClaimed:[],achClaimed:[],inv:{pass:1},chat:[]};
+ if(!h)h={crystal:320,coin:5200,energy:240,energyAt:Date.now(),sign:[],mailClaimed:[],taskClaimed:[],achClaimed:[],inv:{pass:1},chat:[],level:1,exp:0};
+ if(!h.level){h.level=1;h.exp=h.exp||0}
  const regen=Math.floor((Date.now()-(h.energyAt||Date.now()))/300000);
  if(regen>0&&h.energy<240){h.energy=Math.min(240,h.energy+regen);h.energyAt=Date.now()}
  return h}
-function hubSave(h){try{localStorage.setItem(HUB_KEY,JSON.stringify(h))}catch(e){}renderHub()}
+function hubSave(h){h.updatedAt=Date.now();try{localStorage.setItem(HUB_KEY,JSON.stringify(h))}catch(e){}if(window.updateGameState)updateGameState();renderHub()}
 function hubStats(){const endings=JSON.parse(localStorage.getItem("tp-endings")||"[]");
  const links=JSON.parse(localStorage.getItem("tp-clue-links")||"[]");
  return{endings:endings,clueCount:(typeof clues!=="undefined"?clues.length:0),
   talkedCount:(typeof talked!=="undefined"?talked.size:0),links:links.length,
   trust:+(localStorage.getItem("tp-shen-trust")||0),
   photo:localStorage.getItem("tp-photo-choice")||""}}
-function hubLevel(){const st=hubStats();return 1+st.endings.length*6+st.clueCount*2+st.talkedCount+st.links*2}
+function expNext(lv){return 100+(lv-1)*50}
+function hubLevel(){return hubState().level||1}
+function grantExp(n){const h=hubState();h.level=h.level||1;h.exp=(h.exp||0)+n;let up=0;
+ while(h.exp>=expNext(h.level)){h.exp-=expNext(h.level);h.level++;up++}
+ hubSave(h);if(up)flashMsg("升級！Lv."+h.level);return h}
+window.grantExp=grantExp;
 const HUB_MAILS=[
  {id:"m1",from:"中轉站系統",title:"歡迎來到中轉站",body:"玩家 013，您的身分已登記。附件為新人補給，請查收。",gift:{crystal:160,coin:2000}},
  {id:"m2",from:"陸予安",title:"通行卡的事",body:"你那張通行卡背面的編號，我查過了——以前真的有人用過。先別跟沈知序說。附件是我整理的檔案館鑰匙碎片。",gift:{coin:800}},
@@ -1523,7 +1523,7 @@ function renderHub(){const h=hubState(),st=hubStats();
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
  set("resCrystal",h.crystal);set("resCoin",h.coin);set("resEnergy",h.energy+"/240");
  const nm=localStorage.getItem("tp-player-name")||"玩家013";
- set("hubLvName","Lv."+hubLevel()+"  "+nm);set("hubRole",typeof role!=="undefined"?role:"記錄者");
+ set("hubLvName","Lv."+hubLevel()+"  "+nm+"  EXP "+(h.exp||0)+"/"+expNext(h.level||1));set("hubRole",typeof role!=="undefined"?role:"記錄者");
  const mailLeft=HUB_MAILS.filter(m=>!h.mailClaimed.includes(m.id)).length;
  const md=$("mailDot");if(md){md.textContent=mailLeft;md.style.display=mailLeft?"":"none"}
  const today=new Date().toDateString(),sd=$("signDot");
@@ -1602,12 +1602,12 @@ document.addEventListener("click",e=>{
  const hb=e.target.closest("[data-hub]");if(hb){hubPanel(hb.dataset.hub);return}
  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
  const h=hubState(),act=b.dataset.act,id=b.dataset.id;
- if(act==="mail"){const m=HUB_MAILS.find(x=>x.id===id);if(m&&!h.mailClaimed.includes(id)){h.mailClaimed.push(id);hubGrant(h,m.gift);hubSave(h);flashMsg("已領取："+rewardText(m.gift));hubPanel("mail")}}
+ if(act==="mail"){const m=HUB_MAILS.find(x=>x.id===id);if(m&&!h.mailClaimed.includes(id)){h.mailClaimed.push(id);hubGrant(h,m.gift);h.exp=(h.exp||0)+20;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("已領取："+rewardText(m.gift));hubPanel("mail")}}
  else if(act==="sign"){const today=new Date().toDateString();
   if(!h.sign.includes(today)){const rewards=[{coin:500},{crystal:40},{coin:800},{energy:60},{crystal:60},{coin:1200},{crystal:120}];
-   const r=rewards[Math.min(6,h.sign.length)];h.sign.push(today);hubGrant(h,r);h.energy=Math.min(240,h.energy);hubSave(h);flashMsg("簽到成功："+rewardText(r));hubPanel("sign")}}
- else if(act==="task"){const t=HUB_TASKS.find(x=>x.id===id);if(t&&t.cur()>=t.goal&&!h.taskClaimed.includes(id)){h.taskClaimed.push(id);hubGrant(h,t.reward);hubSave(h);flashMsg("任務獎勵："+rewardText(t.reward));hubPanel("tasks")}}
- else if(act==="ach"){const a=HUB_ACH.find(x=>x.id===id);if(a&&a.ok()&&!h.achClaimed.includes(id)){h.achClaimed.push(id);hubGrant(h,a.reward);hubSave(h);flashMsg("成就獎勵："+rewardText(a.reward));hubPanel("ach")}}
+   const r=rewards[Math.min(6,h.sign.length)];h.sign.push(today);hubGrant(h,r);h.energy=Math.min(240,h.energy);h.exp=(h.exp||0)+30;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("簽到成功："+rewardText(r));hubPanel("sign")}}
+ else if(act==="task"){const t=HUB_TASKS.find(x=>x.id===id);if(t&&t.cur()>=t.goal&&!h.taskClaimed.includes(id)){h.taskClaimed.push(id);hubGrant(h,t.reward);h.exp=(h.exp||0)+50;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("任務獎勵："+rewardText(t.reward));hubPanel("tasks")}}
+ else if(act==="ach"){const a=HUB_ACH.find(x=>x.id===id);if(a&&a.ok()&&!h.achClaimed.includes(id)){h.achClaimed.push(id);hubGrant(h,a.reward);h.exp=(h.exp||0)+80;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("成就獎勵："+rewardText(a.reward));hubPanel("ach")}}
  else if(act==="buy"){const it=HUB_SHOP.find(x=>x.id===id);if(it){const p=Object.entries(it.price)[0];
    if(h[p[0]]>=p[1]){h[p[0]]-=p[1];h.inv[id]=(h.inv[id]||0)+1;hubSave(h);flashMsg("已購買："+it.name);hubPanel("shop")}else flashMsg("資源不足")}}
  else if(act==="use"){const it=HUB_ITEMS[id];if(it&&it.use&&h.inv[id]>0){h.inv[id]--;const msg=it.use(h);hubSave(h);flashMsg(msg);hubPanel("bag")}}
@@ -1724,7 +1724,7 @@ $("cineOverlay").addEventListener("click",e=>{
  ensureAudio();if(cineBusy)return;cineNext()});
 $("cineSkip").onclick=e=>{e.stopPropagation();endCine()};
 function startStory(){
-  markDungeonStarted();
+  updateLeaveBtn();markDungeonStarted();
   role=Math.random()<.5?"預言者":"記錄者";
   recordDialog("列車廣播","各位乘客，歡迎搭乘本次列車。本次旅程共有八位正式乘客。請確認您的身份。","午夜列車 · 車廂","副本開場");recordDialog("窗邊的女人","等等……我們這裡不是有九個人嗎？","午夜列車 · 車廂","副本開場");
   hidePanels();cineIdx=0;cineBusy=false;cineClear();
@@ -1762,7 +1762,7 @@ function flashMsg(t){const m=$("msg");m.textContent=t;m.classList.remove("hidden
   clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add("hidden"),4200)}
 function addClue(text){
   if(clues.includes(text))return;clues.push(text);
-  recordDialog("線索發現",text,locName(me.x,me.z),"線索");flashMsg("新線索已記錄："+text);tone(880,.3,"sine",.06,1174);
+  recordDialog("線索發現",text,locName(me.x,me.z),"線索");if(window.grantExp)grantExp(15);flashMsg("新線索已記錄："+text);tone(880,.3,"sine",.06,1174);
 }
 function advanceStage(){
   stage++;hintIdx=0;updateGuide();setTimeout(maybeChapterEvent,600);
@@ -2256,33 +2256,107 @@ const TP_SB_URL="https://neqjzxfnbmibnhcgcocq.supabase.co";
 const TP_SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcWp6eGZuYm1pYm5oY2djb2NxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMzk0MDUsImV4cCI6MjExMjkxNTQwNX0.1Yf4_XWA7Xg36yK22HOkQkXAkDqrke4piGRGdCq5BN8";
 let tpSb=null;try{tpSb=window.supabase.createClient(TP_SB_URL,TP_SB_ANON)}catch(e){console.warn(e)}
 window.__tpUser=null;let tpSaveTimer=null;
-function collectProgress(){return{prologueSeen:!!localStorage.getItem("tp-prologue-seen"),
- dungeonStarted:!!localStorage.getItem("tp-dungeon-started"),
- playerName:localStorage.getItem("tp-player-name")||"",shenOutfit:shenPrefOutfit(),
- endings:JSON.parse(localStorage.getItem("tp-endings")||"[]"),
- dialogArchive:dialogArchive.slice(-300),stage:stage,clues:clues,talked:[...talked],
- role:role,horror:horror,chapterEventDone:chapterEventDone,shenTrust:+(localStorage.getItem("tp-shen-trust")||0),photoChoice:localStorage.getItem("tp-photo-choice")||"",clueLinks:JSON.parse(localStorage.getItem("tp-clue-links")||"[]"),updatedAt:Date.now()}}
-async function saveProgress(){if(!window.__tpUser||!tpSb)return;
- const prog=collectProgress();
- try{localStorage.setItem("tp-progress-"+window.__tpUser.id,JSON.stringify(prog))}catch(e){}
- try{await tpSb.auth.updateUser({data:{thirteenth_progress:prog}})}catch(e){console.warn("save progress",e)}}
+
+/* ===== Phase 1: Unified GameState + Save System ===== */
+const TP_SAVE_VERSION=1,TP_STATE_KEY="tp-game-state-v1",TP_BACKUP_KEY="tp-legacy-backup-v1";
+let GameState=null,tpSyncRetry=0,tpLastSyncedAt=0;
+function tpParse(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function tpHubRaw(){return tpParse("tp-hub-v1",{crystal:320,coin:5200,energy:240,energyAt:Date.now(),sign:[],mailClaimed:[],taskClaimed:[],achClaimed:[],inv:{pass:1},chat:[]})}
+function buildGameState(){
+ const hub=tpHubRaw();
+ return {version:TP_SAVE_VERSION,updatedAt:Date.now(),
+  player:{level:hub.level||1,exp:hub.exp||0,expNext:100+((hub.level||1)-1)*50,name:localStorage.getItem("tp-player-name")||"",uid:window.__tpUser?window.__tpUser.id:"guest",role:role,prologueSeen:!!localStorage.getItem("tp-prologue-seen"),dungeonStarted:!!localStorage.getItem("tp-dungeon-started")},
+  resources:{crystal:hub.crystal,coin:hub.coin,energy:hub.energy,energyAt:hub.energyAt},
+  characters:{shenTrust:+(localStorage.getItem("tp-shen-trust")||0),shenOutfit:shenPrefOutfit(),photoChoice:localStorage.getItem("tp-photo-choice")||""},
+  inventory:hub.inv||{},dungeon:{stage:stage,clues:clues,talked:[...talked],endings:tpParse("tp-endings",[]),chapterEventDone:chapterEventDone,unlockedSpots:tpParse("tp-unlocked-spots",[]),settledCh1:!!localStorage.getItem("tp-settled-ch1"),horror:horror},
+  clues:{items:clues,links:tpParse("tp-clue-links",[])},
+  dialogues:{archive:dialogArchive.slice(-600),current:dialogLog.slice(-80)},
+  quests:{taskClaimed:hub.taskClaimed||[]},achievements:{achClaimed:hub.achClaimed||[]},
+  signin:{sign:hub.sign||[]},mail:{mailClaimed:hub.mailClaimed||[]},
+  tutorial:{prologueSeen:!!localStorage.getItem("tp-prologue-seen")},
+  settings:{shenOutfit:shenPrefOutfit(),horror:horror},hub:hub,
+  // legacy flat fields for backward compatibility
+  prologueSeen:!!localStorage.getItem("tp-prologue-seen"),dungeonStarted:!!localStorage.getItem("tp-dungeon-started"),
+  playerName:localStorage.getItem("tp-player-name")||"",shenOutfit:shenPrefOutfit(),
+  endings:tpParse("tp-endings",[]),dialogArchive:dialogArchive.slice(-300),stage:stage,clues:clues,talked:[...talked],
+  role:role,horror:horror,chapterEventDone:chapterEventDone,
+  shenTrust:+(localStorage.getItem("tp-shen-trust")||0),photoChoice:localStorage.getItem("tp-photo-choice")||"",
+  clueLinks:tpParse("tp-clue-links",[]),unlockedSpots:tpParse("tp-unlocked-spots",[])}}
+function migrateLegacyData(){
+ try{
+  if(localStorage.getItem("tp-migration-version")==String(TP_SAVE_VERSION)&&localStorage.getItem(TP_STATE_KEY))return true;
+  const keys=["tp-hub-v1","tp-endings","tp-clue-links","tp-dialog-archive","tp-dialog-current","tp-shen-trust","tp-photo-choice","tp-unlocked-spots","tp-player-name","tp-prologue-seen","tp-dungeon-started","tp-shen-outfit","tp-settled-ch1"];
+  if(window.__tpUser)keys.push("tp-progress-"+window.__tpUser.id);
+  const backup={at:Date.now(),data:{}};keys.forEach(k=>backup.data[k]=localStorage.getItem(k));
+  if(!localStorage.getItem(TP_BACKUP_KEY))localStorage.setItem(TP_BACKUP_KEY,JSON.stringify(backup));
+  const st=buildGameState();localStorage.setItem(TP_STATE_KEY,JSON.stringify(st));
+  const check=tpParse(TP_STATE_KEY,null);
+  if(!check||check.version!==TP_SAVE_VERSION||!check.hub)throw new Error("migration verify failed");
+  localStorage.setItem("tp-migration-version",String(TP_SAVE_VERSION));GameState=st;return true;
+ }catch(e){console.warn("migrateLegacyData",e);return false}}
+function loadGameState(){
+ migrateLegacyData();
+ const saved=tpParse(TP_STATE_KEY,null),built=buildGameState();
+ GameState=(saved&&saved.updatedAt>=(built.hub.updatedAt||0))?Object.assign(built,saved):built;
+ return GameState}
+function saveGameState(){
+ GameState=buildGameState();GameState.updatedAt=Date.now();
+ try{localStorage.setItem(TP_STATE_KEY,JSON.stringify(GameState));
+  // mirror legacy keys (never delete old keys)
+  localStorage.setItem("tp-hub-v1",JSON.stringify(GameState.hub));
+  localStorage.setItem("tp-endings",JSON.stringify(GameState.endings));
+  localStorage.setItem("tp-clue-links",JSON.stringify(GameState.clueLinks));
+  localStorage.setItem("tp-dialog-archive",JSON.stringify(GameState.dialogues.archive));
+  localStorage.setItem("tp-shen-trust",String(GameState.shenTrust));
+  if(GameState.photoChoice)localStorage.setItem("tp-photo-choice",GameState.photoChoice);
+  localStorage.setItem("tp-unlocked-spots",JSON.stringify(GameState.unlockedSpots));
+  if(window.__tpUser)localStorage.setItem("tp-progress-"+window.__tpUser.id,JSON.stringify(GameState));
+ }catch(e){console.warn("saveGameState",e)}
+ return GameState}
+function updateGameState(mutator){if(typeof mutator==="function"){const st=loadGameState();mutator(st)}saveGameState();queueSave();return GameState}
+async function syncGameState(){
+ saveGameState();
+ if(!window.__tpUser||!tpSb)return {ok:true,guest:true};
+ try{
+  const{data}=await tpSb.auth.getUser();
+  const cloud=data&&data.user&&data.user.user_metadata&&data.user.user_metadata.thirteenth_progress;
+  if(cloud&&cloud.updatedAt&&cloud.updatedAt>GameState.updatedAt&&cloud.updatedAt>tpLastSyncedAt){
+    applyProgress(cloud);tpLastSyncedAt=cloud.updatedAt;return{ok:true,pulled:true}}
+  const{error}=await tpSb.auth.updateUser({data:{thirteenth_progress:GameState}});
+  if(error)throw error;
+  tpLastSyncedAt=GameState.updatedAt;tpSyncRetry=0;return{ok:true};
+ }catch(e){console.warn("syncGameState",e);
+  if(tpSyncRetry<3){tpSyncRetry++;setTimeout(syncGameState,3000*tpSyncRetry)}
+  return{ok:false,error:String(e&&e.message||e)}}}
+window.GameState=null;window.loadGameState=loadGameState;window.saveGameState=saveGameState;
+window.updateGameState=updateGameState;window.syncGameState=syncGameState;window.migrateLegacyData=migrateLegacyData;
+function collectProgress(){return saveGameState()}
+async function saveProgress(){return syncGameState()}
 function queueSave(){clearTimeout(tpSaveTimer);tpSaveTimer=setTimeout(saveProgress,2500)}
+window.queueSave=queueSave;
 setInterval(()=>{if(window.__tpUser&&(playing||stage>0||clues.length))queueSave()},8000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveProgress()});
 function applyProgress(prog){if(!prog)return;
+ const local=tpParse(TP_STATE_KEY,null);
+ if(local&&prog.updatedAt&&local.updatedAt>prog.updatedAt&&prog!==local){/* keep newer local */}
  if(prog.prologueSeen)localStorage.setItem("tp-prologue-seen","1");
  if(prog.dungeonStarted){localStorage.setItem("tp-dungeon-started","1");tpDungeonStarted=true}
  if(prog.playerName)localStorage.setItem("tp-player-name",prog.playerName);
-  if(prog.shenOutfit)localStorage.setItem("tp-shen-outfit",prog.shenOutfit);
+ if(prog.shenOutfit)localStorage.setItem("tp-shen-outfit",prog.shenOutfit);
  if(Array.isArray(prog.endings))localStorage.setItem("tp-endings",JSON.stringify(prog.endings));
- if(Array.isArray(prog.dialogArchive)&&prog.dialogArchive.length){dialogArchive=prog.dialogArchive;dialogLog=prog.dialogArchive.slice(-80)}
+ if(Array.isArray(prog.dialogArchive)&&prog.dialogArchive.length){dialogArchive=prog.dialogArchive;dialogLog=prog.dialogArchive.slice(-80);
+  localStorage.setItem("tp-dialog-archive",JSON.stringify(dialogArchive))}
  if(typeof prog.stage==="number")stage=prog.stage;
  if(Array.isArray(prog.clues))clues=prog.clues;
  if(Array.isArray(prog.talked))talked=new Set(prog.talked);
  if(prog.role)role=prog.role; horror=false; if(prog.chapterEventDone)chapterEventDone=true;
  if(typeof prog.shenTrust==="number")localStorage.setItem("tp-shen-trust",prog.shenTrust);
  if(prog.photoChoice)localStorage.setItem("tp-photo-choice",prog.photoChoice);
- if(Array.isArray(prog.clueLinks))localStorage.setItem("tp-clue-links",JSON.stringify(prog.clueLinks));}
+ if(Array.isArray(prog.clueLinks))localStorage.setItem("tp-clue-links",JSON.stringify(prog.clueLinks));
+ if(Array.isArray(prog.unlockedSpots))localStorage.setItem("tp-unlocked-spots",JSON.stringify(prog.unlockedSpots));
+ if(prog.hub)localStorage.setItem("tp-hub-v1",JSON.stringify(prog.hub));
+ try{localStorage.setItem(TP_STATE_KEY,JSON.stringify(prog))}catch(e){}
+ GameState=prog;if(typeof renderHub==="function")renderHub();updateLeaveBtn();}
 function renderAccount(){const bar=$("accountBar");if(!bar)return;
  if(window.__tpUser){const u=window.__tpUser,m=u.user_metadata||{};
   bar.innerHTML=(m.avatar_url?'<img src="'+m.avatar_url+'" alt="">':"")+
@@ -2337,7 +2411,7 @@ $("switchBtn").onclick=async()=>{await saveProgress();
  try{await tpSb.auth.signOut()}catch(e){}
  window.__tpUser=null;renderAccount();showEntry();
  $("entryMsg").textContent="已登出。可以換帳號登入，或不登入直接進入。"};
-$("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();enterGame()};
+$("guestBtn").onclick=()=>{window.__tpUser=null;migrateLegacyData();loadGameState();renderAccount();enterGame()};
 (async function tpBoot(){
  showEntry(); /* 先顯示入場畫面，再查登入狀態 */
  let session=null;
@@ -2345,7 +2419,7 @@ $("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();enterGame()};
  if(session&&session.user){window.__tpUser=session.user;
   const meta=session.user.user_metadata&&session.user.user_metadata.thirteenth_progress;
   let cache=null;try{cache=JSON.parse(localStorage.getItem("tp-progress-"+session.user.id)||"null")}catch(e){}
-  applyProgress(meta||cache);renderAccount();
+  const chosen=(!meta)?cache:(!cache)?meta:((meta.updatedAt||0)>=(cache.updatedAt||0)?meta:cache);applyProgress(chosen);migrateLegacyData();loadGameState();renderAccount();
   if(tpSb)tpSb.auth.onAuthStateChange((_e,s)=>{if(s&&s.user)window.__tpUser=s.user});
  }else{renderAccount();}
  let loginReturn=false;try{loginReturn=localStorage.getItem("tp-login-return")==="1";
