@@ -524,9 +524,9 @@ input{box-sizing:border-box;max-width:100%}
   </div>
  </div>
  <div class="hubRes">
-  <div class="res">◆ <span id="resCrystal">0</span><button data-hub="shop" title="商店">+</button></div>
-  <div class="res">● <span id="resCoin">0</span><button data-hub="shop" title="商店">+</button></div>
-  <div class="res">⚡ <span id="resEnergy">0/240</span><button data-hub="bag" title="背包">+</button></div>
+  <div class="res" data-hub="crystal">◆ <span id="resCrystal">0</span><button data-hub="crystal" title="金石">+</button></div>
+  <div class="res" data-hub="coin">● <span id="resCoin">0</span><button data-hub="coin" title="金幣">+</button></div>
+  <div class="res" data-hub="stamina">⚡ <span id="resEnergy">0/240</span><button data-hub="stamina" title="體力">+</button></div>
   <button class="hubIcon" data-hub="settings" style="width:42px;height:42px">⚙</button>
  </div>
 </div>
@@ -557,7 +557,7 @@ input{box-sizing:border-box;max-width:100%}
 <p class="kicker">Choose Your Dungeon</p><h1>選擇副本</h1><div class="rule"></div>
 <div class="dungeon" id="trainCard"><div class="artBanner"><div class="blur" data-artbg="train"></div><img data-art="train" alt="午夜列車車廂"></div><h3>副本一 · 午夜列車</h3>
 <p class="sub">找出不存在的乘客。9 人之中，只有 8 名真正乘客——凌晨三點到站前投票。</p>
-<p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局</p></div>
+<p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局 · 首次免費 · 重玩 ⚡30</p></div>
 <div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
 <p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
 <p class="small">可連線 · 點我前往</p></div>
@@ -1433,7 +1433,7 @@ function hidePanels(){["hubPanel","dungeonPanel","infoPanel","dialogPanel","puzz
   .forEach(p=>$(p).classList.add("hidden"))}
 $("enterBtn").onclick=()=>showPanel("dungeonPanel");
 $("schoolCard").onclick=()=>{location.href="../undercover/?v=20261217-2359"};
-$("trainCard").onclick=startStory;
+$("trainCard").onclick=()=>enterDungeon("midnight-train");
 $("profileBtn").onclick=()=>{
   $("infoTitle").textContent="角色檔案";
   const chars=[
@@ -1471,12 +1471,62 @@ $("truthBtn").onclick=()=>{
 
 // ===== 中轉站主介面：資源 / 信箱 / 簽到 / 成就 / 任務 / 商店 / 背包 / 世界聊天 =====
 const HUB_KEY="tp-hub-v1";
+/* ===== Phase 2: Economy / Resources ===== */
+const ECON_CONFIG={staminaMax:240,staminaRegenMs:300000,
+ refill:{amount:60,crystalCost:30,dailyLimit:3,enabled:false}}; // 建議值，待 Tai 確認後 enabled=true
+const DUNGEON_CONFIG={
+ "midnight-train":{dungeon_id:"midnight-train",stamina_cost:30,first_clear_free:true,tutorial_free:true,replay_cost:30,unlock_condition:"always"},
+ "school-undercover":{dungeon_id:"school-undercover",stamina_cost:0,first_clear_free:true,tutorial_free:true,replay_cost:0,unlock_condition:"hub_unlocked"}};
+let tpServerOffset=0;
+async function tpSyncServerTime(){try{const r=await fetch(TP_SB_URL+"/auth/v1/health",{method:"HEAD"});
+ const d=r.headers.get("date");if(d)tpServerOffset=new Date(d).getTime()-Date.now()}catch(e){}}
+function staminaNow(){return Date.now()+tpServerOffset}
+function normalizeResources(h){
+ h.crystal=h.crystal??h.crystals??320;h.coin=h.coin??h.coins??5200;
+ h.energy=h.energy??h.stamina??240;h.energyAt=h.energyAt||h.stamina_updated_at||staminaNow();
+ h.stamina_remainder=h.stamina_remainder||0;
+ h.daily_refill_count=h.daily_refill_count||0;h.daily_refill_date=h.daily_refill_date||"";
+ h.txns=Array.isArray(h.txns)?h.txns:[];h.dungeonRuns=h.dungeonRuns||{};
+ const today=new Date(staminaNow()).toDateString();
+ if(h.daily_refill_date!==today){h.daily_refill_date=today;h.daily_refill_count=0}
+ // stamina regen with remainder, offline, cap, time-anomaly guard
+ const now=staminaNow();
+ if(h.energy>=ECON_CONFIG.staminaMax){h.energy=ECON_CONFIG.staminaMax;h.stamina_remainder=0;h.energyAt=now}
+ else if(now>h.energyAt){const total=(now-h.energyAt)+h.stamina_remainder;
+  const gain=Math.floor(total/ECON_CONFIG.staminaRegenMs);
+  if(gain>0){h.energy=Math.min(ECON_CONFIG.staminaMax,h.energy+gain);
+   h.stamina_remainder=h.energy>=ECON_CONFIG.staminaMax?0:total%ECON_CONFIG.staminaRegenMs;h.energyAt=now}}
+ h.crystals=h.crystal;h.coins=h.coin;h.stamina=h.energy;
+ h.stamina_max=ECON_CONFIG.staminaMax;h.stamina_updated_at=h.energyAt;
+ return h}
 function hubState(){let h;try{h=JSON.parse(localStorage.getItem(HUB_KEY)||"null")}catch(e){}
  if(!h)h={crystal:320,coin:5200,energy:240,energyAt:Date.now(),sign:[],mailClaimed:[],taskClaimed:[],achClaimed:[],inv:{pass:1},chat:[],level:1,exp:0};
  if(!h.level){h.level=1;h.exp=h.exp||0}
- const regen=Math.floor((Date.now()-(h.energyAt||Date.now()))/300000);
- if(regen>0&&h.energy<240){h.energy=Math.min(240,h.energy+regen);h.energyAt=Date.now()}
- return h}
+ return normalizeResources(h)}
+function tpUid(){return window.__tpUser?window.__tpUser.id:"guest"}
+function tpTxn(h,type,amount,source,idem){
+ idem=idem||(source+":"+Date.now()+":"+Math.random().toString(36).slice(2,8));
+ if(h.txns.some(t=>t.idempotency_key===idem))return{ok:false,duplicate:true};
+ const key=type==="crystals"?"crystal":type==="coins"?"coin":"energy";
+ const before=h[key]||0;let after=before+amount;
+ if(after<0)return{ok:false,insufficient:true};
+ if(key==="energy")after=Math.min(ECON_CONFIG.staminaMax,after);
+ h[key]=after;const actual=after-before;
+ h.txns.push({transaction_id:"tx_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+  user_id:tpUid(),resource_type:type,amount:actual,balance_before:before,balance_after:after,
+  source:source,created_at:new Date(staminaNow()).toISOString(),idempotency_key:idem});
+ h.txns=h.txns.slice(-300);normalizeResources(h);
+ tpServerTxn(h.txns[h.txns.length-1]); // best-effort RPC, see limitation note
+ return{ok:true,actual:actual,balance:after}}
+async function tpServerTxn(tx){ // server validation when RPC deployed; never blocks local play
+ if(!window.__tpUser||typeof tpSb==="undefined"||!tpSb)return;
+ try{await tpSb.rpc("game_apply_transaction",{p_resource:tx.resource_type,p_amount:tx.amount,
+  p_source:tx.source,p_idempotency_key:tx.idempotency_key})}catch(e){console.warn("server txn pending",e)}}
+function hubGrant(h,r,source,idemBase){let out=[];
+ for(const k in r){const type=k==="crystal"?"crystals":k==="coin"?"coins":"stamina";
+  out.push(tpTxn(h,type,r[k],source||"reward",(idemBase||source||"reward")+":"+k))}
+ return out}
+window.ECON_CONFIG=ECON_CONFIG;window.DUNGEON_CONFIG=DUNGEON_CONFIG;window.tpTxn=tpTxn;
 function hubSave(h){h.updatedAt=Date.now();try{localStorage.setItem(HUB_KEY,JSON.stringify(h))}catch(e){}if(window.updateGameState)updateGameState();renderHub()}
 function hubStats(){const endings=JSON.parse(localStorage.getItem("tp-endings")||"[]");
  const links=JSON.parse(localStorage.getItem("tp-clue-links")||"[]");
@@ -1511,13 +1561,12 @@ const HUB_SHOP=[
  {id:"badge",ic:"✦",name:"引導員徽章",desc:"沈知序同款銀星徽章（收藏）",price:{crystal:150}},
  {id:"ticket",ic:"🎫",name:"舊車票",desc:"座位 13，乘客姓名空白（收藏）",price:{coin:800}}];
 const HUB_ITEMS={pass:{ic:"▣",name:"中轉站通行卡",desc:"陸予安給的。背面有一道不明顯的刻痕。"},
- drink:{ic:"⚡",name:"能量飲料",desc:"回復 60 能量",use:h=>{h.energy=Math.min(240,h.energy+60);return"能量 +60"}},
+ drink:{ic:"⚡",name:"能量飲料",desc:"回復 60 能量",use:h=>{const r=tpTxn(h,"stamina",60,"item:drink");return"體力 +"+r.actual}},
  lens:{ic:"🔍",name:"線索放大鏡",desc:"調查收藏品"},
  shard:{ic:"◆",name:"記憶碎片",desc:"給陸予安看看也許有反應"},
  badge:{ic:"✦",name:"引導員徽章",desc:"銀星徽章"},
  ticket:{ic:"🎫",name:"舊車票",desc:"座位 13"}};
-function rewardText(r){return Object.entries(r).map(([k,v])=>(k==="crystal"?"◆ 晶石 +":k==="coin"?"● 金幣 +":"⚡ 能量 +")+v).join("、")}
-function hubGrant(h,r){for(const k in r)h[k]=(h[k]||0)+r[k]}
+function rewardText(r){return Object.entries(r).map(([k,v])=>(k==="crystal"?"◆ 金石 +":k==="coin"?"● 金幣 +":"⚡ 能量 +")+v).join("、")}
 function hubInfo(title,html){$("infoTitle").textContent=title;$("infoBody").innerHTML=html;showPanel("infoPanel")}
 function renderHub(){const h=hubState(),st=hubStats();
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
@@ -1575,6 +1624,25 @@ function hubPanel(kind){const h=hubState(),st=hubStats(),today=new Date().toDate
   +HUB_SHOP.map(it=>{const p=Object.entries(it.price)[0],afford=h[p[0]]>=p[1];
    return '<div class="hubItem"><div class="ic">'+it.ic+'</div><b>'+it.name+'</b><small>'+it.desc+'</small>'
    +'<button data-act="buy" data-id="'+it.id+'" '+(afford?"":"disabled")+'>'+(p[0]==="crystal"?"◆ ":"● ")+p[1]+' 購買</button></div>'}).join("")+"</div>")}
+ else if(kind==="crystal"||kind==="coin"||kind==="stamina"||kind==="txns"){
+  const names={crystal:"金石 ◆",coin:"金幣 ●",stamina:"體力 ⚡"};
+  if(kind==="txns"){hubInfo("資源明細",'<div class="hubList">'
+   +((h.txns||[]).slice().reverse().slice(0,50).map(t=>'<div class="hubRow"><div><b>'
+    +({crystals:"◆ 金石",coins:"● 金幣",stamina:"⚡ 體力"}[t.resource_type]||t.resource_type)
+    +' '+(t.amount>=0?"+":"")+t.amount+'</b><small>'+escHtml(t.source)+' · 餘額 '+t.balance_after
+    +'<br>'+new Date(t.created_at).toLocaleString()+'</small></div></div>').join("")
+    ||'<p class="sub">尚無交易紀錄。</p>')+"</div>")}
+  else{const bal=kind==="crystal"?h.crystal:kind==="coin"?h.coin:h.energy+"/240";
+   const desc=kind==="crystal"?"取得：簽到、成就、副本、活動、主線里程碑。<br>用途：特殊外觀、頭像框、名片、稱號、體力補充（待開放）。<br>金石只能在遊戲內取得，不販售、不用付費。"
+    :kind==="coin"?"取得：每日任務、副本、成就、簽到、活動。<br>用途：一般商店；角色升級／技能培養接口已預留，角色系統開放後啟用。"
+    :"上限 240，每 5 分鐘回復 1 點，離線照常回復。<br>教學／首次主線免費，重玩午夜列車消耗 30。"
+     +"<br>金石補充：建議 ◆30 補 60 體力、每日上限 3 次（今日已補 "+h.daily_refill_count+" 次）。"
+     +'<br><button disabled>補充體力（價格待確認，尚未開放）</button>';
+   hubInfo(names[kind],'<p class="sub">目前：'+bal+'<br>'+desc+'</p>'
+    +'<div class="hubList"><div class="hubRow"><div><b>資源明細</b><small>最近取得與消耗</small></div>'
+    +'<button data-act="txnsPanel">查看</button></div>'
+    +'<div class="hubRow"><div><b>商店</b><small>明確標價直接兌換</small></div>'
+    +'<button data-act="shopPanel">前往</button></div></div>')}}
  else if(kind==="bag"){const items=Object.entries(h.inv).filter(([,n])=>n>0);
   const clueItems="";
   hubInfo("背包",'<div class="hubGrid">'
@@ -1602,20 +1670,32 @@ document.addEventListener("click",e=>{
  const hb=e.target.closest("[data-hub]");if(hb){hubPanel(hb.dataset.hub);return}
  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
  const h=hubState(),act=b.dataset.act,id=b.dataset.id;
- if(act==="mail"){const m=HUB_MAILS.find(x=>x.id===id);if(m&&!h.mailClaimed.includes(id)){h.mailClaimed.push(id);hubGrant(h,m.gift);h.exp=(h.exp||0)+20;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("已領取："+rewardText(m.gift));hubPanel("mail")}}
+ if(act==="mail"){const m=HUB_MAILS.find(x=>x.id===id);if(m&&!h.mailClaimed.includes(id)){h.mailClaimed.push(id);hubGrant(h,m.gift,"mail","mail:"+id);h.exp=(h.exp||0)+20;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("已領取："+rewardText(m.gift));hubPanel("mail")}}
  else if(act==="sign"){const today=new Date().toDateString();
   if(!h.sign.includes(today)){const rewards=[{coin:500},{crystal:40},{coin:800},{energy:60},{crystal:60},{coin:1200},{crystal:120}];
-   const r=rewards[Math.min(6,h.sign.length)];h.sign.push(today);hubGrant(h,r);h.energy=Math.min(240,h.energy);h.exp=(h.exp||0)+30;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("簽到成功："+rewardText(r));hubPanel("sign")}}
- else if(act==="task"){const t=HUB_TASKS.find(x=>x.id===id);if(t&&t.cur()>=t.goal&&!h.taskClaimed.includes(id)){h.taskClaimed.push(id);hubGrant(h,t.reward);h.exp=(h.exp||0)+50;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("任務獎勵："+rewardText(t.reward));hubPanel("tasks")}}
- else if(act==="ach"){const a=HUB_ACH.find(x=>x.id===id);if(a&&a.ok()&&!h.achClaimed.includes(id)){h.achClaimed.push(id);hubGrant(h,a.reward);h.exp=(h.exp||0)+80;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("成就獎勵："+rewardText(a.reward));hubPanel("ach")}}
+   const r=rewards[Math.min(6,h.sign.length)];h.sign.push(today);hubGrant(h,r,"signin","signin:"+today);h.exp=(h.exp||0)+30;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("簽到成功："+rewardText(r));hubPanel("sign")}}
+ else if(act==="task"){const t=HUB_TASKS.find(x=>x.id===id);if(t&&t.cur()>=t.goal&&!h.taskClaimed.includes(id)){h.taskClaimed.push(id);hubGrant(h,t.reward,"quest","quest:"+id);h.exp=(h.exp||0)+50;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("任務獎勵："+rewardText(t.reward));hubPanel("tasks")}}
+ else if(act==="ach"){const a=HUB_ACH.find(x=>x.id===id);if(a&&a.ok()&&!h.achClaimed.includes(id)){h.achClaimed.push(id);hubGrant(h,a.reward,"achievement","ach:"+id);h.exp=(h.exp||0)+80;while(h.exp>=expNext(h.level||1)){h.exp-=expNext(h.level||1);h.level=(h.level||1)+1}hubSave(h);flashMsg("成就獎勵："+rewardText(a.reward));hubPanel("ach")}}
  else if(act==="buy"){const it=HUB_SHOP.find(x=>x.id===id);if(it){const p=Object.entries(it.price)[0];
-   if(h[p[0]]>=p[1]){h[p[0]]-=p[1];h.inv[id]=(h.inv[id]||0)+1;hubSave(h);flashMsg("已購買："+it.name);hubPanel("shop")}else flashMsg("資源不足")}}
+   const bal=h[p[0]],label=p[0]==="crystal"?"◆ 金石":"● 金幣",token=id+":"+Date.now();
+   if(bal<p[1]){hubInfo("資源不足",'<p class="sub">'+label+'不足：需要 '+p[1]+'，目前 '+bal+'。<br>可由簽到、任務、成就、副本獲得。</p>'
+    +'<button class="gold" data-act="shopPanel" style="width:100%">回商店</button>')}
+   else hubInfo("確認購買",'<p class="sub"><b>'+it.name+'</b><br>'+it.desc+'<br>價格：'+label+' '+p[1]
+    +'<br>目前餘額：'+bal+' → 購買後：'+(bal-p[1])+'</p>'
+    +'<button class="gold" data-act="buyConfirm" data-id="'+id+'" data-token="'+token+'" style="width:100%">確認購買</button>'
+    +'<button class="ghost" data-act="shopPanel" style="width:100%;margin-top:10px">取消</button>')}}
+ else if(act==="buyConfirm"){const it=HUB_SHOP.find(x=>x.id===id);if(it&&!b.disabled){b.disabled=true;
+   const p=Object.entries(it.price)[0],type=p[0]==="crystal"?"crystals":"coins";
+   const r=tpTxn(h,type,-p[1],"shop:"+id,"buy:"+b.dataset.token);
+   if(r.ok){h.inv[id]=(h.inv[id]||0)+1;hubSave(h);flashMsg("購買成功："+it.name);hubPanel("shop")}
+   else flashMsg(r.duplicate?"已處理，不重複扣款":"資源不足")}}
  else if(act==="use"){const it=HUB_ITEMS[id];if(it&&it.use&&h.inv[id]>0){h.inv[id]--;const msg=it.use(h);hubSave(h);flashMsg(msg);hubPanel("bag")}}
  else if(act==="dungeon")showPanel("dungeonPanel");
  else if(act==="tasks")hubPanel("tasks");
  else if(act==="signPanel")hubPanel("sign");
  else if(act==="mailPanel")hubPanel("mail");
  else if(act==="shopPanel")hubPanel("shop");
+ else if(act==="txnsPanel")hubPanel("txns");
  else if(act==="history")openHistory("infoPanel");
  else if(act==="atlas")$("atlasBtn").click();
  else if(act==="prologue")$("prologueBtn").click();
@@ -1723,6 +1803,24 @@ $("cineOverlay").addEventListener("click",e=>{
  if(e.target.id==="cineSkip")return;
  ensureAudio();if(cineBusy)return;cineNext()});
 $("cineSkip").onclick=e=>{e.stopPropagation();endCine()};
+function enterDungeon(dungeonId){
+ const cfg=DUNGEON_CONFIG[dungeonId];if(!cfg)return;
+ const h=hubState();const run=h.dungeonRuns[dungeonId];
+ const first=!firstDone();
+ const cost=(first&&(cfg.first_clear_free||cfg.tutorial_free))?0:cfg.replay_cost;
+ if(run&&run.active){startStory();return} // resume/re-enter: no double deduct
+ if(cost>0&&h.energy<cost){hubInfo("體力不足",'<p class="sub">重玩午夜列車需要 ⚡'+cost+'，目前 ⚡'+h.energy+'/240。<br>每 5 分鐘回復 1 點；背包能量飲料可回復 60；金石補充待價格確認後開放。</p>'
+  +'<button class="gold" data-act="shopPanel" style="width:100%">去商店</button>'
+  +'<button class="ghost" onclick="showPanel(\'dungeonPanel\')" style="width:100%;margin-top:10px">回副本</button>');return}
+ const runId=dungeonId+":"+Date.now();
+ if(cost>0){const r=tpTxn(h,"stamina",-cost,"dungeon:"+dungeonId,"dungeon-entry:"+runId);
+  if(!r.ok){flashMsg("體力不足");return}}
+ h.dungeonRuns[dungeonId]={active:true,run_id:runId,started_at:Date.now(),cost:cost};
+ hubSave(h);startStory()}
+window.enterDungeon=enterDungeon;
+function closeDungeonRun(){const h=hubState();let ch=false;
+ for(const k in h.dungeonRuns)if(h.dungeonRuns[k].active){h.dungeonRuns[k].active=false;ch=true}
+ if(ch)hubSave(h)}
 function startStory(){
   updateLeaveBtn();markDungeonStarted();
   role=Math.random()<.5?"預言者":"記錄者";
@@ -1750,13 +1848,13 @@ function startGame(){
 }
 function firstDone(){try{return ended||JSON.parse(localStorage.getItem("tp-endings")||"[]").length>0}catch(e){return ended}}
 function updateLeaveBtn(){const b=$("leaveBtn");if(b)b.style.display=firstDone()?"":"none"}
-function backHub(){if(!firstDone()){flashMsg("還不能離開。先完成第一副本「午夜列車」。");return;}
+function backHub(){closeDungeonRun();if(!firstDone()){flashMsg("還不能離開。先完成第一副本「午夜列車」。");return;}
   playing=false;NPCS.forEach(n=>n.mesh.visible=false);
   ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
   $("vignette").classList.add("hidden");flash.intensity=0;
   showPanel("hubPanel");
 }
-$("againBtn").onclick=startStory;
+$("againBtn").onclick=()=>enterDungeon("midnight-train");
 let msgTimer=null;
 function flashMsg(t){const m=$("msg");m.textContent=t;m.classList.remove("hidden");
   clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add("hidden"),4200)}
@@ -2266,7 +2364,7 @@ function buildGameState(){
  const hub=tpHubRaw();
  return {version:TP_SAVE_VERSION,updatedAt:Date.now(),
   player:{level:hub.level||1,exp:hub.exp||0,expNext:100+((hub.level||1)-1)*50,name:localStorage.getItem("tp-player-name")||"",uid:window.__tpUser?window.__tpUser.id:"guest",role:role,prologueSeen:!!localStorage.getItem("tp-prologue-seen"),dungeonStarted:!!localStorage.getItem("tp-dungeon-started")},
-  resources:{crystal:hub.crystal,coin:hub.coin,energy:hub.energy,energyAt:hub.energyAt},
+  resources:{crystals:hub.crystal,coins:hub.coin,stamina:hub.energy,stamina_max:240,stamina_updated_at:hub.energyAt,stamina_remainder:hub.stamina_remainder||0,daily_refill_count:hub.daily_refill_count||0,crystal:hub.crystal,coin:hub.coin,energy:hub.energy,energyAt:hub.energyAt},transactions:hub.txns||[],
   characters:{shenTrust:+(localStorage.getItem("tp-shen-trust")||0),shenOutfit:shenPrefOutfit(),photoChoice:localStorage.getItem("tp-photo-choice")||""},
   inventory:hub.inv||{},dungeon:{stage:stage,clues:clues,talked:[...talked],endings:tpParse("tp-endings",[]),chapterEventDone:chapterEventDone,unlockedSpots:tpParse("tp-unlocked-spots",[]),settledCh1:!!localStorage.getItem("tp-settled-ch1"),horror:horror},
   clues:{items:clues,links:tpParse("tp-clue-links",[])},
@@ -2413,7 +2511,7 @@ $("switchBtn").onclick=async()=>{await saveProgress();
  $("entryMsg").textContent="已登出。可以換帳號登入，或不登入直接進入。"};
 $("guestBtn").onclick=()=>{window.__tpUser=null;migrateLegacyData();loadGameState();renderAccount();enterGame()};
 (async function tpBoot(){
- showEntry(); /* 先顯示入場畫面，再查登入狀態 */
+ showEntry();tpSyncServerTime();
  let session=null;
  if(tpSb){try{const{data}=await tpSb.auth.getSession();session=data.session}catch(e){console.warn(e)}}
  if(session&&session.user){window.__tpUser=session.user;
@@ -2510,7 +2608,7 @@ function stationEnding(){
  if(!ends.includes("chapter1")){ends.push("chapter1");localStorage.setItem("tp-endings",JSON.stringify(ends))}
  if(window.queueSave)queueSave();
  if(!localStorage.getItem("tp-settled-ch1")){localStorage.setItem("tp-settled-ch1","1");
-  const h=hubState();h.crystal+=160;h.coin+=2000;hubSave(h)}
+  const h=hubState();hubGrant(h,{crystal:160,coin:2000},"dungeon:midnight-train:first-clear","dungeon-first-clear");hubSave(h)}
  const trustLine=shenTrust>=2?"沈知序看著你，第一次沒有移開視線：「你選擇先告訴我。……謝謝。」"
   :shenTrust<0?"沈知序的聲音很輕：「你藏了東西。沒關係——我也會。」"
   :"沈知序站在月台邊，神情看不出喜怒。";
