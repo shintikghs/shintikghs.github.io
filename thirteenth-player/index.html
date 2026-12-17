@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-1930-seatfix">
+<meta name="tp-build" content="20261217-2030-npc3d">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -841,94 +841,138 @@ NPCS.forEach(npc=>{const grp=new THREE.Group();
   grp.position.set(npc.x,0,npc.id==="chen"?npc.z:npc.z+.18);grp.rotation.y=npc.id==="chen"?0:Math.PI;npc.baseRotY=grp.rotation.y;
   const label=makeLabel(npc.name);label.position.y=1.92;grp.add(label);npc.label=label;
   grp.visible=false;scene.add(grp);npc.mesh=grp;npc.parts=null;npc.phase=Math.random()*6;npc.mixer=null;});
-// Realistic 3D human NPCs (three.js example GLTF models, verified 200 + CORS *)
+// Real 3D NPCs matched to dialogue portraits: distinct Ready Player Me models
+// (Croquet microverse mirror on jsDelivr, verified 200 + CORS *), portrait face
+// texture composited onto the head UV, hair/outfit recolored to the portrait,
+// plus 3D geometry for cap/hood/glasses/headphones/tie/coat/newspaper/luggage.
+const RPM="https://cdn.jsdelivr.net/gh/croquet/microverse@main/assets/rpm-avatars/";
 const NPC_MODELS={
- chen:{model:"michelle",h:1.74,tint:0xffffff,top:0x24365e,pants:0x1c2436,stand:true,prop:"cap"},
- lin:{model:"michelle",h:1.66,tint:0xffffff,top:0xf2ead8,pants:0xe9e0cc},
- gao:{model:"michelle",h:1.72,tint:0xffffff,top:0x343a48,pants:0x22262f,prop:"glasses"},
- su:{model:"michelle",h:1.58,tint:0xffffff,top:0xd9a7b8,pants:0x33415e,prop:"headphones"},
- wu:{model:"michelle",h:1.7,tint:0xffffff,top:0xe8ecec,pants:0x2e4a3e,prop:"glasses"},
- tang:{model:"michelle",h:1.62,tint:0xffffff,top:0x7a4a3a,pants:0x3c3630,prop:"bun"},
- zhou:{model:"michelle",h:1.72,tint:0xffffff,top:0x4a3a52,pants:0x2a2430,prop:"camera"},
- he:{model:"michelle",h:1.52,tint:0xffffff,top:0x8a7a9a,pants:0x4a4450,prop:"bun"}};
-const MODEL_URLS={michelle:"https://threejs.org/examples/models/gltf/Michelle.glb",
- soldier:"https://threejs.org/examples/models/gltf/Soldier.glb",
- xbot:"https://threejs.org/examples/models/gltf/Xbot.glb"};
-// seated leg deltas per rig (verified in Node: knee forward, foot down)
-const SEAT_POSE={michelle:[-1.45,-1.45],soldier:[1.45,-1.45],xbot:[-1.45,1.45]};
-function boneOf(root,name){let r=null;root.traverse(o=>{if(o.name===name)r=o});return r}
+ chen:{model:"62f56a823e172e00545c2055",h:1.76,stand:true,hair:0xc9ccd4,top:0x191c26,pants:0x14161e,shoes:0x0e0e12,face:[125,55,75,95],props:["jacket","tie","cane"]},
+ lin:{model:"62f56aaf3e172e00545c2502",h:1.66,hair:0x6b4a38,top:0xf0e6d2,pants:0x2a2320,shoes:0x4a3428,face:[150,85,65,90],props:["coat","longhair"]},
+ gao:{model:"62f56a0f3e172e00545c12d4",h:1.74,hair:0x2e2a28,top:0x2c2f36,pants:0x1e2126,shoes:0x141414,face:[165,70,70,90],props:["jacket","glasses","tie","newspaper"]},
+ su:{model:"62f56ad53e172e00545c297d",h:1.56,hair:0x8a5f42,top:0xb3a6d6,pants:0x4a4258,shoes:0x333040,face:[165,95,70,90],props:["cardigan"]},
+ wu:{model:"62f56a4e3e172e00545c1a11",h:1.78,hair:0x1c2438,top:0x14161c,pants:0x101216,shoes:0x0c0c10,face:[140,90,65,90],props:["jacket","luggage"]},
+ tang:{model:"62fd6a133e172e0054443e36",h:1.68,hair:0x141824,top:0x1d2c52,pants:0x182544,shoes:0x0e1220,face:[155,165,70,85],props:["jacket","conductorcap","tie","longhair"]},
+ zhou:{model:"62fd66f93e172e005443e7cc",h:1.70,hair:0x3a3230,top:0x1a1a1e,pants:0x222228,shoes:0x2a2a30,face:[180,130,70,85],props:["jacket","headphones","hooddown"],bow:.28},
+ he:{model:"62f56b0a3e172e00545c2fc9",h:1.68,hair:0x1a1a1c,top:0x16181c,pants:0x14161a,shoes:0x101012,face:[200,145,55,75],props:["jacket","hood"],bow:.42}};
+const SEAT_POSE={rpm:[-1.45,-1.45]};
+function boneOf(root,name){let r=null;root.traverse(o=>{if(o.name===name||o.name==="mixamorig"+name)r=o});return r}
 function addProp(npc,kind,headY){
- const g=new THREE.Group();const dark=stdMat(0x22242e,.5),gold=stdMat(0xc9a45c,.35);
- if(kind==="cap"){const c=cyl(0,0,0,.135,.15,.09,stdMat(0x24365e,.6));c.position.set(0,headY+.27,0);
-   const brim=box(0,headY+.225,.16,.24,.025,.14,0x1a2745,{rough:.6});g.add(c,brim);}
- else if(kind==="glasses"){[-.07,.07].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,8,20),dark);
-   t.position.set(x,headY+.02,.16);g.add(t)});const bar=box(0,headY+.02,.16,.16,.012,.012,0x22242e,{noShadow:true});g.add(bar);}
- else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,8,24,Math.PI),stdMat(0x333a4a,.5));
-   band.position.set(0,headY+.03,0);g.add(band);
-   [-.17,.17].forEach(x=>{const cup=cyl(x,headY,0,.07,.07,.06,stdMat(0x333a4a,.5));cup.rotation.z=Math.PI/2;g.add(cup)});}
- else if(kind==="bun"){const b=new THREE.Mesh(new THREE.SphereGeometry(.075,14,12),stdMat(npc.id==="he"?0xb8b4ac:0x3a2c22,.9));
-   b.position.set(0,headY+.15,-.1);g.add(b);}
- else if(kind==="hat"){const brim=cyl(0,headY+.1,0,.15,.15,.02,stdMat(0x7a6a8a,.9));
-   const top=cyl(0,headY+.15,0,.105,.12,.1,stdMat(0x8a7a9a,.9));g.add(brim,top);}
- else if(kind==="camera"){const cam=box(0,headY-.42,.24,.24,.16,.12,0x1c1e26,{rough:.4});
-   const lens=cyl(0,headY-.42,.33,.055,.055,.08,stdMat(0x3a4a6a,.25));lens.rotation.x=Math.PI/2;g.add(cam,lens);}
+ const g=new THREE.Group();const dark=stdMat(0x16181e,.55),gold=stdMat(0xc9a45c,.35);
+ const cfg=NPC_MODELS[npc.id];
+ if(kind==="conductorcap"){const c=cyl(0,headY+.17,-.01,.125,.14,.09,stdMat(0x1d2c52,.55));
+   const brim=box(0,headY+.125,.15,.21,.02,.13,0x10182e,{rough:.45});
+   const badge=box(0,headY+.185,.15,.09,.035,.012,0xc9a45c,{rough:.3});g.add(c,brim,badge);}
+ else if(kind==="glasses"){[-.068,.068].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.034,.006,8,20),dark);
+   t.position.set(x*.85,headY+.015,.135);g.add(t)});g.add(box(0,headY+.015,.145,.15,.01,.01,0x16181e,{noShadow:true}));}
+ else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.14,.02,8,24,Math.PI),dark);
+   band.position.set(0,headY+.06,-.01);g.add(band);
+   [-.14,.14].forEach(x=>{const cup=cyl(x,headY,-.01,.055,.055,.05,dark);cup.rotation.z=Math.PI/2;g.add(cup)});}
+ else if(kind==="hood"||kind==="hooddown"){const hood=new THREE.Mesh(
+   new THREE.SphereGeometry(kind==="hood"?.175:.16,20,16,0,Math.PI*2,0,Math.PI*.68),
+   new THREE.MeshStandardMaterial({color:0x16181c,roughness:.92,side:THREE.DoubleSide}));
+   hood.position.set(0,headY+(kind==="hood"?.07:-.14),kind==="hood"?.01:-.12);
+   hood.rotation.x=kind==="hood"?.35:2.4;hood.scale.y=1.18;hood.castShadow=true;g.add(hood);}
+ else if(kind==="tie"){const tie=box(0,headY-.34,.185,.05,.34,.018,npc.id==="tang"?0x24407a:0x3d1f28,{rough:.6});
+   tie.rotation.x=.06;g.add(tie);
+   const shirt=box(0,headY-.22,.17,.1,.24,.014,0xf2f0ea,{rough:.8});shirt.rotation.x=.06;g.add(shirt);}
+ else if(kind==="coat"||kind==="cardigan"||kind==="jacket"){
+   const torso=new THREE.Mesh(new THREE.CylinderGeometry(.175,.205,.52,18),
+   new THREE.MeshStandardMaterial({color:cfg.top,roughness:.9}));
+   torso.position.set(0,headY-.44,-.01);torso.scale.z=.68;torso.castShadow=true;g.add(torso);
+}
+ else if(kind==="longhair"){[-.16,.16].forEach(x=>{const lock=new THREE.Mesh(
+   new THREE.CylinderGeometry(.045,.028,.5,10),stdMat(cfg.hair,.95));
+   lock.position.set(x,headY-.22,.02);lock.rotation.z=x>0?-.08:.08;g.add(lock)});}
+ else if(kind==="newspaper"){const paper=box(0,headY-.52,.3,.44,.3,.012,0xe8e4da,{rough:.95});
+   paper.rotation.x=-.35;g.add(paper);
+   for(let i=0;i<5;i++)g.add(box(0,headY-.44-i*.045,.325,.36,.012,.006,0x9a968c,{noShadow:true}));}
+ else if(kind==="luggage"){const bag=box(.34,.34,.18,.42,.62,.2,0x17181c,{rough:.5});
+   const handle=box(.34,.72,.18,.2,.035,.035,0x33363e,{rough:.4});g.add(bag,handle);}
+ else if(kind==="cane"){const cane=cyl(.3,.42,.16,.016,.016,.84,stdMat(0x5d3a22,.5));
+   const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),gold);knob.position.set(.3,.86,.16);
+   g.add(cane,knob);}
  npc.mesh.add(g);npc.propGroup=g;
 }
 function poseNPC(npc,t){
  const b=npc.bones;if(!b)return;
- if(!npc.stand){const [up,leg]=SEAT_POSE[npc.modelKind];
+ if(!npc.stand){const [up,leg]=SEAT_POSE.rpm;
    if(!npc.basePose)npc.basePose={lUp:b.lUp?.rotation.x||0,rUp:b.rUp?.rotation.x||0,lLeg:b.lLeg?.rotation.x||0,rLeg:b.rLeg?.rotation.x||0};
    if(b.lUp)b.lUp.rotation.x=npc.basePose.lUp+up; if(b.rUp)b.rUp.rotation.x=npc.basePose.rUp+up;
    if(b.lLeg)b.lLeg.rotation.x=npc.basePose.lLeg+leg; if(b.rLeg)b.rLeg.rotation.x=npc.basePose.rLeg+leg;}
- if(npc.modelKind==="michelle"&&b.head){ // breathing / sway (no idle clip on Michelle)
-   b.head.rotation.y=Math.sin(t*.7+npc.phase)*.14;
-   if(b.spine)b.spine.rotation.x=Math.sin(t*1.4+npc.phase)*.025;}
+ const cfg=NPC_MODELS[npc.id];
+ if(b.head){b.head.rotation.x=(cfg.bow||0)+Math.sin(t*1.1+npc.phase)*.02;
+   b.head.rotation.y=Math.sin(t*.55+npc.phase)*.12;}
+ if(b.spine)b.spine.rotation.x=Math.sin(t*1.3+npc.phase)*.02;
+}
+function portraitFaceTexture(npc,cfg,origMap){
+ return new Promise(res=>{
+  const img=new Image();
+  img.onload=()=>{try{
+   const cv=document.createElement("canvas");cv.width=cv.height=1024;
+   const ctx=cv.getContext("2d");
+   if(origMap&&origMap.image)ctx.drawImage(origMap.image,0,0,1024,1024);
+   else{ctx.fillStyle="#e8c4b0";ctx.fillRect(0,0,1024,1024)}
+   // portrait face -> head UV face oval (measured from Wolf3D skin texture)
+   const [fx,fy,fw,fh]=cfg.face;
+   const dx=332,dy=165,dw=360,dh=440;
+   const patch=document.createElement("canvas");patch.width=dw;patch.height=dh;
+   const pc=patch.getContext("2d");pc.drawImage(img,fx,fy,fw,fh,0,0,dw,dh);
+   pc.globalCompositeOperation="destination-in";
+   const grad=pc.createRadialGradient(dw/2,dh/2,dw*.30,dw/2,dh/2,dw*.55);
+   grad.addColorStop(0,"rgba(0,0,0,1)");grad.addColorStop(.78,"rgba(0,0,0,1)");grad.addColorStop(1,"rgba(0,0,0,0)");
+   pc.fillStyle=grad;pc.save();pc.translate(dw/2,dh/2);pc.scale(1,dh/dw);pc.translate(-dw/2,-dh/2);
+   pc.beginPath();pc.arc(dw/2,dh/2,dw*.55,0,Math.PI*2);pc.fill();pc.restore();
+   ctx.drawImage(patch,dx,dy);
+   const tex=new THREE.CanvasTexture(cv);tex.flipY=false;
+   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;res(tex);
+  }catch(e){res(origMap)}};
+  img.onerror=()=>res(origMap);
+  img.src=NPC_PORTRAITS[npc.id];
+ });
 }
 {
  const loader=new GLTFLoader();const cache={};
- const loadModel=k=>cache[k]||(cache[k]=loader.loadAsync(MODEL_URLS[k]));
+ const loadModel=id=>cache[id]||(cache[id]=loader.loadAsync(RPM+id+".glb"));
  NPCS.forEach(async npc=>{
-  const cfg=NPC_MODELS[npc.id];npc.modelKind=cfg.model;npc.stand=!!cfg.stand;
+  const cfg=NPC_MODELS[npc.id];npc.modelKind="rpm";npc.stand=!!cfg.stand;
   try{
    const gltf=await loadModel(cfg.model);
    const model=SkeletonUtils.clone(gltf.scene);
-   // normalize height from bone positions (not skinned bbox: that caused stretch/inversion before)
-   model.updateMatrixWorld(true);let maxY=0,headY0=1.5;
+   model.updateMatrixWorld(true);let maxY=0,headY0=1.55;
    model.traverse(o=>{if(o.isBone&&!o.name.endsWith("_End")){
      const v=new THREE.Vector3();o.getWorldPosition(v);maxY=Math.max(maxY,v.y);
-     if(o.name==="mixamorigHead")headY0=v.y}});
-   const scale=cfg.h/(maxY+.18);model.scale.setScalar(scale);
-   model.position.y=cfg.stand?0:-.35*scale; // seated: hips on cushion, feet on floor
+     if(o.name==="Head")headY0=v.y}});
+   const scale=cfg.h/(maxY+.22);model.scale.setScalar(scale);
+   model.position.y=cfg.stand?0:-.46*scale;
+   let headMesh=null;
    model.traverse(o=>{
      if(o.isMesh){o.castShadow=true;o.receiveShadow=false;
-       if(o.name.includes("visor"))o.visible=false; // soldier visor off
        o.material=o.material.clone();
-       if(cfg.model==="michelle"&&o.material.map){o.material.color.set(0xffffff);
-         const topC=new THREE.Color(cfg.top||0xdddddd),pantsC=new THREE.Color(cfg.pants||0x444455);
-         o.material.onBeforeCompile=sh=>{sh.uniforms.uTop={value:topC};sh.uniforms.uPants={value:pantsC};
-          sh.fragmentShader="uniform vec3 uTop;uniform vec3 uPants;\n"+sh.fragmentShader.replace("#include <map_fragment>",
-          "#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float lum=dot(c,vec3(.299,.587,.114));"+
-          "float mx=max(c.r,max(c.g,c.b));float mn=min(c.r,min(c.g,c.b));"+
-          "if(lum>.42&&(mx-mn)<.2)diffuseColor.rgb=uTop*(.45+lum);"+
-          "else if(c.r>.45&&c.g>.32&&c.b<.28&&c.r>c.b*2.2)diffuseColor.rgb=uPants*(.35+lum);"+
-          "else if(c.r>.32&&c.g<.26&&c.b<.26&&c.r>c.g*1.9)diffuseColor.rgb=uTop*(.35+lum);}");};}
-       else if(o.material.color){o.material.color.set(cfg.tint);o.material.roughness=.82;o.material.metalness=.05;}}});
+       const n=o.name;
+       if(n==="Wolf3D_Head")headMesh=o;
+       else if(n==="Wolf3D_Hair"){o.material.map=null;o.material.color.set(cfg.hair);o.material.roughness=.92}
+       else if(n==="Wolf3D_Outfit_Top"){o.material.map=null;o.material.color.set(cfg.top);o.material.roughness=.88}
+       else if(n==="Wolf3D_Outfit_Bottom"){o.material.map=null;o.material.color.set(cfg.pants);o.material.roughness=.9}
+       else if(n==="Wolf3D_Outfit_Footwear"){o.material.map=null;o.material.color.set(cfg.shoes);o.material.roughness=.6}
+       else if(n==="Wolf3D_Body"){o.material.map=null;o.material.color.set(0xe6bda6);o.material.roughness=.75}
+       o.material.needsUpdate=true;}});
+   if(headMesh)headMesh.material.map=await portraitFaceTexture(npc,cfg,headMesh.material.map);
    npc.mesh.add(model);npc.model=model;
-   npc.bones={head:boneOf(model,"mixamorigHead"),spine:boneOf(model,"mixamorigSpine1"),
-     lUp:boneOf(model,"mixamorigLeftUpLeg"),rUp:boneOf(model,"mixamorigRightUpLeg"),
-     lLeg:boneOf(model,"mixamorigLeftLeg"),rLeg:boneOf(model,"mixamorigRightLeg"),
-     lArm:boneOf(model,"mixamorigLeftArm"),rArm:boneOf(model,"mixamorigRightArm")};
-   if(cfg.model==="michelle"){ // arms down from T-pose (verified sign)
-     if(npc.bones.lArm)npc.bones.lArm.rotation.x+=1.18;
-     if(npc.bones.rArm)npc.bones.rArm.rotation.x+=1.18;}
-   const idle=gltf.animations.find(a=>/idle/i.test(a.name));
-   if(idle){npc.mixer=new THREE.AnimationMixer(model);
-     const act=npc.mixer.clipAction(idle);act.timeScale=.75;act.play();
-     npc.mixer.update(Math.random()*2);}
+   npc.bones={head:boneOf(model,"Head"),spine:boneOf(model,"Spine1"),
+     lUp:boneOf(model,"LeftUpLeg"),rUp:boneOf(model,"RightUpLeg"),
+     lLeg:boneOf(model,"LeftLeg"),rLeg:boneOf(model,"RightLeg"),
+     lArm:boneOf(model,"LeftArm"),rArm:boneOf(model,"RightArm"),
+     lFore:boneOf(model,"LeftForeArm"),rFore:boneOf(model,"RightForeArm")};
+   // arms: A-pose -> down / hands toward lap when seated
+   if(npc.bones.lArm)npc.bones.lArm.rotation.x+=1.12;
+   if(npc.bones.rArm)npc.bones.rArm.rotation.x+=1.12;
+   if(!cfg.stand){if(npc.bones.lFore)npc.bones.lFore.rotation.x-=.35;
+     if(npc.bones.rFore)npc.bones.rFore.rotation.x-=.35;}
    poseNPC(npc,0);
-   const headY=(headY0-(cfg.stand?0:.35))*scale;
-   if(cfg.prop)addProp(npc,cfg.prop,headY);
-   if(npc.label)npc.label.position.y=cfg.stand?cfg.h+.28:1.42;
+   const headY=(headY0-(cfg.stand?0:.46))*scale;
+   (cfg.props||[]).forEach(p=>addProp(npc,p,headY));
+   if(npc.label)npc.label.position.y=cfg.stand?cfg.h+.28:1.46;
   }catch(e){ // CDN fallback only: portrait billboard so game still works
    const tex=new THREE.TextureLoader().load(NPC_BILLBOARDS[npc.id]);
    tex.colorSpace=THREE.SRGBColorSpace;
