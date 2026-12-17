@@ -2,6 +2,8 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="tp-build" content="20261217-1400-entry">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -258,7 +260,7 @@ input{box-sizing:border-box;max-width:100%}
 @media(max-width:560px){.artBanner.hubBanner{height:205px}}
 
 /* entry / login */
-#entryOverlay{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(70,90,160,.35),transparent 60%),linear-gradient(180deg,#05060f,#0a0d1e);color:#ece4d2}
+#entryOverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(70,90,160,.35),transparent 60%),linear-gradient(180deg,#05060f,#0a0d1e);color:#ece4d2}
 #entryOverlay.hidden{display:none}
 .entryCard{width:min(440px,100%);text-align:center;border:1px solid rgba(216,183,120,.5);border-radius:20px;padding:34px 26px;background:linear-gradient(165deg,rgba(16,19,34,.92),rgba(10,12,24,.92));box-shadow:0 30px 80px rgba(0,0,0,.7)}
 .entryCard h1{font-size:34px;letter-spacing:.14em;margin:8px 0}
@@ -285,7 +287,7 @@ input{box-sizing:border-box;max-width:100%}
 <button id="voteBtn">投票</button><button id="journalBtn2">線索</button></div>
 
 <!-- 中轉站 -->
-<div class="panel" id="hubPanel"><div class="card">
+<div class="panel hidden" id="hubPanel"><div class="card">
 <div class="artBanner hubBanner"><div class="blur" data-artbg="station"></div><img data-art="station" alt="中轉站"></div><p class="kicker">The 13th Player · 中轉站 — 所有世界的起點</p>
 <h1>第十三位玩家</h1>
 <p class="sub">銀藍星空之下，渾天儀緩緩轉動。中轉站是所有世界的起點——每個副本都在等你。<b>請確認，你身邊的人還是人類。</b></p>
@@ -379,9 +381,11 @@ input{box-sizing:border-box;max-width:100%}
 </div></div>
 
 
-<div id="entryOverlay" class="hidden"><div class="entryCard">
+<div id="entryOverlay"><div class="entryCard">
 <p class="kicker">The 13th Player</p><h1>第十三位玩家</h1>
 <p class="sub">你收到了一份不該屬於你的邀請。<br>登入後，中轉站會記住你到哪裡了；<br>不登入，每次都要重新入場。</p>
+<button id="continueBtn" class="gold hidden">繼續</button>
+<button id="switchBtn" class="ghost hidden">登出 / 換帳號</button>
 <button id="googleLoginBtn" class="gold">使用 Google 登入</button>
 <button id="guestBtn" class="ghost">不登入，直接進入</button>
 <p class="small" id="entryMsg"></p>
@@ -1494,18 +1498,42 @@ function enterGame(){ /* loading 結束後進場 */
    if(window.__tpUser&&localStorage.getItem("tp-prologue-seen")){showPanel("hubPanel")}
    else startPrologue()}},400);
  setTimeout(()=>clearInterval(iv),30000);}
+function showEntry(){ /* 每次載入都先停在入場畫面，絕不自動跳中轉站 */
+ hidePanels();$("prologueOverlay").classList.add("hidden");
+ $("entryOverlay").classList.remove("hidden");
+ const u=window.__tpUser;
+ if(u){const m=u.user_metadata||{};
+  const name=m.full_name||m.name||u.email||"玩家";
+  $("continueBtn").textContent="以 "+name+" 繼續";
+  $("continueBtn").classList.remove("hidden");
+  $("switchBtn").classList.remove("hidden");
+  $("googleLoginBtn").classList.add("hidden");
+  $("entryMsg").textContent="已登入，進度會被記住。按「繼續」進入中轉站。";
+ }else{
+  $("continueBtn").classList.add("hidden");
+  $("switchBtn").classList.add("hidden");
+  $("googleLoginBtn").classList.remove("hidden");
+ }}
 $("googleLoginBtn").onclick=tpLogin;
+$("continueBtn").onclick=()=>{renderAccount();
+ $("entryOverlay").classList.add("hidden");enterGame()};
+$("switchBtn").onclick=async()=>{await saveProgress();
+ try{await tpSb.auth.signOut()}catch(e){}
+ window.__tpUser=null;renderAccount();showEntry();
+ $("entryMsg").textContent="已登出。可以換帳號登入，或不登入直接進入。"};
 $("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();
  $("entryOverlay").classList.add("hidden");enterGame()};
 (async function tpBoot(){
+ showEntry(); /* 先顯示入場畫面，再查登入狀態 */
  let session=null;
  if(tpSb){try{const{data}=await tpSb.auth.getSession();session=data.session}catch(e){console.warn(e)}}
  if(session&&session.user){window.__tpUser=session.user;
   const meta=session.user.user_metadata&&session.user.user_metadata.thirteenth_progress;
   let cache=null;try{cache=JSON.parse(localStorage.getItem("tp-progress-"+session.user.id)||"null")}catch(e){}
-  applyProgress(meta||cache);renderAccount();enterGame();
+  applyProgress(meta||cache);renderAccount();
   if(tpSb)tpSb.auth.onAuthStateChange((_e,s)=>{if(s&&s.user)window.__tpUser=s.user});
- }else{renderAccount();$("entryOverlay").classList.remove("hidden");}
+ }else{renderAccount();}
+ showEntry(); /* 查完仍停在入場畫面，等玩家按繼續/登入/訪客 */
 })();
 
 
