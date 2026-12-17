@@ -352,11 +352,11 @@ input{box-sizing:border-box;max-width:100%}
 @keyframes shenShine{0%,55%{background-position:120% 0}85%,100%{background-position:-60% 0}}
 .shenVideo{position:absolute;left:50%;bottom:0;height:min(86vh,920px);max-width:96vw;object-fit:contain;transform:translateX(-50%);
  -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 99%);mask-image:linear-gradient(180deg,#000 80%,transparent 99%)}
-.charCard .ph img.shenAlive{object-fit:cover;object-position:center 32%;animation:shenCardBreathe 5s ease-in-out infinite}
+.charCard .ph img.shenAlive{object-fit:contain;object-position:center bottom;animation:shenCardBreathe 5s ease-in-out infinite}
 @keyframes shenCardBreathe{0%,100%{transform:scale(1.02) translateY(0)}50%{transform:scale(1.055) translateY(-4px)}}
 .outfitRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .outfitRow button{flex:1 1 30%;padding:10px 6px;font-size:13px;border-radius:12px}
-.hubItem .shopImg{height:92px;border-radius:12px;overflow:hidden;margin-bottom:6px}.hubItem .shopImg img{width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.hubItem .shopImg{height:92px;border-radius:12px;overflow:hidden;margin-bottom:6px}.hubItem .shopImg img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .outfitRow button.on{background:linear-gradient(180deg,#e7cf9a,#b9975a)!important;color:#17130c!important;font-weight:700}
 @media(max-width:560px){.shenChar{height:80vh}.shenChar.small{height:56vh;right:-4vw}}
 @media(prefers-reduced-motion:reduce){.shenChar,.shenShine,.charCard .ph img.shenAlive{animation:none!important}}
@@ -527,12 +527,12 @@ input{box-sizing:border-box;max-width:100%}
  <div class="hubRes">
   <div class="res" data-hub="crystal">◆ <span id="resCrystal">0</span><button data-hub="crystal" title="金石">+</button></div>
   <div class="res" data-hub="coin">● <span id="resCoin">0</span><button data-hub="coin" title="金幣">+</button></div>
-  <div class="res" data-hub="stamina">⚡ <span id="resEnergy">0/240</span><button data-hub="stamina" title="體力">+</button></div>
+  <div class="res" data-hub="stamina">↯ <span id="resEnergy">0/240</span><button data-hub="stamina" title="體力">+</button></div>
   <button class="hubIcon" data-hub="settings" style="width:42px;height:42px">⚙</button>
  </div>
 </div>
 <button class="hubBanner" id="enterBtn"><b>午夜列車</b><span>全新副本開放中 ›</span></button>
-<button class="hubAnnounce" data-hub="announce"><b>🔊 中轉站公告</b><span id="hubAnnounceText">「午夜列車」副本將於今日 00:13 再次開啟…</span></button>
+<button class="hubAnnounce" data-hub="announce"><b>中轉站公告</b><span id="hubAnnounceText">「午夜列車」副本將於今日 00:13 再次開啟…</span></button>
 <div class="hubLeft">
  <button data-hub="activity">✦<span>活動</span></button>
  <button data-hub="tasks">✎<span>任務</span><i class="hubDot" id="taskDot" style="display:none">1</i></button>
@@ -558,7 +558,7 @@ input{box-sizing:border-box;max-width:100%}
 <p class="kicker">Choose Your Dungeon</p><h1>選擇副本</h1><div class="rule"></div>
 <div class="dungeon" id="trainCard"><div class="artBanner"><div class="blur" data-artbg="train"></div><img data-art="train" alt="午夜列車車廂"></div><h3>副本一 · 午夜列車</h3>
 <p class="sub">找出不存在的乘客。9 人之中，只有 8 名真正乘客——凌晨三點到站前投票。</p>
-<p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局 · 首次免費 · 重玩 ⚡30</p></div>
+<p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局 · 首次免費 · 重玩 ↯30</p></div>
 <div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
 <p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
 <p class="small">可連線 · 點我前往</p></div>
@@ -1451,8 +1451,8 @@ $("profileBtn").onclick=()=>{
        const prod=(typeof HUB_SHOP!=="undefined")?HUB_SHOP.find(x=>x.outfitKey===k):null;
        const owned=!prod||k==="coat"||(typeof tpOwned==="function"&&tpOwned(hubState(),prod.id));
        return '<button data-outfit="'+k+'" data-owned="'+(owned?1:0)+'" class="'+(shenPrefOutfit()===k?"on":"")+'">'
-        +SHEN_OUTFIT_NAME[k]+(owned?"":" 🔒 "+(prod?(prod.currency==="crystal"?"◆":"●")+prod.amount:""))+'</button>'}).join("")+"</div>"
-    +'<div class="artBanner" style="height:300px"><img id="shenOutfitPreview" class="shenAlive" style="object-fit:cover;object-position:center 16%" src="'+(SHEN_OUTFIT[shenPrefOutfit()]||SHEN_EXPR.calm)+'" alt="沈知序"></div>'
+        +SHEN_OUTFIT_NAME[k]+(owned?"":" ◇ "+(prod?(prod.currency==="crystal"?"◆":"●")+prod.amount:""))+'</button>'}).join("")+"</div>"
+    +'<div class="artBanner" style="height:min(62vh,520px);background:radial-gradient(ellipse at 50% 30%,#26304f,#0d1222)"><img id="shenOutfitPreview" class="shenAlive" style="object-fit:contain;object-position:center bottom" src="'+(SHEN_OUTFIT[shenPrefOutfit()]||SHEN_EXPR.calm)+'" alt="沈知序"></div>'
     +(()=>{const h=hubState(),eq=h.equipped||{};
        const rows=[["frame","frame-silver","銀環頭像框"],["title","title-thirteenth","稱號・第十三位"],["nameplate","nameplate-star","星圖名片背景"]]
         .filter(r=>tpOwned(h,r[1]));
@@ -1575,7 +1575,7 @@ const HUB_ACH=[
    permanent 是否永久 / unlock 解鎖條件 / img 圖片鍵 / desc 說明 */
 const SHOP_CATS=[["crystal","金石商店"],["coin","金幣商店"],["stamina","體力補給"],["appearance","外觀收藏"],["archive","特殊檔案"]];
 const HUB_SHOP=[
- {id:"drink",ic:"⚡",name:"能量飲料",desc:"使用後回復 60 體力（不超過 240）",cat:"coin",type:"consumable",currency:"coin",amount:300,permanent:false,unlock:"無",img:"icon"},
+ {id:"drink",ic:"↯",name:"能量飲料",desc:"使用後回復 60 體力（不超過 240）",cat:"coin",type:"consumable",currency:"coin",amount:300,permanent:false,unlock:"無",img:"icon"},
  {id:"shard",ic:"◆",name:"記憶碎片",desc:"陸予安可能會對它有反應（收藏）",cat:"coin",type:"collectible",currency:"coin",amount:1200,permanent:true,unlock:"無",img:"icon"},
  {id:"ticket",ic:"▣",name:"舊車票",desc:"座位 13，乘客姓名空白（收藏）",cat:"coin",type:"collectible",currency:"coin",amount:800,permanent:true,unlock:"無",img:"train"},
  {id:"outfit-shen-casual",ic:"✦",name:"沈知序・休息區休閒",desc:"一般日常穿搭。購買後永久解鎖，可在角色頁切換，只影響外觀。",cat:"coin",type:"outfit",currency:"coin",amount:1200,permanent:true,unlock:"無",img:"shen:casual",outfitKey:"casual",char:"沈知序"},
@@ -1595,7 +1595,7 @@ const HUB_SHOP=[
  {id:"memory-jiang-window",ic:"▦",name:"回憶・江臨與車窗",desc:"額外角色回憶（非主線）。解鎖後永久可重複閱讀。",cat:"archive",type:"memory",currency:"crystal",amount:100,permanent:true,unlock:"無（主線不需此內容）",img:"jiang",char:"江臨",
   story:"江臨站在世界之門旁，看著玻璃上自己的倒影。\n「你也來了。」他說，眼睛沒有離開倒影。\n「你在看什麼？」\n「看倒影會不會比我先眨眼。」他頓了頓，「在列車上，有一次它先眨了。」\n玻璃裡的他安安靜靜。你忽然不想再確認，剛才先眨眼的到底是誰。"}];
 const HUB_ITEMS={pass:{ic:"▣",name:"中轉站通行卡",desc:"陸予安給的。背面有一道不明顯的刻痕。"},
- drink:{ic:"⚡",name:"能量飲料",desc:"回復 60 體力",use:h=>{const r=tpTxn(h,"stamina",60,"item:drink",null,{product_id:"drink"});return"體力 +"+r.actual}},
+ drink:{ic:"↯",name:"能量飲料",desc:"回復 60 體力",use:h=>{const r=tpTxn(h,"stamina",60,"item:drink",null,{product_id:"drink"});return"體力 +"+r.actual}},
  lens:{ic:"◎",name:"線索放大鏡",desc:"調查收藏品"},
  shard:{ic:"◆",name:"記憶碎片",desc:"給陸予安看看也許有反應"},
  badge:{ic:"✦",name:"引導員徽章",desc:"銀星徽章"},
@@ -1622,7 +1622,7 @@ function tpShopHTML(h){
  let body="";
  if(tpShopCat==="stamina"){
   const cfg=ECON_CONFIG.refill,left=cfg.dailyLimit-h.daily_refill_count,full=h.energy>=ECON_CONFIG.staminaMax;
-  body='<div class="hubList"><div class="hubRow"><div><b>體力補充</b><small>消耗 ◆ 金石 '+cfg.crystalCost+'，補充 ⚡ '+cfg.amount+' 體力（不超過 240；目前 '+h.energy+'/240，實際可補 +'+Math.min(cfg.amount,240-h.energy)+'）<br>今日已補 '+h.daily_refill_count+'/'+cfg.dailyLimit+' 次，剩餘 '+Math.max(0,left)+' 次（每日重置）<br>金石只能在遊戲內取得，不販售。</small></div>'
+  body='<div class="hubList"><div class="hubRow"><div><b>體力補充</b><small>消耗 ◆ 金石 '+cfg.crystalCost+'，補充 ↯ '+cfg.amount+' 體力（不超過 240；目前 '+h.energy+'/240，實際可補 +'+Math.min(cfg.amount,240-h.energy)+'）<br>今日已補 '+h.daily_refill_count+'/'+cfg.dailyLimit+' 次，剩餘 '+Math.max(0,left)+' 次（每日重置）<br>金石只能在遊戲內取得，不販售。</small></div>'
    +'<button data-act="refill" '+((full||left<=0)?"disabled":"")+'>'+(full?"體力已滿":left<=0?"今日已達上限":"◆ "+cfg.crystalCost+" 補充")+'</button></div>'
    +'<div class="hubRow"><div><b>能量飲料</b><small>背包使用回復 60 體力，在金幣商店購買。</small></div><button data-act="shopCat" data-id="coin">去金幣商店</button></div></div>';
  }else{
@@ -1640,12 +1640,12 @@ function tpShopHTML(h){
     +'<br>'+(it.permanent?"永久持有":"消耗品")+' · 解鎖條件：'+it.unlock
     +(owned?'<br>狀態：已購買':'')+'</small>'+btn+'</div>'}).join("")+"</div>";
  }
- return '<p class="sub">◆ 金石 '+h.crystal+'　● 金幣 '+h.coin+'　⚡ 體力 '+h.energy+'/240<br>'
-  +'完全免費：金石與金幣只能由簽到、信箱、任務、成就與副本取得，不販售、不抽卡。主線劇情免費，不受資源限制。</p>'
+ return '<p class="sub">◆ 金石 '+h.crystal+'　● 金幣 '+h.coin+'　↯ 體力 '+h.energy+'/240<br>'
+  +'</p>'
   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">'+tabs+"</div>"+body;
 }
 window.HUB_SHOP=HUB_SHOP;window.tpOwned=tpOwned;
-function rewardText(r){return Object.entries(r).map(([k,v])=>(k==="crystal"?"◆ 金石 +":k==="coin"?"● 金幣 +":"⚡ 能量 +")+v).join("、")}
+function rewardText(r){return Object.entries(r).map(([k,v])=>(k==="crystal"?"◆ 金石 +":k==="coin"?"● 金幣 +":"↯ 能量 +")+v).join("、")}
 function hubInfo(title,html){$("infoTitle").textContent=title;$("infoBody").innerHTML=html;showPanel("infoPanel")}
 function renderHub(){const h=hubState(),st=hubStats();
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
@@ -1666,7 +1666,7 @@ function renderHub(){const h=hubState(),st=hubStats();
   ["中轉站公告","記憶檔案館新增一批無主檔案，陸予安徵求協助整理。"]];
  const a=ann[Math.floor(Date.now()/86400000)%ann.length];
  const at=$("hubAnnounceText");if(at)at.textContent=a[1];
- const annB=document.querySelector(".hubAnnounce b");if(annB)annB.textContent="🔊 "+a[0];
+ const annB=document.querySelector(".hubAnnounce b");if(annB)annB.textContent=""+a[0];
  const chats=[["夜風","有人一起打午夜列車嗎～"],["阿哲","第九個座位到底是什麼啦"],["眠眠","我上次選錯人，結局超毛"],["路人甲","沈知序今天又站在世界之門旁邊"],["???","013 在嗎"]];
  const c=chats[Math.floor(Date.now()/60000)%chats.length];
  const ct=$("hubChatText");if(ct)ct.textContent=c[0]+"："+c[1];
@@ -1701,10 +1701,10 @@ function hubPanel(kind){const h=hubState(),st=hubStats(),today=new Date().toDate
   +'<div class="hubRow"><div><b>來源不明</b><small>不要數人數。如果你看見第九個座位，先確認你自己的車票。</small></div></div></div>')}
  else if(kind==="shop"){hubInfo("中轉站・物資交易所",tpShopHTML(h))}
  else if(kind==="crystal"||kind==="coin"||kind==="stamina"||kind==="txns"){
-  const names={crystal:"金石 ◆",coin:"金幣 ●",stamina:"體力 ⚡"};
+  const names={crystal:"金石 ◆",coin:"金幣 ●",stamina:"體力 ↯"};
   if(kind==="txns"){hubInfo("資源明細",'<div class="hubList">'
    +((h.txns||[]).slice().reverse().slice(0,50).map(t=>'<div class="hubRow"><div><b>'
-    +({crystals:"◆ 金石",coins:"● 金幣",stamina:"⚡ 體力"}[t.resource_type]||t.resource_type)
+    +({crystals:"◆ 金石",coins:"● 金幣",stamina:"↯ 體力"}[t.resource_type]||t.resource_type)
     +' '+(t.amount>=0?"+":"")+t.amount+'</b><small>'+escHtml(t.source)+' · 餘額 '+t.balance_after
     +'<br>'+new Date(t.created_at).toLocaleString()+'</small></div></div>').join("")
     ||'<p class="sub">尚無交易紀錄。</p>')+"</div>")}
@@ -1770,7 +1770,7 @@ document.addEventListener("click",e=>{
    else if(left<=0)flashMsg("今日補充已達上限（3 次）");
    else if(h.crystal<cfg.crystalCost)hubInfo("金石不足",'<p class="sub">◆ 金石不足：需要 '+cfg.crystalCost+'，目前 '+h.crystal+'。<br>金石可由簽到、任務、成就、副本獲得，不販售。</p>'
     +'<button class="gold" data-act="shopPanel" style="width:100%">回物資交易所</button>');
-   else hubInfo("確認補充體力",'<p class="sub">消耗 ◆ 金石 '+cfg.crystalCost+'，補充 ⚡ 體力 +'+gain+'（'+h.energy+' → '+(h.energy+gain)+'/240）'
+   else hubInfo("確認補充體力",'<p class="sub">消耗 ◆ 金石 '+cfg.crystalCost+'，補充 ↯ 體力 +'+gain+'（'+h.energy+' → '+(h.energy+gain)+'/240）'
     +'<br>今日已補 '+h.daily_refill_count+'/'+cfg.dailyLimit+' 次，補充後剩餘 '+(left-1)+' 次'
     +'<br>目前金石：'+h.crystal+' → '+(h.crystal-cfg.crystalCost)+'</p>'
     +'<button class="gold" data-act="refillConfirm" data-token="'+token+'" style="width:100%">確認補充</button>'
@@ -1933,7 +1933,7 @@ function enterDungeon(dungeonId){
  const first=!firstDone();
  const cost=(first&&(cfg.first_clear_free||cfg.tutorial_free))?0:cfg.replay_cost;
  if(run&&run.active){startStory();return} // resume/re-enter: no double deduct
- if(cost>0&&h.energy<cost){hubInfo("體力不足",'<p class="sub">重玩午夜列車需要 ⚡'+cost+'，目前 ⚡'+h.energy+'/240。<br>每 5 分鐘回復 1 點；背包能量飲料可回復 60；金石補充待價格確認後開放。</p>'
+ if(cost>0&&h.energy<cost){hubInfo("體力不足",'<p class="sub">重玩午夜列車需要 ↯'+cost+'，目前 ↯'+h.energy+'/240。<br>每 5 分鐘回復 1 點；背包能量飲料可回復 60；金石補充待價格確認後開放。</p>'
   +'<button class="gold" data-act="shopPanel" style="width:100%">去商店</button>'
   +'<button class="ghost" onclick="showPanel(\'dungeonPanel\')" style="width:100%;margin-top:10px">回副本</button>');return}
  const runId=dungeonId+":"+Date.now();
