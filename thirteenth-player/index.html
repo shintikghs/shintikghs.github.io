@@ -744,18 +744,18 @@ function buildTrain(){
   for(let z=-13;z<=16;z+=3.1){[-2.05,2.05].forEach(x=>{
     if(Math.abs(z-8.2)<1.6&&x<0)return; // ticket table space
     const seatC=(Math.round(z*10)%2===0)?0x1d5c46:0x5e2432;
-    box(x,.2,z+.12,1.9,.3,.72,0x4a382c,{rough:.7,collide:true}); // base plinth
+    box(x,.26,z+.12,1.9,.42,.72,0x4a382c,{rough:.7,collide:true}); // base plinth
     [-.46,.46].forEach(dx=>{
-      box(x+dx,.42,z+.15,.86,.15,.62,seatC,{rough:.42,map:fabricTex,collide:true}); // leather cushion
-      const back=box(x+dx,.95,z+.5,.86,1.0,.17,seatC,{rough:.42,map:fabricTex,collide:true});
+      box(x+dx,.52,z+.15,.86,.15,.62,seatC,{rough:.42,map:fabricTex,collide:true}); // leather cushion
+      const back=box(x+dx,.68,z+.52,.86,.44,.15,seatC,{rough:.42,map:fabricTex,collide:true});
       back.rotation.x=.1;
-      box(x+dx,1.28,z+.43,.58,.3,.09,0xe8dcc0,{rough:1,map:fabricTex,noShadow:true}); // headrest
-      box(x+dx,.74,z+.4,.7,.34,.06,0xffffff,{rough:1,map:fabricTex,noShadow:true}); // antimacassar
+      box(x+dx,.88,z+.47,.5,.12,.07,0xe8dcc0,{rough:1,map:fabricTex,noShadow:true}); // headrest
+      box(x+dx,.76,z+.43,.66,.24,.05,0xffffff,{rough:1,map:fabricTex,noShadow:true}); // antimacassar
     });
     [[-.82,-.42],[.82,-.42],[-.82,.42],[.82,.42]].forEach(l=>cyl(x+l[0],.17,z+l[1],.04,.05,.34,stdMat(0x6a747e,.35)));
-    [-.98,0,.98].forEach(dx=>{box(x+dx,.62,z,.09,.07,1.02,0x5d4630,{rough:.55,map:woodTex});
-      cyl(x+dx,.6,z+.42,.03,.03,.28,stdMat(0x8a949e,.35))}); // armrests
-    box(x,.52,z-.62,1.5,.05,.34,0x8a6a4e,{rough:.5,map:woodTex}); // tray ledge
+    [-.98,0,.98].forEach(dx=>{box(x+dx,.72,z,.09,.07,1.02,0x5d4630,{rough:.55,map:woodTex});
+      cyl(x+dx,.68,z+.42,.03,.03,.28,stdMat(0x8a949e,.35))}); // armrests
+    
   })}
   // vintage luxury decor: emerald curtains, brass sconces, chandeliers
   [-3.1,3.1].forEach(x=>{
@@ -843,24 +843,24 @@ NPCS.forEach(npc=>{const grp=new THREE.Group();
   grp.visible=false;scene.add(grp);npc.mesh=grp;npc.parts=null;npc.phase=Math.random()*6;npc.mixer=null;});
 // Realistic 3D human NPCs (three.js example GLTF models, verified 200 + CORS *)
 const NPC_MODELS={
- chen:{model:"soldier",h:1.78,tint:0x24365e,stand:true,prop:"cap"},
+ chen:{model:"michelle",h:1.74,tint:0xffffff,top:0x24365e,pants:0x1c2436,stand:true,prop:"cap"},
  lin:{model:"michelle",h:1.66,tint:0xffffff,top:0xf2ead8,pants:0xe9e0cc},
- gao:{model:"soldier",h:1.74,tint:0x343a48,prop:"glasses"},
+ gao:{model:"michelle",h:1.72,tint:0xffffff,top:0x343a48,pants:0x22262f,prop:"glasses"},
  su:{model:"michelle",h:1.58,tint:0xffffff,top:0xd9a7b8,pants:0x33415e,prop:"headphones"},
- wu:{model:"soldier",h:1.72,tint:0x2e4a3e,prop:"glasses"},
+ wu:{model:"michelle",h:1.7,tint:0xffffff,top:0xe8ecec,pants:0x2e4a3e,prop:"glasses"},
  tang:{model:"michelle",h:1.62,tint:0xffffff,top:0x7a4a3a,pants:0x3c3630,prop:"bun"},
- zhou:{model:"soldier",h:1.74,tint:0x4a3a52,prop:"camera"},
+ zhou:{model:"michelle",h:1.72,tint:0xffffff,top:0x4a3a52,pants:0x2a2430,prop:"camera"},
  he:{model:"michelle",h:1.52,tint:0xffffff,top:0x8a7a9a,pants:0x4a4450,prop:"bun"}};
 const MODEL_URLS={michelle:"https://threejs.org/examples/models/gltf/Michelle.glb",
  soldier:"https://threejs.org/examples/models/gltf/Soldier.glb",
  xbot:"https://threejs.org/examples/models/gltf/Xbot.glb"};
 // seated leg deltas per rig (verified in Node: knee forward, foot down)
-const SEAT_POSE={michelle:[1.45,-1.45],soldier:[1.45,-1.45],xbot:[-1.45,1.45]};
+const SEAT_POSE={michelle:[-1.45,-1.45],soldier:[1.45,-1.45],xbot:[-1.45,1.45]};
 function boneOf(root,name){let r=null;root.traverse(o=>{if(o.name===name)r=o});return r}
 function addProp(npc,kind,headY){
  const g=new THREE.Group();const dark=stdMat(0x22242e,.5),gold=stdMat(0xc9a45c,.35);
- if(kind==="cap"){const c=cyl(0,0,0,.17,.19,.13,stdMat(0x24365e,.6));c.position.set(0,headY+.13,0);
-   const brim=box(0,headY+.07,.2,.3,.03,.18,0x1a2745,{rough:.6});g.add(c,brim);}
+ if(kind==="cap"){const c=cyl(0,0,0,.135,.15,.09,stdMat(0x24365e,.6));c.position.set(0,headY+.27,0);
+   const brim=box(0,headY+.225,.16,.24,.025,.14,0x1a2745,{rough:.6});g.add(c,brim);}
  else if(kind==="glasses"){[-.07,.07].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,8,20),dark);
    t.position.set(x,headY+.02,.16);g.add(t)});const bar=box(0,headY+.02,.16,.16,.012,.012,0x22242e,{noShadow:true});g.add(bar);}
  else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,8,24,Math.PI),stdMat(0x333a4a,.5));
@@ -877,8 +877,9 @@ function addProp(npc,kind,headY){
 function poseNPC(npc,t){
  const b=npc.bones;if(!b)return;
  if(!npc.stand){const [up,leg]=SEAT_POSE[npc.modelKind];
-   if(b.lUp)b.lUp.rotation.x+=up; if(b.rUp)b.rUp.rotation.x+=up;
-   if(b.lLeg)b.lLeg.rotation.x+=leg; if(b.rLeg)b.rLeg.rotation.x+=leg;}
+   if(!npc.basePose)npc.basePose={lUp:b.lUp?.rotation.x||0,rUp:b.rUp?.rotation.x||0,lLeg:b.lLeg?.rotation.x||0,rLeg:b.rLeg?.rotation.x||0};
+   if(b.lUp)b.lUp.rotation.x=npc.basePose.lUp+up; if(b.rUp)b.rUp.rotation.x=npc.basePose.rUp+up;
+   if(b.lLeg)b.lLeg.rotation.x=npc.basePose.lLeg+leg; if(b.rLeg)b.rLeg.rotation.x=npc.basePose.rLeg+leg;}
  if(npc.modelKind==="michelle"&&b.head){ // breathing / sway (no idle clip on Michelle)
    b.head.rotation.y=Math.sin(t*.7+npc.phase)*.14;
    if(b.spine)b.spine.rotation.x=Math.sin(t*1.4+npc.phase)*.025;}
@@ -897,7 +898,7 @@ function poseNPC(npc,t){
      const v=new THREE.Vector3();o.getWorldPosition(v);maxY=Math.max(maxY,v.y);
      if(o.name==="mixamorigHead")headY0=v.y}});
    const scale=cfg.h/(maxY+.18);model.scale.setScalar(scale);
-   model.position.y=cfg.stand?0:-.40*scale; // seated: hips on cushion, feet on floor
+   model.position.y=cfg.stand?0:-.35*scale; // seated: hips on cushion, feet on floor
    model.traverse(o=>{
      if(o.isMesh){o.castShadow=true;o.receiveShadow=false;
        if(o.name.includes("visor"))o.visible=false; // soldier visor off
@@ -908,7 +909,7 @@ function poseNPC(npc,t){
           sh.fragmentShader="uniform vec3 uTop;uniform vec3 uPants;\n"+sh.fragmentShader.replace("#include <map_fragment>",
           "#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float lum=dot(c,vec3(.299,.587,.114));"+
           "float mx=max(c.r,max(c.g,c.b));float mn=min(c.r,min(c.g,c.b));"+
-          "if(lum>.68&&(mx-mn)<.12)diffuseColor.rgb=vec3(.15,.16,.19)*(.5+lum);"+
+          "if(lum>.42&&(mx-mn)<.2)diffuseColor.rgb=uTop*(.45+lum);"+
           "else if(c.r>.45&&c.g>.32&&c.b<.28&&c.r>c.b*2.2)diffuseColor.rgb=uPants*(.35+lum);"+
           "else if(c.r>.32&&c.g<.26&&c.b<.26&&c.r>c.g*1.9)diffuseColor.rgb=uTop*(.35+lum);}");};}
        else if(o.material.color){o.material.color.set(cfg.tint);o.material.roughness=.82;o.material.metalness=.05;}}});
@@ -925,7 +926,7 @@ function poseNPC(npc,t){
      const act=npc.mixer.clipAction(idle);act.timeScale=.75;act.play();
      npc.mixer.update(Math.random()*2);}
    poseNPC(npc,0);
-   const headY=(headY0-(cfg.stand?0:.40))*scale;
+   const headY=(headY0-(cfg.stand?0:.35))*scale;
    if(cfg.prop)addProp(npc,cfg.prop,headY);
    if(npc.label)npc.label.position.y=cfg.stand?cfg.h+.28:1.42;
   }catch(e){ // CDN fallback only: portrait billboard so game still works
@@ -949,10 +950,10 @@ function poseNPC(npc,t){
       new THREE.MeshStandardMaterial({color:0xe8dcc8,roughness:1}));
     rug2.rotation.x=-Math.PI/2;rug2.position.set(a[0],.032,a[1]);scene.add(rug2);
   });
-  [[-2.6,-12],[2.6,-12],[-2.6,14],[2.6,14],[-2.6,-1]].forEach(a=>{
+  [].forEach(a=>{
     cyl(a[0],.3,a[1],.34,.26,.6,stdMat(0x9a5a42,.9));
     cyl(a[0],.85,a[1],.045,.06,.55,stdMat(0x5d4630,.95));
-    [[0,1.45,0,.55],[.3,1.25,.15,.4],[-.3,1.3,-.15,.42]].forEach(f=>{
+    [[0,1.05,0,.3],[.18,.92,.1,.22],[-.18,.95,-.1,.23]].forEach(f=>{
       const leaf=new THREE.Mesh(new THREE.SphereGeometry(f[3],12,10),stdMat(0x4a7a4a,.95));
       leaf.position.set(a[0]+f[0],f[1],a[1]+f[2]);leaf.castShadow=true;scene.add(leaf)});
     colliders.push({minX:a[0]-.4,maxX:a[0]+.4,minZ:a[1]-.4,maxZ:a[1]+.4});
@@ -1698,7 +1699,7 @@ function collectProgress(){return{prologueSeen:!!localStorage.getItem("tp-prolog
  playerName:localStorage.getItem("tp-player-name")||"",shenOutfit:shenPrefOutfit(),
  endings:JSON.parse(localStorage.getItem("tp-endings")||"[]"),
  dialogArchive:dialogArchive.slice(-300),stage:stage,clues:clues,talked:[...talked],
- role:role,horror:horror,chapterEventDone:chapterEventDone,updatedAt:Date.now()}}
+ role:role,horror:horror,chapterEventDone:chapterEventDone,shenTrust:+(localStorage.getItem("tp-shen-trust")||0),photoChoice:localStorage.getItem("tp-photo-choice")||"",clueLinks:JSON.parse(localStorage.getItem("tp-clue-links")||"[]"),updatedAt:Date.now()}}
 async function saveProgress(){if(!window.__tpUser||!tpSb)return;
  const prog=collectProgress();
  try{localStorage.setItem("tp-progress-"+window.__tpUser.id,JSON.stringify(prog))}catch(e){}
@@ -1716,7 +1717,10 @@ function applyProgress(prog){if(!prog)return;
  if(typeof prog.stage==="number")stage=prog.stage;
  if(Array.isArray(prog.clues))clues=prog.clues;
  if(Array.isArray(prog.talked))talked=new Set(prog.talked);
- if(prog.role)role=prog.role; horror=false; if(prog.chapterEventDone)chapterEventDone=true;}
+ if(prog.role)role=prog.role; horror=false; if(prog.chapterEventDone)chapterEventDone=true;
+ if(typeof prog.shenTrust==="number")localStorage.setItem("tp-shen-trust",prog.shenTrust);
+ if(prog.photoChoice)localStorage.setItem("tp-photo-choice",prog.photoChoice);
+ if(Array.isArray(prog.clueLinks))localStorage.setItem("tp-clue-links",JSON.stringify(prog.clueLinks));}
 function renderAccount(){const bar=$("accountBar");if(!bar)return;
  if(window.__tpUser){const u=window.__tpUser,m=u.user_metadata||{};
   bar.innerHTML=(m.avatar_url?'<img src="'+m.avatar_url+'" alt="">':"")+
@@ -1790,6 +1794,94 @@ $("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();enterGame()};
 })();
 
 
+// ===== 午夜列車 chapter layer: two-layer mystery =====
+let shenTrust=+(localStorage.getItem("tp-shen-trust")||0);
+let photoChoice=localStorage.getItem("tp-photo-choice")||"";
+const ITEM_CLUES={
+ chen:"乘客名冊：只有 8 名，第九個名字有被擦掉的痕跡。",
+ lin:"無名車票：座位 07，姓名欄空白。",
+ gao:"停駛新聞：這條線 20 年前就停駛了，報紙日期卻是今天。",
+ su:"耳機錄音：雜訊裡有人說「不要讓第十三位上車」。",
+ wu:"未來日期紀念卡：日期在三年後，背面寫著你的座位號。",
+ tang:"舊照片：8 張臉，你的位置上坐著別人。",
+ zhou:"座位刻字：「第九個位置永遠留給歸來的人」。",
+ he:"未知乘客低語：「你終於來了。」"};
+const _talkTo=talkTo;
+talkTo=function(npc){_talkTo(npc);if(ITEM_CLUES[npc.id])addClue(ITEM_CLUES[npc.id]);
+ if(photoChoice==="C"&&npc.id==="chen")addClue("沈知序的回訊：「名冊被擦掉的那一格，先別讓任何人知道你看見了。」");
+ setTimeout(maybePhotoChoice,600);};
+// clue board with linking
+let linkSel=[],clueLinks=JSON.parse(localStorage.getItem("tp-clue-links")||"[]");
+function saveLinks(){localStorage.setItem("tp-clue-links",JSON.stringify(clueLinks));if(window.queueSave)queueSave()}
+const INFER=[["停駛","未來日期","這班車的時間不正常：過去與未來同時存在。"],
+ ["無名車票","名冊","第九個人沒有名字——或者名字被抹掉了。"],
+ ["刻字","舊照片","第九個位置不是多出來的，是一直留著的。"],
+ ["耳機錄音","未知乘客","有人早就知道第十三位會上車。"]];
+openJournal=function(){if(!playing)return;linkSel=[];
+ const body=$("journalBody");
+ body.innerHTML='<p class="sub">調查紀錄 · 點兩條線索把它們連起來，推論由你決定，系統不會給答案。</p>'
+ +clues.map((c,i)=>'<button class="ghost choice clueBtn" data-i="'+i+'" style="text-align:left">'+c+'</button>').join("")
+ +'<div id="linkList" style="margin-top:12px"></div>';
+ body.querySelectorAll(".clueBtn").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+   if(linkSel.includes(i))linkSel=linkSel.filter(x=>x!==i);else linkSel.push(i);
+   b.style.outline=linkSel.includes(i)?"2px solid #c9a45c":"";
+   if(linkSel.length===2){const[a,c]=linkSel.map(x=>clues[x]);
+     const inf=INFER.find(r=>(a.includes(r[0])&&c.includes(r[1]))||(a.includes(r[1])&&c.includes(r[0])));
+     const text=prompt("你的推論：",inf?inf[2]:"這兩條線索的關係是……");
+     if(text){clueLinks.push({a,c,text});saveLinks();recordDialog("推論",text,"調查紀錄","推論")}
+     linkSel=[];openJournal();}});
+ const ll=body.querySelector("#linkList");
+ ll.innerHTML=clueLinks.length?'<p class="kicker">已建立的連結</p>'+clueLinks.map((l,i)=>
+  '<div class="clue">'+l.a+'<br>↕ '+l.c+'<br><b>'+l.text+'</b> '
+  +'<button data-e="'+i+'">編輯</button> <button data-d="'+i+'">刪除</button></div>').join(""):"";
+ ll.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const t=prompt("編輯推論",clueLinks[+b.dataset.e].text);if(t){clueLinks[+b.dataset.e].text=t;saveLinks();openJournal()}});
+ ll.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{clueLinks.splice(+b.dataset.d,1);saveLinks();openJournal()});
+ showPanel("journalPanel");if(document.pointerLockElement)document.exitPointerLock();};
+// anomaly 08/09 + flicker x3 (before existing event)
+let anomalyDone=false;
+const _maybe=maybeChapterEvent;
+maybeChapterEvent=function(){
+ if(!anomalyDone&&playing&&!ended&&!anyPanelOpen()&&(talked.size>=3||stage>=2)){
+   anomalyDone=true;let n=0;const iv=setInterval(()=>{hemi.intensity=n%2?.12:.85;if(++n>6){clearInterval(iv);hemi.intensity=.85}},180);
+   flashMsg("任務更新：正式乘客 08 · 車廂內人數 09。最後一排的影子，抬起了頭。");
+   recordDialog("系統","正式乘客 08／車廂人數 09。異常確認。","午夜列車","任務更新");
+   addClue("任務更新：正式乘客 08，車廂內卻有 09 人。深層問題：為什麼會有第九個座位？");
+   return;}
+ _maybe();};
+// photo choice + trust + station ending
+function maybePhotoChoice(){
+ if(photoChoice||!playing||ended||anyPanelOpen())return;
+ if(clues.length<7)return;
+ const d=document.createElement("div");d.className="panel";d.id="photoPanel";
+ d.innerHTML='<div class="card"><p class="kicker">Choice</p><h1 style="font-size:26px">不要讓 013 回到中轉站</h1><div class="rule"></div>'
+ +'<p class="sub">舊照片背面浮現一行字：「不要讓 013 回到中轉站。」你怎麼做？</p>'
+ +[["A","交給服務員"],["B","藏起來"],["C","聯絡沈知序"],["D","質問最後一排的人"]]
+   .map(o=>'<button class="ghost choice" data-c="'+o[0]+'">'+o[0]+'. '+o[1]+'</button>').join("")+'</div>';
+ document.body.appendChild(d);
+ d.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{photoChoice=b.dataset.c;
+  localStorage.setItem("tp-photo-choice",photoChoice);
+  shenTrust+=photoChoice==="C"?2:photoChoice==="B"?-1:photoChoice==="A"?0:1;
+  localStorage.setItem("tp-shen-trust",shenTrust);if(window.queueSave)queueSave();
+  recordDialog("選擇","照片："+b.textContent+"（沈知序信任度 "+shenTrust+"）","午夜列車","選擇");
+  d.remove();stationEnding();});}
+function stationEnding(){
+ ended=true;playing=false;
+ const ends=JSON.parse(localStorage.getItem("tp-endings")||"[]");
+ if(!ends.includes("chapter1")){ends.push("chapter1");localStorage.setItem("tp-endings",JSON.stringify(ends))}
+ if(window.queueSave)queueSave();
+ const trustLine=shenTrust>=2?"沈知序看著你，第一次沒有移開視線：「你選擇先告訴我。……謝謝。」"
+  :shenTrust<0?"沈知序的聲音很輕：「你藏了東西。沒關係——我也會。」"
+  :"沈知序站在月台邊，神情看不出喜怒。";
+ $("endKind").textContent="第一章 · 午夜列車 結束";
+ $("endTitle").textContent="不存在的月台";
+ $("endText").innerHTML="列車停在一個不存在的月台。站鐘停在 <b>00:13</b>。<br><br>"
+  +"最後一排的人走下車，只留下一句：「這次別再選錯了。」<br><br>"
+  +"系統警告：玩家 013 身份異常。<br><br>"+trustLine+"<br><br>"
+  +"身後傳來沈知序的聲音：「所以，你到底看見了什麼？」<br><br>"
+  +"沒有答案。中轉站的門，重新亮了起來。";
+ recordDialog("沈知序","所以，你到底看見了什麼？","不存在的月台","章節結束");
+ hidePanels();showPanel("endPanel");}
+window.__qa={me,NPCS,scene,camera,startGame,poseNPC};if(new URLSearchParams(location.search).has("qa")){setTimeout(()=>{startGame();},300)}
 Object.assign(window,{startPrologue,showPanel,closeDialog,closePuzzle,openHistory,closeJournal,closeHistory,closeVote,backHub});
 requestAnimationFrame(loop);
 </script></body></html>
