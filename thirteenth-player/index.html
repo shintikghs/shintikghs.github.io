@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-2245-hub">
+<meta name="tp-build" content="20261217-2305-npcfix">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -947,7 +947,7 @@ const NPC_MODELS={
  su:{model:"62f56ad53e172e00545c297d",h:1.56,hair:0x8a5f42,top:0xb3a6d6,pants:0x4a4258,shoes:0x333040,face:[165,95,70,90],activity:"phone",props:["cardigan","phone"],bow:.30},
  wu:{model:"62f56a4e3e172e00545c1a11",h:1.78,hair:0x1c2438,top:0x1a1d24,pants:0x14161c,shoes:0x0c0c10,face:[140,90,65,90],activity:"notebook",props:["suit","notebook","luggage"],bow:.22},
  tang:{model:"62fd6a133e172e0054443e36",h:1.68,hair:0x141824,top:0x1d2c52,pants:0x182544,shoes:0x0e1220,face:[155,165,70,85],activity:"fidget",props:["uniform","conductorcap","tie","longhair"]},
- zhou:{model:"62fd66f93e172e005443e7cc",h:1.70,hair:0x3a3230,top:0x1a1a1e,pants:0x222228,shoes:0x2a2a30,face:[180,130,70,85],activity:"music",props:["hoodie","headphones","hooddown","camera"],bow:.16},
+ zhou:{model:"62fd66f93e172e005443e7cc",h:1.66,hair:0x3a3230,top:0x1a1a1e,pants:0x222228,shoes:0x2a2a30,face:[180,130,70,85],activity:"music",props:["hoodie","headphones","hooddown","camera"],bow:.16},
  he:{model:"62f56b0a3e172e00545c2fc9",h:1.68,hair:0x8a8a90,top:0x3a3348,pants:0x2a2633,shoes:0x101012,face:[200,145,55,75],activity:"sleepknit",props:["coat","knitting"],bow:.34}};
 const SEAT_POSE={rpm:[-1.45,-1.45]};
 function boneOf(root,name){let r=null;root.traverse(o=>{if(o.name===name||o.name==="mixamorig"+name)r=o});return r}
@@ -962,26 +962,26 @@ function addProp(npc,kind,headY){
  const torsoY=headY-.42;
  if(kind==="conductorcap"){
    const cap=new THREE.Group();
-   const crown=new THREE.Mesh(new THREE.CylinderGeometry(.112,.128,.085,24),stdMat(navy,.62));
+   const crown=new THREE.Mesh(new THREE.CylinderGeometry(.096,.110,.072,24),stdMat(navy,.62));
    crown.position.y=.055;crown.castShadow=true;cap.add(crown);
-   const band=new THREE.Mesh(new THREE.CylinderGeometry(.116,.119,.026,24),stdMat(0x10182e,.55));
+   const band=new THREE.Mesh(new THREE.CylinderGeometry(.100,.103,.022,24),stdMat(0x10182e,.55));
    band.position.y=.018;cap.add(band);
    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.088,.088,.011,24,1,false,0,Math.PI),stdMat(0x0c1220,.35));
-   brim.rotation.y=Math.PI;brim.position.set(0,.006,.072);brim.scale.set(1,1,1.2);cap.add(brim);
+   brim.rotation.y=Math.PI;brim.position.set(0,.004,.060);brim.scale.set(.85,1,.9);brim.scale.set(1,1,1.2);cap.add(brim);
    const badge=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.01,20),gold);
-   badge.rotation.x=Math.PI/2;badge.position.set(0,.055,.112);cap.add(badge);
-   const stripe=new THREE.Mesh(new THREE.TorusGeometry(.115,.005,8,32),gold);
+   badge.rotation.x=Math.PI/2;badge.position.set(0,.048,.098);cap.add(badge);
+   const stripe=new THREE.Mesh(new THREE.TorusGeometry(.099,.004,8,32),gold);
    stripe.rotation.x=Math.PI/2;stripe.position.y=.034;cap.add(stripe);
    cap.position.set(0,headY+.133,-.015);cap.rotation.x=.03;g.add(cap);}
  else if(kind==="glasses"){[-.052,.052].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.027,.0035,8,24),dark);
    t.position.set(x,headY+.018,.112);g.add(t)});g.add(box(0,headY+.02,.114,.05,.007,.007,0x16181e,{noShadow:true}));
    [-.082,.082].forEach(x=>g.add(box(x,headY+.025,.055,.007,.007,.11,0x16181e,{noShadow:true})));}
- else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.135,.018,8,28,Math.PI),dark);
-   band.position.set(0,headY+.055,-.01);g.add(band);
-   [-.135,.135].forEach(x=>{const cup=cyl(x,headY-.005,-.01,.052,.052,.045,stdMat(0x22242c,.5));cup.rotation.z=Math.PI/2;g.add(cup);
-     const ring=new THREE.Mesh(new THREE.TorusGeometry(.04,.006,8,24),gold);ring.position.set(x*1.04,headY-.005,-.01);ring.rotation.y=Math.PI/2;g.add(ring)});}
+ else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.104,.011,8,28,Math.PI),dark);
+   band.position.set(0,headY+.038,-.008);band.scale.y=1.12;g.add(band);
+   [-.104,.104].forEach(x=>{const cup=cyl(x,headY+.012,-.008,.040,.040,.034,stdMat(0x22242c,.5));cup.rotation.z=Math.PI/2;g.add(cup);
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(.030,.004,8,24),gold);ring.position.set(x*1.10,headY+.012,-.008);ring.rotation.y=Math.PI/2;g.add(ring)});}
  else if(kind==="hood"||kind==="hooddown"){const hood=new THREE.Mesh(
-   new THREE.SphereGeometry(kind==="hood"?.155:.14,20,16,0,Math.PI*2,0,Math.PI*.62),
+   new THREE.SphereGeometry(kind==="hood"?.145:.112,20,16,0,Math.PI*2,0,Math.PI*.62),
    new THREE.MeshStandardMaterial({color:0x16181c,roughness:.92,side:THREE.DoubleSide}));
    hood.position.set(0,headY+(kind==="hood"?.09:-.15),kind==="hood"?-.045:-.13);
    hood.rotation.x=kind==="hood"?.35:2.4;hood.scale.y=1.18;hood.castShadow=true;g.add(hood);}
@@ -1007,9 +1007,9 @@ function addProp(npc,kind,headY){
    if(kind==="hoodie")g.add(box(0,torsoY-.02,.166,.012,.42,.008,0x3a3a44,{rough:.5}));
    if(kind==="coat"){const belt=box(0,torsoY-.24,.15,.30,.035,.02,0x6b4a38,{rough:.7});g.add(belt)}}
  else if(kind==="clipboard"){
-   const board=box(-.27,headY-.66,.16,.19,.27,.015,0x5d4630,{rough:.8});board.rotation.set(-.25,.25,.12);g.add(board);
-   const paper=box(-.265,headY-.655,.175,.155,.23,.005,0xf2ead8,{rough:.95});paper.rotation.copy(board.rotation);g.add(paper);
-   const clip=box(-.27,headY-.54,.185,.06,.025,.010,0xc9a45c,{rough:.35});clip.rotation.copy(board.rotation);g.add(clip);}
+   const board=box(-.255,headY-.79,.10,.17,.24,.015,0x5d4630,{rough:.8});board.rotation.set(-.25,.25,.12);g.add(board);
+   const paper=box(-.250,headY-.785,.115,.14,.20,.005,0xf2ead8,{rough:.95});paper.rotation.copy(board.rotation);g.add(paper);
+   const clip=box(-.255,headY-.68,.125,.055,.022,.010,0xc9a45c,{rough:.35});clip.rotation.copy(board.rotation);g.add(clip);}
  else if(kind==="newspaper"){
    const tex=canvasTex(256,192,(c,w,h)=>{c.fillStyle="#e9e2d2";c.fillRect(0,0,w,h);
      c.fillStyle="#222";c.font="bold 25px serif";c.textAlign="center";c.fillText("午夜列車停駛",w/2,36);
@@ -1017,11 +1017,11 @@ function addProp(npc,kind,headY){
      for(let y=66;y<h-14;y+=11)for(let x=18;x<w-30;x+=8)if(Math.random()>.25)c.fillRect(x,y,5,3)},1,1);
    const paper=new THREE.Group();
    const mat=new THREE.MeshStandardMaterial({map:tex,roughness:.95});
-   const front=new THREE.Mesh(new THREE.PlaneGeometry(.50,.35),mat);
+   const front=new THREE.Mesh(new THREE.PlaneGeometry(.44,.30),mat);
    front.rotation.y=Math.PI;front.position.z=-.002;paper.add(front);
-   const back=new THREE.Mesh(new THREE.PlaneGeometry(.50,.35),mat);
+   const back=new THREE.Mesh(new THREE.PlaneGeometry(.44,.30),mat);
    back.position.z=.002;paper.add(back);
-   paper.position.set(0,headY-.34,.38);paper.rotation.x=-.18;g.add(paper);
+   paper.position.set(0,headY-.37,.34);paper.rotation.x=-.18;g.add(paper);
    npc.newspaper=paper;}
  else if(kind==="phone"){
    const phone=new THREE.Group();
@@ -1045,17 +1045,18 @@ function addProp(npc,kind,headY){
    const handle=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,8,20,Math.PI),dark);
    handle.position.set(.42,.50,.18);g.add(handle);}
  else if(kind==="camera"){
-   const cam=box(0,headY-.40,.20,.17,.11,.07,0x1a1a20,{rough:.45});g.add(cam);
-   const lens=cyl(0,headY-.40,.26,.035,.04,.06,dark);lens.rotation.x=Math.PI/2;g.add(lens);
-   const glass=cyl(0,headY-.40,.295,.026,.026,.008,stdMat(0x33526e,.15));glass.rotation.x=Math.PI/2;g.add(glass);
-   [-1,1].forEach(side=>{const strap=box(side*.11,headY-.26,.13,.014,.30,.008,0x2a2a30,{rough:.8});
-     strap.rotation.z=side*.35;g.add(strap)});}
+   const cam=box(0,headY-.33,.185,.125,.082,.048,0x1a1a20,{rough:.45});g.add(cam);
+   const lens=cyl(0,headY-.33,.222,.024,.027,.032,dark);lens.rotation.x=Math.PI/2;g.add(lens);
+   const glass=cyl(0,headY-.33,.240,.017,.017,.006,stdMat(0x33526e,.15));glass.rotation.x=Math.PI/2;g.add(glass);
+   g.add(box(.045,headY-.282,.19,.03,.016,.04,0x2a2a30,{rough:.5}));
+   [-1,1].forEach(side=>{const strap=box(side*.085,headY-.21,.125,.010,.24,.006,0x2a2a30,{rough:.8});
+     strap.rotation.z=side*.30;g.add(strap)});}
  else if(kind==="knitting"){
    const yarn=new THREE.Mesh(new THREE.SphereGeometry(.048,18,14),stdMat(0x9a5a7a,.95));
    yarn.position.set(-.08,.68,.32);yarn.castShadow=true;g.add(yarn);
    for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.046,.005,6,24),stdMat(0xb87a96,.95));
      ring.position.copy(yarn.position);ring.rotation.set(i*.7,i*1.1,0);g.add(ring)}
-   [-1,1].forEach(side=>{const needle=cyl(side*.07,.82,.36,.004,.004,.30,stdMat(0xc9c9d4,.3));
+   [-1,1].forEach(side=>{const needle=cyl(side*.06,.80,.34,.0035,.0035,.21,stdMat(0xc9c9d4,.3));
      needle.rotation.set(1.2,0,side*.55);g.add(needle)});
    const cloth=box(0,.67,.33,.15,.012,.12,0x7a5a8a,{rough:1});cloth.rotation.x=-.3;g.add(cloth);}
  else if(kind==="longhair"){}
@@ -1087,8 +1088,11 @@ function poseNPC(npc,tRaw,dt){
  const ph=npc.phase*3.17,amp=AMP[npc.id]||1;
  const B=npc.baseRot;
  if(!npc.stand){const [up,leg]=SEAT_POSE.rpm;
-   if(b.lUp)b.lUp.rotation.x=B.lUp.x+up; if(b.rUp)b.rUp.rotation.x=B.rUp.x+up;
-   if(b.lLeg)b.lLeg.rotation.x=B.lLeg.x+leg; if(b.rLeg)b.rLeg.rotation.x=B.rLeg.x+leg;}
+   if(b.lUp){b.lUp.rotation.x=B.lUp.x+up;b.lUp.rotation.z=B.lUp.z-.14;b.lUp.rotation.y=B.lUp.y-.06}
+   if(b.rUp){b.rUp.rotation.x=B.rUp.x+up;b.rUp.rotation.z=B.rUp.z+.14;b.rUp.rotation.y=B.rUp.y+.06}
+   if(b.lLeg){b.lLeg.rotation.x=B.lLeg.x+leg;b.lLeg.rotation.z=B.lLeg.z+.05}
+   if(b.rLeg){b.rLeg.rotation.x=B.rLeg.x+leg;b.rLeg.rotation.z=B.rLeg.z-.05}
+   if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x-.18; if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x-.18;}
  const breathRate=act==="sleepknit"?.5:act==="fidget"?1.6:act==="music"?1.25:.9;
  const breath=Math.sin(t*breathRate*2.1+ph);
  if(b.spine2){b.spine2.rotation.x=B.spine2.x+breath*.024*amp;
@@ -1141,11 +1145,11 @@ function poseNPC(npc,tRaw,dt){
    if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x+Math.abs(Math.sin(t*5.1+ph))*.17;
    if(b.spine)b.spine.rotation.z=B.spine.z+Math.sin(t*1.9+ph)*.032;
  }else if(act==="music"){ // hands on thighs, right hand taps beat, head nods/sways
-   const beat=Math.sin(t*4.6+ph);
-   headX=.16+beat*.07;headZ=Math.sin(t*2.3+ph)*.09;headY=Math.sin(t*1.15+ph)*.14;
+   const beat=Math.sin(t*2.7+ph);
+   headX=.16+beat*.045;headZ=Math.sin(t*1.35+ph)*.06;headY=Math.sin(t*1.15+ph)*.14;
    if(b.spine2)b.spine2.rotation.z=B.spine2.z+Math.sin(t*2.3+ph)*.042;
    lArmZ=.60;lForeX=.24;lForeZ=.14;
-   rArmZ=-.60;rForeX=.24+Math.max(0,beat)*.22;rForeZ=-.14;rArmX=beat*.04;
+   rArmZ=-.60;rForeX=.24+Math.max(0,beat)*.13;rForeZ=-.14;rArmX=beat*.04;
    if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x+Math.max(0,-beat)*.10;
  }else if(act==="sleepknit"){ // arms low, hands together knitting slowly, head dips asleep
    const dip=Math.max(0,Math.sin(t*.78+ph))**3;
@@ -1155,20 +1159,27 @@ function poseNPC(npc,tRaw,dt){
    lForeX+=Math.sin(t*2.2+ph)*.07*knit;rForeX-=Math.sin(t*2.2+ph)*.07*knit;
    lHandZ=Math.cos(t*2.2+ph)*.20*knit;rHandZ=-Math.cos(t*2.2+ph)*.20*knit;
  }
+ // damped smoothing: no jitter, no accumulation (absolute targets each frame)
+ const sm=npc._sm||(npc._sm={headX:headX,headY:headY,headZ:headZ,lArmX:lArmX,rArmX:rArmX,lArmZ:lArmZ,rArmZ:rArmZ,lForeX:lForeX,rForeX:rForeX,lForeZ:lForeZ,rForeZ:rForeZ,lHandZ:lHandZ,rHandZ:rHandZ});
+ const kk=1-Math.exp(-(dt||.016)*5.5);
+ const tg={headX:headX,headY:headY,headZ:headZ,lArmX:lArmX,rArmX:rArmX,lArmZ:lArmZ,rArmZ:rArmZ,lForeX:lForeX,rForeX:rForeX,lForeZ:lForeZ,rForeZ:rForeZ,lHandZ:lHandZ,rHandZ:rHandZ};
+ for(const key in tg)sm[key]+=(tg[key]-sm[key])*kk;
+ headX=sm.headX;headY=sm.headY;headZ=sm.headZ;lArmX=sm.lArmX;rArmX=sm.rArmX;lArmZ=sm.lArmZ;rArmZ=sm.rArmZ;
+ lForeX=sm.lForeX;rForeX=sm.rForeX;lForeZ=sm.lForeZ;rForeZ=sm.rForeZ;lHandZ=sm.lHandZ;rHandZ=sm.rHandZ;
  const d=Math.hypot(npc.x-me.x,npc.z-me.z);
  if(playing&&d<3.6){
    const want=THREE.MathUtils.clamp(Math.atan2(me.x-npc.x,me.z-npc.z)-npc.baseRotY,-.75,.75);
    const blend=.72*(1-d/3.6)+.25;
    headY=headY*(1-blend)+want*blend;headX*=(1-blend*.7);}
- npc.lookYaw=npc.lookYaw==null?headY:npc.lookYaw+(headY-npc.lookYaw)*Math.min(1,(dt||.016)*4.5);
- npc.lookPitch=npc.lookPitch==null?headX:npc.lookPitch+(headX-npc.lookPitch)*Math.min(1,(dt||.016)*4.5);
+ npc.lookYaw=npc.lookYaw==null?headY:npc.lookYaw+(headY-npc.lookYaw)*(1-Math.exp(-(dt||.016)*3.2));
+ npc.lookPitch=npc.lookPitch==null?headX:npc.lookPitch+(headX-npc.lookPitch)*(1-Math.exp(-(dt||.016)*3.2));
  if(b.head){b.head.rotation.x=B.head.x+npc.lookPitch;
    b.head.rotation.y=B.head.y+npc.lookYaw;
    b.head.rotation.z=B.head.z+headZ;}
  if(b.neck){b.neck.rotation.y=B.neck.y+npc.lookYaw*.35;
    b.neck.rotation.x=B.neck.x+npc.lookPitch*.3;}
- const sac=Math.sin(Math.floor(t*1.3+ph)*12.9898)*.16;
- npc.eyeYaw=npc.eyeYaw==null?0:npc.eyeYaw+(sac-npc.eyeYaw)*Math.min(1,(dt||.016)*10);
+ const sac=Math.sin(Math.floor(t*.55+ph)*12.9898)*.07;
+ npc.eyeYaw=npc.eyeYaw==null?0:npc.eyeYaw+(sac-npc.eyeYaw)*(1-Math.exp(-(dt||.016)*4));
  [b.lEye,b.rEye].forEach(e=>{if(e){e.rotation.y=B.eye.y+npc.eyeYaw;
    e.rotation.x=B.eye.x+npc.lookPitch*.35}});
  // arms: absolute from base, NO generic forward sway added
@@ -1199,7 +1210,7 @@ function fabricTexture(hex){const cv=document.createElement("canvas");cv.width=c
    model.traverse(o=>{if(o.isBone&&!o.name.endsWith("_End")){
      const v=new THREE.Vector3();o.getWorldPosition(v);maxY=Math.max(maxY,v.y);
      if(o.name==="Head")headY0=v.y}});
-   const scale=cfg.h*1.04/(maxY+.22); model.scale.setScalar(scale);
+   const scale=cfg.h/(maxY+.22); model.scale.setScalar(scale);
    model.position.y=cfg.stand?0:-.36*scale;
    let headMesh=null;
    model.traverse(o=>{
@@ -1238,7 +1249,7 @@ function fabricTexture(hex){const cv=document.createElement("canvas");cv.width=c
    poseNPC(npc,0,.016);
    const headY=(headY0-(cfg.stand?0:.36))*scale;
    (cfg.props||[]).forEach(p=>addProp(npc,p,headY));
-   if(npc.label)npc.label.position.y=cfg.stand?cfg.h*1.04+.28:1.62;
+   if(npc.label)npc.label.position.y=cfg.stand?cfg.h+.26:1.55;
   }catch(e){ // CDN fallback only: portrait billboard so game still works
    const tex=new THREE.TextureLoader().load(NPC_BILLBOARDS[npc.id]);
    tex.colorSpace=THREE.SRGBColorSpace;
@@ -1883,10 +1894,10 @@ function loop(nowMs){
   // NPC idle sway + face player when close
   NPCS.forEach(n=>{
     if(!n.mesh.visible)return;
-    n.phase+=dt*1.6;
+    // n.phase is a FIXED per-NPC offset; never accumulate it (pose time derives from it)
     if(n.mixer)n.mixer.update(dt);
     if(!window.__qaFreeze)poseNPC(n,nowMs/1000,dt);
-    if(n.sprite)n.sprite.position.y=n.baseSpriteY+Math.sin(n.phase*0.9)*.018;
+    if(n.sprite)n.sprite.position.y=n.baseSpriteY+Math.sin(nowMs/1400+n.phase)*.018;
     const d=Math.hypot(n.x-me.x,n.z-me.z);
     if(n.label){n.label.visible=playing&&d<10;
       n.label.material.opacity=Math.max(0,Math.min(.95,(10-d)/4));}
@@ -2350,7 +2361,15 @@ function stationEnding(){
   +"「歡迎回來，013。」";
  recordDialog("沈知序","所以，你到底看見了什麼？","不存在的月台","章節結束");
  hidePanels();showPanel("endPanel");}
-window.__qa={me,NPCS,scene,camera,startGame,poseNPC,showPanel,hubPanel,renderHub,hubState};if(new URLSearchParams(location.search).has("qa")){setTimeout(()=>{startGame();},300)}
+window.__qa={me,NPCS,scene,camera,startGame,poseNPC,showPanel,hubPanel,renderHub,hubState};
+{const qp=new URLSearchParams(location.search);
+ if(qp.has("qa"))setTimeout(()=>{startGame();cineMode=null;$("entryOverlay").classList.add("hidden");
+   const npc=NPCS.find(n=>n.id===qp.get("npc"));
+   if(npc){const dist=parseFloat(qp.get("dist")||"1.9");
+     me.x=npc.x+(npc.x>0?-.55:npc.x<0?.55:0);me.z=npc.z-dist;
+     me.yaw=Math.atan2(-(npc.x-me.x),-(npc.z-me.z));me.pitch=-.16;}
+   if(qp.has("freeze"))window.__qaFreeze=true;
+ },300)}
 Object.assign(window,{startPrologue,showPanel,closeDialog,closePuzzle,openHistory,closeJournal,closeHistory,closeVote,backHub});
 requestAnimationFrame(loop);
 </script></body></html>
