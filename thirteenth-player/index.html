@@ -1442,6 +1442,7 @@ $("leaveBtn").onclick=backHub;
 
 // ---------- UI flow ----------
 function showPanel(id){
+  const _eo=document.getElementById("entryOverlay");if(_eo)_eo.classList.add("hidden");
   ["hubPanel","dungeonPanel","infoPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
     .forEach(p=>$(p).classList.toggle("hidden",p!==id));
 }
@@ -1997,6 +1998,9 @@ function backHub(){if(typeof academyMode!=="undefined"&&academyMode){exitAcademy
   playing=false;NPCS.forEach(n=>n.mesh.visible=false);
   ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
   $("vignette").classList.add("hidden");flash.intensity=0;
+  const _eo=document.getElementById("entryOverlay");if(_eo)_eo.classList.add("hidden");
+  if(typeof renderAccount==="function")renderAccount();
+  if(typeof saveProgress==="function")saveProgress();
   showPanel("hubPanel");
 }
 $("againBtn").onclick=()=>enterDungeon("midnight-train");
@@ -2816,7 +2820,7 @@ if(academyGroup)academyGroup.visible=false;
 scene.background=new THREE.Color(0x35405c);scene.fog.color=new THREE.Color(0x46536e);scene.fog.near=16;scene.fog.far=80;hemi.intensity=.85;hemi.color.set(0xfff2df);hemi.groundColor.set(0x5a4a5e);
 $("voteBtn").textContent="投票";hideNpcAsk();
 ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
-closeDungeonRun();showPanel("hubPanel")}
+closeDungeonRun();const _eo=document.getElementById("entryOverlay");if(_eo)_eo.classList.add("hidden");if(typeof renderAccount==="function")renderAccount();if(typeof saveProgress==="function")saveProgress();showPanel("hubPanel")}
 function academyChoice(title,text,options,cb){
 $("puzzleTitle").textContent=title;$("puzzleText").textContent=text;$("hintText").textContent="";
 $("codeDisplay").classList.add("hidden");$("numpad").innerHTML="";
@@ -3369,7 +3373,7 @@ async function tpLogin(){if(!tpSb){$("entryMsg").textContent="登入元件載入
   $("fadeBlack").classList.remove("on");
   $("entryMsg").textContent="登入失敗："+error.message;}}
 let tpEntering=false;
-function enterGame(){ /* 選完直接進 intro/中轉站：黑幕轉場，中間不閃任何畫面、不等模型載入 */
+function enterGame(){ try{sessionStorage.setItem("tp-in-game","1")}catch(e){} /* 選完直接進 intro/中轉站：黑幕轉場，中間不閃任何畫面、不等模型載入 */
  if(tpEntering)return;tpEntering=true;ensureAudio();
  const fade=$("fadeBlack");fade.classList.remove("instant");fade.classList.add("on");
  const seen=!!(window.__tpUser&&localStorage.getItem("tp-prologue-seen"));
@@ -3405,7 +3409,7 @@ $("switchBtn").onclick=async()=>{await saveProgress();
  try{await tpSb.auth.signOut()}catch(e){}
  window.__tpUser=null;renderAccount();showEntry();
  $("entryMsg").textContent="已登出。可以換帳號登入，或不登入直接進入。"};
-$("guestBtn").onclick=()=>{window.__tpUser=null;migrateLegacyData();loadGameState();renderAccount();enterGame()};
+$("guestBtn").onclick=()=>{if(!window.__tpUser)window.__tpUser=null;migrateLegacyData();loadGameState();renderAccount();enterGame()};
 (async function tpBoot(){
  showEntry();tpSyncServerTime();
  let session=null;
@@ -3418,7 +3422,8 @@ $("guestBtn").onclick=()=>{window.__tpUser=null;migrateLegacyData();loadGameStat
  }else{renderAccount();}
  let loginReturn=false;try{loginReturn=localStorage.getItem("tp-login-return")==="1";
   if(loginReturn)localStorage.removeItem("tp-login-return")}catch(e){}
- if(new URLSearchParams(location.search).get("hub")==="1"){ /* 從特殊副本返回：直接回中轉站主介面 */
+ let _inGame=false;try{_inGame=sessionStorage.getItem("tp-in-game")==="1"}catch(e){}
+ if(new URLSearchParams(location.search).get("hub")==="1"||_inGame){ /* 從副本返回/重新載入：直接回中轉站，不登出、不回登入畫面 */
   const lo=$("loading");if(lo)lo.style.display="none";
   $("entryOverlay").classList.add("hidden");$("prologueOverlay").classList.add("hidden");
   renderAccount();showPanel("hubPanel");return}
