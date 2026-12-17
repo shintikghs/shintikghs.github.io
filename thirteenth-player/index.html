@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-1355-noflash">
+<meta name="tp-build" content="20261217-1405-forced-dungeon">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -980,7 +980,14 @@ $("truthBtn").onclick=()=>{
     :"還沒有結局紀錄。進入副本，活著回來。")+
     '<br><br><button class="gold" style="width:100%" onclick="openHistory(\'infoPanel\')">回顧所有對話紀錄（'+historyEntries().length+' 則）</button>';
   showPanel("infoPanel")};
+let tpDungeonStarted=false,tpPrologueReplay=false;
+function markDungeonStarted(){tpDungeonStarted=true;
+  if(window.__tpUser){try{localStorage.setItem("tp-dungeon-started","1")}catch(e){}
+   if(typeof queueSave==="function")queueSave()}}
+function dungeonStarted(){return tpDungeonStarted||
+  !!(window.__tpUser&&localStorage.getItem("tp-dungeon-started"))}
 function startStory(){
+  markDungeonStarted();
   role=Math.random()<.5?"預言者":"記錄者";
   const pname=localStorage.getItem("tp-player-name")||"";
   $("storyText").innerHTML=
@@ -1441,12 +1448,19 @@ function proParticles(){const cv=$("proParticles");if(!cv)return;
 function proNext(){proClearTimers();proBusy=false;proIdx++;
  if(proIdx>=PRO_STEPS.length){endPrologue();return}
  PRO_STEPS[proIdx]()}
-function startPrologue(){proIdx=0;proBusy=false;proClearTimers();
+function startPrologue(replay){tpPrologueReplay=!!replay;proIdx=0;proBusy=false;proClearTimers();
  hidePanels();$("prologueOverlay").classList.remove("hidden");
  recordDialog("序章 · 入場儀式",PRO_SCRIPT_SUMMARY,"中轉站","序章");
  PRO_STEPS[0]()}
 function endPrologue(){proClearTimers();proBusy=false;
  if(window.__tpUser){try{localStorage.setItem("tp-prologue-seen","1")}catch(e){} saveProgress()}
+ const forced=!tpPrologueReplay&&!dungeonStarted();
+ tpPrologueReplay=false;
+ if(forced){ /* 第一次：強制直接進第一副本午夜列車，不回中轉站、不給選擇 */
+  const fade=$("fadeBlack");fade.classList.remove("instant");fade.classList.add("on");
+  setTimeout(()=>{$("prologueOverlay").classList.add("hidden");startStory();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>fade.classList.remove("on")))},400);
+  return}
  $("prologueOverlay").classList.add("hidden");showPanel("hubPanel");
  flashMsg("歡迎來到中轉站，第十三位玩家。")}
 $("prologueOverlay").addEventListener("click",e=>{
@@ -1454,7 +1468,7 @@ $("prologueOverlay").addEventListener("click",e=>{
  if(e.target.closest("button,input,.proEnvelope"))return;
  ensureAudio();if(proBusy)return;proNext()});
 $("proSkip").onclick=e=>{e.stopPropagation();endPrologue()};
-$("prologueBtn").onclick=()=>{ensureAudio();startPrologue()};
+$("prologueBtn").onclick=()=>{ensureAudio();startPrologue(true)};
 
 /* ===== Google 登入（共用星海紀錄 Supabase）=====
    不登入：每次都播序章、不記憶進度。
@@ -1464,6 +1478,7 @@ const TP_SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 let tpSb=null;try{tpSb=window.supabase.createClient(TP_SB_URL,TP_SB_ANON)}catch(e){console.warn(e)}
 window.__tpUser=null;let tpSaveTimer=null;
 function collectProgress(){return{prologueSeen:!!localStorage.getItem("tp-prologue-seen"),
+ dungeonStarted:!!localStorage.getItem("tp-dungeon-started"),
  playerName:localStorage.getItem("tp-player-name")||"",
  endings:JSON.parse(localStorage.getItem("tp-endings")||"[]"),
  dialogArchive:dialogArchive.slice(-300),stage:stage,clues:clues,talked:[...talked],
@@ -1477,6 +1492,7 @@ setInterval(()=>{if(window.__tpUser&&(playing||stage>0||clues.length))queueSave(
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveProgress()});
 function applyProgress(prog){if(!prog)return;
  if(prog.prologueSeen)localStorage.setItem("tp-prologue-seen","1");
+ if(prog.dungeonStarted){localStorage.setItem("tp-dungeon-started","1");tpDungeonStarted=true}
  if(prog.playerName)localStorage.setItem("tp-player-name",prog.playerName);
  if(Array.isArray(prog.endings))localStorage.setItem("tp-endings",JSON.stringify(prog.endings));
  if(Array.isArray(prog.dialogArchive)&&prog.dialogArchive.length){dialogArchive=prog.dialogArchive;dialogLog=prog.dialogArchive.slice(-80)}
@@ -1505,10 +1521,12 @@ let tpEntering=false;
 function enterGame(){ /* 選完直接進 intro/中轉站：黑幕轉場，中間不閃任何畫面、不等模型載入 */
  if(tpEntering)return;tpEntering=true;ensureAudio();
  const fade=$("fadeBlack");fade.classList.remove("instant");fade.classList.add("on");
- const goHub=!!(window.__tpUser&&localStorage.getItem("tp-prologue-seen"));
+ const seen=!!(window.__tpUser&&localStorage.getItem("tp-prologue-seen"));
+ const dest=seen?(dungeonStarted()?"hub":"story"):"prologue";
  setTimeout(()=>{
   const lo=$("loading");if(lo)lo.style.display="none";
-  if(goHub){$("prologueOverlay").classList.add("hidden");showPanel("hubPanel")}
+  if(dest==="hub"){$("prologueOverlay").classList.add("hidden");showPanel("hubPanel")}
+  else if(dest==="story"){$("prologueOverlay").classList.add("hidden");startStory()}
   else startPrologue();
   $("entryOverlay").classList.add("hidden");
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
