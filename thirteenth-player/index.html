@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-1700-lu-jiang-sprite">
+<meta name="tp-build" content="20261217-1730-3d-npc">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -526,6 +526,8 @@ input{box-sizing:border-box;max-width:100%}
 <script type="module">
 import * as THREE from "three";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 "use strict";
 const $=id=>document.getElementById(id);
 let horror=false,playing=false,stage=0,clues=[],talked=new Set(),hintIdx=0,role="記錄者",ended=false;
@@ -840,18 +842,92 @@ NPCS.forEach(npc=>{const grp=new THREE.Group();
   if(npc.id==="chen")grp.rotation.y=0;
   const label=makeLabel(npc.name);label.position.y=1.92;grp.add(label);npc.label=label;
   grp.visible=false;scene.add(grp);npc.mesh=grp;npc.parts=null;npc.phase=Math.random()*6;npc.mixer=null;});
-// Elegant billboard portraits (generated passenger sheet) — no low-poly bodies
-NPCS.forEach(npc=>{
-  const tex=new THREE.TextureLoader().load(NPC_BILLBOARDS[npc.id]);
-  tex.colorSpace=THREE.SRGBColorSpace;
-  const h=npc.id==="he"?1.45:npc.id==="su"?1.5:1.62;
-  const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});
-  const spr=new THREE.Sprite(mat);
-  spr.scale.set(h*0.667,h,1);
-  spr.position.y=h/2+0.28; // seated/standing at seat height, feet faded
-  npc.mesh.add(spr);npc.sprite=spr;npc.baseSpriteY=spr.position.y;
-  if(npc.label)npc.label.position.y=h+0.55;
-});
+// Realistic 3D human NPCs (three.js example GLTF models, verified 200 + CORS *)
+const NPC_MODELS={
+ chen:{model:"soldier",h:1.78,tint:0x93a7cc,stand:true,prop:"cap"},
+ lin:{model:"michelle",h:1.66,tint:0xffffff},
+ gao:{model:"soldier",h:1.74,tint:0x707888,prop:"glasses"},
+ su:{model:"michelle",h:1.58,tint:0xffd9e2,prop:"headphones"},
+ wu:{model:"xbot",h:1.72,tint:0xbfe3d8,prop:"glasses"},
+ tang:{model:"michelle",h:1.62,tint:0xffd2a8,prop:"bun"},
+ zhou:{model:"xbot",h:1.74,tint:0xcbb8ff,prop:"camera"},
+ he:{model:"michelle",h:1.52,tint:0xd8d8d8,prop:"hat"}};
+const MODEL_URLS={michelle:"https://threejs.org/examples/models/gltf/Michelle.glb",
+ soldier:"https://threejs.org/examples/models/gltf/Soldier.glb",
+ xbot:"https://threejs.org/examples/models/gltf/Xbot.glb"};
+// seated leg deltas per rig (verified in Node: knee forward, foot down)
+const SEAT_POSE={michelle:[-1.45,-1.45],soldier:[1.45,-1.45],xbot:[-1.45,1.45]};
+function boneOf(root,name){let r=null;root.traverse(o=>{if(o.name===name)r=o});return r}
+function addProp(npc,kind,headY){
+ const g=new THREE.Group();const dark=stdMat(0x22242e,.5),gold=stdMat(0xc9a45c,.35);
+ if(kind==="cap"){const c=cyl(0,0,0,.17,.19,.13,stdMat(0x24365e,.6));c.position.set(0,headY+.13,0);
+   const brim=box(0,headY+.07,.2,.3,.03,.18,0x1a2745,{rough:.6});g.add(c,brim);}
+ else if(kind==="glasses"){[-.07,.07].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,8,20),dark);
+   t.position.set(x,headY+.02,-.16);g.add(t)});const bar=box(0,headY+.02,-.16,.16,.012,.012,0x22242e,{noShadow:true});g.add(bar);}
+ else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,8,24,Math.PI),stdMat(0x333a4a,.5));
+   band.position.set(0,headY+.03,0);g.add(band);
+   [-.17,.17].forEach(x=>{const cup=cyl(x,headY,0,.07,.07,.06,stdMat(0x333a4a,.5));cup.rotation.z=Math.PI/2;g.add(cup)});}
+ else if(kind==="bun"){const b=new THREE.Mesh(new THREE.SphereGeometry(.09,14,12),stdMat(0x3a2c22,.9));
+   b.position.set(0,headY+.16,.1);g.add(b);}
+ else if(kind==="hat"){const brim=cyl(0,headY+.1,0,.24,.24,.025,stdMat(0x7a6a8a,.9));
+   const top=cyl(0,headY+.17,0,.15,.17,.13,stdMat(0x8a7a9a,.9));g.add(brim,top);}
+ else if(kind==="camera"){const cam=box(0,headY-.42,-.24,.24,.16,.12,0x1c1e26,{rough:.4});
+   const lens=cyl(0,headY-.42,-.33,.055,.055,.08,stdMat(0x3a4a6a,.25));lens.rotation.x=Math.PI/2;g.add(cam,lens);}
+ npc.mesh.add(g);npc.propGroup=g;
+}
+function poseNPC(npc,t){
+ const b=npc.bones;if(!b)return;
+ if(!npc.stand){const [up,leg]=SEAT_POSE[npc.modelKind];
+   if(b.lUp)b.lUp.rotation.x+=up; if(b.rUp)b.rUp.rotation.x+=up;
+   if(b.lLeg)b.lLeg.rotation.x+=leg; if(b.rLeg)b.rLeg.rotation.x+=leg;}
+ if(npc.modelKind==="michelle"&&b.head){ // breathing / sway (no idle clip on Michelle)
+   b.head.rotation.y=Math.sin(t*.7+npc.phase)*.14;
+   if(b.spine)b.spine.rotation.x=Math.sin(t*1.4+npc.phase)*.025;}
+}
+{
+ const loader=new GLTFLoader();const cache={};
+ const loadModel=k=>cache[k]||(cache[k]=loader.loadAsync(MODEL_URLS[k]));
+ NPCS.forEach(async npc=>{
+  const cfg=NPC_MODELS[npc.id];npc.modelKind=cfg.model;npc.stand=!!cfg.stand;
+  try{
+   const gltf=await loadModel(cfg.model);
+   const model=SkeletonUtils.clone(gltf.scene);
+   // normalize height from bone positions (not skinned bbox: that caused stretch/inversion before)
+   model.updateMatrixWorld(true);let maxY=0,headY0=1.5;
+   model.traverse(o=>{if(o.isBone&&!o.name.endsWith("_End")){
+     const v=new THREE.Vector3();o.getWorldPosition(v);maxY=Math.max(maxY,v.y);
+     if(o.name==="mixamorigHead")headY0=v.y}});
+   const scale=cfg.h/(maxY+.18);model.scale.setScalar(scale);
+   model.position.y=cfg.stand?0:-.44*scale; // seated: hips on cushion, feet on floor
+   model.traverse(o=>{
+     if(o.isMesh){o.castShadow=true;o.receiveShadow=false;
+       if(o.name.includes("visor"))o.visible=false; // soldier visor off
+       o.material=o.material.clone();
+       if(o.material.color)o.material.color.multiply(new THREE.Color(cfg.tint));}});
+   npc.mesh.add(model);npc.model=model;
+   npc.bones={head:boneOf(model,"mixamorigHead"),spine:boneOf(model,"mixamorigSpine1"),
+     lUp:boneOf(model,"mixamorigLeftUpLeg"),rUp:boneOf(model,"mixamorigRightUpLeg"),
+     lLeg:boneOf(model,"mixamorigLeftLeg"),rLeg:boneOf(model,"mixamorigRightLeg"),
+     lArm:boneOf(model,"mixamorigLeftArm"),rArm:boneOf(model,"mixamorigRightArm")};
+   if(cfg.model==="michelle"){ // arms down from T-pose (verified sign)
+     if(npc.bones.lArm)npc.bones.lArm.rotation.x+=1.18;
+     if(npc.bones.rArm)npc.bones.rArm.rotation.x+=1.18;}
+   const idle=gltf.animations.find(a=>/idle/i.test(a.name));
+   if(idle){npc.mixer=new THREE.AnimationMixer(model);
+     const act=npc.mixer.clipAction(idle);act.timeScale=.75;act.play();
+     npc.mixer.update(Math.random()*2);}
+   poseNPC(npc,0);
+   const headY=(headY0-(cfg.stand?0:.44))*scale;
+   if(cfg.prop)addProp(npc,cfg.prop,headY);
+   if(npc.label)npc.label.position.y=cfg.stand?cfg.h+.28:1.52;
+  }catch(e){ // CDN fallback only: portrait billboard so game still works
+   const tex=new THREE.TextureLoader().load(NPC_BILLBOARDS[npc.id]);
+   tex.colorSpace=THREE.SRGBColorSpace;
+   const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+   spr.scale.set(1.08,1.62,1);spr.position.y=1.05;npc.mesh.add(spr);npc.sprite=spr;npc.baseSpriteY=1.05;
+  }
+ });
+}
 {const lo=$("loading");if(lo)lo.remove()}
 
 // cozy home-like details (warm lived-in interior)
@@ -1331,12 +1407,16 @@ function loop(nowMs){
   NPCS.forEach(n=>{
     if(!n.mesh.visible)return;
     n.phase+=dt*1.6;
-    n.mesh.position.y=Math.sin(n.phase)*.012;
+    if(n.mixer)n.mixer.update(dt);
+    poseNPC(n,nowMs/1000);
     if(n.sprite)n.sprite.position.y=n.baseSpriteY+Math.sin(n.phase*0.9)*.018;
     const d=Math.hypot(n.x-me.x,n.z-me.z);
     if(n.label){n.label.visible=playing&&d<10;
       n.label.material.opacity=Math.max(0,Math.min(.95,(10-d)/4));}
-    if(playing&&d<4)n.mesh.rotation.y=Math.atan2(me.x-n.x,me.z-n.z);
+    if(n.bones&&n.bones.head&&n.modelKind!=="michelle"){
+      const want=(playing&&d<4)?THREE.MathUtils.clamp(
+        Math.atan2(me.x-n.x,me.z-n.z)-n.baseRotY,-.7,.7):0;
+      n.bones.head.rotation.y+=(want-n.bones.head.rotation.y)*Math.min(1,dt*5);}
   });
   // marker + guide arrow
   const tp=playing?targetPos():null;
