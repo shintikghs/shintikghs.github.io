@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-2305-npcfix">
+<meta name="tp-build" content="20261217-2330-props">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -972,14 +972,14 @@ function addProp(npc,kind,headY){
    badge.rotation.x=Math.PI/2;badge.position.set(0,.048,.098);cap.add(badge);
    const stripe=new THREE.Mesh(new THREE.TorusGeometry(.099,.004,8,32),gold);
    stripe.rotation.x=Math.PI/2;stripe.position.y=.034;cap.add(stripe);
-   cap.position.set(0,headY+.133,-.015);cap.rotation.x=.03;g.add(cap);}
- else if(kind==="glasses"){[-.052,.052].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.027,.0035,8,24),dark);
-   t.position.set(x,headY+.018,.112);g.add(t)});g.add(box(0,headY+.02,.114,.05,.007,.007,0x16181e,{noShadow:true}));
-   [-.082,.082].forEach(x=>g.add(box(x,headY+.025,.055,.007,.007,.11,0x16181e,{noShadow:true})));}
- else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.104,.011,8,28,Math.PI),dark);
-   band.position.set(0,headY+.038,-.008);band.scale.y=1.12;g.add(band);
-   [-.104,.104].forEach(x=>{const cup=cyl(x,headY+.012,-.008,.040,.040,.034,stdMat(0x22242c,.5));cup.rotation.z=Math.PI/2;g.add(cup);
-     const ring=new THREE.Mesh(new THREE.TorusGeometry(.030,.004,8,24),gold);ring.position.set(x*1.10,headY+.012,-.008);ring.rotation.y=Math.PI/2;g.add(ring)});}
+   cap.position.set(0,headY+(npc.stand?.125:.10),-.01);cap.rotation.x=.03;g.add(cap);}
+ else if(kind==="glasses"){[-.033,.033].forEach(x=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.026,.0035,8,24),dark);
+   t.position.set(x,headY+.055,.108);g.add(t)});g.add(box(0,headY+.057,.11,.032,.006,.006,0x16181e,{noShadow:true}));
+   [-.064,.064].forEach(x=>g.add(box(x,headY+.06,.052,.006,.006,.105,0x16181e,{noShadow:true})));}
+ else if(kind==="headphones"){const band=new THREE.Mesh(new THREE.TorusGeometry(.105,.012,8,28,Math.PI),dark);
+   band.position.set(0,headY+.045,-.005);band.scale.y=1.12;g.add(band);
+   [-.105,.105].forEach(x=>{const cup=cyl(x,headY+.038,-.005,.040,.040,.034,stdMat(0x22242c,.5));cup.rotation.z=Math.PI/2;g.add(cup);
+     const ring=new THREE.Mesh(new THREE.TorusGeometry(.030,.004,8,24),gold);ring.position.set(x*1.09,headY+.038,-.005);ring.rotation.y=Math.PI/2;g.add(ring)});}
  else if(kind==="hood"||kind==="hooddown"){const hood=new THREE.Mesh(
    new THREE.SphereGeometry(kind==="hood"?.145:.112,20,16,0,Math.PI*2,0,Math.PI*.62),
    new THREE.MeshStandardMaterial({color:0x16181c,roughness:.92,side:THREE.DoubleSide}));
@@ -1007,9 +1007,9 @@ function addProp(npc,kind,headY){
    if(kind==="hoodie")g.add(box(0,torsoY-.02,.166,.012,.42,.008,0x3a3a44,{rough:.5}));
    if(kind==="coat"){const belt=box(0,torsoY-.24,.15,.30,.035,.02,0x6b4a38,{rough:.7});g.add(belt)}}
  else if(kind==="clipboard"){
-   const board=box(-.255,headY-.79,.10,.17,.24,.015,0x5d4630,{rough:.8});board.rotation.set(-.25,.25,.12);g.add(board);
-   const paper=box(-.250,headY-.785,.115,.14,.20,.005,0xf2ead8,{rough:.95});paper.rotation.copy(board.rotation);g.add(paper);
-   const clip=box(-.255,headY-.68,.125,.055,.022,.010,0xc9a45c,{rough:.35});clip.rotation.copy(board.rotation);g.add(clip);}
+   const board=box(.265,headY-.60,.19,.17,.24,.015,0x5d4630,{rough:.8});board.rotation.set(-.2,-.2,-.1);g.add(board);
+   const paper=box(.27,headY-.595,.205,.14,.20,.005,0xf2ead8,{rough:.95});paper.rotation.copy(board.rotation);g.add(paper);
+   const clip=box(.265,headY-.49,.215,.055,.022,.010,0xc9a45c,{rough:.35});clip.rotation.copy(board.rotation);g.add(clip);}
  else if(kind==="newspaper"){
    const tex=canvasTex(256,192,(c,w,h)=>{c.fillStyle="#e9e2d2";c.fillRect(0,0,w,h);
      c.fillStyle="#222";c.font="bold 25px serif";c.textAlign="center";c.fillText("午夜列車停駛",w/2,36);
@@ -1021,7 +1021,7 @@ function addProp(npc,kind,headY){
    front.rotation.y=Math.PI;front.position.z=-.002;paper.add(front);
    const back=new THREE.Mesh(new THREE.PlaneGeometry(.44,.30),mat);
    back.position.z=.002;paper.add(back);
-   paper.position.set(0,headY-.37,.34);paper.rotation.x=-.18;g.add(paper);
+   paper.position.set(0,headY-.40,.335);paper.rotation.x=-.15;g.add(paper);
    npc.newspaper=paper;}
  else if(kind==="phone"){
    const phone=new THREE.Group();
@@ -1034,33 +1034,40 @@ function addProp(npc,kind,headY){
    const scr=new THREE.Mesh(new THREE.PlaneGeometry(.066,.145),
      new THREE.MeshBasicMaterial({map:screenTex}));
    scr.position.z=.008;phone.add(scr);
-   phone.position.set(0,.70,.33);phone.rotation.set(-.55,.08,.05);g.add(phone);npc.phone=phone;}
+   phone.position.set(0,.84,.33);phone.rotation.set(-.5,.05,.03);g.add(phone);npc.phone=phone;}
  else if(kind==="notebook"){
-   const nb=box(0,.70,.32,.26,.025,.34,0x2c3242,{rough:.85});nb.rotation.x=-.35;g.add(nb);
-   const pg=box(0,.715,.325,.23,.012,.31,0xf2ead8,{rough:.95});pg.rotation.x=-.35;g.add(pg);
-   const pen=cyl(.14,.76,.36,.008,.008,.16,stdMat(0x1d2c52,.4));pen.rotation.set(1.1,0,.5);g.add(pen);npc.pen=pen;}
+   const nb=box(0,.735,.33,.26,.025,.34,0x2c3242,{rough:.85});nb.rotation.x=-.3;g.add(nb);
+   const pg=box(0,.75,.335,.23,.012,.31,0xf2ead8,{rough:.95});pg.rotation.x=-.3;g.add(pg);
+   const pen=cyl(-.15,.76,.35,.008,.008,.16,stdMat(0x1d2c52,.4));pen.rotation.set(1.1,0,-.5);
+   const penG=new THREE.Group();penG.add(pen);npc.mesh.add(penG);
+   (npc._attach=npc._attach||[]).push([penG,"rHand"]);npc.pen=pen;}
  else if(kind==="luggage"){
    const bag=box(.42,.24,.18,.34,.48,.20,0x3a2c22,{rough:.8});g.add(bag);
    g.add(box(.42,.24,.285,.30,.05,.012,0xc9a45c,{rough:.4}));
    const handle=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,8,20,Math.PI),dark);
    handle.position.set(.42,.50,.18);g.add(handle);}
  else if(kind==="camera"){
-   const cam=box(0,headY-.33,.185,.125,.082,.048,0x1a1a20,{rough:.45});g.add(cam);
-   const lens=cyl(0,headY-.33,.222,.024,.027,.032,dark);lens.rotation.x=Math.PI/2;g.add(lens);
-   const glass=cyl(0,headY-.33,.240,.017,.017,.006,stdMat(0x33526e,.15));glass.rotation.x=Math.PI/2;g.add(glass);
-   g.add(box(.045,headY-.282,.19,.03,.016,.04,0x2a2a30,{rough:.5}));
-   [-1,1].forEach(side=>{const strap=box(side*.085,headY-.21,.125,.010,.24,.006,0x2a2a30,{rough:.8});
+   const cam=box(0,headY-.27,.175,.125,.082,.048,0x1a1a20,{rough:.45});g.add(cam);
+   const lens=cyl(0,headY-.27,.212,.024,.027,.032,dark);lens.rotation.x=Math.PI/2;g.add(lens);
+   const glass=cyl(0,headY-.27,.230,.017,.017,.006,stdMat(0x33526e,.15));glass.rotation.x=Math.PI/2;g.add(glass);
+   g.add(box(.045,headY-.222,.18,.03,.016,.04,0x2a2a30,{rough:.5}));
+   [-1,1].forEach(side=>{const strap=box(side*.08,headY-.15,.12,.010,.22,.006,0x2a2a30,{rough:.8});
      strap.rotation.z=side*.30;g.add(strap)});}
  else if(kind==="knitting"){
    const yarn=new THREE.Mesh(new THREE.SphereGeometry(.048,18,14),stdMat(0x9a5a7a,.95));
-   yarn.position.set(-.08,.68,.32);yarn.castShadow=true;g.add(yarn);
+   yarn.position.set(-.09,.80,.33);yarn.castShadow=true;g.add(yarn);
    for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(.046,.005,6,24),stdMat(0xb87a96,.95));
      ring.position.copy(yarn.position);ring.rotation.set(i*.7,i*1.1,0);g.add(ring)}
-   [-1,1].forEach(side=>{const needle=cyl(side*.06,.80,.34,.0035,.0035,.21,stdMat(0xc9c9d4,.3));
-     needle.rotation.set(1.2,0,side*.55);g.add(needle)});
-   const cloth=box(0,.67,.33,.15,.012,.12,0x7a5a8a,{rough:1});cloth.rotation.x=-.3;g.add(cloth);}
+   [-1,1].forEach(side=>{const needle=cyl(side*.055,.87,.35,.0035,.0035,.21,stdMat(0xc9c9d4,.3));
+     needle.rotation.set(1.2,0,side*.55);const ng=new THREE.Group();ng.add(needle);npc.mesh.add(ng);
+     (npc._attach=npc._attach||[]).push([ng,side<0?"rHand":"lHand"])});
+   const cloth=box(0,.82,.34,.15,.012,.12,0x7a5a8a,{rough:1});cloth.rotation.x=-.3;g.add(cloth);}
  else if(kind==="longhair"){}
  npc.mesh.add(g);npc.propGroup=g;
+ const ATTACH={conductorcap:"head",glasses:"head",headphones:"head",hood:"head",hooddown:"spine2",
+  tie:"spine2",uniform:"spine2",suit:"spine2",coat:"spine2",cardigan:"spine2",hoodie:"spine2",
+  clipboard:"lHand",newspaper:"lHand",phone:"lHand",notebook:"lHand",camera:"spine2",knitting:"lHand"};
+ if(ATTACH[kind])(npc._attach=npc._attach||[]).push([g,ATTACH[kind]]);
 }
 function addSleeves(npc){
  // No sleeve cylinders: model arms keep natural shape; Outfit_Top mesh is
@@ -1107,56 +1114,56 @@ function poseNPC(npc,tRaw,dt){
  let lArmX=0,rArmX=0,lArmZ=.62,rArmZ=-.62,lForeX=.18,rForeX=.18,lForeZ=.12,rForeZ=-.12,lHandZ=0,rHandZ=0;
  if(act==="watch"){ // conductor: clipboard arm down at side, other hand gestures / checks watch
    const chk=pulse(t,10.5,2.0,2.4);
-   lArmZ=.28;lForeX=.12;lForeZ=.05;                    // left arm hangs, clipboard at side
-   rArmZ=-.30-.35*chk;rForeX=.18+.75*chk;rForeZ=-.10-.25*chk;rArmX=.12*chk;
+   lArmZ=.18;lForeX=.10;lForeZ=.04;                    // left arm hangs, clipboard in hand at side
+   rArmZ=-.22-.28*chk;rForeX=.14+.55*chk;rForeZ=-.08-.30*chk;rArmX=.10*chk;
    headX=.40*chk;headY=.30*chk+Math.sin(t*.45+ph)*.14;
    const gest=pulse(t,13,7,2.2)*(1-chk);
    rArmX+=.30*gest;rForeX+=.25*gest;
    if(b.hips)b.hips.rotation.z=B.hips.z+Math.sin(t*.35+ph)*.025;
  }else if(act==="window"){ // hands resting on lap/armrests, gaze out window, rare small reach
    headY=.58+Math.sin(t*.26+ph)*.10;headX=.05+Math.sin(t*.42+ph)*.035;
-   lArmZ=.58;lForeX=.14;lForeZ=.10;
-   rArmZ=-.58;rForeX=.14;rForeZ=-.10;
-   const reach=pulse(t,14,5,3.0);rArmX=.38*reach;rForeX+=.18*reach;headY+=.12*reach;
+   lArmZ=.24;lForeX=.22;lForeZ=.08;lArmX=-.06;
+   rArmZ=-.46;rForeX=.32;rForeZ=-.34;rArmX=.04;
+   const reach=pulse(t,14,5,3.0);rArmX+=.30*reach;rForeX-=.10*reach;headY+=.12*reach;
  }else if(act==="newspaper"){ // both hands holding paper sides, elbows out a little
    headX=.32+Math.sin(t*1.6+ph)*.025;headY=Math.sin(t*.8+ph)*.17;
-   lArmZ=.72;rArmZ=-.72;lForeX=.42;rForeX=.42;lForeZ=.28;rForeZ=-.28;lArmX=.16;rArmX=.16;
-   const turn=pulse(t,8.5,5.6,1.0);rForeX+=.38*turn;rArmZ-=.18*turn;headY+=.20*turn;
+   lArmZ=.48;rArmZ=-.52;lForeX=.22;rForeX=.26;lForeZ=.38;rForeZ=-.34;lArmX=.05;rArmX=.08;
+   const turn=pulse(t,8.5,5.6,1.0);rForeX-=.16*turn;rArmZ+=.14*turn;headY+=.20*turn;
    if(npc.newspaper)npc.newspaper.rotation.z=Math.sin(t*1.1+ph)*.015+turn*.14;
  }else if(act==="phone"){ // both hands together in lap holding phone, thumb scrolls
    headX=.42+Math.sin(t*1.0+ph)*.03;headY=Math.sin(t*.6+ph)*.05;
-   lArmZ=.88;rArmZ=-.88;lForeX=.54;rForeX=.54;lForeZ=.66;rForeZ=-.66;lArmX=.10;rArmX=.10;
+   lArmZ=.75;rArmZ=-.71;lForeX=.38;rForeX=.42;lForeZ=.90;rForeZ=-.86;lArmX=.02;rArmX=.06;
    const flick=Math.max(0,Math.sin(t*2.9+ph))**6;
-   rHandZ=flick*.5;rForeX+=flick*.10;
+   rHandZ=flick*.5;rForeX-=flick*.06;
    if(npc.phone)npc.phone.rotation.z=.05+Math.sin(t*1.2+ph)*.018;
    if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x+Math.sin(t*3.7+ph)*.09;
  }else if(act==="notebook"){ // left hand holds notebook on lap, right hand writes small
    const glance=pulse(t,9.5,6.5,1.7);
    headX=.36*(1-glance)+.03*glance;headY=Math.sin(t*.7+ph)*.09*(1-glance);
-   lArmZ=.80;lForeX=.40;lForeZ=.38;lArmX=.12;
-   rArmZ=-.66;rForeX=.55;rForeZ=-.34;rArmX=.14;
-   rForeX+=Math.sin(t*5.6+ph)*.055;rHandZ=Math.cos(t*5.6+ph)*.16;
+   lArmZ=.44;lForeX=.30;lForeZ=.36;lArmX=.04;
+   rArmZ=-.56;rForeX=.38;rForeZ=-.48;rArmX=.06;
+   rForeX+=Math.sin(t*5.6+ph)*.035;rHandZ=Math.cos(t*5.6+ph)*.16;
    if(npc.pen)npc.pen.rotation.z=.5+Math.sin(t*5.6+ph)*.14;
  }else if(act==="fidget"){ // hands clasped tight in lap, rubbing, foot tapping, looking around
    headY=Math.sin(t*1.25+ph)*.42;headX=.10+Math.sin(t*2.3+ph)*.045;
-   lArmZ=.92;rArmZ=-.92;lForeX=.50;rForeX=.50;lForeZ=.66;rForeZ=-.66;lArmX=.08;rArmX=.08;
+   lArmZ=.70;rArmZ=-.66;lForeX=.40;rForeX=.44;lForeZ=.92;rForeZ=-.88;lArmX=.0;rArmX=.05;
    lHandZ=Math.sin(t*3.9+ph)*.34;rHandZ=-Math.sin(t*3.9+ph)*.34;
-   lForeX+=Math.sin(t*3.9+ph)*.045;rForeX-=Math.sin(t*3.9+ph)*.045;
+   lForeX+=Math.sin(t*3.9+ph)*.03;rForeX-=Math.sin(t*3.9+ph)*.03;
    if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x+Math.abs(Math.sin(t*5.1+ph))*.17;
    if(b.spine)b.spine.rotation.z=B.spine.z+Math.sin(t*1.9+ph)*.032;
  }else if(act==="music"){ // hands on thighs, right hand taps beat, head nods/sways
    const beat=Math.sin(t*2.7+ph);
    headX=.16+beat*.045;headZ=Math.sin(t*1.35+ph)*.06;headY=Math.sin(t*1.15+ph)*.14;
    if(b.spine2)b.spine2.rotation.z=B.spine2.z+Math.sin(t*2.3+ph)*.042;
-   lArmZ=.60;lForeX=.24;lForeZ=.14;
-   rArmZ=-.60;rForeX=.24+Math.max(0,beat)*.13;rForeZ=-.14;rArmX=beat*.04;
+   lArmZ=.34;lForeX=.26;lForeZ=.16;lArmX=-.04;
+   rArmZ=-.40;rForeX=.30-Math.max(0,beat)*.10;rForeZ=-.22;rArmX=beat*.03;
    if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x+Math.max(0,-beat)*.10;
  }else if(act==="sleepknit"){ // arms low, hands together knitting slowly, head dips asleep
    const dip=Math.max(0,Math.sin(t*.78+ph))**3;
    headX=.20+dip*.40;headZ=Math.sin(t*.45+ph)*.055;
-   lArmZ=.86;rArmZ=-.86;lForeX=.46;rForeX=.46;lForeZ=.60;rForeZ=-.60;lArmX=.06;rArmX=.06;
+   lArmZ=.72;rArmZ=-.68;lForeX=.42;rForeX=.46;lForeZ=.88;rForeZ=-.84;lArmX=.02;rArmX=.05;
    const knit=(1-dip*.85);
-   lForeX+=Math.sin(t*2.2+ph)*.07*knit;rForeX-=Math.sin(t*2.2+ph)*.07*knit;
+   lForeX+=Math.sin(t*2.2+ph)*.045*knit;rForeX-=Math.sin(t*2.2+ph)*.045*knit;
    lHandZ=Math.cos(t*2.2+ph)*.20*knit;rHandZ=-Math.cos(t*2.2+ph)*.20*knit;
  }
  // damped smoothing: no jitter, no accumulation (absolute targets each frame)
@@ -1248,7 +1255,14 @@ function fabricTexture(hex){const cv=document.createElement("canvas");cv.width=c
    addSleeves(npc);
    poseNPC(npc,0,.016);
    const headY=(headY0-(cfg.stand?0:.36))*scale;
+   {const b=npc.bones,B=npc.baseRot;
+    const bowPitch={newspaper:.30,phone:.40,notebook:.34,sleepknit:.18,music:.14}[cfg.activity]||(cfg.bow||0);
+    if(b.head)b.head.rotation.set(B.head.x+bowPitch,B.head.y,B.head.z);
+    if(b.neck)b.neck.rotation.set(B.neck.x+bowPitch*.3,B.neck.y,B.neck.z);
+    if(b.spine2)b.spine2.rotation.set(B.spine2.x,B.spine2.y,B.spine2.z);}
    (cfg.props||[]).forEach(p=>addProp(npc,p,headY));
+   npc.mesh.updateMatrixWorld(true);
+   (npc._attach||[]).forEach(([obj,key])=>{const bone=npc.bones[key];if(bone)bone.attach(obj)});
    if(npc.label)npc.label.position.y=cfg.stand?cfg.h+.26:1.55;
   }catch(e){ // CDN fallback only: portrait billboard so game still works
    const tex=new THREE.TextureLoader().load(NPC_BILLBOARDS[npc.id]);
