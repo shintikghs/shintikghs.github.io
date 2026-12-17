@@ -235,6 +235,22 @@ button.ghost{background:rgba(255,255,255,.07)!important;color:#cfc6b4!important}
 .chips button.on{background:linear-gradient(180deg,#e7cf9a,#b9975a)!important;color:#17130c!important}
 input{box-sizing:border-box;max-width:100%}
 @media(max-width:560px){.card{padding:24px 18px!important}.panel{padding:12px 10px calc(30px + env(safe-area-inset-bottom))!important}}
+
+/* style board: silver-blue starry, armillary gold */
+.charGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.charCard{border:1px solid rgba(190,205,240,.35);border-radius:16px;overflow:hidden;background:linear-gradient(165deg,rgba(30,38,66,.85),rgba(12,15,30,.9));text-align:left}
+.charCard .ph{height:150px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 30%,rgba(170,195,255,.35),transparent 60%),linear-gradient(180deg,#232c4e,#10142a);display:flex;align-items:center;justify-content:center}
+.charCard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center top}
+.charCard .mono{font-family:"Noto Serif TC",serif;font-size:54px;color:rgba(220,232,255,.85);text-shadow:0 0 30px rgba(150,180,255,.6)}
+.charCard .tx{padding:12px 14px;line-height:1.75}
+.charCard h3{margin:0;font-family:"Noto Serif TC",serif;letter-spacing:.18em;color:#f0e8d4;font-size:18px}
+.charCard .role{color:#d8b778;letter-spacing:.3em;font-size:12px;margin:2px 0 6px}
+.charCard p{margin:0;color:#c9c0aa;font-size:13.5px}
+#journalBody .clue{position:relative;background:linear-gradient(160deg,rgba(240,232,214,.10),rgba(255,255,255,.03))!important;border:1px solid rgba(216,183,120,.35);border-left:3px solid #b4453c;border-radius:8px;transform:rotate(-.4deg)}
+#journalBody .clue:nth-child(even){transform:rotate(.5deg)}
+#voteList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+#voteList button{padding:16px 10px;font-family:"Noto Serif TC",serif;letter-spacing:.14em}
+@media(max-width:560px){.charGrid{grid-template-columns:1fr 1fr;gap:9px}.charCard .ph{height:118px}}
 </style></head><body>
 <div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與午夜列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
 <div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
@@ -255,9 +271,9 @@ input{box-sizing:border-box;max-width:100%}
 
 <!-- 中轉站 -->
 <div class="panel" id="hubPanel"><div class="card">
-<div class="artBanner"><div class="blur" data-artbg="station"></div><img data-art="station" alt="中轉站"></div><p class="kicker">Transfer Station · 中轉站</p>
+<div class="artBanner"><div class="blur" data-artbg="station"></div><img data-art="station" alt="中轉站"></div><p class="kicker">The 13th Player · 中轉站 — 所有世界的起點</p>
 <h1>第十三位玩家</h1>
-<p class="sub">歡迎來到遊戲世界。中轉站像一間優雅的客廳，窗外卻沒有白天——每個副本都在等你。<b>請確認，你身邊的人還是人類。</b></p>
+<p class="sub">銀藍星空之下，渾天儀緩緩轉動。中轉站是所有世界的起點——每個副本都在等你。<b>請確認，你身邊的人還是人類。</b></p>
 <div class="rule"></div>
 <div class="tabs"><button id="tabNormal" class="on">一般強度</button><button id="tabHorror">恐怖強度 · 戴耳機</button></div>
 <div class="menu">
@@ -274,15 +290,15 @@ input{box-sizing:border-box;max-width:100%}
 <div class="panel hidden" id="dungeonPanel"><div class="card">
 <p class="kicker">Choose Your Dungeon</p><h1>選擇副本</h1><div class="rule"></div>
 <div class="dungeon" id="trainCard"><div class="artBanner"><div class="blur" data-artbg="train"></div><img data-art="train" alt="午夜列車車廂"></div><h3>副本一 · 午夜列車</h3>
-<p class="sub">凌晨的列車上，廣播說：9 人之中，只有 8 名真正乘客。凌晨三點到站前，找出不存在的人。</p>
+<p class="sub">找出不存在的乘客。9 人之中，只有 8 名真正乘客——凌晨三點到站前投票。</p>
 <p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局</p></div>
 <div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
 <p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
 <p class="small">可連線 · 點我前往</p></div>
-<div class="dungeon locked"><h3>副本二 · 無人學院<span class="lockBadge">未開放</span></h3><p class="sub">放學後，教室裡多了一張椅子。</p></div>
-<div class="dungeon locked"><h3>副本三 · 永不日落的海鎮<span class="lockBadge">未開放</span></h3><p class="sub">太陽停在海平面上，已經第七天了。</p></div>
-<div class="dungeon locked"><h3>副本四 · 第七號房間<span class="lockBadge">未開放</span></h3><p class="sub">旅館沒有第七號房間。但你聽見裡面有人敲門。</p></div>
-<div class="dungeon locked"><h3>副本五 · 失聯的星際站<span class="lockBadge">未開放</span></h3><p class="sub">求救訊號來自三年前，發訊人是你。</p></div>
+<div class="dungeon locked"><h3>副本二 · 無人學院<span class="lockBadge">未開放</span></h3><p class="sub">尋找被抹除的學生。放學後，教室裡多了一張椅子。</p></div>
+<div class="dungeon locked"><h3>副本三 · 永不日落的海鎮<span class="lockBadge">未開放</span></h3><p class="sub">解開時間的謎題。太陽停在海平面上，已經第七天了。</p></div>
+<div class="dungeon locked"><h3>副本四 · 第七號房間<span class="lockBadge">未開放</span></h3><p class="sub">找出多出來的房客。旅館沒有第七號房間，但你聽見裡面有人敲門。</p></div>
+<div class="dungeon locked"><h3>副本五 · 失聯的星際站<span class="lockBadge">未開放</span></h3><p class="sub">調查來自未來的訊號。求救訊號來自三年前，發訊人是你。</p></div>
 <button class="ghost" style="width:100%" onclick="showPanel('hubPanel')">回中轉站</button>
 </div></div>
 
@@ -315,7 +331,7 @@ input{box-sizing:border-box;max-width:100%}
 </div></div>
 
 <div class="panel hidden" id="journalPanel"><div class="card">
-<p class="kicker">Clue Journal</p><h1 style="font-size:30px">線索紀錄</h1><div class="rule"></div>
+<p class="kicker">Clue Journal</p><h1 style="font-size:30px">線索整理</h1><div class="rule"></div>
 <div id="journalBody" class="sub"></div>
 <button class="gold" style="width:100%;margin-top:12px" onclick="openHistory('journalPanel')">查看對話紀錄</button>
 <button class="ghost" style="width:100%;margin-top:12px" onclick="closeJournal()">關閉</button>
@@ -332,8 +348,8 @@ input{box-sizing:border-box;max-width:100%}
 </div></div>
 
 <div class="panel hidden" id="votePanel"><div class="card">
-<p class="kicker">Final Vote</p><h1 style="font-size:30px">誰不存在？</h1><div class="rule"></div>
-<p class="sub">凌晨三點將至。投出你認為<b>不存在的那個人</b>。投錯，你會被留在這班列車上。</p>
+<p class="kicker">Final Vote · 投票階段</p><h1 style="font-size:30px">誰不存在？</h1><div class="rule"></div>
+<p class="sub">凌晨三點將至。請選擇你認為的異常者——<b>不存在的那個人</b>。投錯，你會被留在這班列車上。</p>
 <div id="voteList"></div>
 <button class="ghost" style="width:100%;margin-top:8px" onclick="closeVote()">再想想（繼續調查）</button>
 </div></div>
@@ -907,9 +923,16 @@ $("schoolCard").onclick=()=>{location.href="../undercover/"};
 $("trainCard").onclick=startStory;
 $("profileBtn").onclick=()=>{
   $("infoTitle").textContent="角色檔案";
-  $("infoBody").innerHTML="編號：第十三位玩家<br>身分：<b>"+role+"</b>（每局隨機）<br>"+
-   "能力：預言者每局可得到一次直覺提示；記錄者線索紀錄更完整。<br>"+
-   "狀態：存活。請確認，你身邊的人還是人類。";
+  const chars=[
+   ["沈知序","引路人","總是比你早一步抵達。負責帶領新進玩家熟悉中轉站，身份不明——他好像早就認識你。",PRO_IMG.shen],
+   ["陸予安","同行者","溫和可靠的同行者，總在副本裡與你並肩。只是他記得的版本，偶爾和你不一樣。",""],
+   ["江臨","觀察者","幾乎不透露自己的事，掌握著隱藏情報。他看你的眼神，像在確認某個編號。",""],
+   ["許星眠","失憶者","不記得自己為何進入遊戲。她的記憶碎片，牽涉著主線真相。",""]];
+  $("infoBody").innerHTML="編號：第十三位玩家 · 身分：<b>"+role+"</b>（每局隨機）<br>狀態：存活。請確認，你身邊的人還是人類。"
+   +'<div class="charGrid">'+chars.map(c=>'<div class="charCard"><div class="ph">'
+     +(c[3]?'<img src="'+c[3]+'" alt="'+c[0]+'">':'<span class="mono">'+c[0][0]+'</span>')
+     +'</div><div class="tx"><h3>'+c[0]+'</h3><div class="role">'+c[1]+'</div><p>'+c[2]+'</p></div></div>').join("")+"</div>"
+   +"能力：預言者每局可得到一次直覺提示；記錄者線索紀錄更完整。";
   showPanel("infoPanel")};
 $("atlasBtn").onclick=()=>{
   $("infoTitle").textContent="世界圖鑑";
