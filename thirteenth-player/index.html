@@ -66,6 +66,15 @@ display:flex;align-items:center;justify-content:center;font-size:46vmin;pointer-
 border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height:64px}
 .choice{width:100%;margin:6px 0;text-align:left}
 .clue{border-left:3px solid #d8b778;padding:8px 12px;margin:10px 0;background:rgba(216,183,120,.08);line-height:1.8}
+.histList{max-height:46vh;overflow-y:auto;padding-right:4px;text-align:left}
+.histGroup{color:#d8b778;letter-spacing:.18em;margin:18px 0 6px;font-size:14px}
+.histEntry{border-left:3px solid rgba(216,183,120,.65);padding:8px 12px;margin:8px 0;background:rgba(255,255,255,.045);border-radius:0 10px 10px 0;line-height:1.75}
+.histMeta{color:#9aa3b5;font-size:12px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.chips button{padding:7px 12px;font-size:13px;border-radius:999px}
+.chips button.on{background:linear-gradient(180deg,#e7cf9a,#b9975a);color:#17130c;font-weight:700}
+#historySearch{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(216,183,120,.45);background:rgba(0,0,0,.45);color:#f3ead8;font-size:16px}
+#dialogReview{max-height:30vh;overflow-y:auto;margin-top:12px;text-align:left}
 @media(max-width:560px){.card{padding:26px 22px}h1{font-size:33px}.menu{grid-template-columns:1fr}}
 </style></head><body>
 <div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
@@ -76,6 +85,7 @@ border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height
 <div id="msg" class="hidden"></div>
 <div class="topBtns hidden" id="topBtns">
 <button id="journalBtn" class="ghost">線索紀錄</button>
+<button id="historyBtnTop" class="ghost">對話紀錄</button>
 <button id="hintBtnTop" class="ghost">提示</button>
 <button id="leaveBtn" class="ghost">離開副本</button></div>
 <div id="joy" class="hidden"><div id="stick"></div></div>
@@ -129,6 +139,8 @@ border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height
 <div class="panel hidden" id="dialogPanel"><div class="card">
 <p class="kicker" id="dialogWho"></p><h1 id="dialogName" style="font-size:30px"></h1><div class="rule"></div>
 <p class="sub" id="dialogText"></p><div id="dialogChoices"></div>
+<button id="dialogReviewBtn" class="ghost" style="width:100%;margin-top:10px">回顧之前的對話</button>
+<div id="dialogReview" class="hidden"></div>
 <button class="ghost" style="width:100%;margin-top:10px" onclick="closeDialog()">離開對話</button>
 </div></div>
 
@@ -144,7 +156,18 @@ border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height
 <div class="panel hidden" id="journalPanel"><div class="card">
 <p class="kicker">Clue Journal</p><h1 style="font-size:30px">線索紀錄</h1><div class="rule"></div>
 <div id="journalBody" class="sub"></div>
+<button class="gold" style="width:100%;margin-top:12px" onclick="openHistory('journalPanel')">查看對話紀錄</button>
 <button class="ghost" style="width:100%;margin-top:12px" onclick="closeJournal()">關閉</button>
+</div></div>
+
+<div class="panel hidden" id="historyPanel"><div class="card">
+<p class="kicker">Dialogue Archive</p><h1 style="font-size:30px">對話紀錄</h1><div class="rule"></div>
+<p class="sub">所有互動對話、廣播、線索與結局都會記錄在這裡。點名字只看那個人的話。</p>
+<input id="historySearch" type="search" placeholder="搜尋對話內容或名字…">
+<div class="chips" id="historyChips"></div>
+<div class="histList" id="historyList"></div>
+<button id="historyClear" class="ghost" style="width:100%;margin-top:14px">清除全部對話紀錄</button>
+<button class="gold" style="width:100%;margin-top:10px" onclick="closeHistory()">返回</button>
 </div></div>
 
 <div class="panel hidden" id="votePanel"><div class="card">
@@ -157,6 +180,7 @@ border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height
 <div class="panel hidden" id="endPanel"><div class="card" style="text-align:center">
 <p class="kicker" id="endKind"></p><h1 id="endTitle"></h1><div class="rule"></div>
 <p class="sub" id="endText"></p>
+<button class="gold" style="width:100%;margin-bottom:10px" onclick="openHistory('endPanel')">回顧本局對話</button>
 <button id="againBtn" class="gold" style="width:100%">再進一次副本</button>
 <button class="ghost" style="width:100%;margin-top:10px" onclick="backHub()">回中轉站</button>
 </div></div>
@@ -166,6 +190,56 @@ border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height
 "use strict";
 const $=id=>document.getElementById(id);
 let horror=false,playing=false,stage=0,clues=[],talked=new Set(),hintIdx=0,role="記錄者",ended=false;
+let dialogLog=[],dialogArchive=[],currentSpeaker="",historyFilter="全部",historyReturn="hubPanel";
+try{dialogLog=JSON.parse(localStorage.getItem("tp-dialog-current")||"[]")}catch(e){dialogLog=[]}
+try{dialogArchive=JSON.parse(localStorage.getItem("tp-dialog-archive")||"[]")}catch(e){dialogArchive=[]}
+function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function locName(x,z){if(z<-13)return"午夜列車 · 車頭";if(z>12)return"午夜列車 · 車尾";if(z>5)return"午夜列車 · 餐車附近";return"午夜列車 · 車廂中段"}
+function saveDialogLog(){try{localStorage.setItem("tp-dialog-current",JSON.stringify(dialogLog));
+  localStorage.setItem("tp-dialog-archive",JSON.stringify(dialogArchive.slice(-600)))}catch(e){}}
+function recordDialog(speaker,text,loc,type){
+  if(!speaker||!text)return;
+  const last=dialogLog[dialogLog.length-1];
+  if(last&&last.speaker===speaker&&last.text===text)return;
+  const now=new Date(),hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0");
+  const entry={speaker:speaker,text:text,loc:loc||locName(me.x,me.z),type:type||"對話",
+    phase:playing?("調查第 "+Math.min(stage+1,6)+" 步"):"中轉站",time:hh+":"+mm,run:window.__tpRun||""};
+  dialogLog.push(entry);dialogArchive.push(entry);saveDialogLog();
+}
+function historyEntries(){return dialogArchive.length?dialogArchive:dialogLog}
+function renderHistory(){
+  const all=historyEntries(),q=($("historySearch").value||"").trim();
+  const speakers=["全部",...new Set(all.map(e=>e.speaker))];
+  if(!speakers.includes(historyFilter))historyFilter="全部";
+  $("historyChips").innerHTML=speakers.map(n=>'<button data-speaker="'+escHtml(n)+'" class="'+(n===historyFilter?"on":"")+'">'+escHtml(n)+"</button>").join("");
+  $("historyChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{historyFilter=b.dataset.speaker;renderHistory()});
+  let list=all.filter(e=>(historyFilter==="全部"||e.speaker===historyFilter)&&
+    (!q||e.speaker.includes(q)||e.text.includes(q)||(e.loc||"").includes(q)));
+  if(!list.length){$("historyList").innerHTML='<p class="sub">還沒有符合的對話。進副本跟乘客說話後，這裡就會記錄下來。</p>';return}
+  let html="",lastSpeaker="";
+  list.forEach(e=>{
+    if(e.speaker!==lastSpeaker){html+='<div class="histGroup">✦ '+escHtml(e.speaker)+"</div>";lastSpeaker=e.speaker}
+    html+='<div class="histEntry">'+escHtml(e.text)+'<div class="histMeta">'+escHtml(e.type||"對話")+" · "+
+      escHtml(e.phase||"")+" · "+escHtml(e.loc||"")+" · "+escHtml(e.time||"")+"</div></div>"});
+  $("historyList").innerHTML=html;
+}
+function openHistory(from){
+  historyReturn=from||(playing?"game":"hubPanel");renderHistory();showPanel("historyPanel");
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+function closeHistory(){
+  if(historyReturn==="game"||historyReturn==="journalPanel"&&false)hidePanels();
+  else if(historyReturn&&historyReturn!=="game")showPanel(historyReturn);
+  else hidePanels();
+}
+function renderDialogReview(){
+  const box=$("dialogReview");
+  const list=dialogLog.filter(e=>e.speaker===currentSpeaker);
+  box.innerHTML=list.length?list.map(e=>'<div class="histEntry">'+escHtml(e.text)+
+    '<div class="histMeta">'+escHtml(e.phase||"")+" · "+escHtml(e.loc||"")+" · "+escHtml(e.time||"")+"</div></div>").join("")
+    :'<p class="sub">還沒有之前的對話。</p>';
+  box.scrollTop=box.scrollHeight;
+}
 const ANOMALY="lin";
 const NPCS=[
  {id:"chen",name:"陳伯",title:"列車長",x:0,z:-16.5,color:0x33526e,face:0,
@@ -447,7 +521,7 @@ const keys={};let joyVec={x:0,y:0};
 function collide(nx,nz){const r=.34;
   for(const c of colliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
   return nx<-2.65||nx>2.65||nz<-19.2||nz>19.2}
-function anyPanelOpen(){return ["dialogPanel","puzzlePanel","journalPanel","votePanel","storyPanel","endPanel"]
+function anyPanelOpen(){return ["dialogPanel","puzzlePanel","journalPanel","votePanel","storyPanel","endPanel","historyPanel"]
   .some(id=>!$(id).classList.contains("hidden"))}
 function updateMe(dt){
   if(!playing||anyPanelOpen())return;
@@ -464,6 +538,7 @@ function updateMe(dt){
 addEventListener("keydown",e=>{keys[e.code]=true;
   if(e.code==="KeyF")interact();
   if(e.code==="KeyJ")openJournal();
+  if(e.code==="KeyH"&&playing)openHistory("game");
   if(e.code==="KeyV")openVote();
 });
 addEventListener("keyup",e=>keys[e.code]=false);
@@ -495,15 +570,21 @@ $("runBtn").onclick=()=>{me.run=!me.run;$("runBtn").style.background=me.run?"rgb
 $("actBtn").onclick=interact;
 $("voteBtn").onclick=openVote;
 $("journalBtn").onclick=openJournal;$("journalBtn2").onclick=openJournal;
+$("historyBtnTop").onclick=()=>openHistory("game");
+$("historySearch").oninput=renderHistory;
+$("historyClear").onclick=()=>{if(confirm("確定清除全部對話紀錄嗎？")){dialogLog=[];dialogArchive=[];historyFilter="全部";saveDialogLog();renderHistory()}};
+$("dialogReviewBtn").onclick=()=>{const box=$("dialogReview"),show=box.classList.contains("hidden");
+  box.classList.toggle("hidden",!show);$("dialogReviewBtn").textContent=show?"收起回顧":"回顧之前的對話";
+  if(show)renderDialogReview()};
 $("hintBtnTop").onclick=showHint;
 $("leaveBtn").onclick=backHub;
 
 // ---------- UI flow ----------
 function showPanel(id){
-  ["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel"]
+  ["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
     .forEach(p=>$(p).classList.toggle("hidden",p!==id));
 }
-function hidePanels(){["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel"]
+function hidePanels(){["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
   .forEach(p=>$(p).classList.add("hidden"))}
 $("tabNormal").onclick=()=>{horror=false;$("tabNormal").classList.add("on");$("tabHorror").classList.remove("on")};
 $("tabHorror").onclick=()=>{horror=true;$("tabHorror").classList.add("on");$("tabNormal").classList.remove("on");ensureAudio();whisper()};
@@ -525,8 +606,9 @@ $("atlasBtn").onclick=()=>{
 $("truthBtn").onclick=()=>{
   const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
   $("infoTitle").textContent="真相紀錄";
-  $("infoBody").innerHTML=got.length?("已收集結局：<br>"+got.map(e=>"✦ "+e).join("<br>"))
-    :"還沒有結局紀錄。進入副本，活著回來。";
+  $("infoBody").innerHTML=(got.length?("已收集結局：<br>"+got.map(e=>"✦ "+e).join("<br>"))
+    :"還沒有結局紀錄。進入副本，活著回來。")+
+    '<br><br><button class="gold" style="width:100%" onclick="openHistory(\'infoPanel\')">回顧所有對話紀錄（'+historyEntries().length+' 則）</button>';
   showPanel("infoPanel")};
 function startStory(){
   role=Math.random()<.5?"預言者":"記錄者";
@@ -538,7 +620,7 @@ function startStory(){
 }
 $("storyOk").onclick=startGame;
 function startGame(){
-  playing=true;ended=false;stage=0;clues=[];talked=new Set();hintIdx=0;
+  playing=true;ended=false;stage=0;clues=[];talked=new Set();hintIdx=0;dialogLog=[];window.__tpRun=Date.now().toString();saveDialogLog();
   me.x=0;me.z=17.5;me.yaw=0;me.pitch=0;
   NPCS.forEach(n=>{n.mesh.visible=true;n.talkIdx=0});
   hidePanels();
@@ -548,8 +630,9 @@ function startGame(){
   hemi.intensity=horror?.2:.38;
   carLights.forEach(l=>{if(l.isPointLight)l.intensity=horror?.4:.75});
   tone(392,1.4,"triangle",.06,370);
+  recordDialog("列車廣播","本班列車只有 8 名真正乘客。凌晨三點到站前，請找出不存在的人，並投票。投錯的人，將永遠留在車上。","午夜列車 · 車廂","廣播");
   setTimeout(()=>flashMsg("廣播：「9 人之中，只有 8 名真正乘客…」"),700);
-  if(role==="預言者")setTimeout(()=>flashMsg("🔮 預言者直覺：不存在的人，影子慢了半拍。"),3600);
+  if(role==="預言者"){recordDialog("預言者直覺","不存在的人，影子慢了半拍。","午夜列車 · 車廂","能力");setTimeout(()=>flashMsg("🔮 預言者直覺：不存在的人，影子慢了半拍。"),3600)}
   updateGuide();
 }
 function backHub(){
@@ -564,7 +647,7 @@ function flashMsg(t){const m=$("msg");m.textContent=t;m.classList.remove("hidden
   clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add("hidden"),4200)}
 function addClue(text){
   if(clues.includes(text))return;clues.push(text);
-  flashMsg("📓 新線索已記錄："+text);tone(880,.3,"sine",.06,1174);
+  recordDialog("線索發現",text,locName(me.x,me.z),"線索");flashMsg("📓 新線索已記錄："+text);tone(880,.3,"sine",.06,1174);
 }
 function advanceStage(){
   stage++;hintIdx=0;updateGuide();
@@ -622,6 +705,8 @@ function talkTo(npc){
   npc.talkIdx=npc.talkIdx||0;
   const line=npc.lines[Math.min(npc.talkIdx,npc.lines.length-1)];
   npc.talkIdx++;
+  currentSpeaker=npc.name;recordDialog(npc.name,line,locName(npc.x,npc.z),"訪談");
+  $("dialogReview").classList.add("hidden");$("dialogReviewBtn").textContent="回顧之前的對話";
   $("dialogWho").textContent=npc.title;
   $("dialogName").textContent=npc.name;
   $("dialogText").innerHTML=npc.desc+"<br><br>「"+line+"」";
@@ -638,6 +723,8 @@ function talkTo(npc){
   updateGuide();
 }
 function investigate(id){
+  const spotNames={tickets:"票根桌",luggage:"沒人認領的行李箱",records:"列車紀錄櫃"};
+  recordDialog("調查", "你檢查了"+(spotNames[id]||id)+"。", locName(SPOTS[id].x,SPOTS[id].z), "調查");
   if(id==="tickets"){
     if(stage<2){flashMsg("先訪談乘客，再來查車票。");return}
     openChoicePuzzle("調查車票","桌上有 9 張票根。哪一張有問題？",
@@ -728,6 +815,7 @@ function finalVote(id){
   const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
   if(!got.includes(kind+" · "+title)){got.push(kind+" · "+title);
     localStorage.setItem("tp-endings",JSON.stringify(got))}
+  recordDialog("結局 · "+kind,title+"——"+text,"午夜列車 · 終點站","結局");
   $("endKind").textContent=kind;$("endTitle").textContent=title;$("endText").textContent=text;
   showPanel("endPanel");
 }
