@@ -3,11 +3,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-1400-entry">
+<meta name="tp-build" content="20261217-1355-noflash">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#e9e2d6;color:#3a3240;
+html,body{margin:0;height:100%;overflow:hidden;background:#05060f;color:#3a3240;
 font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 #game{position:fixed;inset:0}canvas{display:block;touch-action:none}
 #grade{position:fixed;inset:0;z-index:7;pointer-events:none;mix-blend-mode:soft-light;
@@ -84,7 +84,7 @@ box-shadow:0 18px 40px rgba(90,70,60,.25);background:linear-gradient(180deg,#f6e
 #portrait svg{width:100%;height:100%;display:block}
 @media(max-width:560px){#portrait{width:118px;height:160px}.card{padding:26px 22px}h1{font-size:33px}.menu{grid-template-columns:1fr}
 #hud{font-size:11px;max-width:40vw}#guide{top:104px;font-size:12.5px;width:92vw}.topBtns{max-width:56vw}}
-#loading{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#241f2e,#17131f);color:#f3e8d2;text-align:center;padding:24px}
+#loading{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,#241f2e,#17131f);color:#f3e8d2;text-align:center;padding:24px}
 #loading .box{max-width:420px;width:100%}#loading h2{color:#e7cf9a;font-size:26px;letter-spacing:.2em}
 #loadBarWrap{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:18px 0 10px}
 #loadBar{height:100%;width:4%;background:linear-gradient(90deg,#b9975a,#e7cf9a);transition:width .3s}
@@ -262,6 +262,9 @@ input{box-sizing:border-box;max-width:100%}
 /* entry / login */
 #entryOverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(70,90,160,.35),transparent 60%),linear-gradient(180deg,#05060f,#0a0d1e);color:#ece4d2}
 #entryOverlay.hidden{display:none}
+#fadeBlack{position:fixed;inset:0;z-index:80;background:#000;opacity:0;pointer-events:none;transition:opacity .38s ease}
+#fadeBlack.on{opacity:1;pointer-events:auto}
+#fadeBlack.instant{transition:none}
 .entryCard{width:min(440px,100%);text-align:center;border:1px solid rgba(216,183,120,.5);border-radius:20px;padding:34px 26px;background:linear-gradient(165deg,rgba(16,19,34,.92),rgba(10,12,24,.92));box-shadow:0 30px 80px rgba(0,0,0,.7)}
 .entryCard h1{font-size:34px;letter-spacing:.14em;margin:8px 0}
 .entryCard button{width:100%;padding:15px;margin-top:12px;font-size:16px;border-radius:12px;cursor:pointer}
@@ -390,6 +393,8 @@ input{box-sizing:border-box;max-width:100%}
 <button id="guestBtn" class="ghost">不登入，直接進入</button>
 <p class="small" id="entryMsg"></p>
 </div></div>
+<div id="fadeBlack"></div>
+<script>try{if(localStorage.getItem("tp-login-return")==="1"){document.getElementById("entryOverlay").classList.add("hidden");var f=document.getElementById("fadeBlack");f.classList.add("instant","on")}}catch(e){}</script>
 <!-- Prologue 入場儀式 -->
 <div id="prologueOverlay" class="hidden">
 <div id="proStage"></div>
@@ -1489,15 +1494,26 @@ function renderAccount(){const bar=$("accountBar");if(!bar)return;
  else bar.innerHTML='<span>訪客模式 · 不記憶進度</span><button id="hubLoginBtn">Google 登入</button>';
  const hb=$("hubLoginBtn");if(hb)hb.onclick=tpLogin;}
 async function tpLogin(){if(!tpSb){$("entryMsg").textContent="登入元件載入失敗，請檢查網路後重整。";return}
- try{localStorage.setItem("tp-login-pending","1")}catch(e){}
+ try{localStorage.setItem("tp-login-pending","1");localStorage.setItem("tp-login-return","1")}catch(e){}
+ $("fadeBlack").classList.remove("instant");$("fadeBlack").classList.add("on");
  const{error}=await tpSb.auth.signInWithOAuth({provider:"google",
   options:{redirectTo:"https://shintikghs.github.io/"}});
- if(error)$("entryMsg").textContent="登入失敗："+error.message;}
-function enterGame(){ /* loading 結束後進場 */
- const iv=setInterval(()=>{if(!$("loading")){clearInterval(iv);
-   if(window.__tpUser&&localStorage.getItem("tp-prologue-seen")){showPanel("hubPanel")}
-   else startPrologue()}},400);
- setTimeout(()=>clearInterval(iv),30000);}
+ if(error){try{localStorage.removeItem("tp-login-return")}catch(e){}
+  $("fadeBlack").classList.remove("on");
+  $("entryMsg").textContent="登入失敗："+error.message;}}
+let tpEntering=false;
+function enterGame(){ /* 選完直接進 intro/中轉站：黑幕轉場，中間不閃任何畫面、不等模型載入 */
+ if(tpEntering)return;tpEntering=true;ensureAudio();
+ const fade=$("fadeBlack");fade.classList.remove("instant");fade.classList.add("on");
+ const goHub=!!(window.__tpUser&&localStorage.getItem("tp-prologue-seen"));
+ setTimeout(()=>{
+  const lo=$("loading");if(lo)lo.style.display="none";
+  if(goHub){$("prologueOverlay").classList.add("hidden");showPanel("hubPanel")}
+  else startPrologue();
+  $("entryOverlay").classList.add("hidden");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   fade.classList.remove("on");tpEntering=false;}));
+ },400);}
 function showEntry(){ /* 每次載入都先停在入場畫面，絕不自動跳中轉站 */
  hidePanels();$("prologueOverlay").classList.add("hidden");
  $("entryOverlay").classList.remove("hidden");
@@ -1515,14 +1531,12 @@ function showEntry(){ /* 每次載入都先停在入場畫面，絕不自動跳�
   $("googleLoginBtn").classList.remove("hidden");
  }}
 $("googleLoginBtn").onclick=tpLogin;
-$("continueBtn").onclick=()=>{renderAccount();
- $("entryOverlay").classList.add("hidden");enterGame()};
+$("continueBtn").onclick=()=>{renderAccount();enterGame()};
 $("switchBtn").onclick=async()=>{await saveProgress();
  try{await tpSb.auth.signOut()}catch(e){}
  window.__tpUser=null;renderAccount();showEntry();
  $("entryMsg").textContent="已登出。可以換帳號登入，或不登入直接進入。"};
-$("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();
- $("entryOverlay").classList.add("hidden");enterGame()};
+$("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();enterGame()};
 (async function tpBoot(){
  showEntry(); /* 先顯示入場畫面，再查登入狀態 */
  let session=null;
@@ -1533,6 +1547,10 @@ $("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();
   applyProgress(meta||cache);renderAccount();
   if(tpSb)tpSb.auth.onAuthStateChange((_e,s)=>{if(s&&s.user)window.__tpUser=s.user});
  }else{renderAccount();}
+ let loginReturn=false;try{loginReturn=localStorage.getItem("tp-login-return")==="1";
+  if(loginReturn)localStorage.removeItem("tp-login-return")}catch(e){}
+ if(loginReturn&&window.__tpUser){enterGame();return} /* 登入回來直接進 intro/中轉站 */
+ const fade=$("fadeBlack");fade.classList.remove("instant","on");
  showEntry(); /* 查完仍停在入場畫面，等玩家按繼續/登入/訪客 */
 })();
 
