@@ -76,11 +76,20 @@ border:1px solid rgba(216,183,120,.45);color:#f3ead8;border-radius:16px;padding:
 ul{line-height:1.95;font-size:16.5px;color:#eee4cc}.voteBtn{width:100%;margin:6px 0;text-align:left}
 #roleCard{text-align:center}#roleBig{font-size:56px;margin:8px 0}
 .shake{animation:shake .45s}@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,-3px)}}
-@media(max-width:560px){.card{padding:26px 22px 22px}h1{font-size:32px}.btns{grid-template-columns:62px 62px 62px}.btns button{width:62px;height:62px}#objective{max-width:205px;font-size:12.5px}}
+#guide{position:fixed;top:104px;left:50%;transform:translateX(-50%);z-index:11;background:linear-gradient(180deg,rgba(201,164,92,.95),rgba(154,122,56,.95));color:#1c1608;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14.5px;letter-spacing:.03em;box-shadow:0 10px 26px rgba(0,0,0,.45);white-space:nowrap;max-width:96vw;overflow:hidden}
+#guideArrow{display:inline-block;font-size:17px;margin-right:7px;transition:transform .15s}
+#minimap{position:fixed;top:58px;right:12px;z-index:10;width:132px;height:104px;border-radius:14px;border:1px solid rgba(216,183,120,.45);background:rgba(10,14,12,.78);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+#areaName{position:fixed;top:166px;right:12px;z-index:10;width:132px;text-align:center;color:#f2dfae;font-weight:800;font-size:13px;text-shadow:0 1px 6px #000;letter-spacing:.15em}
+.howto{background:rgba(216,183,120,.10);border:1px solid rgba(216,183,120,.35);border-radius:14px;padding:12px 16px;margin:14px 0;font-size:14px;line-height:1.85;color:#eee4cc}
+.howto b{color:#ecd9a8}
+#scare{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at center,rgba(20,0,0,.25),#000 75%);display:flex;align-items:center;justify-content:center;font-size:46vmin;pointer-events:none;filter:drop-shadow(0 0 60px rgba(180,200,255,.8))}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.numpad button{padding:14px;font-size:20px}
+#codeDisplay{font-size:34px;letter-spacing:.5em;text-align:center;background:rgba(0,0,0,.5);border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height:64px}
+@media(max-width:560px){#minimap{width:104px;height:82px}#areaName{width:104px;top:144px}#guide{top:100px;font-size:13px}}{.card{padding:26px 22px 22px}h1{font-size:32px}.btns{grid-template-columns:62px 62px 62px}.btns button{width:62px;height:62px}#objective{max-width:205px;font-size:12.5px}}
 </style></head><body>
-<div id="game"></div><div id="vignette" class="hidden"></div><div id="dark" class="hidden"></div>
+<div id="game"></div><div id="scare" class="hidden">👻</div><div id="vignette" class="hidden"></div><div id="dark" class="hidden"></div>
 <div id="cross" class="hidden">＋</div>
-<div id="hud" class="hidden"></div><div id="objective" class="hidden"></div><div id="msg" class="hidden"></div>
+<div id="hud" class="hidden"></div><div id="guide" class="hidden"><span id="guideArrow">➤</span><span id="guideText"></span></div><canvas id="minimap" class="hidden" width="264" height="208"></canvas><div id="areaName" class="hidden"></div><div id="objective" class="hidden"></div><div id="msg" class="hidden"></div>
 <div id="barWrap" class="hidden"><span id="barText">進行中…</span><div id="bar"><div id="barFill"></div></div></div>
 <button id="leaveBtn" class="ghost hidden">離開</button>
 <div id="joy" class="hidden"><div id="stick"></div></div>
@@ -91,6 +100,12 @@ ul{line-height:1.95;font-size:16.5px;color:#eee4cc}.voteBtn{width:100%;margin:6p
 <div class="panel" id="startPanel"><div class="card">
 <p class="kicker">Campus Undercover</p><h1>學校臥底</h1><div class="rule"></div>
 <p class="sub">有人混進學校偷東西！<b>臥底</b>要偷偷完成偷竊任務，<b>學生</b>要做任務找線索、觀察可疑的人，開會投票或直接抓人。抓錯人會被罰站喔。</p>
+<div class="howto"><b>怎麼玩（30 秒看懂）</b><br>
+1️⃣ 開始時會秘密告訴你身分：<b>臥底</b>或<b>學生</b>，別人不知道。<br>
+2️⃣ 畫面金色橫幅＋箭頭會告訴你下一步去哪，跟著走就好。<br>
+3️⃣ <b>臥底</b>：跟箭頭去偷東西，站在黃圈按「互動」偷滿就贏，別被看到！<br>
+4️⃣ <b>學生</b>：跟箭頭做任務拿線索；看到可疑的人，靠近按「抓人」或按「開會」投票。<br>
+5️⃣ 有些東西<b>上鎖</b>，要解謎：看提示、找線索紙條、輸入密碼。卡住就按「再給一點提示」，不會卡死。<br>6️⃣ 整個校園都能走：教學大樓、圖書館、餐廳、宿舍、操場。右上角小地圖不會迷路。</div>
 <div class="tabs"><button id="tabNormal" class="on">一般版</button><button id="tabHorror">恐怖版 · 有鬼</button></div>
 <div class="tabs"><button id="tabMulti" class="on">跟朋友連線</button><button id="tabSolo">跟預設人玩</button></div>
 <label>你的暱稱<input id="nameInput" maxlength="10" placeholder="例如：小晝"></label>
@@ -100,7 +115,7 @@ ul{line-height:1.95;font-size:16.5px;color:#eee4cc}.voteBtn{width:100%;margin:6p
 <button id="joinBtn" class="blue" style="width:100%;margin-top:12px">加入房間</button>
 <label class="check" style="margin-top:14px"><input type="checkbox" id="fillBots" checked> 人不夠時，用預設人補滿</label>
 <label>補幾位預設人<select id="fillCount"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
-<p class="small">恐怖版由房主選擇，整個房間一起變恐怖。</p>
+<p class="small">恐怖版真的很恐怖：建議戴耳機、開聲音，膽小先玩一般版。恐怖版由房主選擇，整個房間一起變恐怖。</p>
 </div>
 <div id="soloBox" class="hidden">
 <label>你想當什麼<select id="soloRole"><option value="random">隨機（最刺激）</option><option value="undercover">我要當臥底偷東西</option><option value="student">我當學生抓臥底</option></select></label>
@@ -123,6 +138,16 @@ ul{line-height:1.95;font-size:16.5px;color:#eee4cc}.voteBtn{width:100%;margin:6p
 <button id="roleOk" class="green" style="width:100%">知道了，開始！</button>
 </div></div>
 
+<div class="panel hidden" id="puzzlePanel"><div class="card">
+<p class="kicker">Puzzle</p><h1 id="puzzleTitle">上鎖了</h1><div class="rule"></div>
+<p class="sub" id="puzzleText"></p>
+<div id="codeDisplay">____</div>
+<div class="numpad" id="numpad"></div>
+<div id="choiceBox"></div>
+<button id="hintBtn" class="blue" style="width:100%;margin-top:14px">再給一點提示</button>
+<p class="sub" id="hintText" style="margin-top:10px"></p>
+<button id="puzzleClose" class="ghost" style="width:100%;margin-top:8px">先離開，去找線索</button>
+</div></div>
 <div class="panel hidden" id="meetPanel"><div class="card">
 <p class="kicker">Emergency Meeting</p><h1>緊急會議</h1><div class="rule"></div><p class="sub" id="meetText">誰最可疑？投票把他請出學校。投錯人，無辜的同學會被冤枉出去！</p>
 <div id="voteList"></div>
@@ -147,21 +172,41 @@ const BOT_NAMES=["小蘋果","阿橘","小雲","布丁","年糕","小樹","奶�
 const COLORS=[0xff7aa8,0x4aa8ff,0x35c48d,0xffb84d,0x9b7bff,0xff6b6b,0x2ec4b6,0xf15bb5];
 const DOORS=[-16,-6,6,16];
 const STEAL=[
- {id:"exam",name:"期末考卷",x:-19,z:11.5,color:0xffffff,zone:"北邊教室"},
- {id:"boba",name:"珍珠奶茶",x:-10,z:0.9,color:0xc68b59,zone:"走廊"},
- {id:"ball",name:"籃球",x:19,z:-11.5,color:0xff8c42,zone:"南邊教室"},
- {id:"seal",name:"校長印章",x:13,z:11.5,color:0xd90429,zone:"北邊教室"},
- {id:"cake",name:"雞蛋糕",x:10,z:-0.9,color:0xffd166,zone:"走廊"},
- {id:"lunch",name:"豪華便當",x:-13,z:-11.5,color:0x06d6a0,zone:"南邊教室"},
- {id:"book",name:"圖書館的書",x:3,z:11.5,color:0x4361ee,zone:"北邊教室"},
- {id:"potion",name:"化學藥水",x:-3,z:-11.5,color:0x80ed99,zone:"南邊教室"}];
+ {id:"exam",name:"期末考卷",x:-19,z:11.5,color:0xffffff,zone:"教學大樓"},
+ {id:"book",name:"圖書館古書",x:-50,z:-21,color:0x4361ee,zone:"圖書館"},
+ {id:"cake",name:"雞蛋糕",x:-50,z:24,color:0xffd166,zone:"餐廳"},
+ {id:"ball",name:"籃球",x:60,z:-24,color:0xff8c42,zone:"操場"},
+ {id:"key",name:"宿舍鑰匙",x:54,z:34,color:0xc0c8d0,zone:"宿舍"},
+ {id:"seal",name:"校長印章",x:13,z:11.5,color:0xd90429,zone:"教學大樓"},
+ {id:"boba",name:"珍珠奶茶",x:-36,z:12,color:0xc68b59,zone:"餐廳"},
+ {id:"trophy",name:"冠軍獎盃",x:-50,z:-9,color:0xe6c98a,zone:"圖書館"},
+ {id:"lunch",name:"豪華便當",x:-44,z:24,color:0x06d6a0,zone:"餐廳"},
+ {id:"shoes",name:"限量球鞋",x:42,z:22,color:0x80ed99,zone:"宿舍"}];
 const TASKS=[
- {id:"board",name:"擦黑板",x:-16.5,z:12.6},{id:"plant",name:"澆花",x:21,z:10},
- {id:"bag",name:"整理書包",x:-8,z:5.4},{id:"homework",name:"交作業",x:6,z:0.9},
- {id:"sweep",name:"掃走廊",x:0,z:0},{id:"desks",name:"排桌椅",x:8,z:-5.4},
- {id:"borrow",name:"去借書",x:5.5,z:12.6},{id:"lab",name:"做實驗",x:-5.5,z:-12.6},
- {id:"window",name:"擦窗戶",x:16.5,z:-12.6},{id:"locker",name:"整理置物櫃",x:-20,z:-0.9}];
+ {id:"board",name:"擦黑板",x:-16.5,z:12.6},{id:"read",name:"整理書架",x:-44,z:-21},
+ {id:"sweep",name:"掃走廊",x:0,z:0},{id:"dishes",name:"收餐盤",x:-44,z:18},
+ {id:"homework",name:"交作業",x:6,z:0.9},{id:"run",name:"跑操場一圈",x:48,z:-10},
+ {id:"borrow",name:"去借書",x:-38,z:-12},{id:"laundry",name:"收宿舍衣服",x:48,z:28},
+ {id:"water",name:"幫花澆水",x:21,z:10},{id:"hoop",name:"練投籃",x:56,z:-16},
+ {id:"clean",name:"打掃宿舍",x:42,z:34},{id:"snack",name:"福利社補貨",x:-38,z:24}];
 
+const CLUES=[
+ {x:-33,z:-11,text:"線索紙條：圖書館古書櫃密碼是「校慶日期」，公告寫校慶在 12 月 17 日。"},
+ {x:-33,z:14,text:"線索紙條：餐廳保險箱密碼＝雞蛋糕價格＋珍奶價格，再減 1。菜單在餐廳牆上。"},
+ {x:34,z:-6,text:"線索紙條：器材室籃球櫃鑰匙藏在「投籃的人最常站的地方」——籃框正下方。"},
+ {x:34,z:24,text:"線索紙條：宿舍置物櫃密碼是「宿舍幾樓幾號」：3 樓 05 號。"},
+ {x:0,z:18,text:"線索紙條：操場邊的腳印往圖書館方向去了…"}];
+const PUZZLES={
+ book:{title:"古書櫃上鎖了",code:"1217",text:"古書櫃有四位數密碼鎖。附近應該有線索…",
+   hints:["提示：密碼跟學校的節日有關。","提示：校慶日期，月＋日，四位數。","答案就是 1217，直接輸入吧！"]},
+ cake:{title:"餐廳保險箱",code:"114",text:"雞蛋糕鎖在保險箱裡，要四…不，三位數密碼。菜單好像有玄機。",
+   hints:["提示：看菜單價格，雞蛋糕＋珍奶。","提示：60＋55＝115，但還要再減 1。","答案就是 114，直接輸入吧！"]},
+ shoes:{title:"宿舍置物櫃",code:"305",text:"限量球鞋鎖在置物櫃裡，三位數密碼。",
+   hints:["提示：跟宿舍的樓層房號有關。","提示：3 樓 05 號，連起來。","答案就是 305，直接輸入吧！"]},
+ ball:{title:"器材室籃球櫃",code:"",choice:["籃框正下方","操場中央","看台最後一排"],answer:0,
+   text:"籃球櫃要用鑰匙開。鑰匙藏在哪裡？選對就能拿到。",
+   hints:["提示：線索紙條在操場邊。","提示：投籃的人最常站在籃框附近。","答案：籃框正下方。"]}};
+let unlocked={},puzzleState=null,cluesSeen={},guideTarget=null;
 let mode="multi",horror=false,isHost=false,roomCode="",channel=null,sb=null;
 const localId="p"+Math.random().toString(36).slice(2,9);
 let myName="玩家",myRole=null,myTasks=[],myMissions=[],myTaskIdx=0;
@@ -212,8 +257,8 @@ function whisper(){noiseBurst(1.1,.045,2400);setTimeout(()=>noiseBurst(.8,.035,1
 addEventListener("pointerdown",ensureAudio,{once:false});
 
 // ---------- 3D ----------
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4e0);scene.fog=new THREE.Fog(0xaecfe4,34,80);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.08,140);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc4e0);scene.fog=new THREE.Fog(0xaecfe4,55,175);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.08,320);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -221,8 +266,8 @@ renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmic
 $("game").appendChild(renderer.domElement);
 const hemi=new THREE.HemisphereLight(0xdfeaf5,0x8a7a63,.75);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe7bd,1.15);sun.position.set(18,26,14);sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;
-sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.camera.far=70;sun.shadow.bias=-0.0006;scene.add(sun);
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;
+sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;sun.shadow.camera.far=160;sun.shadow.bias=-0.0006;scene.add(sun);
 const fill=new THREE.PointLight(0xfff1d6,.5,34,1.6);fill.position.set(0,3.1,0);scene.add(fill);
 const fill2=new THREE.PointLight(0xffe9c4,.38,30,1.6);fill2.position.set(-15,3.1,0);scene.add(fill2);
 const fill3=new THREE.PointLight(0xffe9c4,.38,30,1.6);fill3.position.set(15,3.1,0);scene.add(fill3);
@@ -333,8 +378,12 @@ function buildSchool(){
     box(a[0],.55,a[1]+(a[1]>0?-.28:.28),a[2],1.1,.06,0,{mat:MAT.wallLow,noShadow:true});
   });
   [[-22.2],[22.2]].forEach(a=>{
-    box(a[0],1.72,0,.5,3.45,29,0,{mat:MAT.wall,collide:true});
-    box(a[0]+(a[0]>0?-.28:.28),.55,0,.06,1.1,29,0,{mat:MAT.wallLow,noShadow:true});
+    [-8.1,8.1].forEach(cz=>{box(a[0],1.72,cz,.5,3.45,12.8,0,{mat:MAT.wall,collide:true});
+      box(a[0]+(a[0]>0?-.28:.28),.55,cz,.06,1.1,12.8,0,{mat:MAT.wallLow,noShadow:true})});
+    box(a[0],3.1,0,.5,.7,3.4,0,{mat:MAT.wall}); // lintel over exit
+    box(a[0],1.35,-1.55,.62,2.7,.22,0,{mat:MAT.woodDark});
+    box(a[0],1.35,1.55,.62,2.7,.22,0,{mat:MAT.woodDark});
+    const sign=makeLabel("出口",1.5);sign.position.set(a[0],2.9,0);scene.add(sign);
   });
   // corridor walls with door gaps
   const segs=[[-22,-17.2],[-14.8,-7.2],[-4.8,4.8],[7.2,14.8],[17.2,22]];
@@ -448,7 +497,152 @@ function buildSchool(){
     colliders.push({minX:s.x-.55,maxX:s.x+.55,minZ:s.z-.45,maxZ:s.z+.45});
   });
 }
+
+const lampMats=[],horrorProps=[];
+function buildCampus(){
+  const grass=new THREE.Mesh(new THREE.PlaneGeometry(150,110),
+    new THREE.MeshStandardMaterial({color:0x4a7a42,roughness:1}));
+  grass.rotation.x=-Math.PI/2;grass.position.y=-.03;grass.receiveShadow=true;scene.add(grass);
+  const pathMat=new THREE.MeshStandardMaterial({color:0xb8a888,roughness:.95});
+  function path(x,z,w,d){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pathMat);
+    m.rotation.x=-Math.PI/2;m.position.set(x,.005,z);m.receiveShadow=true;scene.add(m)}
+  path(0,0,140,4);path(-28,0,4,80);path(28,0,4,80);path(0,20,60,4);path(0,-20,60,4);
+  path(-44,2,4,14);path(45,12,4,14);
+  // school roof + sign
+  box(0,3.75,0,47,.5,31,0x6e3b32,{rough:.9});
+  const ss=makeLabel("教學大樓",3.2);ss.position.set(24.5,4.6,0);scene.add(ss);
+  function building(cx,cz,w,d,side,name,wallColor){
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),MAT.floor);
+    fl.rotation.x=-Math.PI/2;fl.position.set(cx,.01,cz);fl.receiveShadow=true;scene.add(fl);
+    const ceil=new THREE.Mesh(new THREE.PlaneGeometry(w,d),MAT.ceil);
+    ceil.rotation.x=Math.PI/2;ceil.position.set(cx,3.45,cz);scene.add(ceil);
+    box(cx,3.8,cz,w+1.4,.55,d+1.4,0x5d4a3a,{rough:.9});
+    const wm=new THREE.MeshStandardMaterial({color:wallColor,roughness:.92});
+    // north/south walls
+    [cz-d/2,cz+d/2].forEach(z=>box(cx,1.72,z,w,3.45,.45,0,{mat:wm,collide:true}));
+    // side walls; entrance side has gap at cz
+    [-1,1].forEach(sd=>{
+      const x=cx+sd*w/2;
+      if(sd===side){
+        const seg=(d/2-1.6);
+        box(x,1.72,cz-1.6-seg/2,.45,3.45,seg,0,{mat:wm,collide:true});
+        box(x,1.72,cz+1.6+seg/2,.45,3.45,seg,0,{mat:wm,collide:true});
+        box(x,3.05,cz,.45,.8,3.2,0,{mat:wm});
+        box(x,1.35,cz-1.7,.6,2.7,.22,0,{mat:MAT.woodDark});
+        box(x,1.35,cz+1.7,.6,2.7,.22,0,{mat:MAT.woodDark});
+      }else box(x,1.72,cz,.45,3.45,d,0,{mat:wm,collide:true});
+    });
+    // windows glowing
+    for(let dx=-w/2+3;dx<w/2-2;dx+=5){[cz-d/2+.28,cz+d/2-.28].forEach(z=>
+      box(cx+dx,2.1,z,2.6,1.4,.08,0,{mat:MAT.glass,noShadow:true}))}
+    // ceiling lights
+    for(let dx=-w/2+4;dx<w/2;dx+=6){const l=box(cx+dx,3.38,cz,2.0,.05,.55,0xfff6dd,{noShadow:true});
+      l.material=new THREE.MeshBasicMaterial({color:0xfff3d0});lampMats.push(l.material)}
+    const sign=makeLabel(name,3.4);sign.position.set(cx+side*(w/2+1.2),4.7,cz);scene.add(sign);
+  }
+  building(-44,-15,24,20,1,"圖書館",0xe3d7bd);
+  building(-44,18,24,20,1,"餐廳・福利社",0xe8d3b8);
+  building(45,28,26,20,-1,"宿舍",0xd9cbb4);
+  const bookColors=[0x7a3b3b,0x33526e,0x3f6b4f,0x8a6d3b,0x5b4a7a,0x94502e];
+  // library shelves + reading tables
+  [-21,-15,-9].forEach(z=>{[-50,-44,-38].forEach(x=>{
+    if(z===-15&&x===-38)return;
+    box(x,1.15,z,4.6,2.3,.7,0,{mat:MAT.woodDark,collide:true});
+    [.55,1.15,1.75].forEach(sy=>{let px=x-2.05;
+      while(px<x+2){const bw=.1+Math.random()*.09;
+        box(px+bw/2,sy+.24,z+.42,bw,.48,.3,bookColors[Math.floor(Math.random()*6)],{rough:.88,noShadow:true});
+        px+=bw+.02}});
+  })});
+  [[-47,-12],[-41,-18],[-47,-18]].forEach(a=>{
+    box(a[0],.74,a[1],3.2,.08,1.5,0,{mat:MAT.wood,collide:true});
+    [[-1.4,-.6],[1.4,-.6],[-1.4,.6],[1.4,.6]].forEach(l=>cyl(a[0]+l[0],.36,a[1]+l[1],.04,.04,.72,MAT.metal));
+    box(a[0]+.6,.83,a[1],.5,.07,.36,0x33526e,{rough:.85});
+  });
+  // cafeteria tables + counter + menu
+  [-50,-44,-38].forEach(x=>[13,18,23].forEach(z=>{
+    if(z===18&&x===-38)return;
+    cyl(x,.74,z,.85,.85,.07,MAT.white);
+    cyl(x,.37,z,.07,.07,.74,MAT.metal);
+    colliders.push({minX:x-.85,maxX:x+.85,minZ:z-.85,maxZ:z+.85});
+    [[-1.25,0],[1.25,0],[0,-1.25],[0,1.25]].forEach(o=>box(x+o[0],.46,z+o[1],.62,.06,.62,0,{mat:MAT.wood}));
+  }));
+  box(-53.5,.6,18,2.2,1.2,12,0,{mat:MAT.metal,collide:true});
+  box(-55.6,2.1,18,.1,1.7,7,0,{mat:MAT.board});
+  const menu=makeLabel("菜單 雞蛋糕60 珍奶55 便當80",2.6);menu.position.set(-52,3,18);scene.add(menu);
+  // dorm rooms: partitions + beds + desks
+  [23,33].forEach(z=>{[38,52].forEach(cx=>box(cx,1.72,z,12,3.45,.4,0,{mat:MAT.wall,collide:true}))});
+  // gaps are at ends via shorter partitions above? add door gaps by overlay: partitions span full; cut by using segments instead
+  [[38,20.5],[48,20.5],[54,20.5],[38,35.5],[48,35.5],[54,35.5]].forEach((a,i)=>{
+    box(a[0],.42,a[1],1.25,.55,2.5,0,{mat:MAT.wood,collide:true});
+    box(a[0],.74,a[1],1.15,.16,2.35,[0x7a9cc4,0xc47a8a,0x8ac47a][i%3],{rough:.95});
+    box(a[0],.82,a[1]-.9,.8,.14,.55,0xf5f2ea,{rough:.95});
+    box(a[0]+1.5,.74,a[1],1.3,.07,.8,0,{mat:MAT.wood,collide:true});
+  });
+  for(let x=35;x<=55;x+=5)box(x,1.05,28.9,2.4,2.1,.6,0,{mat:MAT.metal,collide:true});
+  // sports field east
+  const track=new THREE.Mesh(new THREE.RingGeometry(11,15,40),
+    new THREE.MeshStandardMaterial({color:0xa34a3a,roughness:1}));
+  track.rotation.x=-Math.PI/2;track.position.set(48,.01,-22);track.scale.set(1.25,.8,1);
+  track.receiveShadow=true;scene.add(track);
+  const pitch=new THREE.Mesh(new THREE.PlaneGeometry(30,17),
+    new THREE.MeshStandardMaterial({color:0x55854c,roughness:1}));
+  pitch.rotation.x=-Math.PI/2;pitch.position.set(48,.008,-22);pitch.receiveShadow=true;scene.add(pitch);
+  const court=new THREE.Mesh(new THREE.PlaneGeometry(17,10),
+    new THREE.MeshStandardMaterial({color:0x3a6ea8,roughness:.85}));
+  court.rotation.x=-Math.PI/2;court.position.set(52,.012,-2);court.receiveShadow=true;scene.add(court);
+  box(52,.02,-2,17,.015,.18,0xffffff,{noShadow:true});
+  [[44,-2],[60,-2]].forEach(a=>{
+    cyl(a[0],1.9,a[1],.07,.07,3.8,MAT.metal);
+    box(a[0]+(a[0]<52?.5:-.5),3.35,a[1],1.1,1.2,.06,0xf5f2ea,{rough:.8});
+    const hoop=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,20),
+      new THREE.MeshStandardMaterial({color:0xd95f2e,roughness:.5,metalness:.4}));
+    hoop.rotation.x=Math.PI/2;hoop.position.set(a[0]+(a[0]<52?1.05:-1.05),3.05,a[1]);scene.add(hoop);
+    colliders.push({minX:a[0]-.2,maxX:a[0]+.2,minZ:a[1]-.2,maxZ:a[1]+.2});
+  });
+  [[34,-22],[62,-22]].forEach(a=>{ // soccer goals
+    cyl(a[0],1.1,a[1]-2.4,.06,.06,2.2,MAT.white);cyl(a[0],1.1,a[1]+2.4,.06,.06,2.2,MAT.white);
+    const bar=cyl(a[0],2.2,a[1],.06,.06,4.8,MAT.white);bar.rotation.x=Math.PI/2;
+  });
+  for(let i=0;i<4;i++)box(48,.35+i*.55,8.5+i*1.1,22,.35,1.0,0x9aa4ae,{rough:.8,collide:i===0});
+  const fs=makeLabel("操場",3.2);fs.position.set(48,4.6,-36);scene.add(fs);
+  // trees
+  [[-28,-34],[-12,-32],[12,-32],[28,-38],[-62,0],[-62,34],[64,16],[64,40],[-12,34],[12,38],[0,-38],[-34,40],[34,44]].forEach(a=>{
+    cyl(a[0],1.1,a[1],.16,.24,2.2,stdMat(0x5d4630,.95));
+    [[0,3.1,0,1.5],[.8,2.6,.4,1.05],[-.8,2.7,-.4,1.1]].forEach(f=>{
+      const leaf=new THREE.Mesh(new THREE.SphereGeometry(f[3],12,10),stdMat(0x3e6b3a,.95));
+      leaf.position.set(a[0]+f[0],f[1],a[1]+f[2]);leaf.castShadow=true;scene.add(leaf)});
+    colliders.push({minX:a[0]-.35,maxX:a[0]+.35,minZ:a[1]-.35,maxZ:a[1]+.35});
+  });
+  // lamp posts
+  [[-28,-10],[-28,10],[28,-10],[28,10],[0,20],[0,-20],[-44,2],[45,12]].forEach(a=>{
+    cyl(a[0],1.9,a[1],.06,.08,3.8,MAT.metal);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),
+      new THREE.MeshBasicMaterial({color:0xffe9b8}));
+    bulb.position.set(a[0],3.9,a[1]);scene.add(bulb);lampMats.push(bulb.material);
+    colliders.push({minX:a[0]-.2,maxX:a[0]+.2,minZ:a[1]-.2,maxZ:a[1]+.2});
+  });
+  // perimeter fence
+  for(let x=-68;x<=68;x+=4){[ -48,48].forEach(z=>box(x,.8,z,.12,1.6,.12,0x6a7682,{metal:.5,rough:.5,noShadow:true}))}
+  for(let z=-48;z<=48;z+=4){[-68,68].forEach(x=>box(x,.8,z,.12,1.6,.12,0x6a7682,{metal:.5,rough:.5,noShadow:true}))}
+  box(0,1.45,-48,136,.08,.08,0x6a7682,{metal:.5,rough:.5,noShadow:true});
+  box(0,1.45,48,136,.08,.08,0x6a7682,{metal:.5,rough:.5,noShadow:true});
+  box(-68,1.45,0,.08,.08,96,0x6a7682,{metal:.5,rough:.5,noShadow:true});
+  box(68,1.45,0,.08,.08,96,0x6a7682,{metal:.5,rough:.5,noShadow:true});
+  // clue notes (glowing)
+  CLUES.forEach(c=>{
+    const note=box(c.x,1.25,c.z,.55,.7,.05,0xfff3c4,{noShadow:true});
+    note.material=new THREE.MeshBasicMaterial({color:0xffe9a8});
+    const l=makeLabel("線索",1.15);l.position.set(c.x,1.95,c.z);scene.add(l);
+  });
+  // horror writing on corridor wall
+  const hw=makeLabel("不要回頭",2.2);hw.position.set(0,2.1,1.7);hw.visible=false;
+  scene.add(hw);horrorProps.push(hw);
+  const hw2=makeLabel("她在看你",2.2);hw2.position.set(-44,2.1,-5.2);hw2.visible=false;
+  scene.add(hw2);horrorProps.push(hw2);
+}
+
 buildSchool();
+buildCampus();
 // objective marker
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.75,.09,10,28),
   new THREE.MeshBasicMaterial({color:0xffd166}));
@@ -489,13 +683,18 @@ function applyTheme(){
   document.body.classList.toggle("horror",horror);
   $("vignette").classList.toggle("hidden",!horror||game.phase==="menu"||game.phase==="lobby");
   if(horror){
-    scene.background=new THREE.Color(0x05070f);scene.fog=new THREE.Fog(0x05070f,5,30);
-    hemi.intensity=.13;sun.intensity=.04;fill.intensity=.1;fill2.intensity=.06;fill3.intensity=.06;
-    flash.intensity=2.1;renderer.toneMappingExposure=.95;
+    scene.background=new THREE.Color(0x02030a);scene.fog=new THREE.Fog(0x03040c,4,40);
+    hemi.intensity=.055;sun.intensity=.14;sun.color.setHex(0x8fb0e8);
+    fill.intensity=.05;fill2.intensity=.03;fill3.intensity=.03;
+    flash.intensity=2.9;flash.angle=.42;renderer.toneMappingExposure=.88;
+    lampMats.forEach(m=>m.color.setHex(0xff2a2a));
+    horrorProps.forEach(o=>o.visible=true);rain.visible=true;
   }else{
     scene.background=new THREE.Color(0x9fc4e0);scene.fog=new THREE.Fog(0xaecfe4,34,80);
     hemi.intensity=.75;sun.intensity=1.15;fill.intensity=.5;fill2.intensity=.38;fill3.intensity=.38;
-    flash.intensity=0;renderer.toneMappingExposure=1.12;stopAmbient();
+    flash.intensity=0;renderer.toneMappingExposure=1.12;stopAmbient();sun.color.setHex(0xffe7bd);
+    lampMats.forEach(m=>m.color.setHex(0xffe9b8));
+    horrorProps.forEach(o=>o.visible=false);rain.visible=false;
   }
 }
 
@@ -556,7 +755,7 @@ const keys={};let joyVec={x:0,y:0};
 function collide(nx,nz){
   const r=.36;
   for(const c of colliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
-  return nx<-21.5||nx>21.5||nz<-13.5||nz>13.5;
+  return nx<-68||nx>68||nz<-48||nz>48;
 }
 function moveEntity(e,dx,dz){
   if(!collide(e.x+dx,e.z))e.x+=dx;
@@ -623,15 +822,43 @@ $("catchBtn").onclick=()=>tryCatch();
 $("meetBtn").onclick=()=>callMeeting();
 
 // ---------- navigation / bots ----------
+const NAV={
+ sc1:[-19,0],sc2:[-10,0],sc3:[0,0],sc4:[10,0],sc5:[19,0],exitW:[-25,0],exitE:[25,0],
+ d1n:[-16,3.4],d2n:[-6,3.4],d3n:[6,3.4],d4n:[16,3.4],d1s:[-16,-3.4],d2s:[-6,-3.4],d3s:[6,-3.4],d4s:[16,-3.4],
+ r1n:[-16.5,9],r2n:[-5.5,9],r3n:[5.5,9],r4n:[16.5,9],r1s:[-16.5,-9],r2s:[-5.5,-9],r3s:[5.5,-9],r4s:[16.5,-9],
+ pw1:[-28,0],pw2:[-28,18],pw3:[-28,-15],pw4:[-28,-32],pw5:[-28,34],
+ pe1:[28,0],pe2:[28,20],pe3:[28,-14],pe4:[28,36],pn:[0,20],ps:[0,-20],
+ libDoor:[-30,-15],lib1:[-35,-15],lib2:[-41,-12],lib3:[-47,-12],lib4:[-47,-18],lib5:[-41,-18],lib6:[-35,-20],
+ cafDoor:[-30,18],caf1:[-35,18],caf2:[-41,15],caf3:[-47,15],caf4:[-47,21],caf5:[-41,21],caf6:[-35,24],
+ dormDoor:[30,28],dorm1:[35,28],dorm2:[45,28],dorm3:[45,20.5],dorm4:[45,35.5],dorm5:[54,28],
+ field1:[34,-10],field2:[44,-6],field3:[54,-6],field4:[60,-16],field5:[48,-22],field6:[38,-26],field7:[48,4]};
+const NAV_EDGES=[["sc1","sc2"],["sc2","sc3"],["sc3","sc4"],["sc4","sc5"],["sc1","exitW"],["sc5","exitE"],
+ ["sc1","d1n"],["sc2","d2n"],["sc4","d3n"],["sc5","d4n"],["sc1","d1s"],["sc2","d2s"],["sc4","d3s"],["sc5","d4s"],
+ ["d1n","r1n"],["d2n","r2n"],["d3n","r3n"],["d4n","r4n"],["d1s","r1s"],["d2s","r2s"],["d3s","r3s"],["d4s","r4s"],
+ ["exitW","pw1"],["exitE","pe1"],["pw1","pw2"],["pw1","pw3"],["pw3","pw4"],["pw2","pw5"],
+ ["pe1","pe2"],["pe1","pe3"],["pe2","pe4"],["pw2","pn"],["pe2","pn"],["pw3","ps"],["pe3","ps"],
+ ["pw3","libDoor"],["libDoor","lib1"],["lib1","lib2"],["lib2","lib3"],["lib3","lib4"],["lib4","lib5"],["lib5","lib2"],["lib1","lib6"],["lib6","lib5"],
+ ["pw2","cafDoor"],["cafDoor","caf1"],["caf1","caf2"],["caf2","caf3"],["caf3","caf4"],["caf4","caf5"],["caf5","caf2"],["caf1","caf6"],["caf6","caf5"],
+ ["pe2","dormDoor"],["dormDoor","dorm1"],["dorm1","dorm2"],["dorm2","dorm3"],["dorm2","dorm4"],["dorm2","dorm5"],
+ ["pe3","field1"],["field1","field2"],["field2","field3"],["field3","field4"],["field4","field5"],["field5","field6"],["field6","field1"],["field2","field7"],["field7","pe1"],["field5","field2"]];
 function route(from,to){
-  const zone=z=>z>2.3?1:z<-2.3?-1:0;
-  const zf=zone(from.z),zt=zone(to.z);
-  if(zf===zt)return[[to.x,to.z]];
-  const pts=[],nearestDoor=x=>DOORS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
-  if(zf!==0){const d=nearestDoor(from.x);pts.push([d,zf*3.2],[d,0])}
-  if(zt!==0){const d=nearestDoor(to.x);pts.push([d,0],[d,zt*3.2])}
-  pts.push([to.x,to.z]);
-  return pts.filter((p,i)=>i===0||Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.4);
+  const names=Object.keys(NAV);
+  const nearest=pt=>names.reduce((a,b)=>Math.hypot(NAV[b][0]-pt.x,NAV[b][1]-pt.z)<Math.hypot(NAV[a][0]-pt.x,NAV[a][1]-pt.z)?b:a);
+  const start=nearest(from),goal=nearest(to);
+  if(Math.hypot(from.x-to.x,from.z-to.z)<6&&start===goal)return[[to.x,to.z]];
+  const dist={},prev={},Q=new Set(names);dist[start]=0;
+  const adj={};names.forEach(n=>adj[n]=[]);
+  NAV_EDGES.forEach(e=>{adj[e[0]].push(e[1]);adj[e[1]].push(e[0])});
+  while(Q.size){
+    let u=null,bd=1e9;Q.forEach(n=>{if((dist[n]||1e9)<bd){bd=dist[n];u=n}});
+    if(!u||u===goal)break;Q.delete(u);
+    adj[u].forEach(v=>{const d=bd+Math.hypot(NAV[u][0]-NAV[v][0],NAV[u][1]-NAV[v][1]);
+      if(d<(dist[v]||1e9)){dist[v]=d;prev[v]=u}});
+  }
+  const path=[];let cur=goal;
+  while(cur){path.unshift(NAV[cur]);if(cur===start)break;cur=prev[cur]}
+  path.push([to.x,to.z]);
+  return path.filter((pt,i)=>i===0||Math.hypot(pt[0]-path[i-1][0],pt[1]-path[i-1][1])>.5);
 }
 function botGo(p,x,z){p.ai.path=route(p,{x:x,z:z})}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -649,7 +876,7 @@ function simulateBots(dt){
     if(!p.ai)p.ai={path:[],channelUntil:0,tasks:[],taskIdx:0,missions:[],suspicion:{}};
     // flee ghost
     if(horror&&ghost.active&&Math.hypot(ghost.x-p.x,ghost.z-p.z)<5&&Math.random()<.03){
-      botGo(p,p.x<0?18:-18,p.z<0?8:-8);p.ai.channelUntil=0;
+      botGo(p,p.x<0?28:-28,p.z<0?10:-10);p.ai.channelUntil=0;
     }
     // channeling
     if(p.ai.channelUntil>now){p.crouch=false;return}
@@ -665,10 +892,10 @@ function simulateBots(dt){
       let suspect=null,sv=0;
       Object.keys(p.ai.suspicion||{}).forEach(id=>{
         if(p.ai.suspicion[id]>sv){sv=p.ai.suspicion[id];suspect=players.get(id)}});
-      if(suspect&&!suspect.ejected&&sv>=4&&Math.hypot(suspect.x-p.x,suspect.z-p.z)<2.3&&Math.random()<dt*.25){
+      if(suspect&&!suspect.ejected&&sv>=7&&Math.hypot(suspect.x-p.x,suspect.z-p.z)<2.3&&Math.random()<dt*.12){
         attemptCatch(p,suspect);return;
       }
-      if(suspect&&sv>=3&&now>meetingCooldownUntil&&now>(p.ai.meetCd||0)&&Math.random()<dt*.2){
+      if(suspect&&sv>=6&&now>meetingCooldownUntil&&now>(p.ai.meetCd||0)&&Math.random()<dt*.08){
         p.ai.meetCd=now+60000;startMeeting(p.name);return;
       }
     }
@@ -679,12 +906,12 @@ function simulateBots(dt){
         const s=STEAL.find(x=>x.id===next);
         // wait if a student is very close to the item
         const watcher=alivePlayers().find(q=>q.id!==p.id&&q.role==="student"&&Math.hypot(q.x-s.x,q.z-s.z)<3.2);
-        if(watcher&&Math.hypot(p.x-s.x,p.z-s.z)<6){botGo(p,Math.random()<.5?-18:18,0);return}
-        botGo(p,s.x,s.z+(s.z>0?-1.4:1.4));p.ai.dest={kind:"steal",id:s.id,x:s.x,z:s.z};
+        if(watcher&&Math.hypot(p.x-s.x,p.z-s.z)<6){botGo(p,Math.random()<.5?-28:28,0);return}
+        botGo(p,s.x,s.z);p.ai.dest={kind:"steal",id:s.id,x:s.x,z:s.z};
       }else{
         if(p.ai.taskIdx>=p.ai.tasks.length){
           // patrol / watch
-          const spots=[[-16,0],[0,0],[16,0],[-6,8],[6,-8],[16,8],[-16,-8]];
+          const spots=[[-16,0],[0,0],[16,0],[-28,0],[28,0],[-41,-15],[-41,18],[45,28],[48,-10],[0,20]];
           const s=spots[Math.floor(Math.random()*spots.length)];botGo(p,s[0],s[1]);p.ai.dest=null;
         }else{
           const t=TASKS[p.ai.tasks[p.ai.taskIdx]];
@@ -697,23 +924,23 @@ function simulateBots(dt){
     if(d<.4){p.ai.path.shift();
       if(p.ai.path.length===0&&p.ai.dest){
         p.ai.channelKind=p.ai.dest.kind;p.ai.channelId=p.ai.dest.id;
-        p.ai.channelUntil=now+(p.ai.dest.kind==="steal"?3200:3000);
+        p.ai.channelUntil=now+(p.ai.dest.kind==="steal"?(PUZZLES[p.ai.dest.id]?6500:4200):4000);
         p.ai.dest=null;
       }
       return;
     }
     p.yaw=Math.atan2(-dx,-dz);
-    const speed=horror&&ghost.active&&Math.hypot(ghost.x-p.x,ghost.z-p.z)<6?5.6:4.2;
+    const speed=horror&&ghost.active&&Math.hypot(ghost.x-p.x,ghost.z-p.z)<6?5.4:3.7;
     const step=Math.min(d,speed*dt);
     p.x+=dx/d*step;p.z+=dz/d*step;p.crouch=false;
   });
 }
 function witnessTheft(stealer,item){
   players.forEach(p=>{
-    if(p.isBot&&p.role==="student"&&!p.ejected&&Math.hypot(p.x-item.x,p.z-item.z)<9){
+    if(p.isBot&&p.role==="student"&&!p.ejected&&Math.hypot(p.x-item.x,p.z-item.z)<7){
       if(!p.ai)p.ai={suspicion:{}};
       p.ai.suspicion=p.ai.suspicion||{};
-      p.ai.suspicion[stealer.id]=(p.ai.suspicion[stealer.id]||0)+2;
+      p.ai.suspicion[stealer.id]=(p.ai.suspicion[stealer.id]||0)+1;
     }
   });
 }
@@ -724,17 +951,17 @@ function simulateGhost(dt){
   const now=Date.now();
   ghost.active=now>ghost.cooldownUntil;
   if(!ghost.active)return;
-  let target=null,bd=13;
+  let target=null,bd=19;
   alivePlayers().forEach(p=>{
     const d=Math.hypot(p.x-ghost.x,p.z-ghost.z);
     if(d<bd){bd=d;target=p}
   });
-  let tx,tz,speed=3.1;
-  if(target){tx=target.x;tz=target.z;speed=4.9;
+  let tx,tz,speed=3.6;
+  if(target){tx=target.x;tz=target.z;speed=5.25;
     if(bd<1.7){ghostCatch(target);return}
   }else{
     if(!ghost.path.length){
-      const spots=[[-18,10],[18,10],[-18,-10],[18,-10],[0,0],[-16,0],[16,0]];
+      const spots=[[-44,-15],[-44,18],[45,28],[48,-22],[0,0],[-28,0],[28,0],[0,20],[0,-20]];
       const s=spots[Math.floor(Math.random()*spots.length)];
       ghost.path=route(ghost,{x:s[0],z:s[1]});
     }
@@ -747,12 +974,12 @@ function simulateGhost(dt){
 }
 function ghostCatch(p){
   ghost.cooldownUntil=Date.now()+9000;ghost.active=false;ghost.path=[];
-  ghost.x=p.x<0?19:-19;ghost.z=p.z<0?11:-11;
+  ghost.x=p.x<0?44:-44;ghost.z=p.z<0?24:-18;
   p.stunnedUntil=Date.now()+5000;
   if(p.id===localId){
     stunnedUntil=Date.now()+5000;me.x=0;me.z=0;
     document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
-    sting();flashMsg("鬼抓到你了！你嚇暈被送回走廊…");
+    sting();jumpscare();flashMsg("鬼抓到你了！你嚇暈被送回教學大樓…");
   }else{
     p.x=0;p.z=0;flashMsg(""+p.name+" 被鬼嚇暈了！");
     if(mode==="multi"&&!p.isBot)channel.send({type:"broadcast",event:"ghostCaught",payload:{to:p.id}});
@@ -772,13 +999,13 @@ function startGame(roster,forceRoleForMe){
   else if(forceRoleForMe==="student")underIds=shuffle(roster.filter(r=>r.id!==localId).map(r=>r.id)).slice(0,underCount);
   else underIds=shuffle(roster.map(r=>r.id)).slice(0,underCount);
   const studentCount=n-underCount;
-  game={phase:"playing",startId:Date.now(),endsAt:Date.now()+6*60*1000,stolen:[],
-    stealGoal:Math.min(5,STEAL.length),taskDone:0,taskGoal:studentCount*2,ejected:[],
+  game={phase:"playing",startId:Date.now(),endsAt:Date.now()+8*60*1000,stolen:[],
+    stealGoal:4,taskDone:0,taskGoal:studentCount*2,ejected:[],
     winner:null,undercoverIds:underIds,lightsUntil:0,meetingEnds:0,meetingCaller:"",
     lastTheftZone:"",horror:horror};
   votes={};meetingCooldownUntil=Date.now()+30000;myMeetingsLeft=2;catchCooldownUntil=0;stunnedUntil=0;
-  ghost={x:19,z:11,yaw:0,path:[],cooldownUntil:Date.now()+15000,active:false};
-  const spawns=[[-19,0],[19,0],[-16,8],[16,-8],[-16,-8],[16,8],[0,10],[0,-10],[-6,0],[6,0]];
+  ghost={x:48,z:-22,yaw:0,path:[],cooldownUntil:Date.now()+12000,active:false};
+  const spawns=[[-19,0],[19,0],[-28,0],[28,0],[-35,-15],[-35,18],[35,28],[44,-6],[0,20],[0,-20]];
   roster.forEach((r,i)=>{
     const p=players.get(r.id);
     p.ejected=false;p.crouch=false;p.stunnedUntil=0;p.inGame=true;
@@ -796,9 +1023,9 @@ function startGame(roster,forceRoleForMe){
     if(r.id===localId)applyAssignment(assign);
     else if(mode==="multi"&&!r.isBot)channel.send({type:"broadcast",event:"assign",payload:assign});
   });
-  endedShown=false;channeling=null;
+  endedShown=false;channeling=null;unlocked={};cluesSeen={};
   applyTheme();showGameUI();showRole();
-  if(horror)startAmbient();
+  if(horror){startAmbient();tone(392,1.6,"triangle",.07,370);setTimeout(()=>tone(392,1.6,"triangle",.06,355),900)}
   if(mode==="multi")sendState();
   updateObjective();updateHUD();
 }
@@ -813,19 +1040,20 @@ function currentObjective(){
     const id=myMissions.find(x=>!game.stolen.includes(x));
     if(!id)return null;
     const s=STEAL.find(x=>x.id===id);
-    return{kind:"steal",id:id,name:"偷走「"+s.name+"」",x:s.x,z:s.z};
+    return{kind:"steal",id:id,name:"偷走「"+s.name+"」",x:s.x,z:s.z,zone:s.zone};
   }
   if(myTaskIdx>=myTasks.length)return null;
   const t=TASKS[myTasks[myTaskIdx]];
-  return{kind:"task",id:t.id,name:t.name,x:t.x,z:t.z};
+  return{kind:"task",id:t.id,name:t.name,x:t.x,z:t.z,zone:areaName(t.x,t.z)};
 }
 function startInteract(){
   if(game.phase!=="playing"||frozen()||channeling)return;
   const obj=currentObjective();
   if(!obj){flashMsg(myRole==="undercover"?"任務都完成了！":"你的任務都完成了，去巡邏找臥底！");return}
   const d=Math.hypot(obj.x-me.x,obj.z-me.z);
-  if(d>2.3){flashMsg("走到黃色圈圈那裡再按互動");return}
-  channeling={kind:obj.kind,id:obj.id,until:Date.now()+2800,x:obj.x,z:obj.z,name:obj.name};
+  if(d>2.6){flashMsg("跟著金色箭頭，走到圈圈那裡再按互動");return}
+  if(obj.kind==="steal"&&PUZZLES[obj.id]&&!unlocked[obj.id]){openPuzzle(obj);return}
+  channeling={kind:obj.kind,id:obj.id,until:Date.now()+2400,x:obj.x,z:obj.z,name:obj.name};
   $("barWrap").classList.remove("hidden");
   $("barText").textContent=(obj.kind==="steal"?"偷偷拿走…":"正在"+obj.name+"…");
 }
@@ -836,7 +1064,7 @@ function finishChannel(){
     if(authoritative()){game.taskDone++;checkWin();if(mode==="multi")sendState()}
     else channel.send({type:"broadcast",event:"taskDone",payload:{by:localId}});
     tone(660,.25,"sine",.07,990);
-    flashMsg(game.lastTheftZone?"✅ 任務完成！線索：小偷在"+game.lastTheftZone+"附近出現過":"✅ 任務完成！還沒有東西被偷");
+    flashMsg(game.lastTheftZone?"✅ 任務完成！監視器碎片：小偷在"+game.lastTheftZone+"附近出現過，去那邊巡邏！":"✅ 任務完成！還沒有東西被偷，繼續做任務");
   }else{
     if(authoritative())completeSteal(players.get(localId),c.id);
     else channel.send({type:"broadcast",event:"steal",payload:{by:localId,id:c.id}});
@@ -928,8 +1156,8 @@ function botVote(p){
   let suspect=null,sv=0;
   Object.keys(p.ai.suspicion||{}).forEach(id=>{
     if(p.ai.suspicion[id]>sv&&alive.find(q=>q.id===id)){sv=p.ai.suspicion[id];suspect=id}});
-  if(suspect&&sv>=2)return suspect;
-  return Math.random()<.55?alive[Math.floor(Math.random()*alive.length)].id:"skip";
+  if(suspect&&sv>=4)return suspect;
+  return Math.random()<.3?alive[Math.floor(Math.random()*alive.length)].id:"skip";
 }
 function checkVotesDone(){
   if(!authoritative()||game.phase!=="meeting")return;
@@ -976,6 +1204,10 @@ function tickGame(){
   if(!authoritative())return;
   const now=Date.now();
   if(game.phase==="playing"&&now>=game.endsAt)endGame("students","時間到，臥底沒偷滿東西！");
+  if(horror&&game.phase==="playing"&&Math.random()<.0016&&now>game.lightsUntil){
+    game.lightsUntil=now+6000;flashMsg("燈突然全滅了…");whisper();
+    if(mode==="multi")sendState();
+  }
   if(game.phase==="meeting"){
     players.forEach(p=>{
       if(p.isBot&&!p.ejected&&p.ai&&p.ai.voteAt&&now>=p.ai.voteAt&&votes[p.id]===undefined){
@@ -1059,7 +1291,7 @@ async function connectRoom(code,host){
     if(payload.to!==localId)return;
     stunnedUntil=Date.now()+5000;me.x=0;me.z=0;channeling=null;$("barWrap").classList.add("hidden");
     document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
-    sting();flashMsg("鬼抓到你了！你嚇暈被送回走廊…");
+    sting();jumpscare();flashMsg("鬼抓到你了！你嚇暈被送回教學大樓…");
   });
   channel.on("broadcast",{event:"stunned"},({payload})=>{
     if(payload.to===localId){stunnedUntil=Date.now()+(payload.ms||8000);flashMsg("😵 你抓錯人了，罰站中…")}
@@ -1098,28 +1330,144 @@ function renderLobby(list){
   $("waitText").classList.toggle("hidden",isHost);
 }
 
+
+// rain (horror)
+const rainGeo=new THREE.BufferGeometry();
+{const pts=[];for(let i=0;i<900;i++)pts.push((Math.random()-.5)*90,Math.random()*18,(Math.random()-.5)*70);
+ rainGeo.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));}
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x9db8d8,size:.09,transparent:true,opacity:.55}));
+rain.visible=false;scene.add(rain);
+function jumpscare(){
+  const el=$("scare");el.classList.remove("hidden");
+  document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
+  if(navigator.vibrate)navigator.vibrate([120,60,200]);
+  setTimeout(()=>el.classList.add("hidden"),650);
+}
+function areaName(x,z){
+  if(x>-23&&x<23&&z>-15&&z<15)return "教學大樓";
+  if(x>-57&&x<-31&&z>-26&&z<-4)return "圖書館";
+  if(x>-57&&x<-31&&z>7&&z<29)return "餐廳";
+  if(x>31&&x<59&&z>17&&z<39)return "宿舍";
+  if(x>30&&z<14)return "操場";
+  return "校園";
+}
+let lastGuideAt=0,heartbeatAt=0,thunderAt=0;
+function updateGuide(nowMs){
+  if(nowMs-lastGuideAt<140)return;lastGuideAt=nowMs;
+  if(game.phase!=="playing"&&game.phase!=="meeting")return;
+  $("areaName").textContent=areaName(me.x,me.z);
+  const obj=currentObjective();
+  const self=players.get(localId);
+  if(self&&self.ejected){$("guideText").textContent="你出局了，幽靈觀戰中";return}
+  if(game.phase==="meeting"){$("guideText").textContent="開會中：想想誰最可疑，投票！";return}
+  if(!obj){
+    $("guideText").textContent=myRole==="undercover"?"偷完了，躲好等時間到！"
+      :"任務做完了：巡邏校園，看到可疑的人就抓／開會";
+    $("guideArrow").style.transform="rotate(0deg)";drawMinimap(null);return;
+  }
+  const d=Math.hypot(obj.x-me.x,obj.z-me.z);
+  const locked=obj.kind==="steal"&&PUZZLES[obj.id]&&!unlocked[obj.id];
+  $("guideText").textContent=(myRole==="undercover"?"你是臥底 → ":"你是學生 → ")+
+    obj.name+"（"+obj.zone+"，"+Math.round(d)+"m）"+
+    (d<2.6?(locked?" 按「互動」解謎！":" 按「互動」！"):" 跟箭頭走");
+  const ang=Math.atan2(obj.x-me.x,obj.z-me.z);
+  let rel=ang-(me.yaw+Math.PI);
+  $("guideArrow").style.transform="rotate("+(-rel*180/Math.PI-90)+"deg)";
+  drawMinimap(obj);
+}
+function drawMinimap(obj){
+  const cv=$("minimap"),g=cv.getContext("2d");
+  const W=cv.width,H=cv.height,sx=x=>(x+70)/140*W,sz=z=>(z+50)/100*H;
+  g.clearRect(0,0,W,H);g.fillStyle=horror?"#0a0f14":"#2e4a2e";g.fillRect(0,0,W,H);
+  const rect=(x1,z1,x2,z2,c,label)=>{g.fillStyle=c;g.fillRect(sx(x1),sz(z1),sx(x2)-sx(x1),sz(z2)-sz(z1));
+    g.fillStyle="#fff";g.font="bold 15px sans-serif";g.textAlign="center";
+    g.fillText(label,(sx(x1)+sx(x2))/2,(sz(z1)+sz(z2))/2+5)};
+  rect(-22,-14,22,14,"#8a6d3b","教學");
+  rect(-56,-25,-32,-5,"#33526e","圖書館");
+  rect(-56,8,-32,28,"#94502e","餐廳");
+  rect(32,18,58,38,"#5b4a7a","宿舍");
+  rect(32,-36,66,12,"#a34a3a","操場");
+  if(obj){g.fillStyle="#ffd166";g.beginPath();
+    g.arc(sx(obj.x),sz(obj.z),7+Math.sin(Date.now()/200)*2,0,7);g.fill();
+    g.strokeStyle="#fff";g.lineWidth=2;g.stroke()}
+  // player arrow
+  g.save();g.translate(sx(me.x),sz(me.z));g.rotate(-me.yaw+Math.PI);
+  g.fillStyle="#fff";g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(-7,8);g.closePath();g.fill();g.restore();
+  if(horror&&ghost.active&&Math.hypot(ghost.x-me.x,ghost.z-me.z)<22){
+    g.fillStyle="#cfe0ff";g.beginPath();g.arc(sx(ghost.x),sz(ghost.z),6,0,7);g.fill()}
+}
+// ---------- puzzles ----------
+function openPuzzle(obj){
+  const pz=PUZZLES[obj.id];
+  puzzleState={obj:obj,code:"",hintIdx:0};
+  $("puzzleTitle").textContent=pz.title;
+  $("puzzleText").textContent=pz.text;
+  $("hintText").textContent="";$("codeDisplay").textContent="____";
+  const pad=$("numpad"),cb=$("choiceBox");pad.innerHTML="";cb.innerHTML="";
+  if(pz.choice){
+    $("codeDisplay").classList.add("hidden");
+    pz.choice.forEach((c,i)=>{
+      const b=document.createElement("button");b.className="ghost voteBtn";b.textContent=c;
+      b.onclick=()=>{
+        if(i===pz.answer)unlockPuzzle();
+        else{$("hintText").textContent="不對喔，再想想，或按「再給一點提示」。";tone(180,.3,"sawtooth",.05,120)}
+      };cb.appendChild(b);
+    });
+  }else{
+    $("codeDisplay").classList.remove("hidden");
+    [1,2,3,4,5,6,7,8,9,"清除",0,"確定"].forEach(k=>{
+      const b=document.createElement("button");b.textContent=k;
+      b.onclick=()=>{
+        if(k==="清除")puzzleState.code="";
+        else if(k==="確定"){
+          if(puzzleState.code===pz.code)unlockPuzzle();
+          else{$("hintText").textContent="密碼不對…按「再給一點提示」看看。";tone(180,.3,"sawtooth",.05,120);puzzleState.code=""}
+        }else if(puzzleState.code.length<6)puzzleState.code+=k;
+        $("codeDisplay").textContent=(puzzleState.code+"____").slice(0,Math.max(4,puzzleState.code.length));
+      };pad.appendChild(b);
+    });
+  }
+  $("puzzlePanel").classList.remove("hidden");
+  if(document.pointerLockElement)document.exitPointerLock();
+}
+function unlockPuzzle(){
+  if(!puzzleState)return;
+  unlocked[puzzleState.obj.id]=true;
+  $("puzzlePanel").classList.add("hidden");
+  tone(660,.35,"sine",.08,1320);
+  flashMsg("解開了！按「互動」偷走它");
+  puzzleState=null;
+}
+$("hintBtn").onclick=()=>{
+  if(!puzzleState)return;
+  const pz=PUZZLES[puzzleState.obj.id];
+  $("hintText").textContent=pz.hints[Math.min(puzzleState.hintIdx,pz.hints.length-1)];
+  puzzleState.hintIdx++;
+};
+$("puzzleClose").onclick=()=>{$("puzzlePanel").classList.add("hidden");puzzleState=null};
+
 // ---------- UI ----------
 let msgTimer=null;
 function flashMsg(t){const m=$("msg");m.textContent=t;m.classList.remove("hidden");
   clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add("hidden"),3400)}
 function showGameUI(){
   ["startPanel","lobbyPanel","endPanel"].forEach(id=>$(id).classList.add("hidden"));
-  ["hud","objective","cross","joy","btns","leaveBtn"].forEach(id=>$(id).classList.remove("hidden"));
+  ["hud","objective","cross","joy","btns","leaveBtn","guide","minimap","areaName"].forEach(id=>$(id).classList.remove("hidden"));
   applyTheme();
 }
 function showLobby(){
   ["startPanel","endPanel","meetPanel","rolePanel"].forEach(id=>$(id).classList.add("hidden"));
-  ["hud","objective","cross","joy","btns","leaveBtn"].forEach(id=>$(id).classList.add("hidden"));
+  ["hud","objective","cross","joy","btns","leaveBtn","guide","minimap","areaName"].forEach(id=>$(id).classList.add("hidden"));
   $("lobbyPanel").classList.remove("hidden");renderLobby();applyTheme();
 }
 function showRole(){
   if(!myRole)return;
   if(myRole==="undercover"){
     $("roleBig").textContent="◆";$("roleTitle").textContent="你是臥底！";
-    $("roleText").textContent="偷偷偷走 "+game.stealGoal+" 樣東西就贏了。任務只會顯示給你，別被發現！按「抓人」鍵可以關燈製造混亂。";
+    $("roleText").textContent="跟著金色箭頭去偷 "+game.stealGoal+" 樣東西就贏了。有些上鎖要解謎，卡住按「再給一點提示」。別被看到偷！按「抓人」鍵可以關燈。";
   }else{
     $("roleBig").textContent="◇";$("roleTitle").textContent="你是學生";
-    $("roleText").textContent="完成你的任務找線索，觀察誰鬼鬼祟祟。靠近可疑的人按「抓人」，或按「開會」投票。抓錯會罰站！";
+    $("roleText").textContent="跟著金色箭頭做任務拿線索。看到可疑的人，靠近按「抓人」，或按「開會」投票。抓錯會罰站，不要亂抓！";
   }
   $("rolePanel").classList.remove("hidden");
 }
@@ -1186,7 +1534,7 @@ function leaveToMenu(){
   game={phase:"menu",startId:0,endsAt:0,stolen:[],stealGoal:5,taskDone:0,taskGoal:8,ejected:[],
     winner:null,undercoverIds:[],lightsUntil:0,meetingEnds:0,meetingCaller:"",lastTheftZone:"",horror:horror};
   myRole=null;channeling=null;stopAmbient();
-  ["hud","objective","msg","cross","joy","btns","leaveBtn","dark","barWrap","lobbyPanel","endPanel","meetPanel","rolePanel"]
+  ["hud","objective","msg","cross","joy","btns","leaveBtn","dark","barWrap","lobbyPanel","endPanel","meetPanel","rolePanel","guide","minimap","areaName","puzzlePanel","scare"]
     .forEach(id=>$(id).classList.add("hidden"));
   $("startPanel").classList.remove("hidden");applyTheme();
 }
@@ -1247,7 +1595,7 @@ function loop(nowMs){
     if(d>2.6||game.phase!=="playing"){channeling=null;$("barWrap").classList.add("hidden");flashMsg("中斷了，要站在旁邊完成")}
     else{
       const remain=channeling.until-now;
-      $("barFill").style.width=Math.min(100,(1-remain/2800)*100)+"%";
+      $("barFill").style.width=Math.min(100,(1-remain/2400)*100)+"%";
       if(remain<=0)finishChannel();
     }
   }
@@ -1289,6 +1637,27 @@ function loop(nowMs){
     flickerT-=dt;
     if(flickerT<=0){flickerT=.06+Math.random()*.5;
       hemi.intensity=Math.random()<.18?.06:.22+Math.random()*.12}
+  }
+  updateGuide(nowMs);
+  if(game.phase==="playing"){
+    CLUES.forEach((c,i)=>{
+      if(!cluesSeen[i]&&Math.hypot(c.x-me.x,c.z-me.z)<2.2){
+        cluesSeen[i]=true;flashMsg(c.text);tone(880,.3,"sine",.06,1174);
+      }});
+  }
+  if(horror&&rain.visible){
+    rain.position.set(me.x,0,me.z);
+    const pos=rainGeo.attributes.position;
+    for(let i=0;i<pos.count;i++){let y=pos.getY(i)-dt*11;if(y<0)y=18;pos.setY(i,y)}
+    pos.needsUpdate=true;
+    flash.intensity=2.9+(Math.random()<.06?-1.6:Math.random()*.25);
+    if(ghost.active){
+      const gd2=Math.hypot(ghost.x-me.x,ghost.z-me.z);
+      if(gd2<13&&now>heartbeatAt){heartbeatAt=now+Math.max(320,gd2*70);
+        tone(58,.16,"sine",.16,42);setTimeout(()=>tone(52,.14,"sine",.12,40),150)}
+    }
+    if(now>thunderAt){thunderAt=now+9000+Math.random()*14000;
+      noiseBurst(1.6,.05,140);if(Math.random()<.4)whisper()}
   }
   camera.position.set(me.x,(me.crouch?1.02:1.58)+me.y,me.z);
   camera.rotation.order="YXZ";camera.rotation.y=me.yaw;camera.rotation.x=me.pitch;
