@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-1405-forced-dungeon">
+<meta name="tp-build" content="20261217-1415-cine-train">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -259,6 +259,57 @@ input{box-sizing:border-box;max-width:100%}
 .artBanner.hubBanner .blur{display:none}
 @media(max-width:560px){.artBanner.hubBanner{height:205px}}
 
+
+/* ===== 列車開場動畫 ===== */
+#cineOverlay{position:fixed;inset:0;z-index:56;background:#000;color:#f2ecdf;overflow:hidden;
+ font-family:"Noto Serif TC","Songti TC",serif}
+#cineStage{position:absolute;inset:0}
+#cineSkip{position:absolute;top:14px;right:14px;z-index:6;background:rgba(0,0,0,.35);color:#cfc6b4;
+ border:1px solid rgba(216,183,120,.4);padding:8px 16px;font-size:13px;border-radius:99px}
+#cineTap{position:absolute;bottom:26px;right:22px;z-index:6;color:rgba(240,232,214,.65);font-size:12.5px;
+ letter-spacing:.3em;animation:proBlink 1.8s infinite}
+.cineImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.cineTrainMove{animation:cineTrainMove 4.5s ease-in-out both;filter:brightness(.75) saturate(.85)}
+@keyframes cineTrainMove{from{transform:scale(1.18) translateX(-3.5%)}to{transform:scale(1.28) translateX(3.5%)}}
+.cineFog{position:absolute;left:-40%;width:180%;height:38%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse,rgba(220,228,245,.34),transparent 65%);filter:blur(18px)}
+.cineFog.a{bottom:-6%;animation:cineFogDrift 7s ease-in-out infinite alternate}
+.cineFog.b{bottom:16%;opacity:.6;animation:cineFogDrift 10s ease-in-out infinite alternate-reverse}
+@keyframes cineFogDrift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.cineTitle{position:absolute;left:0;right:0;bottom:13vh;text-align:center;letter-spacing:.5em;
+ font-size:clamp(20px,5vw,34px);text-shadow:0 2px 24px #000;animation:proFade 1.6s .6s both}
+.cinePush{animation:cinePush 2.6s ease-in both}
+@keyframes cinePush{0%{transform:scale(1.15);filter:blur(0) brightness(.8)}
+ 70%{transform:scale(2.5);filter:blur(3px) brightness(1.05)}
+ 100%{transform:scale(3.4);filter:blur(14px) brightness(1.7)}}
+.cineWindow{position:absolute;inset:12% 16%;border:10px solid rgba(20,16,12,.92);border-radius:18px;
+ box-shadow:0 0 0 999px rgba(0,0,0,.55),inset 0 0 60px rgba(0,0,0,.6);animation:cineWindowZoom 2.6s ease-in both}
+@keyframes cineWindowZoom{from{transform:scale(1);opacity:1}to{transform:scale(3.2);opacity:0}}
+.cineEyeImg{animation:cineFocus 3s ease-out both}
+@keyframes cineFocus{from{filter:blur(16px) brightness(.55);transform:scale(1.06)}
+ to{filter:blur(0) brightness(.92);transform:scale(1)}}
+.cineLid{position:absolute;left:-5%;width:110%;height:52%;background:#000;z-index:3;pointer-events:none}
+.cineLid.top{top:0;border-radius:0 0 50% 50%;animation:cineLidTop 2.8s ease-in-out both}
+.cineLid.bot{bottom:0;border-radius:50% 50% 0 0;animation:cineLidBot 2.8s ease-in-out both}
+@keyframes cineLidTop{0%,18%{transform:translateY(0)}55%{transform:translateY(-72%)}
+ 70%{transform:translateY(-58%)}100%{transform:translateY(-104%)}}
+@keyframes cineLidBot{0%,18%{transform:translateY(0)}55%{transform:translateY(72%)}
+ 70%{transform:translateY(58%)}100%{transform:translateY(104%)}}
+.cinePan{animation:cinePan 9s ease-in-out both;filter:brightness(.9)}
+@keyframes cinePan{from{transform:scale(1.22) translateX(4%)}to{transform:scale(1.22) translateX(-4%)}}
+.cineTicket{position:absolute;left:50%;top:44%;width:min(86vw,430px);transform:translate(-50%,-50%);
+ background:linear-gradient(165deg,#fbf6ea,#eadfc6);color:#3a3128;border-radius:10px;padding:26px 28px;
+ box-shadow:0 34px 80px rgba(0,0,0,.75);animation:cineTicketIn 1.5s cubic-bezier(.2,.9,.25,1) both;text-align:left}
+@keyframes cineTicketIn{from{transform:translate(-50%,-38%) rotate(-7deg) scale(.55);opacity:0;filter:blur(6px)}
+ to{transform:translate(-50%,-50%) rotate(-2deg) scale(1);opacity:1;filter:none}}
+.cineTicket .en{letter-spacing:.34em;color:#8a6a2f;font-size:12px}
+.cineTicket .seat{font-size:34px;letter-spacing:.18em;margin:10px 0;font-weight:700}
+.cineTicket .row{display:flex;justify-content:space-between;border-top:1px dashed rgba(138,106,47,.5);
+ padding:9px 0;font-size:15px}
+.cineShen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;
+ animation:cineShenIn 5s ease-out both}
+@keyframes cineShenIn{from{transform:scale(1.14);filter:brightness(.7)}to{transform:scale(1.04);filter:brightness(.95)}}
+
 /* entry / login */
 #entryOverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(70,90,160,.35),transparent 60%),linear-gradient(180deg,#05060f,#0a0d1e);color:#ece4d2}
 #entryOverlay.hidden{display:none}
@@ -328,11 +379,6 @@ input{box-sizing:border-box;max-width:100%}
 <button class="ghost" style="width:100%;margin-top:14px" onclick="showPanel('hubPanel')">回中轉站</button>
 </div></div>
 
-<div class="panel hidden" id="storyPanel"><div class="card">
-<div class="artBanner"><div class="blur" data-artbg="train"></div><img data-art="train" alt="午夜列車車廂"></div><p class="kicker">副本一 · 午夜列車</p><h1>凌晨 0:13</h1><div class="rule"></div>
-<p class="sub" id="storyText"></p>
-<button id="storyOk" class="gold" style="width:100%">睜開眼睛</button>
-</div></div>
 
 <div class="panel hidden" id="dialogPanel"><div class="card"><div id="portraitWrap"><div id="portrait"></div><div style="flex:1;min-width:0">
 <p class="kicker" id="dialogWho"></p><h1 id="dialogName" style="font-size:30px"></h1><div class="rule"></div>
@@ -395,6 +441,7 @@ input{box-sizing:border-box;max-width:100%}
 </div></div>
 <div id="fadeBlack"></div>
 <script>try{if(localStorage.getItem("tp-login-return")==="1"){document.getElementById("entryOverlay").classList.add("hidden");var f=document.getElementById("fadeBlack");f.classList.add("instant","on")}}catch(e){}</script>
+<div id="cineOverlay" class="hidden"><div id="cineStage"></div><button id="cineSkip">跳過 ≫</button><div id="cineTap">點擊繼續</div></div>
 <!-- Prologue 入場儀式 -->
 <div id="prologueOverlay" class="hidden">
 <div id="proStage"></div>
@@ -884,7 +931,7 @@ const keys={};let joyVec={x:0,y:0};
 function collide(nx,nz){const r=.34;
   for(const c of colliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
   return nx<-2.65||nx>2.65||nz<-19.2||nz>19.2}
-function anyPanelOpen(){return ["dialogPanel","puzzlePanel","journalPanel","votePanel","storyPanel","endPanel","historyPanel"]
+function anyPanelOpen(){return ["dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
   .some(id=>!$(id).classList.contains("hidden"))}
 function updateMe(dt){
   if(!playing||anyPanelOpen())return;
@@ -944,10 +991,10 @@ $("leaveBtn").onclick=backHub;
 
 // ---------- UI flow ----------
 function showPanel(id){
-  ["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
+  ["hubPanel","dungeonPanel","infoPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
     .forEach(p=>$(p).classList.toggle("hidden",p!==id));
 }
-function hidePanels(){["hubPanel","dungeonPanel","infoPanel","storyPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
+function hidePanels(){["hubPanel","dungeonPanel","infoPanel","dialogPanel","puzzlePanel","journalPanel","votePanel","endPanel","historyPanel"]
   .forEach(p=>$(p).classList.add("hidden"))}
 $("tabNormal").onclick=()=>{horror=false;$("tabNormal").classList.add("on");$("tabHorror").classList.remove("on")};
 $("tabHorror").onclick=()=>{horror=true;$("tabHorror").classList.add("on");$("tabNormal").classList.remove("on");ensureAudio();whisper()};
@@ -986,23 +1033,78 @@ function markDungeonStarted(){tpDungeonStarted=true;
    if(typeof queueSave==="function")queueSave()}}
 function dungeonStarted(){return tpDungeonStarted||
   !!(window.__tpUser&&localStorage.getItem("tp-dungeon-started"))}
+let cineIdx=0,cineBusy=false,cineTimers=[];
+function cineLater(fn,ms){cineTimers.push(setTimeout(fn,ms))}
+function cineClear(){cineTimers.forEach(clearTimeout);cineTimers=[]}
+function cineHTML(html,tap){$("cineStage").innerHTML=html;
+ $("cineTap").style.display=tap===false?"none":"block"}
+function cineWhistle(){tone(740,1.5,"sine",.045,988);setTimeout(()=>tone(1108,1.3,"sine",.03,1318),180);
+ noiseBurst(2.6,.05,320)}
+function cineChime(){tone(880,.55,"sine",.04);setTimeout(()=>tone(659,.8,"sine",.04),420)}
+const CINE_STEPS=[
+ /* 汽笛・濃霧中的列車 */
+ ()=>{cineBusy=true;cineWhistle();
+  cineHTML('<img class="cineImg cineTrainMove" src="'+PRO_IMG.train+'" alt="">'
+   +'<div class="cineFog a"></div><div class="cineFog b"></div>'
+   +'<div class="cineTitle">午 夜 列 車</div>',false);
+  cineLater(()=>{cineBusy=false;cineNext()},3400)},
+ /* 鏡頭穿過窗戶 */
+ ()=>{cineBusy=true;noiseBurst(2.2,.06,900);
+  cineHTML('<img class="cineImg cinePush" src="'+PRO_IMG.train+'" alt="">'
+   +'<div class="cineWindow"></div><div class="cineFog a"></div>',false);
+  cineLater(()=>{cineBusy=false;cineNext()},2500)},
+ /* 睜開眼睛 */
+ ()=>{cineBusy=true;
+  cineHTML('<img class="cineImg cineEyeImg" src="'+PRO_IMG.train+'" alt="">'
+   +'<div class="cineLid top"></div><div class="cineLid bot"></div>',false);
+  cineLater(()=>{cineBusy=false;cineNext()},2900)},
+ /* 車廂・廣播字幕 */
+ ()=>{cineChime();
+  cineHTML('<img class="cineImg cinePan" src="'+PRO_IMG.train+'" alt="">'
+   +proSub("列車廣播","「各位乘客，歡迎搭乘本次列車。本次旅程共有八位正式乘客。」"))},
+ ()=>{cineHTML('<img class="cineImg cinePan" src="'+PRO_IMG.train+'" alt="">'
+   +proSub("列車廣播","「請確認您的車票，並遵守列車規則。」"))},
+ /* 車票特寫 */
+ ()=>{const pname=localStorage.getItem("tp-player-name")||"＿＿＿＿";
+  tone(523,1.1,"triangle",.04,784);
+  cineHTML('<img class="cineImg" style="filter:brightness(.45) blur(2px)" src="'+PRO_IMG.train+'" alt="">'
+   +'<div class="cineTicket"><div class="en">MIDNIGHT EXPRESS</div>'
+   +'<div class="seat">第 13 號座位</div>'
+   +'<div class="row"><span>乘客姓名</span><b>'+escHtml(pname)+'</b></div>'
+   +'<div class="row"><span>目的地</span><b>未知</b></div>'
+   +'<div class="row"><span>ONE WAY TICKET</span><b>00:13</b></div></div>')},
+ /* 沈知序對話 */
+ ()=>{cineHTML('<img class="cineShen" src="'+PRO_IMG.shen+'" alt="">'
+   +proSub("沈知序","「醒了？」"))},
+ ()=>{cineHTML('<img class="cineShen" src="'+PRO_IMG.shen+'" alt="">'
+   +proSub("沈知序","「我想，我們遇到了一點小問題。廣播說只有八位正式乘客，但現在——九個人、九張車票、九個座位。」"))},
+ ()=>{cineHTML('<img class="cineShen" src="'+PRO_IMG.shen+'" alt="">'
+   +proSub("沈知序","「你覺得，多出來的是誰？」"))},
+ /* 任務 */
+ ()=>{cineHTML('<div class="proCenter"><div class="proLineEn">主要任務</div>'
+   +'<div class="proLine">找出不存在的乘客</div>'
+   +'<div class="proLineEn">你的身分 · '+role+'</div></div>')}
+];
+function cineNext(){cineClear();cineBusy=false;cineIdx++;
+ if(cineIdx>=CINE_STEPS.length){endCine();return}
+ CINE_STEPS[cineIdx]()}
+function endCine(){cineClear();cineBusy=false;
+ const fade=$("fadeBlack");fade.classList.remove("instant");fade.classList.add("on");
+ setTimeout(()=>{$("cineOverlay").classList.add("hidden");startGame();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>fade.classList.remove("on")))},400)}
+$("cineOverlay").addEventListener("click",e=>{
+ if(e.target.id==="cineSkip")return;
+ ensureAudio();if(cineBusy)return;cineNext()});
+$("cineSkip").onclick=e=>{e.stopPropagation();endCine()};
 function startStory(){
   markDungeonStarted();
   role=Math.random()<.5?"預言者":"記錄者";
-  const pname=localStorage.getItem("tp-player-name")||"";
-  $("storyText").innerHTML=
-   "<b>副本資料 · 午夜列車 THE MIDNIGHT EXPRESS</b><br>類型：封閉空間／懸疑推理　人數：9 人<br>危險程度：未知　推薦：新手<br>通關條件：查明列車上的異常<hr>"+
-   "汽笛響起，復古黑色列車行駛在濃霧裡。鏡頭穿過窗戶——你睜開眼睛，坐在深紅色座椅上，車廂裡有 8 個人。<br><br>"+
-   "廣播響起：<b>「各位乘客，歡迎搭乘本次列車。本次旅程共有八位正式乘客。請確認您的車票，並遵守列車規則。」</b><br><br>"+
-   "你身旁的空位上放著一張車票：<b>MIDNIGHT EXPRESS · 第 13 號座位</b>"+(pname?" · 乘客姓名："+escHtml(pname):" · 乘客姓名：＿＿＿＿")+" · 目的地：未知 · ONE WAY TICKET<br><br>"+
-   "對面的青年抬起頭——<b>沈知序</b>。「醒了？我想，我們遇到了一點小問題。廣播說只有八位正式乘客，但現在……九個人、九張車票、九個座位。<b>你覺得，多出來的是誰？</b>」<br><br>"+
-   "<b>主要任務：找出不存在的乘客。</b>凌晨三點到站前投票，投錯的人將永遠留在車上。<br>"+
-   "你的身分是<b>「"+role+"」</b>"+(role==="預言者"?"，你會得到一次直覺提示。":"，你的線索紀錄會更完整。")+
-   "<br>跟著金色箭頭調查，卡住就按「提示」。";
   recordDialog("沈知序","醒了？廣播說只有八位正式乘客，但現在九個人、九張車票。你覺得，多出來的是誰？","午夜列車 · 車廂","副本開場");
-  showPanel("storyPanel");
+  hidePanels();cineIdx=0;cineBusy=false;cineClear();
+  $("cineOverlay").classList.remove("hidden");
+  CINE_STEPS[0]();
 }
-$("storyOk").onclick=startGame;
+
 function startGame(){
   playing=true;ended=false;stage=0;clues=[];talked=new Set();hintIdx=0;dialogLog=[];window.__tpRun=Date.now().toString();saveDialogLog();
   me.x=0;me.z=17.5;me.yaw=0;me.pitch=0;
