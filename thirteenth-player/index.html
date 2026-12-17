@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-academy4">
+<meta name="tp-build" content="20261217-academy5">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -502,6 +502,25 @@ text-shadow:0 2px 14px #000,0 0 3px #000;pointer-events:none}
 font-family:'Noto Serif TC',serif;letter-spacing:.5em;font-size:13px;text-shadow:0 2px 10px #000;pointer-events:none}
 #academyIntroSkip{position:absolute;right:18px;bottom:22px;padding:8px 18px;border-radius:999px;
 border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a;font-size:14px;letter-spacing:.2em}
+
+/* ===== desktop / landscape: wide composition, portrait art never stretched ===== */
+@media(min-width:900px){
+ #hubPanel .hubWrap{width:min(1440px,100vw);height:min(100dvh,920px)}
+ .panel .card{max-width:min(880px,92vw)}
+ #guide{left:50%;transform:translateX(-50%);width:min(760px,72vw);text-align:center}
+ #hud{max-width:420px}
+ #msg{left:50%;transform:translateX(-50%);width:min(720px,80vw);text-align:center}
+ #npcAsk{width:min(520px,44vw)}
+ #joy{width:84px;height:84px;left:34px;bottom:34px;opacity:.82}
+ .btns{right:34px;bottom:34px}
+ .proSub{max-width:min(860px,86vw);margin-left:auto;margin-right:auto}
+ .artBanner{height:min(300px,34vh)}
+ .hubGrid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+ #academyIntro .sub{left:18%;right:18%}
+}
+@media(min-width:900px) and (orientation:landscape){
+ .panel::after{background-size:cover,cover;background-position:center,center 30%}
+}
 </style></head><body>
 <div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與午夜列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
 <div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
@@ -2234,19 +2253,19 @@ const AC_SPOTS={
 guard:{x:AX-7,z:24,name:"警衛室"},notice:{x:AX+6,z:25,name:"公告欄"},
 seat:{x:AX-14,z:6,name:"101教室・座位表"},office:{x:AX-6,z:2,name:"教師辦公室"},
 broadcast:{x:AX-20,z:-2,name:"廣播室"},records:{x:AX+14,z:8.4,name:"圖書館・借閱紀錄"},
-archive:{x:AX+15,z:-13,name:"地下檔案室"},rules:{x:AX+11,z:-10,name:"校規牆"},
+archive:{x:AX+15,z:-7.4,name:"地下檔案室・密碼門"},archiveIn:{x:AX+15,z:-16.6,name:"地下檔案室・歷屆檔案"},rules:{x:AX+11,z:-10,name:"校規牆"},
 bell:{x:AX,z:-24,name:"鐘塔"},photo:{x:AX+3,z:27,name:"校門畢業合照"}};
 const AC_NPCS=[
 {id:"ac-lin",name:"林晚晴",title:"轉學生",color:0x8fb7d9,hair:0x3a2a22,skirt:true,
-pos:[[AX-11,10],[AX-16,4],[AX+10,10],[AX-4,18],[AX-13,7],[AX-13,7]],
+pos:[[AX-11.9,10],[AX-16.1,4],[AX-14,13.4],[AX-4,18],[AX-11.9,7],[AX-11.9,7]],
 lines:["你也聽見點名了？……第十三個名字，我好像記得。","這所學校我明明第一次來，卻知道圖書館鑰匙放在哪。","如果有人問起不存在的同學——你會回答嗎？"],
 qa:[["你記得被塗掉的名字嗎？","只記得一個筆畫。像「十」，也像一個人站在門口。"],["你為什麼熟悉這裡？","我也想知道。有些走廊，我閉著眼睛都走得完。"]]},
 {id:"ac-xu",name:"許知遠",title:"班長",color:0x2c3e5e,hair:0x14161c,
-pos:[[AX-8,12],[AX-8,6],[AX-2,14],[AX-8,0],[AX-8,12],[AX-8,12]],patrol:true,
+pos:[[AX-8,13.6],[AX-11.9,6],[AX-2,14],[AX-10,13.6],[AX-8,13.6],[AX-8,13.6]],patrol:true,
 lines:["遲到者將永久失去學籍。請遵守校規，跟我巡視教室。","點名簿不會錯。應到十三，實到十二——缺席的那個，必須找到。","校規第十二條之後，沒有第十三條。不准再問。"],
 qa:[["你的點名簿有兩個版本？","……一個是給老師看的。另一個，是給「他」看的。"],["缺席者會怎樣？","失去學籍。也就是——被所有人忘記。"]]},
 {id:"ac-zhou",name:"周老師",title:"圖書館管理員",color:0x5e4a3a,hair:0x777777,
-pos:[[AX+13,9],[AX+13,9],[AX+16,4],[AX+13,9],[AX+12,-8],[AX+13,9]],
+pos:[[AX+14,9],[AX+14,9],[AX+15.6,4.2],[AX+14,9],[AX+14,-6.2],[AX+14,9]],
 lines:["圖書館可以查，地下檔案室不行。那裡的灰，沾上了洗不掉。","那一年的學生檔案，是我整理的。……我應該整理完了才對。","你找到借閱紀錄了？那就更不能下去了。"],
 qa:[["第十三位學生借過什麼書？","《如何被記住》。歸還日期，寫的是明天。"],["你刪除了他的檔案嗎？","我只是……照校規做。校規說，不要回答。"]]},
 {id:"ac-empty",name:"空座位的學生",title:"最後一排",color:0xd8dce8,hair:0x222630,ghost:true,
@@ -2323,7 +2342,7 @@ n.label=makeLabel(n.name,1.5);n.label.position.y=2.15;n.mesh.add(n.label);
 academyGroup.add(n.mesh)});
 academyGroup.visible=false;
 }
-function roomShell(cx,cz,w,d,wallC,floorC,label,doorSide){
+function roomShell(cx,cz,w,d,wallC,floorC,label,doorSide,winSide){
 abox(cx,-.05,cz,w,.1,d,floorC,{rough:.9});
 const H=3.4,T=.25,gap=3.0;
 abox(cx,H/2,cz-d/2,w,H,T,wallC,{collide:true});
@@ -2340,7 +2359,7 @@ abox(cx-w/2,H/2,cz,T,H,d,wallC,{collide:true});abox(cx+w/2,H/2,cz,T,H,d,wallC,{c
 abox(cx,H+.08,cz,w+.6,.18,d+.6,0x2c3136,{});
 atext(label,cx,2.95,cz+d/2+.22,4.6);
 const rl=new THREE.PointLight(0xd8e4ee,38,24,1.5);rl.position.set(cx,3,cz);academyGroup.add(rl);
-for(let i=-1;i<=1;i++)abox(cx+i*w/3.4,1.95,cz-d/2+.15,1.8,1.35,.06,0x7e94a8,{emissive:0x46586a,ei:.38,noShadow:true});
+if(winSide!=="west"&&winSide!=="none")for(let i=-1;i<=1;i++)abox(cx+i*w/3.4,1.95,cz-d/2+.15,1.8,1.35,.06,0x7e94a8,{emissive:0x46586a,ei:.38,noShadow:true});
 }
 /* ===== 無人學院寫實建模（參考圖：陰天廢棄校舍） ===== */
 const academyAnims=[];let AC_TEX=null,academyRain=null;
@@ -2415,6 +2434,93 @@ T.plaque=aCanvasTex(128,512,(g,w,h)=>{g.fillStyle="#24282c";g.fillRect(0,0,w,h);
 g.strokeStyle="#8a929c";g.lineWidth=4;g.strokeRect(8,8,w-16,h-16);
 g.fillStyle="#d8c9a0";g.font="600 64px 'Noto Serif TC',serif";g.textAlign="center";
 "無人學院".split("").forEach((c,i)=>g.fillText(c,w/2,104+i*112))});
+
+T.ceiling=aCanvasTex(512,512,(g,w,h)=>{aGrim(g,w,h,"#565b5e",606,10);const R=aSeedRand(61),n=4,ss=w/n;
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=76+R()*26|0;g.fillStyle="rgba("+v+","+(v+3)+","+(v+5)+",.95)";
+g.fillRect(i*ss+2,j*ss+2,ss-4,ss-4);
+for(let k=0;k<130;k++){g.fillStyle="rgba(30,34,36,"+(.12+R()*.3)+")";g.fillRect(i*ss+R()*ss,j*ss+R()*ss,2,2)}
+if(R()<.4){const gr=g.createRadialGradient(i*ss+ss/2,j*ss+ss/2,4,i*ss+ss/2,j*ss+ss/2,ss*.62);
+gr.addColorStop(0,"rgba(38,36,30,.55)");gr.addColorStop(.8,"rgba(52,48,38,.28)");gr.addColorStop(1,"rgba(52,48,38,0)");
+g.fillStyle=gr;g.fillRect(i*ss,j*ss,ss,ss)}}
+g.strokeStyle="rgba(22,25,27,.95)";g.lineWidth=5;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*ss,0);g.lineTo(i*ss,h);g.stroke();
+g.beginPath();g.moveTo(0,i*ss);g.lineTo(w,i*ss);g.stroke()}},3,3);
+T.wallCold=aCanvasTex(512,512,(g,w,h)=>{aGrim(g,w,h,"#646c70",707,26);
+g.fillStyle="rgba(86,98,106,.58)";g.fillRect(0,0,w,h);
+g.fillStyle="rgba(52,60,62,.6)";g.fillRect(0,h*.8,w,h*.2);g.fillStyle="rgba(24,28,30,.85)";g.fillRect(0,h*.8,w,5);
+g.strokeStyle="rgba(40,45,48,.5)";g.lineWidth=3;g.beginPath();g.moveTo(0,h*.42);g.lineTo(w,h*.42);g.stroke()},2,1);
+T.tileDark=aCanvasTex(512,512,(g,w,h)=>{aGrim(g,w,h,"#272c30",808,6);const R=aSeedRand(71),n=4,ss=w/n;
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=34+R()*16|0;g.fillStyle="rgba("+v+","+(v+4)+","+(v+8)+",.96)";
+g.fillRect(i*ss+2,j*ss+2,ss-4,ss-4);
+const gr=g.createLinearGradient(i*ss,j*ss,(i+1)*ss,(j+1)*ss);gr.addColorStop(0,"rgba(190,212,230,.34)");
+gr.addColorStop(.4,"rgba(190,212,230,.04)");gr.addColorStop(1,"rgba(6,8,10,.4)");g.fillStyle=gr;g.fillRect(i*ss+2,j*ss+2,ss-4,ss-4)}
+g.strokeStyle="rgba(10,12,14,.95)";g.lineWidth=4;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*ss,0);g.lineTo(i*ss,h);g.stroke();
+g.beginPath();g.moveTo(0,i*ss);g.lineTo(w,i*ss);g.stroke()}},7,6);
+T.checker=aCanvasTex(512,512,(g,w,h)=>{const R=aSeedRand(81),n=4,ss=w/n;
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const dark=(i+j)%2===0,v=dark?30+R()*10:78+R()*18;
+g.fillStyle="rgb("+(v|0)+","+((v+4)|0)+","+((v+9)|0)+")";g.fillRect(i*ss,j*ss,ss,ss);
+const gr=g.createLinearGradient(i*ss,j*ss,(i+1)*ss,(j+1)*ss);gr.addColorStop(0,"rgba(200,222,240,.30)");
+gr.addColorStop(.45,"rgba(200,222,240,.03)");gr.addColorStop(1,"rgba(8,10,12,.34)");g.fillStyle=gr;g.fillRect(i*ss,j*ss,ss,ss);
+for(let k=0;k<90;k++){g.fillStyle="rgba(16,18,20,"+(.08+R()*.2)+")";g.fillRect(i*ss+R()*ss,j*ss+R()*ss,2+R()*5,2+R()*4)}}
+g.strokeStyle="rgba(14,16,18,.9)";g.lineWidth=3;for(let i=0;i<=n;i++){g.beginPath();g.moveTo(i*ss,0);g.lineTo(i*ss,h);g.stroke();
+g.beginPath();g.moveTo(0,i*ss);g.lineTo(w,i*ss);g.stroke()}},10,8);
+T.deskWood=aCanvasTex(512,256,(g,w,h)=>{g.fillStyle="#4e3a28";g.fillRect(0,0,w,h);const R=aSeedRand(91);
+for(let pl=0;pl<4;pl++){g.fillStyle="rgba("+(86+R()*30|0)+","+(62+R()*20|0)+","+(40+R()*14|0)+",.94)";
+g.fillRect(0,pl*h/4,w,h/4-3);for(let i=0;i<30;i++){g.strokeStyle="rgba(40,26,14,"+(.25+R()*.45)+")";g.lineWidth=1;
+g.beginPath();const y=pl*h/4+R()*h/4;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+(R()-.5)*8,w*.7,y+(R()-.5)*8,w,y);g.stroke()}}
+for(let i=0;i<40;i++){g.fillStyle="rgba(210,200,180,"+(.05+R()*.16)+")";g.fillRect(R()*w,R()*h,10+R()*70,2+R()*6)}
+for(let i=0;i<16;i++){g.strokeStyle="rgba(20,14,8,"+(.3+R()*.4)+")";g.lineWidth=1;g.beginPath();
+const x=R()*w,y=R()*h;g.moveTo(x,y);g.lineTo(x+30+R()*90,y+(R()-.5)*16);g.stroke()}
+g.fillStyle="rgba(10,8,6,.4)";for(let i=0;i<20;i++)g.fillRect(R()*w,R()*h,16+R()*70,3+R()*10)},1,1);
+T.metalDesk=aCanvasTex(256,256,(g,w,h)=>{aGrim(g,w,h,"#5c646a",909,8);const R=aSeedRand(95);
+for(let i=0;i<50;i++){g.strokeStyle="rgba(200,214,226,"+(.06+R()*.16)+")";g.lineWidth=1;g.beginPath();
+const y=R()*h;g.moveTo(R()*w*.5,y);g.lineTo(w*.5+R()*w*.5,y+(R()-.5)*8);g.stroke()}
+const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,"rgba(205,225,240,.26)");gr.addColorStop(.5,"rgba(205,225,240,.02)");
+gr.addColorStop(1,"rgba(10,12,14,.3)");g.fillStyle=gr;g.fillRect(0,0,w,h)},1,1);
+T.fileSpines=aCanvasTex(512,512,(g,w,h)=>{g.fillStyle="#2c3034";g.fillRect(0,0,w,h);const R=aSeedRand(111);
+for(let row=0;row<4;row++){const y=row*h/4;g.fillStyle="#3a4046";g.fillRect(0,y,w,7);
+let x=6;while(x<w-18){const bw=16+R()*30,v=88+R()*70|0;
+g.fillStyle="rgb("+(v*.82|0)+","+(v*.88|0)+","+v+")";g.fillRect(x,y+12,bw,h/4-24);
+g.fillStyle="rgba(228,230,226,.9)";g.fillRect(x+3,y+22,bw-6,20+R()*16);
+g.fillStyle="rgba(40,44,48,.85)";for(let ln=0;ln<3;ln++)g.fillRect(x+5,y+26+ln*8,bw-10,3);
+g.fillStyle="rgba(14,16,18,.55)";g.fillRect(x,y+12,3,h/4-24);x+=bw+3}}},1,1);
+T.windowTrees=aCanvasTex(512,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
+gr.addColorStop(0,"#c3d2dd");gr.addColorStop(.55,"#93a7b4");gr.addColorStop(1,"#5d6d76");
+g.fillStyle=gr;g.fillRect(0,0,w,h);const R=aSeedRand(121);
+for(let i=0;i<26;i++){const x=R()*w;g.strokeStyle="rgba(38,46,50,"+(.5+R()*.45)+")";g.lineWidth=3+R()*9;
+g.beginPath();g.moveTo(x,h);g.bezierCurveTo(x+(R()-.5)*60,h*.6,x+(R()-.5)*90,h*.3,x+(R()-.5)*130,-10);g.stroke();
+for(let b=0;b<7;b++){g.lineWidth=1+R()*3;g.beginPath();const by=h*(.15+R()*.6);
+g.moveTo(x,by);g.lineTo(x+(R()-.5)*190,by-30-R()*90);g.stroke()}}
+for(let i=0;i<240;i++){g.fillStyle="rgba(52,64,62,"+(.12+R()*.3)+")";
+g.beginPath();g.ellipse(R()*w,R()*h*.8,8+R()*30,5+R()*16,R()*3,0,7);g.fill()}
+const gr2=g.createLinearGradient(0,0,w,0);gr2.addColorStop(0,"rgba(230,240,248,.34)");
+gr2.addColorStop(.5,"rgba(230,240,248,.05)");gr2.addColorStop(1,"rgba(30,40,48,.3)");g.fillStyle=gr2;g.fillRect(0,0,w,h)},1,1);
+T.curtain=aCanvasTex(256,512,(g,w,h)=>{g.fillStyle="rgba(196,198,190,.92)";g.fillRect(0,0,w,h);const R=aSeedRand(131);
+for(let x=0;x<w;x+=7){const v=.72+.28*Math.sin(x*.24);g.fillStyle="rgba("+(120*v|0)+","+(122*v|0)+","+(112*v|0)+",.55)";
+g.fillRect(x,0,7,h)}
+for(let i=0;i<26;i++){g.fillStyle="rgba(96,92,80,"+(.1+R()*.24)+")";g.fillRect(R()*w,R()*h*.5,4+R()*14,60+R()*220)}
+g.fillStyle="rgba(70,68,60,.5)";g.fillRect(0,h-26,w,26)},1,1);
+T.blackboard=aCanvasTex(1024,384,(g,w,h)=>{aGrim(g,w,h,"#1d2f27",141,6);const R=aSeedRand(141);
+for(let i=0;i<46;i++){const x=R()*w,y=R()*h,rx=40+R()*150;
+const gr=g.createRadialGradient(x,y,2,x,y,rx);gr.addColorStop(0,"rgba(216,226,218,"+(.05+R()*.13)+")");
+gr.addColorStop(1,"rgba(216,226,218,0)");g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,rx*.32,0,0,7);g.fill()}
+g.strokeStyle="rgba(220,228,220,.16)";for(let i=0;i<22;i++){g.lineWidth=2+R()*5;g.beginPath();
+const y=R()*h;g.moveTo(R()*w*.6,y);g.lineTo(w*.4+R()*w*.6,y+(R()-.5)*22);g.stroke()}},1,1);
+T.notice=aCanvasTex(256,340,(g,w,h)=>{g.fillStyle="#cfc9b8";g.fillRect(0,0,w,h);const R=aSeedRand(151);
+g.fillStyle="rgba(120,104,74,.35)";g.fillRect(0,0,w,14);g.fillRect(0,h-12,w,12);
+g.fillStyle="#33302a";g.font="600 34px 'Noto Serif TC',serif";g.textAlign="center";g.fillText("公 告",w/2,58);
+g.fillStyle="rgba(52,50,44,.8)";for(let i=0;i<9;i++)g.fillRect(28,92+i*26,w-56-(i%3)*34,7);
+g.fillStyle="rgba(122,46,46,.75)";g.beginPath();g.arc(w-52,h-52,26,0,7);g.stroke();
+g.lineWidth=3;g.strokeStyle="rgba(122,46,46,.75)";g.beginPath();g.arc(w-52,h-52,26,0,7);g.stroke()},1,1);
+T.plaqueH=aCanvasTex(768,192,(g,w,h)=>{g.fillStyle="#d8d2c2";g.fillRect(0,0,w,h);
+g.strokeStyle="#4a3b28";g.lineWidth=10;g.strokeRect(10,10,w-20,h-20);
+g.strokeStyle="rgba(74,59,40,.55)";g.lineWidth=3;g.strokeRect(26,26,w-52,h-52);
+g.fillStyle="#2c2620";g.font="700 104px 'Noto Serif TC',serif";g.textAlign="center";g.textBaseline="middle";
+g.fillText("敬 業 樂 群",w/2,h/2+6)},1,1);
+T.cardboard=aCanvasTex(256,256,(g,w,h)=>{aGrim(g,w,h,"#7a6248",161,4);const R=aSeedRand(161);
+g.strokeStyle="rgba(52,38,24,.8)";g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);
+g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke();
+g.fillStyle="rgba(216,210,196,.92)";g.fillRect(w*.18,h*.14,w*.4,h*.2);
+g.fillStyle="rgba(52,44,34,.85)";for(let i=0;i<3;i++)g.fillRect(w*.22,h*(.18+i*.05),w*.32,5)},1,1);
 AC_TEX=T;return T}
 function aMat(map,rough,metal,extra){return new THREE.MeshStandardMaterial(Object.assign(
 {map:map||null,color:map?0xffffff:0x888888,roughness:rough==null?.85:rough,metalness:metal||0},extra||{}))}
@@ -2444,6 +2550,23 @@ aMat(null,.6,.3));b.material.color.set(0x2a2723);b.position.x=.56;
 const holder=new THREE.Group();holder.rotation.y=i*Math.PI*2/3;holder.add(b);blades.add(holder)}
 g.add(blades);academyGroup.add(g);
 academyAnims.push(t=>{blades.rotation.y=t*.00045});return g}
+
+function atallWindow(x,y,z,w,h,ry){const T=academyTextures();
+const m=aplane(x,y,z,w,h,new THREE.MeshStandardMaterial({map:T.windowTrees,emissive:0xaebfcc,
+emissiveMap:T.windowTrees,emissiveIntensity:.62,roughness:.2,metalness:.1}),ry);
+const grp=new THREE.Group();grp.position.set(x,y,z);grp.rotation.y=ry;academyGroup.add(grp);
+const bar=(bx,by,bw,bh)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,.07),stdMat(0x23282c,.55));
+b.position.set(bx,by,.05);grp.add(b)};
+bar(0,h/2,w+.1,.09);bar(0,-h/2,w+.1,.09);bar(-w/2,0,.09,h);bar(w/2,0,.09,h);
+bar(0,0,w,.06);bar(-w/6,0,.06,h);bar(w/6,0,.06,h);
+[-1,1].forEach(sd=>{const cur=new THREE.Mesh(new THREE.PlaneGeometry(.34,h+.16),
+new THREE.MeshStandardMaterial({map:T.curtain,transparent:true,opacity:.88,roughness:1,side:THREE.DoubleSide}));
+cur.position.set(sd*(w/2-.1),.02,.14);grp.add(cur)});
+return m}
+function alightShaft(x,y,z,w,len,ry){const m=aplane(x,y,z,w,len,
+new THREE.MeshBasicMaterial({color:0xcfe0ee,transparent:true,opacity:.085,depthWrite:false,side:THREE.DoubleSide}),ry);
+m.rotation.x=.58;return m}
+function anotice(x,y,z,w,ry){return aplane(x,y,z,w,w*1.32,aMat(academyTextures().notice,.95,0),ry||0)}
 function apapers(x,y,z,n,spread){const R=aSeedRand((x*13+z*7)|0);
 for(let i=0;i<n;i++)aplane(x+(R()-.5)*spread,y+i*.004,z+(R()-.5)*spread,.25,.34,
 aMat(null,.95,0,{color:new THREE.Color().setHSL(.11,.18,.55+R()*.15)}),0,-Math.PI/2).rotation.z=R()*3}
@@ -2586,54 +2709,106 @@ for(let i=0;i<4;i++)acyl(AX+s*4.5,.8+i*.42,-10.2-i*1.9,.035,1.5+i*.42,0x22262a,{
 aplant(AX-8,-9.8,1.25);aplant(AX+8,-9.8,1.25);aplant(AX-8,-16.4,1.1);aplant(AX+8,-16.4,1.1);
 apapers(AX,.09,-11,16,7);apapers(AX-5,.09,-15.5,8,3)}
 function academyRoomDetail(cx,cz,w,d,kind,T){
-const floorMap=kind==="archive"?T.tile:T.wood;
-aplane(cx,.055,cz,w-.3,d-.3,aMat(floorMap,kind==="archive"?.22:.5,.18,
-{emissive:0x141a20,emissiveMap:floorMap,emissiveIntensity:.14}),0,-Math.PI/2);
-aplane(cx,1.7,cz-d/2+.16,w-.4,3.3,aMat(T.wallIn,.94,0));
-[-w/2+.16,w/2-.16].forEach(dx=>aplane(cx+dx,1.7,cz,d-.4,3.3,aMat(T.wallIn,.94,0),dx<0?Math.PI/2:-Math.PI/2));
-// ceiling beams + fluorescent tubes (one flickers)
+const refRoom=(kind==="class"||kind==="office"||kind==="archive");
+const floorMap=kind==="archive"?T.checker:(refRoom?T.tileDark:T.wood);
+aplane(cx,.055,cz,w-.3,d-.3,aMat(floorMap,refRoom?.16:.5,refRoom?.34:.18,
+{emissive:0x141c24,emissiveMap:floorMap,emissiveIntensity:refRoom?.20:.14}),0,-Math.PI/2);
+const wallMap=refRoom?T.wallCold:T.wallIn;
+aplane(cx,1.7,cz-d/2+.16,w-.4,3.3,aMat(wallMap,.94,0));
+[-w/2+.16,w/2-.16].forEach(dx=>aplane(cx+dx,1.7,cz,d-.4,3.3,aMat(wallMap,.94,0),dx<0?Math.PI/2:-Math.PI/2));
+if(refRoom){const ceil=aplane(cx,3.38,cz,w-.3,d-.3,aMat(T.ceiling,.96,0,{side:THREE.DoubleSide}),0,Math.PI/2);
+ceil.receiveShadow=false}
 for(let i=-1;i<=1;i++)abox(cx,3.32,cz+i*d/3.4,w-.4,.16,.3,0x3a3e40,{noShadow:true});
-afluoro(cx-w/4,3.18,cz,2.6);const fl=afluoro(cx+w/4,3.18,cz,2.6);
-if(kind==="class"||kind==="archive")academyAnims.push(t=>{
-fl.visible=(Math.sin(t*.021)+Math.sin(t*.0077))>-.86});
-// window mullions + curtains over existing glow windows
+if(kind==="archive"){[-3.2,0,3.2].forEach((dz,fi)=>{const fl2=afluoro(cx,3.16,cz+dz,2.9);
+if(fi===1)academyAnims.push(t=>{fl2.visible=(Math.sin(t*.021)+Math.sin(t*.0077))>-.86})});
+[-2.6,2.6].forEach(dx=>{const pipe=acyl(cx+dx,3.24,cz,.09,d-.6,0x2e3438,{});pipe.rotation.x=Math.PI/2});
+const pipe2=acyl(cx-3.4,3.1,cz,.06,d-.6,0x3a4046,{});pipe2.rotation.x=Math.PI/2}
+else if(kind==="class"){[-2.6,2.6].forEach(dz=>[-3.1,3.1].forEach((dx,fi)=>{
+const fl2=afluoro(cx+dx,3.18,cz+dz,3.0);
+if(dz>0&&fi===1)academyAnims.push(t=>{fl2.visible=(Math.sin(t*.021)+Math.sin(t*.0077))>-.86})}))}
+else{afluoro(cx-w/4,3.18,cz,2.6);afluoro(cx+w/4,3.18,cz,2.6);
+if(kind==="office")afluoro(cx,3.18,cz-2.2,2.6)}
+if(kind==="class"||kind==="office"){
+// tall west windows with tree silhouettes + sheer curtains (reference left wall)
+const nz=kind==="class"?3:2,ww=kind==="class"?2.7:2.3;
+for(let i=0;i<nz;i++){const wz=cz+(i-(nz-1)/2)*(d/(nz+.4));
+atallWindow(cx-w/2+.2,1.95,wz,ww,2.15,Math.PI/2);
+alightShaft(cx-w/2+1.7,1.45,wz,ww*.92,4.4,Math.PI/2)}
+const wl=new THREE.PointLight(0xbdd2e2,kind==="class"?26:18,20,1.6);
+wl.position.set(cx-w/2+1.6,2.3,cz);academyGroup.add(wl);
+}else if(kind!=="archive"){
 for(let i=-1;i<=1;i++){const wx=cx+i*w/3.4;
 abox(wx,1.95,cz-d/2+.24,.07,1.4,.05,0x1c2024,{noShadow:true});
 abox(wx,1.95,cz-d/2+.24,1.85,.07,.05,0x1c2024,{noShadow:true});
-[-1,1].forEach(s=>{const cur=abox(wx+s*1.02,1.9,cz-d/2+.3,.26,1.75,.09,0x3e3830,{rough:1,noShadow:true})})}
-aclock(cx+w/2-1.15,2.55,cz-d/2+.3,.72);
-if(kind==="class"){afan(cx,3.05,cz);
-aboxT(cx, .78,cz-4.1,3.2,.12,1.1,T.wood,{collide:true});
+[-1,1].forEach(sd=>{abox(wx+sd*1.02,1.9,cz-d/2+.3,.26,1.75,.09,0x3e3830,{rough:1,noShadow:true})})}}
+if(kind==="class")aclock(cx+w/2-1.15,2.62,cz-d/2+.3,.78);
+else if(kind==="office")aclock(cx+2.75,2.62,cz-d/2+.3,.72);
+else if(kind!=="archive")aclock(cx+w/2-1.15,2.55,cz-d/2+.3,.72);
+if(kind==="class"){afan(cx,3.08,cz+.6).scale.setScalar(.78);
+// wide dark-green blackboard, AC above, TV upper-left, notices, globe right
+aplane(cx+.2,1.82,cz-d/2+.24,7.6,1.9,aMat(T.blackboard,.92,0));
+abox(cx+.2,2.82,cz-d/2+.22,7.8,.12,.1,0x3a342c,{noShadow:true});
+abox(cx+.2,.82,cz-d/2+.22,7.8,.12,.1,0x3a342c,{noShadow:true});
+abox(cx+.2,3.08,cz-d/2+.42,3.4,.42,.34,0x9aa2a8,{metal:.3,noShadow:true});
+for(let i=0;i<5;i++)abox(cx-.9+i*.55,2.94,cz-d/2+.6,.4,.05,.03,0x4c545a,{noShadow:true});
+abox(cx-4.9,2.62,cz-d/2+.45,1.15,.85,.5,0x1c2024,{noShadow:true});
+aplane(cx-4.9,2.62,cz-d/2+.72,.95,.66,new THREE.MeshStandardMaterial({color:0x2c3a44,
+emissive:0x1c2c38,emissiveIntensity:.6,roughness:.3}));
+anotice(cx-4.7,1.55,cz-d/2+.26,.62);anotice(cx+4.85,1.7,cz-d/2+.26,.66);
+anotice(cx+4.85,.95,cz-d/2+.26,.55);
+// teacher desk (wood front) facing rows
+aboxT(cx,.78,cz-4.1,3.2,.12,1.1,T.deskWood,{collide:true});
+aboxT(cx,.38,cz-4.55,3.0,.72,.14,T.deskWood,{});
+[-1.35,1.35].forEach(dx=>abox(cx+dx,.38,cz-4.1,.16,.72,.95,0x4a3826,{}));
 abooks(cx-1.1,.85,cz-4.1,4);apapers(cx+.7,.86,cz-4.1,5,1);
-const globe=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),stdMat(0x4a6a7e,.5));
-globe.position.set(cx+2.6,1.35,cz-4.4);globe.castShadow=true;academyGroup.add(globe);
-acyl(cx+2.6,.85,cz-4.4,.06,1,0x3a2e22,{});
+const globe=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),stdMat(0x4a6a7e,.5));
+globe.position.set(cx+4.7,1.28,cz-4.5);globe.castShadow=true;academyGroup.add(globe);
+acyl(cx+4.7,.8,cz-4.5,.05,.95,0x3a2e22,{});
+abox(cx+4.7,.32,cz-4.5,.7,.64,.7,0x565e62,{metal:.35,collide:true});
 atext("一年一班",cx-4.6,2.6,cz-d/2+.3,2.6);
+// door with small window flat on south-east wall (never blocks real doorway)
+abox(cx+4.9,1.3,cz+d/2-.2,1.15,2.6,.09,0x5a4a38,{rough:.75,map:T.deskWood});
+aplane(cx+4.9,1.95,cz+d/2-.26,.5,.7,new THREE.MeshStandardMaterial({color:0x9db4c4,
+emissive:0x5e7488,emissiveIntensity:.5,roughness:.25}),Math.PI);
+abox(cx+4.45,1.05,cz+d/2-.28,.16,.05,.05,0xc9a45c,{metal:.7,rough:.35,noShadow:true});
 for(let i=0;i<6;i++)apapers(cx-4.2+(i%3)*4.2,.79,cz-3.4+((i/3)|0)*2.0,2,.8)}
-if(kind==="office"){afan(cx,3.05,cz);
-atext("教 書 育 人",cx,2.72,cz-d/2+.3,3.4,"#e7cf9a");
-[[-1.9,-1.2],[1.9,-1.2],[-1.9,1.5],[1.9,1.5]].forEach((p,di)=>{
-const dx=cx+p[0],dz=cz+p[1];
-aboxT(dx,.74,dz,2.5,.1,1.15,T.wood,{collide:true});
-abox(dx-1.05,.37,dz,.5,.74,.95,0x4c5154,{metal:.35});abox(dx+1.05,.37,dz,.5,.74,.95,0x4c5154,{metal:.35});
-for(let dr=0;dr<3;dr++)abox(dx-1.05,.2+dr*.24,dz+.5,.4,.16,.04,0x6e767e,{metal:.5,noShadow:true});
-abox(dx,.45,dz+.95,.62,.09,.55,0x24282e,{collide:true});
-abox(dx,.85,dz+1.2,.62,.8,.09,0x24282e,{});
-abooks(dx-.75,.8,dz-.2,3+(di%3));apapers(dx+.45,.81,dz+.1,5,1.1);
-const lampShade=new THREE.Mesh(new THREE.ConeGeometry(.24,.26,14,1,true),
-new THREE.MeshStandardMaterial({color:0x24382e,roughness:.5,side:THREE.DoubleSide,emissive:0x2e5a3e,emissiveIntensity:.5}));
-lampShade.position.set(dx+.95,1.22,dz-.32);academyGroup.add(lampShade);
-acyl(dx+.95,.98,dz-.32,.03,.45,0x1c2024,{})});
-[-2.9,2.9].forEach(dx=>{abox(cx+dx,1.15,cz-2.9,1.3,2.3,.55,0x565e62,{metal:.4,collide:true});
-abox(cx+dx,1.15,cz-2.6,.05,2.1,.05,0x2c3136,{noShadow:true})});
-const trophy=new THREE.Mesh(new THREE.CylinderGeometry(.2,.09,.42,14),
+if(kind==="office"){afan(cx,3.08,cz+.4).scale.setScalar(.78);
+// plaque + blackboard with pinned papers on north wall
+aplane(cx-.4,2.78,cz-d/2+.26,2.9,.72,aMat(T.plaqueH,.8,0));
+aplane(cx-.4,1.62,cz-d/2+.24,4.4,1.5,aMat(T.blackboard,.92,0));
+abox(cx-.4,2.42,cz-d/2+.22,4.6,.1,.09,0x3a342c,{noShadow:true});
+anotice(cx-2.1,1.7,cz-d/2+.28,.55);anotice(cx+1.35,1.55,cz-d/2+.28,.6);anotice(cx-.2,1.35,cz-d/2+.28,.5);
+// rows of grey metal teacher desks, drawers, black office chairs
+[[-1.9,-1.2],[1.9,-1.2],[-1.9,1.5],[1.9,1.5]].forEach((pp,di)=>{
+const dx=cx+pp[0],dz=cz+pp[1];
+aboxT(dx,.75,dz,2.5,.09,1.15,T.metalDesk,{collide:true,rough:.34,metal:.45});
+[-1.02,1.02].forEach(ox=>{aboxT(dx+ox,.37,dz,.52,.74,.98,T.metalDesk,{metal:.4,rough:.45});
+for(let dr=0;dr<3;dr++){abox(dx+ox,.18+dr*.24,dz+.51,.42,.17,.035,0x6e767e,{metal:.55,noShadow:true});
+abox(dx+ox,.18+dr*.24,dz+.54,.2,.035,.03,0x2c3136,{metal:.6,noShadow:true})}});
+abox(dx,.45,dz+.98,.6,.09,.55,0x1e2228,{collide:true});
+const back=abox(dx,.92,dz+1.24,.6,.82,.09,0x1e2228,{});back.rotation.x=.1;
+[-.34,.34].forEach(ox=>abox(dx+ox,.66,dz+1.02,.07,.07,.5,0x24282e,{noShadow:true}));
+acyl(dx,.24,dz+1.05,.045,.42,0x3a4046,{metal:.6});
+for(let lg=0;lg<5;lg++){const a=lg/5*Math.PI*2;
+abox(dx+Math.cos(a)*.26,.05,dz+1.05+Math.sin(a)*.26,.3,.05,.07,0x2c3136,{ry:-a,noShadow:true})}
+abooks(dx-.78,.8,dz-.22,3+(di%3));apapers(dx+.35,.81,dz+.12,5,1.05);
+acyl(dx+.78,.86,dz-.34,.07,.13,0x3a4046,{});
+for(let pn=0;pn<4;pn++){const pen=acyl(dx+.78+(pn%2)*.05-0.025,1.0,dz-.34+((pn/2)|0)*.05-.025,.012,.3,
+[0x7a3b3b,0x2e4258,0x22262c,0x8a6a2e][pn],{});pen.rotation.z=(pn-1.5)*.14}
+if(di%2===0){const lampShade=new THREE.Mesh(new THREE.ConeGeometry(.23,.26,14,1,true),
+new THREE.MeshStandardMaterial({color:0x1c2024,roughness:.45,side:THREE.DoubleSide,emissive:0xd8c9a0,emissiveIntensity:.28}));
+lampShade.position.set(dx+.95,1.24,dz-.34);academyGroup.add(lampShade);
+const arm=acyl(dx+.95,1.0,dz-.34,.025,.5,0x14181c,{});arm.rotation.z=.35;
+acyl(dx+1.03,.81,dz-.34,.11,.04,0x14181c,{})}});
+[-2.95,2.95].forEach(dx=>{aboxT(cx+dx,1.15,cz-2.95,1.25,2.3,.55,T.metalDesk,{metal:.4,collide:true});
+abox(cx+dx,1.15,cz-2.65,.05,2.1,.05,0x2c3136,{noShadow:true});
+for(let sh=0;sh<3;sh++)abox(cx+dx,.55+sh*.62,cz-2.66,1.05,.05,.04,0x454c52,{noShadow:true})});
+const trophy=new THREE.Mesh(new THREE.CylinderGeometry(.19,.08,.4,14),
 new THREE.MeshStandardMaterial({color:0xc9a45c,metalness:.85,roughness:.25}));
-trophy.position.set(cx-2.9,2.55,cz-2.9);academyGroup.add(trophy);
-aplant(cx+2.9,cz+2.7,.85);
-// window light shafts
-[-1.6,1.6].forEach(dx=>{const shaft=aplane(cx+dx,1.55,cz-1.7,1.9,4.6,
-new THREE.MeshBasicMaterial({color:0xcfe0ee,transparent:true,opacity:.10,depthWrite:false,side:THREE.DoubleSide}));
-shaft.rotation.x=.62});
+trophy.position.set(cx-2.95,2.52,cz-2.95);academyGroup.add(trophy);
+acyl(cx-2.95,2.34,cz-2.95,.13,.07,0x4a3826,{});
+abooks(cx+2.95,2.32,cz-2.95,3);
+aplant(cx+2.95,cz+2.75,.8);
 const ol=new THREE.PointLight(0xd8e4ee,15,13,1.5);ol.position.set(cx,2.7,cz);academyGroup.add(ol)}
 if(kind==="broadcast"){abox(cx,.95,cz-2.2,3.4,.5,1.1,0x2c3138,{metal:.3,collide:true});
 for(let i=0;i<10;i++)abox(cx-1.4+i*.31,1.23,cz-2.2,.16,.05,.5,
@@ -2656,41 +2831,51 @@ const ladder=abox(cx-5.6,1.5,cz-1,.08,3,.5,0x5a4230,{});ladder.rotation.z=.16;
 const ladder2=abox(cx-5.05,1.5,cz-1,.08,3,.5,0x5a4230,{});ladder2.rotation.z=.16;
 for(let i=0;i<6;i++){const rung=abox(cx-5.32,.45+i*.48,cz-1,.55,.06,.44,0x6e5238,{noShadow:true});rung.rotation.z=.16}
 atext("歷史資料區",cx-4,2.7,cz-d/2+.3,3)}
-if(kind==="archive"){for(let i=0;i<7;i++){const bx=cx+[-4.6,-3.1,3.1,4.6,-4.6,4.6,-3.1][i],bz=cz+3.4-((i/4)|0)*1.3;
-aboxT(bx,.42,bz,1.25,.84,.9,T.wood,{ry:(i%3-1)*.14,collide:true});
-apapers(bx,.87,bz,3,.7)}
-const bulb=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshBasicMaterial({color:0xffd9a0}));
-bulb.position.set(cx,2.72,cz);academyGroup.add(bulb);
-acyl(cx,3.05,cz,.02,.55,0x14181c,{});
-academyAnims.push(t=>{bulb.visible=(Math.sin(t*.017)+Math.sin(t*.0051))>-.92});
-aplane(cx+2.6,.07,cz+1.6,3.2,1.7,new THREE.MeshBasicMaterial(
-{color:0x8fa8bc,transparent:true,opacity:.16,depthWrite:false}),0,-Math.PI/2).rotation.z=.4}}
+if(kind==="archive"){
+// high barred window at far (north) end + cold shaft
+atallWindow(cx,2.62,cz-d/2+.2,2.6,.95,0);
+for(let i=-2;i<=2;i++)abox(cx+i*.5,2.62,cz-d/2+.34,.05,.95,.05,0x1c2024,{noShadow:true});
+alightShaft(cx,1.9,cz-d/2+1.6,2.4,3.6,0);
+// cardboard boxes stacked right side, clear of central aisle and doorway
+[[4.85,4.15,.62],[4.8,4.15,.55],[4.88,4.1,.5]].forEach((bb,bi)=>{
+aboxT(cx+bb[0],bb[2]/2+(bi===2?.62:0),cz+bb[1],.95,bb[2],.8,T.cardboard,{ry:(bi-1)*.09,collide:true,rough:.95})});
+aboxT(cx-4.8,.31,cz+3.6,.95,.62,.8,T.cardboard,{ry:.12,collide:true,rough:.95});
+// notice posted inside, right of doorway
+anotice(cx+2.35,1.72,cz+d/2-.18,.62,Math.PI);
+const al=new THREE.PointLight(0xc4d6e6,17,17,1.5);al.position.set(cx,2.75,cz);academyGroup.add(al);
+const al2=new THREE.PointLight(0xaebfd0,11,14,1.6);al2.position.set(cx,2.6,cz-3.6);academyGroup.add(al2)}}
+
 
 function buildClassroom(){
-const cx=AX-14,cz=6;
-roomShell(cx,cz,13,11,0x777a72,0x4a3a2c,"101 教室");
-// blackboard with roll call
-abox(cx,1.8,cz-5.2,7,2,.12,0x1e3328,{collide:true});
-atext("應到 13 人\n實到 12 人",cx,1.85,cz-5.05,5.4,"#ffffff");
-// 12 desks (3x4) + missing 13th spot outline
+const cx=AX-14,cz=6,T=academyTextures();
+roomShell(cx,cz,13,11,0x6d7377,0x2c3134,"101 教室",null,"west");
+// blackboard base (texture face added in detail) with roll call
+abox(cx,1.8,cz-5.2,7.8,2,.12,0x1e3328,{collide:true});
+atext("應到 13 人\n實到 12 人",cx,1.85,cz-5.02,3.4,"#ffffff");
+// 12 worn wooden desks (3x4), metal legs, chairs; aisles + doorway stay clear
 for(let r=0;r<4;r++)for(let c=0;c<3;c++){
 const x=cx-4.2+c*4.2,z=cz-3.4+r*2.0;
-abox(x,.72,z,1.5,.08,.85,0xffffff,{collide:true,map:academyTextures().wood});
-abox(x-.6,.36,z,.09,.72,.7,0x5e4a34,{});abox(x+.6,.36,z,.09,.72,.7,0x5e4a34,{});
-abox(x,.45,z+.85,1,.08,.5,0x5e4832,{collide:true});abox(x,.74,z+1.12,1,.52,.07,0x5e4832,{});
-if((r+c)%3===0)abox(x-.3,.8,z,.5,.06,.36,0xf0e6cc,{ry:.2}); // homework left behind
+aboxT(x,.72,z,1.5,.08,.85,T.deskWood,{collide:true,rough:.55});
+abox(x,.62,z+.34,1.34,.16,.05,0x4a3826,{noShadow:true});
+[-.66,.66].forEach(ox=>[-.34,.34].forEach(oz=>
+acyl(x+ox,.36,z+oz,.028,.72,0x3a4046,{metal:.6})));
+aboxT(x,.45,z+.88,1,.07,.48,T.deskWood,{collide:true,rough:.6});
+[-.42,.42].forEach(ox=>{acyl(x+ox,.22,z+.7,.024,.45,0x3a4046,{metal:.6});
+acyl(x+ox,.45,z+1.08,.024,.9,0x3a4046,{metal:.6})});
+aboxT(x,.82,z+1.1,1,.3,.06,T.deskWood,{rough:.6});
+if((r+c)%3===0)abox(x-.3,.79,z,.5,.05,.36,0xd8d2c2,{ry:.2,noShadow:true});
+if((r*3+c)%4===1)abooks(x+.38,.76,z-.1,2);
 }
 // floor scar where 13th desk was
-abox(cx-4.2,.02,cz+4.6,1.6,.03,1,0x4a3a2a,{noShadow:true});
+abox(cx-4.2,.02,cz+4.6,1.6,.03,1,0x3c342a,{noShadow:true});
 atext("第十三個座位",cx-4.2,.5,cz+4.6,2.6,"#ffb3ba");
-// teacher office + broadcast annexes (west strip)
-roomShell(AX-6,-4,7,7,0x74776e,0x453628,"教師辦公室");
-abox(AX-6,.75,-5.5,3,.1,1.2,0x6e4a2e,{collide:true});
-abox(AX-8,1.1,-2,1.4,2.2,.6,0x5e6a72,{collide:true});
+// teacher office + broadcast annexes
+roomShell(AX-6,-4,7,7,0x6d7377,0x2c3134,"教師辦公室",null,"west");
 roomShell(AX-20,-4,6,7,0x6e7068,0x3e3226,"廣播室");
 abox(AX-20,.8,-5.5,2.4,.1,1,0x3a3f4a,{collide:true});
 atext("廣播中",AX-20,2,-7.2,2.4,"#ffb3ba");
 }
+
 function buildLibrary(){
 const cx=AX+14,cz=6;
 roomShell(cx,cz,13,11,0x6e6a60,0x40301f,"圖書館");
@@ -2702,17 +2887,64 @@ abox(x-1.3+b*.42,.55+s*.75,z+.42,.3,.55,.18,[0x7a3b3b,0x33526e,0x3f6b4f,0x8a6a2e
 });
 atext("借閱紀錄",cx+4.2,1.5,cz+3.8,3);
 }
+let academyArchiveDoor=null;
+function openArchiveDoor(){
+if(!academyArchiveDoor)return;
+academyGroup.remove(academyArchiveDoor.mesh);
+const ci=academyColliders.indexOf(academyArchiveDoor.collider);
+if(ci>=0)academyColliders.splice(ci,1);
+academyArchiveDoor=null;if(typeof npcNavGrid!=="undefined")npcNavGrid=null}
 function buildArchive(){
-const cx=AX+15,cz=-14;
-roomShell(cx,cz,12,10,0x4c4f4c,0x2c2f31,"地下檔案室");
-for(let r=0;r<3;r++)for(let c=0;c<3;c++){
-const x=cx-3.8+c*3.8,z=cz-2.8+r*2.8;
-abox(x,1.15,z,3,2.3,.65,0x565e66,{metal:.4,collide:true});
-for(let s=0;s<4;s++)abox(x,.4+s*.5,z+.36,2.6,.34,.05,0x8a929c,{metal:.5,noShadow:true});
-}
+const cx=AX+15,cz=-14,T=academyTextures();
+roomShell(cx,cz,12,10,0x565c60,0x2c2f31,"地下檔案室",null,"none");
+// west wall: grey filing cabinets with labelled drawers (reference left)
+for(let i=0;i<4;i++){const z=cz-3.45+i*2.3;
+aboxT(cx-5.15,1.18,z,1.5,2.36,2.14,T.metalDesk,{metal:.4,collide:true,rough:.5});
+for(let dr=0;dr<5;dr++){abox(cx-4.38,.32+dr*.44,z,.05,.36,1.9,0x454c52,{metal:.45,noShadow:true});
+abox(cx-4.34,.36+dr*.44,z-.55,.04,.12,.5,0xd8d4c8,{noShadow:true});
+abox(cx-4.34,.32+dr*.44,z+.45,.04,.05,.62,0x22262a,{metal:.6,noShadow:true})}}
+// east + west-inner open shelves with archive boxes/files; central aisle x cx-1.7..cx+1.7 clear
+function archiveShelf(sx,sz,ry){
+const grp=new THREE.Group();grp.position.set(sx,0,sz);grp.rotation.y=ry;academyGroup.add(grp);
+[-1.05,1.05].forEach(ox=>{const side=new THREE.Mesh(new THREE.BoxGeometry(.08,2.36,.72),stdMat(0x4c545a,.55));
+side.position.set(ox,1.18,0);side.castShadow=true;grp.add(side)});
+for(let sh=0;sh<4;sh++){const shelf=new THREE.Mesh(new THREE.BoxGeometry(2.2,.07,.72),stdMat(0x565e64,.5));
+shelf.position.set(0,.18+sh*.58,0);grp.add(shelf);
+const files=new THREE.Mesh(new THREE.PlaneGeometry(2.05,.5),aMat(T.fileSpines,.9,0));
+files.position.set(0,.45+sh*.58,.37);grp.add(files);
+const back=new THREE.Mesh(new THREE.BoxGeometry(2.1,.52,.5),stdMat(0x3c4248,.85));
+back.position.set(0,.45+sh*.58,.08);grp.add(back)}
+academyColliders.push({minX:sx-.42,maxX:sx+.42,minZ:sz-1.12,maxZ:sz+1.12})}
+[3.35,1.05,-1.25,-3.55].forEach(dz=>archiveShelf(cx+2.05,cz+dz,-Math.PI/2));
+[3.35,1.05,-1.25,-3.55].forEach(dz=>archiveShelf(cx-2.05,cz+dz,Math.PI/2));
+// east wall filing cabinets behind shelves
+for(let i=0;i<4;i++){const z=cz-3.45+i*2.3;
+aboxT(cx+5.15,1.18,z,1.5,2.36,2.14,T.metalDesk,{metal:.4,collide:true,rough:.5});
+for(let dr=0;dr<5;dr++)abox(cx+4.38,.32+dr*.44,z,.05,.36,1.9,0x454c52,{metal:.45,noShadow:true})}
+// far-end archive boxes under high window, sides only
+[-4.3,4.3].forEach(dx=>{aboxT(cx+dx,.36,cz-4.35,1.7,.72,.95,T.cardboard,{collide:true,rough:.95});
+aboxT(cx+dx,1.0,cz-4.4,1.4,.56,.85,T.cardboard,{ry:dx<0?.07:-.07,rough:.95})});
+// rules board outside, west of doorway (does not block the 3m door gap)
 abox(AX+11,1.6,-9.2,4.6,2.6,.25,0x2e2a26,{collide:true});
 atext("校規十二條\n……第十三條？",AX+11,1.7,-9.45,4.2,"#ffb3ba",Math.PI);
-const l=new THREE.PointLight(0xffc98a,14,18,1.6);l.position.set(cx,2.8,cz);academyGroup.add(l);
+// visible locked door across the gap until the code is solved; prompt spot is outside
+if(!academy.archiveOpen){
+const door=new THREE.Group();academyGroup.add(door);
+const doorSlab=abox(cx,1.32,cz+5,2.9,2.64,.14,0x6e767e,{rough:.55,map:T.metalDesk});
+const doorPanel=abox(cx,1.32,cz+5.1,2.5,2.3,.05,0x565e66,{metal:.45,noShadow:true});
+const doorWin=aplane(cx,2.05,cz+5.14,.62,.8,new THREE.MeshStandardMaterial({color:0x8fa8bc,
+emissive:0x46586a,emissiveIntensity:.45,roughness:.3}));
+const doorPad=abox(cx-1.15,1.05,cz+5.16,.3,.42,.09,0x22262c,{metal:.5,noShadow:true});
+const led=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:0xff5a5a}));
+led.position.set(cx-1.15,1.18,cz+5.22);academyGroup.add(led);
+const doorSign=atext("地下檔案室\n密碼鎖",cx+.45,1.45,cz+5.16,1.35,"#ffb3ba");
+[doorSlab,doorPanel,doorWin,doorPad,led,doorSign].forEach(m=>door.attach(m));
+afluoro(cx,3.05,cz+5.75,2.4);
+const doorLight=new THREE.PointLight(0xcfe0ee,16,13,1.5);doorLight.position.set(cx,2.7,cz+6.6);academyGroup.add(doorLight);
+const col={minX:cx-1.5,maxX:cx+1.5,minZ:cz+4.9,maxZ:cz+5.1};
+academyColliders.push(col);
+academyArchiveDoor={mesh:door,collider:col,led:led};
+}
 }
 function buildTower(){
 const cx=AX,cz=-25;
@@ -2732,20 +2964,20 @@ atext("畢業合照\n13 人",AX+9.5,1.6,27.92,3,"#e7cf9a");
 /* Academy NPCs: same realistic Ready Player Me models as the train passengers,
    recolored per character, procedural idle / walk / patrol animation. */
 const AC_MODELS={
-"ac-lin":{model:"62f56aaf3e172e00545c2502",h:1.64,hair:0x3a2a22,top:0x8fb7d9,pants:0x33415e,shoes:0x2a2320,speed:.85,armZ:.42,
+"ac-lin":{model:"62f56aaf3e172e00545c2502",h:1.64,hair:0x3a2a22,top:0x8fb7d9,pants:0x33415e,shoes:0x2a2320,speed:1.02,step:.60,armZ:.42,
  route:[[AX-14,13.2],[AX-14,9.4],[AX-16.1,7],[AX-16.1,3.4],[AX-11.9,3.4],[AX-11.9,7],[AX-14,9.4]],
  stops:{0:{act:"glance",face:0,dur:3},1:{act:"board",face:Math.PI,dur:5},2:{act:"window",face:-Math.PI/2,dur:5},4:{act:"notebook",face:Math.PI,dur:6}}},
-"ac-xu":{model:"62fd66f93e172e005443e7cc",h:1.74,hair:0x14161c,top:0x46679c,pants:0x46505e,shoes:0x2a2d33,speed:1.05,armZ:.66,
- route:[[AX-10,13.6],[AX+10,13.6],[AX+10,16.4],[AX-10,16.4]],
- stops:{0:{act:"roster",face:-Math.PI/2,dur:5},1:{act:"clock",face:Math.PI/2,dur:4},2:{act:"glance",face:Math.PI,dur:3},3:{act:"roster",face:Math.PI/2,dur:4}}},
-"ac-zhou":{model:"62f56a823e172e00545c2055",h:1.72,hair:0x9a9aa2,top:0x97755a,pants:0x7d6a52,shoes:0x3a2e20,speed:.68,armZ:.58,
+"ac-xu":{model:"62fd66f93e172e005443e7cc",h:1.74,hair:0x14161c,top:0x46679c,pants:0x46505e,shoes:0x2a2d33,speed:1.15,step:.66,armZ:.66,
+ route:[[AX-10,13.6],[AX-14,13.4],[AX-14,9.6],[AX-14,13.4],[AX+10,13.6],[AX+10,16.4],[AX-10,16.4]],
+ stops:{0:{act:"roster",face:-Math.PI/2,dur:5},2:{act:"roster",face:Math.PI,dur:5},4:{act:"clock",face:Math.PI/2,dur:4},5:{act:"glance",face:Math.PI,dur:3},6:{act:"roster",face:Math.PI/2,dur:4}}},
+"ac-zhou":{model:"62f56a823e172e00545c2055",h:1.72,hair:0x9a9aa2,top:0x97755a,pants:0x7d6a52,shoes:0x3a2e20,speed:.90,step:.57,armZ:.58,
  route:[[AX+14,12.6],[AX+14,8.6],[AX+14,4.2],[AX+15.6,4.2],[AX+15.6,8.6],[AX+14,8.6]],
  stops:{0:{act:"archive",face:0,dur:5},2:{act:"shelve",face:Math.PI/2,dur:6},4:{act:"notebook",face:Math.PI,dur:6}}},
 "ac-empty":{model:"62f56a4e3e172e00545c1a11",h:1.70,hair:0x3a4152,top:0xf0f3fa,pants:0xb9c3d6,shoes:0x6a7484,speed:0,armZ:.88,route:null}};
 const acLoader=new GLTFLoader(),acModelCache={};
 function makeAcademyFigure(n){
 const g=new THREE.Group();const cfg=AC_MODELS[n.id];
-n.route=cfg.route;n.stops=cfg.stops||{};n.routeI=0;n.dir=1;n.vel=0;n.act=null;n.faceYaw=null;n.speed=cfg.speed;n.pauseT=0;n.walkPhase=Math.random()*6;n.moving=false;
+n.route=cfg.route;n.stops=cfg.stops||{};n.routeI=0;n.dir=1;n.vel=0;n.act=null;n.faceYaw=null;n.speed=cfg.speed;n.stepLen=cfg.step||.62;n._walkAmt=0;n._actAmt=0;n.pauseT=0;n.walkPhase=Math.random()*6;n.moving=false;
 const p0=n.pos[academy.phase||0];n.x=p0[0];n.z=p0[1];g.position.set(n.x,0,n.z);
 const fill=new THREE.PointLight(n.ghost?0xdfe9ff:0xffe8cc,n.ghost?3.4:2.6,4.6,1.8);
 fill.position.set(0,1.75,.6);g.add(fill);
@@ -2782,15 +3014,13 @@ load.then(gltf=>{
   const bp=new THREE.Vector3(),cp=new THREE.Vector3();
   bone.getWorldPosition(bp);child.getWorldPosition(cp);
   const cur=cp.sub(bp).normalize();
-  const tgt=new THREE.Vector3(side*.17,-1,.07).normalize();
+  const tgt=new THREE.Vector3(side*.11,-1,.045).normalize();
   const q=new THREE.Quaternion().setFromUnitVectors(cur,tgt);
   const wq=new THREE.Quaternion();bone.getWorldQuaternion(wq);
   const pq=new THREE.Quaternion();bone.parent.getWorldQuaternion(pq);
   bone.quaternion.copy(pq.invert().multiply(q.multiply(wq)))};
  aimArm(n.bones.lArm,n.bones.lFore,1);
  aimArm(n.bones.rArm,n.bones.rFore,-1);
- if(n.bones.lFore)n.bones.lFore.rotation.x-=.16;
- if(n.bones.rFore)n.bones.rFore.rotation.x-=.16;
  const B={};Object.entries(n.bones).forEach(([k,bone])=>{
    B[k]=bone?{x:bone.rotation.x,y:bone.rotation.y,z:bone.rotation.z}:{x:0,y:0,z:0}});
  n.baseRot=B;
@@ -2806,57 +3036,63 @@ function poseAcademyNPC(n,nowMs,dt){
  const b=n.bones,B=n.baseRot;if(!b||!B)return;
  const t=nowMs/1000+n.phase*3.17;
  const breath=Math.sin(t*1.9);
- if(b.spine2){b.spine2.rotation.x=B.spine2.x+breath*.012+(n.moving?.05:0);
-   b.spine2.rotation.z=B.spine2.z+Math.sin(t*.4)*.006}
- if(b.spine1)b.spine1.rotation.x=B.spine1.x+breath*.008;
+ // smooth blends so walk/idle/activity never snap
+ n._walkAmt=(n._walkAmt||0)+(((n.moving)?1:0)-(n._walkAmt||0))*(1-Math.exp(-dt*4.5));
+ n._actAmt=(n._actAmt||0)+(((n.act&&!n.moving)?1:0)-(n._actAmt||0))*(1-Math.exp(-dt*3.5));
+ const wa=n._walkAmt,aa=n._actAmt,w=n.walkPhase,sw=Math.sin(w);
  const d=Math.hypot(n.x-me.x,n.z-me.z);
- let headY=Math.sin(t*.24)*.14,headX=Math.sin(t*.31)*.03;
- if(d<5&&!n.moving){ // idle: turn head toward player
+ // head: forward while walking, glance at player when stopped nearby, activity targets
+ let headY=Math.sin(t*.22)*.10*(1-wa),headX=Math.sin(t*.3)*.025;
+ if(d<4.5&&!n.moving&&!n.act){
    let want=Math.atan2(me.x-n.x,me.z-n.z)-n.mesh.rotation.y;
    want=Math.atan2(Math.sin(want),Math.cos(want));
-   headY=THREE.MathUtils.clamp(want,-.7,.7);headX=.02}
- n._headY=n._headY==null?headY:n._headY+(headY-n._headY)*(1-Math.exp(-dt*3.5));
- n._headX=n._headX==null?headX:n._headX+(headX-n._headX)*(1-Math.exp(-dt*3.5));
+   headY=THREE.MathUtils.clamp(want,-.55,.55);headX=.03}
+ if(n.act==="notebook"||n.act==="roster"){headX=.30+Math.sin(t*1.3)*.02;headY=Math.sin(t*.6)*.08}
+ else if(n.act==="shelve"){headX=-.10;headY=.22}
+ else if(n.act){headX=-.05;headY=Math.sin(t*.42)*.18}
+ n._headY=n._headY==null?headY:n._headY+(headY-n._headY)*(1-Math.exp(-dt*3.2));
+ n._headX=n._headX==null?headX:n._headX+(headX-n._headX)*(1-Math.exp(-dt*3.2));
  if(b.head){b.head.rotation.x=B.head.x+n._headX;b.head.rotation.y=B.head.y+n._headY;
-   b.head.rotation.z=B.head.z+Math.sin(t*.37)*.012}
- if(b.neck){b.neck.rotation.y=B.neck.y+n._headY*.35;b.neck.rotation.x=B.neck.x+n._headX*.3}
- if(n.moving){ // walk cycle: legs + opposite arm swing, knees bend, slight bob
-   const w=n.walkPhase,sw=Math.sin(w);
-   if(b.lUp)b.lUp.rotation.x=B.lUp.x+sw*.55;
-   if(b.rUp)b.rUp.rotation.x=B.rUp.x-sw*.55;
-   if(b.lLeg)b.lLeg.rotation.x=B.lLeg.x+Math.max(0,-Math.cos(w))*.75;
-   if(b.rLeg)b.rLeg.rotation.x=B.rLeg.x+Math.max(0,Math.cos(w))*.75;
-   if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x+sw*.18;
-   if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x-sw*.18;
-   if(b.lArm)b.lArm.rotation.x=B.lArm.x-sw*.34;
-   if(b.rArm)b.rArm.rotation.x=B.rArm.x+sw*.34;
-   if(b.lFore)b.lFore.rotation.x=B.lFore.x-Math.max(0,sw)*.25;
-   if(b.rFore)b.rFore.rotation.x=B.rFore.x-Math.max(0,-sw)*.25;
-   if(b.hips)b.hips.rotation.z=B.hips.z+sw*.045;
-   n.mesh.position.y=Math.abs(Math.cos(w))*.035;
- }else{ // idle / routine activity: arms hang, weight shift, context action
-   if(b.lUp)b.lUp.rotation.x=B.lUp.x;if(b.rUp)b.rUp.rotation.x=B.rUp.x;
-   if(b.lLeg)b.lLeg.rotation.x=B.lLeg.x;if(b.rLeg)b.rLeg.rotation.x=B.rLeg.x;
-   if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x;if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x;
-   if(b.lArm)b.lArm.rotation.x=B.lArm.x+Math.sin(t*1.1)*.035;
-   if(b.rArm)b.rArm.rotation.x=B.rArm.x+Math.sin(t*1.1+1.3)*.035;
-   if(b.lFore)b.lFore.rotation.x=B.lFore.x+Math.sin(t*.9)*.03;
-   if(b.rFore)b.rFore.rotation.x=B.rFore.x+Math.sin(t*.9+.8)*.03;
-   const act=n.act;
-   if(act==="notebook"||act==="roster"){ // head down, both forearms up holding book/roster
-     if(b.head)b.head.rotation.x=B.head.x+.34+Math.sin(t*1.4)*.02;
-     if(b.lFore)b.lFore.rotation.x=B.lFore.x-.62;
-     if(b.rFore)b.rFore.rotation.x=B.rFore.x-.62+Math.sin(t*2.2)*.05;}
-   else if(act==="shelve"){ // reach to shelf, head follows hand
-     if(b.rArm)b.rArm.rotation.x=B.rArm.x-.72+Math.sin(t*.9)*.08;
-     if(b.rFore)b.rFore.rotation.x=B.rFore.x-.25;
-     if(b.head){b.head.rotation.x=B.head.x-.12;b.head.rotation.y=B.head.y+.25}}
-   else if(act==="board"||act==="window"||act==="clock"||act==="archive"||act==="glance"){
-     if(b.head){b.head.rotation.x=B.head.x-.06;b.head.rotation.y=B.head.y+Math.sin(t*.45)*.22}}
-   if(b.hips)b.hips.rotation.z=B.hips.z+Math.sin(t*.32)*.02;
-   n.mesh.position.y=0;
- }
+   b.head.rotation.z=B.head.z+Math.sin(t*.35)*.008}
+ if(b.neck){b.neck.rotation.y=B.neck.y+n._headY*.3;b.neck.rotation.x=B.neck.x+n._headX*.25}
+ // spine: upright, tiny breathing, slight forward lean only while walking
+ if(b.spine2){b.spine2.rotation.x=B.spine2.x+breath*.010+wa*.035;
+   b.spine2.rotation.z=B.spine2.z+sw*.018*wa+Math.sin(t*.38)*.005*(1-wa);
+   b.spine2.rotation.y=B.spine2.y-sw*.05*wa}
+ if(b.spine1)b.spine1.rotation.x=B.spine1.x+breath*.007;
+ if(b.spine)b.spine.rotation.y=B.spine.y+sw*.03*wa;
+ // legs: rotation.x is sagittal (+x = leg back). Amplitude matched to speed.
+ const amp=THREE.MathUtils.clamp(.40*(n.vel||0)/1.05,.10,.44)*wa;
+ const kneeL=Math.max(0,-Math.cos(w)),kneeR=Math.max(0,Math.cos(w));
+ if(b.lUp)b.lUp.rotation.x=B.lUp.x-sw*amp;
+ if(b.rUp)b.rUp.rotation.x=B.rUp.x+sw*amp;
+ if(b.lLeg)b.lLeg.rotation.x=B.lLeg.x+(.04+kneeL*.62)*wa;
+ if(b.rLeg)b.rLeg.rotation.x=B.rLeg.x+(.04+kneeR*.62)*wa;
+ // feet stay near-flat: compensate hip+knee pitch, small toe-off
+ if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x+(sw*amp*.62-kneeL*.30)*wa;
+ if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x+(-sw*amp*.62-kneeR*.30)*wa;
+ if(b.hips){b.hips.rotation.z=B.hips.z+sw*.028*wa+Math.sin(t*.3)*.012*(1-wa);
+   b.hips.rotation.y=B.hips.y-sw*.045*wa}
+ n.mesh.position.y=wa*.016*Math.abs(Math.cos(w));
+ // arms: rotation.z is sagittal swing (left +z forward, right -z forward);
+ // both arms take the same z offset so they swing opposite each other,
+ // opposite to the same-side leg. Elbows keep a slight natural bend.
+ const armAmp=.30*wa;
+ let lArmZ=B.lArm.z+sw*armAmp+Math.sin(t*1.05)*.02*(1-wa);
+ let rArmZ=B.rArm.z+sw*armAmp+Math.sin(t*1.05+1.2)*.02*(1-wa);
+ let lForeZ=B.lFore.z+.16+Math.max(0,sw)*.22*wa;
+ let rForeZ=B.rFore.z-.16-Math.max(0,-sw)*.22*wa;
+ if(n.act==="notebook"||n.act==="roster"){
+   lArmZ+=.20*aa;rArmZ-=.20*aa;
+   lForeZ+=.78*aa;rForeZ-=(.78+Math.sin(t*2.0)*.06)*aa}
+ else if(n.act==="shelve"){
+   rArmZ-=.92*aa;rForeZ-=.18*aa;lArmZ+=.06*aa}
+ if(b.lArm){b.lArm.rotation.x=B.lArm.x;b.lArm.rotation.z=lArmZ}
+ if(b.rArm){b.rArm.rotation.x=B.rArm.x;b.rArm.rotation.z=rArmZ}
+ if(b.lFore){b.lFore.rotation.x=B.lFore.x;b.lFore.rotation.z=lForeZ}
+ if(b.rFore){b.rFore.rotation.x=B.rFore.x;b.rFore.rotation.z=rForeZ}
 }
+
 function academyClue(t){if(academy.clues.includes(t))return;academy.clues.push(t);
 if(!clues.includes(""+t))clues.push(""+t);
 recordDialog("線索發現",t,"無人學院","線索");if(window.grantExp)grantExp(15);
@@ -2866,7 +3102,7 @@ const sky=[0x6d777f,0x767f88,0x7e868d,0x75655c,0x474154,0x0e1322][academy.phase]
 scene.background=new THREE.Color(sky);scene.fog.color=new THREE.Color(sky);
 hemi.intensity=[1.28,1.34,1.38,1.14,.88,.52][academy.phase];hemi.color.set(0xd4dee8);hemi.groundColor.set(0x4c535c);scene.fog.near=17;scene.fog.far=[118,124,130,104,86,64][academy.phase];moon.intensity=1.0;moon.color.set(0xc4d4e8);renderer.toneMappingExposure=1.2;
 AC_NPCS.forEach(n=>{const p2=n.pos[academy.phase];n.x=p2[0];n.z=p2[1];n.pauseT=1;
-if(n.route){let bi=0,bd=1e9;n.route.forEach((wp,i)=>{const dd=Math.hypot(wp[0]-n.x,wp[1]-n.z);if(dd<bd){bd=dd;bi=i}});n.routeI=bi}
+if(n.route){let bi=0,bd=1e9;n.route.forEach((wp,i)=>{const dd=Math.hypot(wp[0]-n.x,wp[1]-n.z);if(dd<bd){bd=dd;bi=i}});n.routeI=bi;n.path=null;n.pathKey=null}
 if(n.mesh)n.mesh.position.set(n.x,0,n.z)});
 academySave();academyGuide()}
 function academyGuide(){if(!academyMode)return;
@@ -2877,7 +3113,7 @@ const b=$("leaveBtn");if(b)b.style.display=""}
 function academyTarget(){const st=AC_STAGES[Math.min(academy.stage,AC_STAGES.length-1)];
 return AC_SPOTS[st.target]||null}
 function startAcademy(){
-buildAcademy();academyMode=true;playing=true;ended=false;
+buildAcademy();if(academy.archiveOpen)openArchiveDoor();academyMode=true;playing=true;ended=false;
 academy.started=true;clues=academy.clues.map(c=>""+c);
 NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
 academyGroup.visible=true;
@@ -2967,7 +3203,8 @@ if(!academyMode||anyPanelOpen())return;
 let best=null,bd=3.2;
 AC_NPCS.forEach(n=>{const d=Math.hypot(n.x-me.x,n.z-me.z);if(d<bd){bd=d;best={kind:"npc",npc:n}}});
 Object.keys(AC_SPOTS).forEach(k=>{const sp=AC_SPOTS[k];
-const d=Math.hypot(sp.x-me.x,sp.z-me.z);if(d<bd){bd=d;best={kind:"spot",id:k}}});
+const d=Math.hypot(sp.x-me.x,sp.z-me.z),lim=(k==="archive")?4.4:3.2;
+if(d<lim&&d<bd+1.2){bd=Math.min(bd,d);best={kind:"spot",id:k}}});
 if(!best){flashMsg("靠近人物或調查點，再按「互動」");return}
 if(best.kind==="npc"){academyTalk(best.npc);return}
 const id=best.id;
@@ -3000,8 +3237,10 @@ openChoicePuzzle("謎題二：借閱紀錄","三份紀錄互相矛盾：名冊�
 ()=>{academyClue("借閱紀錄：編號013借過《如何被記住》，歸還日期明天；學生名冊被刪改。");
 if(academy.stage===3)academyAdvance()});
 }else if(id==="archive"){
-if(academy.stage<4){flashMsg("地下檔案室鎖著。先在圖書館拼湊紀錄。");return}
-if(!academy.archiveOpen){openCodePuzzle("地下檔案室・密碼鎖","四位數密碼。提示：實到人數，寫成四位數。","0012",["應到13，實到12。","密碼由實到人數組成。","輸入 0012。"],()=>{academy.archiveOpen=true;academySave();flashMsg("已解鎖：地下檔案室");academyClue("地下檔案：密碼0012。被刪除學生的資料只剩空白名冊與照片底片。")});return}
+if(academy.archiveOpen){flashMsg("地下檔案室的門開著，往裡走調查歷屆檔案。");return}
+if(academy.stage<4){flashMsg("地下檔案室鎖著，門上有密碼鎖。先在圖書館拼湊紀錄。");return}
+openCodePuzzle("地下檔案室・密碼鎖","四位數密碼。提示：實到人數，寫成四位數。","0012",["應到13，實到12。","密碼由實到人數組成。","輸入 0012。"],()=>{academy.archiveOpen=true;openArchiveDoor();academySave();flashMsg("密碼正確，地下檔案室的門打開了。");academyClue("地下檔案：密碼0012。")});return
+}else if(id==="archiveIn"){
 academyClue("地下檔案：被刪除學生的資料只剩空白名冊與一張照片底片。");
 flashMsg("歷屆檔案中，第十三名學生的那一格是空的。");
 }else if(id==="rules"){
@@ -3058,43 +3297,105 @@ academySave();enterDungeon("forgotten-academy")};
 showPanel("endPanel");
 }
 let academyLastTick=0;
+
+function npcBlocked(x,z,r){r=r||.34;
+ for(const c of academyColliders)if(x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r)return true;
+ return x<AX-30||x>AX+30||z<-31||z>38}
+let npcNavGrid=null;
+function npcNavPath(sx,sz,tx,tz){
+ const step=.5,x0=AX-30,z0=-31,nx=121,nz=139;
+ const key=(i,j)=>j*nx+i;
+ const si=Math.round((sx-x0)/step),sj=Math.round((sz-z0)/step);
+ const ti=Math.round((tx-x0)/step),tj=Math.round((tz-z0)/step);
+ if(!npcNavGrid){npcNavGrid=new Uint8Array(nx*nz);
+  for(const c of academyColliders){
+   const i0=Math.max(0,Math.floor((c.minX-.34-x0)/step)),i1=Math.min(nx-1,Math.ceil((c.maxX+.34-x0)/step));
+   const j0=Math.max(0,Math.floor((c.minZ-.34-z0)/step)),j1=Math.min(nz-1,Math.ceil((c.maxZ+.34-z0)/step));
+   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+    const x=x0+i*step,z=z0+j*step;
+    if(x>c.minX-.34&&x<c.maxX+.34&&z>c.minZ-.34&&z<c.maxZ+.34)npcNavGrid[key(i,j)]=1}}}
+ const blocked=(i,j)=>npcNavGrid[key(i,j)]===1;
+ if(blocked(ti,tj)){ // target inside furniture margin: find nearest free cell
+  let best=null,bd=1e9;
+  for(let j=Math.max(0,tj-4);j<=Math.min(nz-1,tj+4);j++)for(let i=Math.max(0,ti-4);i<=Math.min(nx-1,ti+4);i++){
+   if(blocked(i,j))continue;const dd=(i-ti)*(i-ti)+(j-tj)*(j-tj);
+   if(dd<bd){bd=dd;best=[i,j]}}
+  if(!best)return null}
+ const prev=new Map(),q=[[si,sj]];prev.set(key(si,sj),null);let qh=0;
+ while(qh<q.length){const [i,j]=q[qh++];
+  if(Math.abs(i-ti)+Math.abs(j-tj)<=1){
+   const cells=[];let cur=[i,j];
+   while(cur){cells.unshift(cur);cur=prev.get(key(cur[0],cur[1]))}
+   const pts=cells.map(c=>[x0+c[0]*step,z0+c[1]*step]);
+   pts.push([tx,tz]);
+   // smooth: drop points with clear straight line (sampled, radius-aware)
+   const clear=(a,b)=>{const dd=Math.hypot(b[0]-a[0],b[1]-a[1]),nn=Math.max(1,Math.ceil(dd/.12));
+    for(let k=1;k<nn;k++)if(npcBlocked(a[0]+(b[0]-a[0])*k/nn,a[1]+(b[1]-a[1])*k/nn,.34))return false;
+    return true};
+   const out=[];let anchor=[sx,sz];
+   for(let k=0;k<pts.length;k++){
+    if(k===pts.length-1||!clear(anchor,pts[k+1])){out.push(pts[k]);anchor=pts[k]}}
+   return out}
+  for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const ii=i+di,jj=j+dj;
+   if(ii<0||jj<0||ii>=nx||jj>=nz||prev.has(key(ii,jj))||blocked(ii,jj))continue;
+   prev.set(key(ii,jj),[i,j]);q.push([ii,jj])}}
+ return null}
+let academyDoorHintT=0;
 function academyTick(nowMs){
 if(!academyMode)return;
+if(!academy.archiveOpen&&Math.hypot(me.x-(AX+15),me.z+7.4)<3.6&&nowMs-academyDoorHintT>7000){
+ academyDoorHintT=nowMs;
+ flashMsg(academy.stage<4?"地下檔案室鎖著：先去圖書館比對三份紀錄，再回來輸密碼。"
+  :"地下檔案室密碼鎖：按「互動」輸入密碼（提示：實到人數，寫成四位數）。")}
 const adt=Math.min(.05,(nowMs-(academyLastTick||nowMs))/1000);academyLastTick=nowMs;
 academyAnims.forEach(f=>f(nowMs,adt));
 AC_NPCS.forEach(n=>{if(!n.mesh)return;
 const d=Math.hypot(n.x-me.x,n.z-me.z);
 n.moving=false;
-if(d<2.3)n.pauseT=Math.max(n.pauseT,.9); // resume routine after a beat once player leaves
-if(n.route&&n.speed&&d>2.3){ // autonomous routine along safe waypoints
- if(n.pauseT>0){n.pauseT-=adt;
+if(n.route&&n.speed){
+ if(n.pauseT>0){n.pauseT-=adt;n.vel+=(0-n.vel)*(1-Math.exp(-adt*4));
   if(n.faceYaw!=null){let fd=Math.atan2(Math.sin(n.faceYaw-n.mesh.rotation.y),Math.cos(n.faceYaw-n.mesh.rotation.y));
-   n.mesh.rotation.y+=fd*(1-Math.exp(-adt*2.6))}}
+   n.mesh.rotation.y+=fd*(1-Math.exp(-adt*2.2))}}
  else{
   n.act=null;n.faceYaw=null;
   const wp=n.route[((n.routeI%n.route.length)+n.route.length)%n.route.length];
-  const dx=wp[0]-n.x,dz=wp[1]-n.z,dist=Math.hypot(dx,dz);
-  if(dist<.18){const st=n.stops[((n.routeI%n.route.length)+n.route.length)%n.route.length];
+  const wdx=wp[0]-n.x,wdz=wp[1]-n.z,wdist=Math.hypot(wdx,wdz);
+  if(wdist<.24){const st=n.stops[((n.routeI%n.route.length)+n.route.length)%n.route.length];
    if(st&&Math.random()>.22){n.act=st.act;n.faceYaw=st.face;n.pauseT=st.dur*(0.7+Math.random()*.8)}
-   else n.pauseT=.5+Math.random()*1.2;
-   if(Math.random()<.16)n.dir*=-1; // sometimes turn back, like choosing a new errand
-   n.routeI+=n.dir;n.vel=0}
+   else n.pauseT=.6+Math.random()*1.4;
+   if(Math.random()<.16)n.dir*=-1;
+   n.routeI+=n.dir;n.path=null;n.pathKey=null}
   else{
+   const pk=n.routeI+":"+wp[0]+","+wp[1];
+   if(n.pathKey!==pk){n.path=npcNavPath(n.x,n.z,wp[0],wp[1]);n.pathI=0;n.pathKey=pk}
+   let tp=wp;
+   if(n.path&&n.path.length){
+    while(n.pathI<n.path.length-1&&Math.hypot(n.path[n.pathI][0]-n.x,n.path[n.pathI][1]-n.z)<.3)n.pathI++;
+    tp=n.path[n.pathI]}
+   const dx=tp[0]-n.x,dz=tp[1]-n.z,dist=Math.max(.001,Math.hypot(dx,dz));
    const want=Math.atan2(dx,dz);
    let diff=Math.atan2(Math.sin(want-n.mesh.rotation.y),Math.cos(want-n.mesh.rotation.y));
-   n.mesh.rotation.y+=diff*(1-Math.exp(-adt*4.5));
-   const target=n.speed*Math.max(.22,Math.min(1,dist/.9))*Math.max(.3,Math.cos(diff));
-   n.vel+=(target-n.vel)*(1-Math.exp(-adt*3.2)); // smooth accel / decel
-   const step=Math.min(dist,n.vel*adt);
-   n.x+=dx/dist*step;n.z+=dz/dist*step;n.moving=n.vel>.04;
-   n.walkPhase+=adt*(2.6+n.vel*4.4);
+   n.mesh.rotation.y+=diff*(1-Math.exp(-adt*2.4)); // gradual turn, no snap
+   let target=n.speed*Math.max(.16,Math.min(1,wdist/1.15))*Math.max(.15,Math.cos(diff));
+   if(d<3.0)target*=THREE.MathUtils.clamp((d-1.75)/1.25,0,1); // ease to a stop for player
+   for(const o of AC_NPCS){if(o===n||!o.mesh)continue;
+     const ox=o.x-n.x,oz=o.z-n.z,od=Math.hypot(ox,oz);
+     if(od<.95&&od>.01&&(ox*dx+oz*dz)/(od*dist)>.55)target*=.2} // don't walk through each other
+   n.vel+=(target-n.vel)*(1-Math.exp(-adt*2.3)); // smooth start/stop
+   if(n.vel>.015){const step=Math.min(dist,n.vel*adt);
+    const mx=dx/dist*step,mz=dz/dist*step;
+    if(!npcBlocked(n.x+mx,n.z))n.x+=mx; // slide along walls, never through
+    if(!npcBlocked(n.x,n.z+mz))n.z+=mz;
+    n.walkPhase+=adt*n.vel*Math.PI/(n.stepLen||.62); // stride frequency matched to speed: no skating
+    n.moving=n.vel>.06}
   }
  }
 }
-if(!n.moving&&d<6){ // stopped: face the player
+if(!n.moving&&d<3.4&&n.pauseT<=0){ // stopped near player: turn to face them
  const want=Math.atan2(me.x-n.x,me.z-n.z);
  let diff=Math.atan2(Math.sin(want-n.mesh.rotation.y),Math.cos(want-n.mesh.rotation.y));
- n.mesh.rotation.y+=diff*(1-Math.exp(-adt*3.2));
+ n.mesh.rotation.y+=diff*(1-Math.exp(-adt*2.4));
 }
 n.mesh.position.x=n.x;n.mesh.position.z=n.z;
 poseAcademyNPC(n,nowMs,adt);
@@ -3102,7 +3403,7 @@ if(n.label)n.label.visible=d<12;
 });
 }
 window.__academy={start:startAcademy,state:()=>academy,interact:academyInteract,npcs:AC_NPCS,colliders:academyColliders,collide:collide,
-setStage:s=>{academy.stage=s;academyPhaseSet(s)},finale:academyFinale};
+setStage:s=>{academy.stage=s;academyPhaseSet(s)},finale:academyFinale,spots:AC_SPOTS,openArchiveDoor:openArchiveDoor,archiveDoor:()=>academyArchiveDoor,pose:poseAcademyNPC,tick:academyTick,navPath:npcNavPath,npcBlocked:npcBlocked};
 
 // ---------- loop ----------
 let lastT=performance.now(),flickerT=0,tunnelT=6,ghostT=9,heartT=0,guideT=0;
@@ -3170,7 +3471,7 @@ function loop(nowMs){
       setTimeout(()=>tone(50,.14,"sine",.08,40),160)}
   }
   camera.position.set(me.x,1.62,me.z); // eye level with standing NPCs
- {const targetFov=(me.run&&me.moving&&playing)?77:70;
+ {const baseFov=innerWidth>innerHeight?62:72;const targetFov=(me.run&&me.moving&&playing)?baseFov+7:baseFov;
   if(Math.abs(camera.fov-targetFov)>.05){camera.fov+=(targetFov-camera.fov)*.08;camera.updateProjectionMatrix()}}
   camera.rotation.order="YXZ";camera.rotation.y=me.yaw;camera.rotation.x=me.pitch;
   if(horror&&playing){
