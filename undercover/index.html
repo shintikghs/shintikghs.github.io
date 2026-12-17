@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>學校臥底：誰偷了東西？</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#bfe8ff;color:#26324a}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,rgba(255,214,232,.93),rgba(191,232,255,.93));z-index:30;overflow:auto}
+body.horror .panel{background:linear-gradient(160deg,rgba(20,22,40,.94),rgba(45,20,55,.94))}
+.card{background:#fff;border-radius:28px;padding:24px;max-width:580px;width:100%;box-shadow:0 18px 50px rgba(60,80,140,.25);border:5px solid #ffd166;max-height:94vh;overflow:auto}
+body.horror .card{background:#1d2133;color:#e8e6ff;border-color:#7a4a8f}
+h1{margin:0 0 4px;font-size:34px}h2{margin:16px 0 8px;font-size:20px}.sub{color:#66738c;margin:0 0 8px;line-height:1.65}
+body.horror .sub{color:#b9b4d6}
+label{font-size:14px;font-weight:700;display:block;margin-top:12px}input,select{width:100%;padding:12px;border:2px solid #d7e3f5;border-radius:14px;font-size:17px;margin-top:5px;background:#fbfdff;color:#26324a}
+button{border:0;border-radius:16px;padding:13px 16px;font-size:17px;font-weight:800;cursor:pointer;background:#ff7aa8;color:#fff;box-shadow:0 4px 0 #d94f7e}button:active{transform:translateY(2px);box-shadow:none}
+button.blue{background:#4aa8ff;box-shadow:0 4px 0 #2b7fd4}button.green{background:#35c48d;box-shadow:0 4px 0 #21966a}button.ghost{background:#eef3fb;color:#43516b;box-shadow:none}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;background:#eef3fb;color:#43516b;box-shadow:none}.tabs button.on{background:#ffd166;color:#5b4300}
+.hidden{display:none!important}.small{font-size:13px;color:#77839b;line-height:1.6}.check{display:flex;align-items:center;gap:8px;font-weight:600}.check input{width:auto}
+#hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(255,255,255,.93);border-radius:999px;padding:9px 18px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.15);white-space:nowrap;font-size:14px;max-width:96vw;overflow:hidden}
+#objective{position:fixed;top:54px;left:12px;z-index:10;background:rgba(255,255,255,.9);border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.7;max-width:250px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+#msg{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(38,50,74,.88);color:#fff;border-radius:999px;padding:8px 18px;font-size:15px;white-space:nowrap;max-width:96vw}
+#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;color:#fff;text-shadow:0 1px 4px #000;font-size:20px;pointer-events:none}
+#joy{position:fixed;left:22px;bottom:26px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);z-index:11;touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.btns{position:fixed;right:16px;bottom:22px;z-index:11;display:grid;grid-template-columns:62px 62px 62px;gap:9px}
+.btns button{width:62px;height:62px;border-radius:50%;padding:0;font-size:14px;background:rgba(255,255,255,.93);color:#43516b;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btns button.on{background:#ffd166}#actBtn{background:#35c48d!important;color:#fff!important;font-size:16px}
+#catchBtn{background:#ff5470!important;color:#fff!important}
+#leaveBtn{position:fixed;right:12px;top:10px;z-index:12;padding:8px 13px;font-size:14px}
+#dark{position:fixed;inset:0;background:rgba(8,10,35,.62);z-index:8;pointer-events:none}
+#vignette{position:fixed;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,10,.75) 100%)}
+#barWrap{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);width:min(340px,80vw);z-index:13;background:rgba(255,255,255,.9);border-radius:999px;padding:8px 14px;font-weight:800;text-align:center}
+#bar{height:14px;background:#e6edf7;border-radius:999px;margin-top:6px;overflow:hidden}#barFill{height:100%;width:0;background:#35c48d;border-radius:999px}
+ul{line-height:1.9;font-size:17px}.voteBtn{width:100%;margin:6px 0;text-align:left}
+#roleCard{text-align:center}#roleBig{font-size:52px;margin:10px 0}
+.shake{animation:shake .45s}@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-7px,4px)}50%{transform:translate(6px,-5px)}75%{transform:translate(-4px,-3px)}}
+</style></head><body>
+<div id="game"></div><div id="vignette" class="hidden"></div><div id="dark" class="hidden"></div>
+<div id="cross" class="hidden">＋</div>
+<div id="hud" class="hidden"></div><div id="objective" class="hidden"></div><div id="msg" class="hidden"></div>
+<div id="barWrap" class="hidden"><span id="barText">進行中…</span><div id="bar"><div id="barFill"></div></div></div>
+<button id="leaveBtn" class="ghost hidden">離開</button>
+<div id="joy" class="hidden"><div id="stick"></div></div>
+<div class="btns hidden" id="btns">
+<button id="runBtn">跑</button><button id="jumpBtn">跳</button><button id="meetBtn">開會</button>
+<button id="crouchBtn">蹲下</button><button id="actBtn">互動</button><button id="catchBtn">抓人</button></div>
+
+<div class="panel" id="startPanel"><div class="card">
+<h1>🕵️ 學校臥底</h1>
+<p class="sub">有人混進學校偷東西！<b>臥底</b>要偷偷完成偷竊任務，<b>學生</b>要做任務找線索、觀察可疑的人，開會投票或直接抓人。抓錯人會被罰站喔。</p>
+<div class="tabs"><button id="tabNormal" class="on">🌈 一般版</button><button id="tabHorror">👻 恐怖版（有鬼）</button></div>
+<div class="tabs"><button id="tabMulti" class="on">跟朋友連線</button><button id="tabSolo">跟預設人玩</button></div>
+<label>你的暱稱<input id="nameInput" maxlength="10" placeholder="例如：小晝"></label>
+<div id="multiBox">
+<button id="createBtn" class="green" style="width:100%;margin-top:16px">開新房間</button>
+<label>或輸入朋友的房間代碼<input id="codeInput" maxlength="4" placeholder="4 碼代碼" style="text-transform:uppercase"></label>
+<button id="joinBtn" class="blue" style="width:100%;margin-top:12px">加入房間</button>
+<label class="check" style="margin-top:14px"><input type="checkbox" id="fillBots" checked> 人不夠時，用預設人補滿</label>
+<label>補幾位預設人<select id="fillCount"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+<p class="small">恐怖版由房主選擇，整個房間一起變恐怖。</p>
+</div>
+<div id="soloBox" class="hidden">
+<label>你想當什麼<select id="soloRole"><option value="random">隨機（最刺激）</option><option value="undercover">我要當臥底偷東西</option><option value="student">我當學生抓臥底</option></select></label>
+<label>預設人人數<select id="soloCount"><option>4</option><option selected>5</option><option>6</option><option>7</option></select></label>
+<button id="soloBtn" style="width:100%;margin-top:16px">開始玩</button>
+</div>
+<p class="small">電腦：WASD 移動、拖曳滑鼠看四周、Shift 跑、C 蹲、空白跳、F 互動、E 抓人、Q 開會。<br>手機：左搖桿移動、右邊拖曳看四周、按鈕操作。走到任務點按「互動」並停留幾秒。</p>
+</div></div>
+
+<div class="panel hidden" id="lobbyPanel"><div class="card">
+<h1>房間 <span id="roomCodeText"></span></h1>
+<p class="sub" id="lobbyMode"></p><h2>玩家</h2><ul id="lobbyList"></ul>
+<button id="startBtn" class="green hidden" style="width:100%">開始遊戲（秘密分配身分）</button>
+<p class="sub hidden" id="waitText">等房主開始…</p>
+<button id="lobbyLeave" class="ghost" style="width:100%;margin-top:10px">離開房間</button>
+</div></div>
+
+<div class="panel hidden" id="rolePanel"><div class="card" id="roleCard">
+<div id="roleBig"></div><h1 id="roleTitle"></h1><p class="sub" id="roleText"></p>
+<button id="roleOk" class="green" style="width:100%">知道了，開始！</button>
+</div></div>
+
+<div class="panel hidden" id="meetPanel"><div class="card">
+<h1>🚨 緊急會議</h1><p class="sub" id="meetText">誰最可疑？投票把他請出學校。投錯人，無辜的同學會被冤枉出去！</p>
+<div id="voteList"></div>
+<button id="skipVote" class="ghost voteBtn">跳過，不投任何人</button>
+<p class="small" id="voteStatus"></p>
+</div></div>
+
+<div class="panel hidden" id="endPanel"><div class="card" style="text-align:center">
+<h1 id="endTitle"></h1><p class="sub" id="endText"></p>
+<button id="againBtn" class="green" style="width:100%">再玩一次</button>
+<button id="endLeave" class="ghost" style="width:100%;margin-top:10px">回主畫面</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SUPABASE_URL="https://neqjzxfnbmibnhcgcocq.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcWp6eGZuYm1pYm5oY2djb2NxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMzk0MDUsImV4cCI6MjExMjkxNTQwNX0.1Yf4_XWA7Xg36yK22HOkQkXAkDqrke4piGRGdCq5BN8";
+const BOT_NAMES=["小蘋果","阿橘","小雲","布丁","年糕","小樹","奶茶","星星"];
+const COLORS=[0xff7aa8,0x4aa8ff,0x35c48d,0xffb84d,0x9b7bff,0xff6b6b,0x2ec4b6,0xf15bb5];
+const DOORS=[-16,-6,6,16];
+const STEAL=[
+ {id:"exam",name:"期末考卷",x:-19,z:11.5,color:0xffffff,zone:"北邊教室"},
+ {id:"boba",name:"珍珠奶茶",x:-10,z:0.9,color:0xc68b59,zone:"走廊"},
+ {id:"ball",name:"籃球",x:19,z:-11.5,color:0xff8c42,zone:"南邊教室"},
+ {id:"seal",name:"校長印章",x:13,z:11.5,color:0xd90429,zone:"北邊教室"},
+ {id:"cake",name:"雞蛋糕",x:10,z:-0.9,color:0xffd166,zone:"走廊"},
+ {id:"lunch",name:"豪華便當",x:-13,z:-11.5,color:0x06d6a0,zone:"南邊教室"},
+ {id:"book",name:"圖書館的書",x:3,z:11.5,color:0x4361ee,zone:"北邊教室"},
+ {id:"potion",name:"化學藥水",x:-3,z:-11.5,color:0x80ed99,zone:"南邊教室"}];
+const TASKS=[
+ {id:"board",name:"擦黑板",x:-16.5,z:12.6},{id:"plant",name:"澆花",x:21,z:10},
+ {id:"bag",name:"整理書包",x:-8,z:5.4},{id:"homework",name:"交作業",x:6,z:0.9},
+ {id:"sweep",name:"掃走廊",x:0,z:0},{id:"desks",name:"排桌椅",x:8,z:-5.4},
+ {id:"borrow",name:"去借書",x:5.5,z:12.6},{id:"lab",name:"做實驗",x:-5.5,z:-12.6},
+ {id:"window",name:"擦窗戶",x:16.5,z:-12.6},{id:"locker",name:"整理置物櫃",x:-20,z:-0.9}];
+
+let mode="multi",horror=false,isHost=false,roomCode="",channel=null,sb=null;
+const localId="p"+Math.random().toString(36).slice(2,9);
+let myName="玩家",myRole=null,myTasks=[],myMissions=[],myTaskIdx=0;
+let players=new Map();
+let game={phase:"menu",startId:0,endsAt:0,stolen:[],stealGoal:5,taskDone:0,taskGoal:8,
+  ejected:[],winner:null,undercoverIds:[],lightsUntil:0,meetingEnds:0,meetingCaller:"",lastTheftZone:"",horror:false};
+let votes={},meetingCooldownUntil=0,myMeetingsLeft=2,catchCooldownUntil=0,stunnedUntil=0;
+let fillBots=true,fillCount=4,soloConfig={role:"random",count:5};
+let channeling=null,endedShown=false,roleShownFor=0,lastPosSent=0,lastStateSent=0;
+let ghost={x:0,z:11,yaw:0,path:[],cooldownUntil:0,active:false};
+
+// ---------- audio (generated) ----------
+let audioCtx=null,ambientNodes=null;
+function ensureAudio(){
+  if(audioCtx)return;
+  try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+}
+function tone(freq,dur,type,vol,slideTo){
+  if(!audioCtx)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,audioCtx.currentTime+dur);
+  g.gain.setValueAtTime(vol||.08,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);
+  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+}
+function noiseBurst(dur,vol,filterFreq){
+  if(!audioCtx)return;
+  const len=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=filterFreq||900;f.Q.value=6;
+  const g=audioCtx.createGain();g.gain.value=vol||.05;
+  src.connect(f).connect(g).connect(audioCtx.destination);src.start();
+}
+function startAmbient(){
+  ensureAudio();if(!audioCtx||ambientNodes)return;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type="sine";o.frequency.value=55;g.gain.value=.035;
+  const o2=audioCtx.createOscillator(),g2=audioCtx.createGain();
+  o2.type="triangle";o2.frequency.value=58.3;g2.gain.value=.02;
+  o.connect(g).connect(audioCtx.destination);o2.connect(g2).connect(audioCtx.destination);
+  o.start();o2.start();ambientNodes=[o,o2];
+}
+function stopAmbient(){if(ambientNodes){ambientNodes.forEach(o=>{try{o.stop()}catch(e){}});ambientNodes=null}}
+function sting(){tone(880,.7,"sawtooth",.06,110);noiseBurst(.5,.09,1600)}
+function whisper(){noiseBurst(1.1,.045,2400);setTimeout(()=>noiseBurst(.8,.035,1800),350)}
+addEventListener("pointerdown",ensureAudio,{once:false});
+
+// ---------- 3D ----------
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe8ff);scene.fog=new THREE.Fog(0xbfe8ff,38,85);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+$("game").appendChild(renderer.domElement);
+const hemi=new THREE.HemisphereLight(0xffffff,0xffe0ec,.95);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(15,25,10);scene.add(sun);
+const flash=new THREE.SpotLight(0xfff2cc,0,22,.62,.45,1);scene.add(flash);scene.add(flash.target);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+const colliders=[],stealProps={};
+function box(x,y,z,w,h,d,color,opts){
+  opts=opts||{};
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshLambertMaterial({color:color,transparent:!!opts.transparent,opacity:opts.opacity||1}));
+  m.position.set(x,y,z);scene.add(m);
+  if(opts.collide)colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});
+  return m;
+}
+function makeLabel(name,scale){
+  const cv=document.createElement("canvas");cv.width=320;cv.height=80;
+  const g=cv.getContext("2d");g.fillStyle="rgba(255,255,255,.92)";
+  g.beginPath();if(g.roundRect)g.roundRect(20,10,280,58,28);else g.rect(20,10,280,58);g.fill();
+  g.fillStyle="#26324a";g.font="bold 36px sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.fillText(name.slice(0,9),160,40);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthTest:false}));
+  const s=scale||1.7;sp.scale.set(s,s*.25,1);return sp;
+}
+function buildSchool(){
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(46,30),new THREE.MeshLambertMaterial({color:0xf6e7c8}));
+  floor.rotation.x=-Math.PI/2;scene.add(floor);
+  box(0,.02,0,44,.04,4,0xffd6e8);
+  const roomColors=[0xd9f2ff,0xffe3ec,0xe2ffd9,0xfff3c4];
+  [-16.5,-5.5,5.5,16.5].forEach((x,i)=>{[8,-8].forEach(z=>box(x,.015,z,10.6,.03,11.6,roomColors[(i+(z>0?0:1))%4]))});
+  const wall=0xfff7ea,trim=0xffb3c9;
+  box(0,1.6,14.2,45,3.2,.5,wall,{collide:true});box(0,1.6,-14.2,45,3.2,.5,wall,{collide:true});
+  box(-22.2,1.6,0,.5,3.2,29,wall,{collide:true});box(22.2,1.6,0,.5,3.2,29,wall,{collide:true});
+  const segs=[[-22,-17.2],[-14.8,-7.2],[-4.8,4.8],[7.2,14.8],[17.2,22]];
+  [2,-2].forEach(z=>segs.forEach(s=>{const w=s[1]-s[0];
+    box((s[0]+s[1])/2,1.6,z,w,3.2,.45,wall,{collide:true});
+    box((s[0]+s[1])/2,.35,z+(z>0?-.28:.28),w,.7,.06,trim)}));
+  [-11,0,11].forEach(x=>{box(x,1.6,9,.45,3.2,10,wall,{collide:true});box(x,1.6,-9,.45,3.2,10,wall,{collide:true})});
+  DOORS.forEach(x=>{[2,-2].forEach(z=>{box(x-1.15,1.5,z,.25,3,.6,0xff9eb8);box(x+1.15,1.5,z,.25,3,.6,0xff9eb8);box(x,3.05,z,2.55,.3,.6,0xff9eb8)})});
+  [-16.5,-5.5,5.5,16.5].forEach(cx=>{[8,-8].forEach(cz=>{
+    [-3,0,3].forEach(dx=>[-2.2,1.2].forEach(dz=>{
+      box(cx+dx,.75,cz+dz,1.9,.14,1.05,0xf2b879,{collide:true});
+      box(cx+dx,.36,cz+dz,1.7,.72,.85,0xd99a5b);
+      box(cx+dx,.45,cz+dz+(cz>0?1:-1),.8,.9,.18,COLORS[Math.abs(Math.round(cx+dx+cz))%8]);
+    }));
+    box(cx,1.9,cz>0?13.85:-13.85,6,1.7,.12,0x2f6f5e);
+    box(cx-4,1.9,cz>0?13.85:-13.85,1.6,2,.12,COLORS[Math.abs(Math.round(cx))%8]);
+    box(cx-4.6,1.1,cz+(cz>0?4.6:-4.6),1.6,2.2,1.1,0x8ecae6,{collide:true});
+    box(cx+4.6,1.1,cz+(cz>0?-4.4:4.4),1.6,2.2,1.1,0xffc8dd,{collide:true});
+  })});
+  [-20,-10,0,10,20].forEach((x,i)=>{
+    box(x,1.05,1.55,2.6,2.1,.65,COLORS[i%8],{collide:true});
+    box(x,1.05,-1.55,2.6,2.1,.65,COLORS[(i+3)%8],{collide:true});
+  });
+  [-21,21].forEach(x=>{[10,-10,0].forEach(z=>{
+    const pot=new THREE.Mesh(new THREE.CylinderGeometry(.42,.34,.7,10),new THREE.MeshLambertMaterial({color:0xe07a5f}));
+    pot.position.set(x,.35,z);scene.add(pot);
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(.75,12,10),new THREE.MeshLambertMaterial({color:0x57cc7a}));
+    leaf.position.set(x,1.35,z);scene.add(leaf);
+    colliders.push({minX:x-.45,maxX:x+.45,minZ:z-.45,maxZ:z+.45});
+  })});
+  for(let x=-18;x<=18;x+=6){box(x,2.15,13.9,3.4,1.3,.08,0xcfefff);box(x,2.15,-13.9,3.4,1.3,.08,0xcfefff)}
+  [[-10,1.74,0xffd166],[10,1.74,0x8ecae6],[-10,-1.74,0xb8f1cc],[10,-1.74,0xffc8dd]].forEach(a=>{
+    const c=new THREE.Mesh(new THREE.CircleGeometry(1.05,24),new THREE.MeshLambertMaterial({color:a[2]}));
+    c.position.set(a[0],2.1,a[1]);if(a[1]<0)c.rotation.y=Math.PI;scene.add(c);
+  });
+  // steal item props
+  STEAL.forEach(s=>{
+    const grp=new THREE.Group();
+    const item=new THREE.Mesh(new THREE.BoxGeometry(.55,.4,.55),new THREE.MeshLambertMaterial({color:s.color}));
+    item.position.y=1.0;grp.add(item);
+    const table=new THREE.Mesh(new THREE.BoxGeometry(1.1,.9,.9),new THREE.MeshLambertMaterial({color:0xb08968}));
+    table.position.y=.45;grp.add(table);
+    const label=makeLabel(s.name,1.5);label.position.y=1.75;grp.add(label);
+    grp.position.set(s.x,0,s.z);scene.add(grp);
+    stealProps[s.id]=grp;
+    colliders.push({minX:s.x-.55,maxX:s.x+.55,minZ:s.z-.45,maxZ:s.z+.45});
+  });
+}
+buildSchool();
+// objective marker
+const marker=new THREE.Mesh(new THREE.TorusGeometry(.75,.09,10,28),
+  new THREE.MeshBasicMaterial({color:0xffd166}));
+marker.rotation.x=Math.PI/2;marker.position.y=.12;marker.visible=false;scene.add(marker);
+const markerArrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.8,12),
+  new THREE.MeshBasicMaterial({color:0xff5470}));
+markerArrow.rotation.x=Math.PI;markerArrow.visible=false;scene.add(markerArrow);
+// ghost mesh
+const ghostMesh=new THREE.Group();
+{
+  const gm=new THREE.MeshLambertMaterial({color:0xf4f6ff,transparent:true,opacity:.82});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.68,1.5,16),gm);body.position.y=1.05;ghostMesh.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.46,18,14),gm);head.position.y=2.05;ghostMesh.add(head);
+  [-.16,.16].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,10,10),
+    new THREE.MeshBasicMaterial({color:0x111122}));eye.position.set(dx,2.12,.4);ghostMesh.add(eye)});
+  const mouth=new THREE.Mesh(new THREE.SphereGeometry(.11,10,10),new THREE.MeshBasicMaterial({color:0x111122}));
+  mouth.position.set(0,1.82,.42);mouth.scale.y=1.5;ghostMesh.add(mouth);
+  [-.62,.62].forEach(dx=>{const arm=new THREE.Mesh(new THREE.CylinderGeometry(.11,.16,.95,10),gm);
+    arm.position.set(dx,1.35,.18);arm.rotation.z=dx>0?-.7:.7;arm.rotation.x=-.7;ghostMesh.add(arm)});
+  ghostMesh.visible=false;scene.add(ghostMesh);
+}
+function applyTheme(){
+  document.body.classList.toggle("horror",horror);
+  $("vignette").classList.toggle("hidden",!horror||game.phase==="menu"||game.phase==="lobby");
+  if(horror){
+    scene.background=new THREE.Color(0x0b0e22);scene.fog=new THREE.Fog(0x0b0e22,7,34);
+    hemi.intensity=.22;sun.intensity=.05;flash.intensity=1.5;
+  }else{
+    scene.background=new THREE.Color(0xbfe8ff);scene.fog=new THREE.Fog(0xbfe8ff,38,85);
+    hemi.intensity=.95;sun.intensity=.55;flash.intensity=0;stopAmbient();
+  }
+}
+
+// ---------- characters ----------
+function makeMesh(p){
+  const grp=new THREE.Group();
+  const bodyMat=new THREE.MeshLambertMaterial({color:p.color,transparent:true});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,1.05,14),bodyMat);body.position.y=.82;grp.add(body);
+  const headMat=new THREE.MeshLambertMaterial({color:0xffdfc4,transparent:true});
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),headMat);head.position.y=1.62;grp.add(head);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.36,18,10,0,Math.PI*2,0,Math.PI/2),bodyMat);cap.position.y=1.68;grp.add(cap);
+  [-.12,.12].forEach(dx=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),
+    new THREE.MeshBasicMaterial({color:0x26324a}));eye.position.set(dx,1.64,.31);grp.add(eye)});
+  const label=makeLabel(p.name);label.position.y=2.2;grp.add(label);
+  grp.visible=false;scene.add(grp);p.mesh=grp;p.bodyMat=bodyMat;p.headMat=headMat;
+}
+function ensurePlayer(id,name,isBot){
+  let p=players.get(id);
+  if(!p){
+    p={id:id,name:name||"玩家",isBot:!!isBot,x:0,z:0,yaw:0,crouch:false,ejected:false,role:null,
+       color:COLORS[players.size%COLORS.length],ai:null,stunnedUntil:0};
+    players.set(id,p);makeMesh(p);
+  }
+  if(name)p.name=name;
+  return p;
+}
+function removePlayer(id){const p=players.get(id);if(p&&p.mesh)scene.remove(p.mesh);players.delete(id)}
+function alivePlayers(){return [...players.values()].filter(p=>!p.ejected&&p.inGame)}
+function isUndercover(p){return p&&p.role==="undercover"}
+
+// ---------- local movement ----------
+const me={x:-19,z:0,yaw:Math.PI/2,pitch:0,crouch:false,vy:0,y:0,runToggle:false};
+const keys={};let joyVec={x:0,y:0};
+function collide(nx,nz){
+  const r=.36;
+  for(const c of colliders)if(nx>c.minX-r&&nx<c.maxX+r&&nz>c.minZ-r&&nz<c.maxZ+r)return true;
+  return nx<-21.5||nx>21.5||nz<-13.5||nz>13.5;
+}
+function moveEntity(e,dx,dz){
+  if(!collide(e.x+dx,e.z))e.x+=dx;
+  if(!collide(e.x,e.z+dz))e.z+=dz;
+}
+function frozen(){
+  return game.phase!=="playing"||Date.now()<stunnedUntil;
+}
+function updateMe(dt){
+  if(frozen())return;
+  let ix=joyVec.x,iz=joyVec.y;
+  if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;
+  if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
+  const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}
+  const run=keys.ShiftLeft||keys.ShiftRight||me.runToggle;
+  const speed=me.crouch?2.1:run?6.3:4.0;
+  const sin=Math.sin(me.yaw),cos=Math.cos(me.yaw);
+  moveEntity(me,(sin*iz+cos*ix)*speed*dt,(cos*iz-sin*ix)*speed*dt);
+  if(me.y>0||me.vy>0){me.y+=me.vy*dt;me.vy-=18*dt;if(me.y<=0){me.y=0;me.vy=0}}
+}
+function jump(){if(me.y===0&&!frozen())me.vy=6.2}
+addEventListener("keydown",e=>{keys[e.code]=true;
+  if(e.code==="Space"){e.preventDefault();jump()}
+  if(e.code==="KeyC")toggleCrouch();
+  if(e.code==="KeyF")startInteract();
+  if(e.code==="KeyE")tryCatch();
+  if(e.code==="KeyQ")callMeeting();
+});
+addEventListener("keyup",e=>keys[e.code]=false);
+let dragging=null;const cvs=renderer.domElement;
+cvs.addEventListener("pointerdown",e=>{dragging={id:e.pointerId,x:e.clientX,y:e.clientY}});
+addEventListener("pointermove",e=>{
+  if(!dragging||e.pointerId!==dragging.id)return;
+  me.yaw-=(e.clientX-dragging.x)*.005;
+  me.pitch=Math.max(-1.2,Math.min(1.2,me.pitch-(e.clientY-dragging.y)*.005));
+  dragging.x=e.clientX;dragging.y=e.clientY;
+});
+addEventListener("pointerup",e=>{if(dragging&&e.pointerId===dragging.id)dragging=null});
+cvs.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+const joy=$("joy"),stick=$("stick");let joyId=null;
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joyMove(e);e.preventDefault()});
+addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+addEventListener("pointerup",e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};
+  stick.style.left="39px";stick.style.top="39px"}});
+function joyMove(e){
+  const r=joy.getBoundingClientRect();
+  let dx=(e.clientX-(r.left+r.width/2))/48,dy=(e.clientY-(r.top+r.height/2))/48;
+  const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
+  joyVec={x:dx,y:dy};stick.style.left=(39+dx*38)+"px";stick.style.top=(39+dy*38)+"px";
+}
+function toggleCrouch(){me.crouch=!me.crouch;$("crouchBtn").classList.toggle("on",me.crouch);
+  $("crouchBtn").textContent=me.crouch?"站起":"蹲下"}
+$("crouchBtn").onclick=toggleCrouch;$("jumpBtn").onclick=jump;
+$("runBtn").onclick=()=>{me.runToggle=!me.runToggle;$("runBtn").classList.toggle("on",me.runToggle)};
+$("actBtn").onclick=()=>startInteract();
+$("catchBtn").onclick=()=>tryCatch();
+$("meetBtn").onclick=()=>callMeeting();
+
+// ---------- navigation / bots ----------
+function route(from,to){
+  const zone=z=>z>2.3?1:z<-2.3?-1:0;
+  const zf=zone(from.z),zt=zone(to.z);
+  if(zf===zt)return[[to.x,to.z]];
+  const pts=[],nearestDoor=x=>DOORS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
+  if(zf!==0){const d=nearestDoor(from.x);pts.push([d,zf*3.2],[d,0])}
+  if(zt!==0){const d=nearestDoor(to.x);pts.push([d,0],[d,zt*3.2])}
+  pts.push([to.x,to.z]);
+  return pts.filter((p,i)=>i===0||Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.4);
+}
+function botGo(p,x,z){p.ai.path=route(p,{x:x,z:z})}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newBot(i){
+  const p=ensurePlayer("bot"+i+"_"+Math.random().toString(36).slice(2,6),BOT_NAMES[i%BOT_NAMES.length],true);
+  p.ai={path:[],channelUntil:0,channelKind:null,channelId:null,tasks:[],taskIdx:0,missions:[],suspicion:{},meetCd:0};
+  return p;
+}
+function authoritative(){return mode==="solo"||isHost}
+function simulateBots(dt){
+  if(!authoritative()||game.phase!=="playing")return;
+  const now=Date.now();
+  players.forEach(p=>{
+    if(!p.isBot||p.ejected||now<p.stunnedUntil)return;
+    if(!p.ai)p.ai={path:[],channelUntil:0,tasks:[],taskIdx:0,missions:[],suspicion:{}};
+    // flee ghost
+    if(horror&&ghost.active&&Math.hypot(ghost.x-p.x,ghost.z-p.z)<5&&Math.random()<.03){
+      botGo(p,p.x<0?18:-18,p.z<0?8:-8);p.ai.channelUntil=0;
+    }
+    // channeling
+    if(p.ai.channelUntil>now){p.crouch=false;return}
+    if(p.ai.channelUntil&&p.ai.channelUntil<=now){
+      const kind=p.ai.channelKind,id=p.ai.channelId;
+      p.ai.channelUntil=0;p.ai.channelKind=null;
+      if(kind==="steal")completeSteal(p,id);
+      else if(kind==="task"){game.taskDone++;p.ai.taskIdx++;checkWin();if(mode==="multi")sendState()}
+      return;
+    }
+    // student bot suspicion actions
+    if(p.role==="student"){
+      let suspect=null,sv=0;
+      Object.keys(p.ai.suspicion||{}).forEach(id=>{
+        if(p.ai.suspicion[id]>sv){sv=p.ai.suspicion[id];suspect=players.get(id)}});
+      if(suspect&&!suspect.ejected&&sv>=4&&Math.hypot(suspect.x-p.x,suspect.z-p.z)<2.3&&Math.random()<dt*.25){
+        attemptCatch(p,suspect);return;
+      }
+      if(suspect&&sv>=3&&now>meetingCooldownUntil&&now>(p.ai.meetCd||0)&&Math.random()<dt*.2){
+        p.ai.meetCd=now+60000;startMeeting(p.name);return;
+      }
+    }
+    if(p.ai.path.length===0){
+      if(p.role==="undercover"){
+        const next=p.ai.missions.find(id=>!game.stolen.includes(id));
+        if(!next)return;
+        const s=STEAL.find(x=>x.id===next);
+        // wait if a student is very close to the item
+        const watcher=alivePlayers().find(q=>q.id!==p.id&&q.role==="student"&&Math.hypot(q.x-s.x,q.z-s.z)<3.2);
+        if(watcher&&Math.hypot(p.x-s.x,p.z-s.z)<6){botGo(p,Math.random()<.5?-18:18,0);return}
+        botGo(p,s.x,s.z+(s.z>0?-1.4:1.4));p.ai.dest={kind:"steal",id:s.id,x:s.x,z:s.z};
+      }else{
+        if(p.ai.taskIdx>=p.ai.tasks.length){
+          // patrol / watch
+          const spots=[[-16,0],[0,0],[16,0],[-6,8],[6,-8],[16,8],[-16,-8]];
+          const s=spots[Math.floor(Math.random()*spots.length)];botGo(p,s[0],s[1]);p.ai.dest=null;
+        }else{
+          const t=TASKS[p.ai.tasks[p.ai.taskIdx]];
+          botGo(p,t.x,t.z);p.ai.dest={kind:"task",id:t.id,x:t.x,z:t.z};
+        }
+      }
+    }
+    const t=p.ai.path[0];if(!t)return;
+    const dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);
+    if(d<.4){p.ai.path.shift();
+      if(p.ai.path.length===0&&p.ai.dest){
+        p.ai.channelKind=p.ai.dest.kind;p.ai.channelId=p.ai.dest.id;
+        p.ai.channelUntil=now+(p.ai.dest.kind==="steal"?3200:3000);
+        p.ai.dest=null;
+      }
+      return;
+    }
+    p.yaw=Math.atan2(-dx,-dz);
+    const speed=horror&&ghost.active&&Math.hypot(ghost.x-p.x,ghost.z-p.z)<6?5.6:4.2;
+    const step=Math.min(d,speed*dt);
+    p.x+=dx/d*step;p.z+=dz/d*step;p.crouch=false;
+  });
+}
+function witnessTheft(stealer,item){
+  players.forEach(p=>{
+    if(p.isBot&&p.role==="student"&&!p.ejected&&Math.hypot(p.x-item.x,p.z-item.z)<9){
+      if(!p.ai)p.ai={suspicion:{}};
+      p.ai.suspicion=p.ai.suspicion||{};
+      p.ai.suspicion[stealer.id]=(p.ai.suspicion[stealer.id]||0)+2;
+    }
+  });
+}
+
+// ---------- ghost ----------
+function simulateGhost(dt){
+  if(!horror||!authoritative()||game.phase!=="playing"){return}
+  const now=Date.now();
+  ghost.active=now>ghost.cooldownUntil;
+  if(!ghost.active)return;
+  let target=null,bd=13;
+  alivePlayers().forEach(p=>{
+    const d=Math.hypot(p.x-ghost.x,p.z-ghost.z);
+    if(d<bd){bd=d;target=p}
+  });
+  let tx,tz,speed=3.1;
+  if(target){tx=target.x;tz=target.z;speed=4.9;
+    if(bd<1.7){ghostCatch(target);return}
+  }else{
+    if(!ghost.path.length){
+      const spots=[[-18,10],[18,10],[-18,-10],[18,-10],[0,0],[-16,0],[16,0]];
+      const s=spots[Math.floor(Math.random()*spots.length)];
+      ghost.path=route(ghost,{x:s[0],z:s[1]});
+    }
+    const t=ghost.path[0];tx=t[0];tz=t[1];
+    if(Math.hypot(tx-ghost.x,tz-ghost.z)<.5){ghost.path.shift();return}
+  }
+  const dx=tx-ghost.x,dz=tz-ghost.z,d=Math.hypot(dx,dz)||1;
+  ghost.yaw=Math.atan2(-dx,-dz);
+  ghost.x+=dx/d*Math.min(d,speed*dt);ghost.z+=dz/d*Math.min(d,speed*dt);
+}
+function ghostCatch(p){
+  ghost.cooldownUntil=Date.now()+9000;ghost.active=false;ghost.path=[];
+  ghost.x=p.x<0?19:-19;ghost.z=p.z<0?11:-11;
+  p.stunnedUntil=Date.now()+5000;
+  if(p.id===localId){
+    stunnedUntil=Date.now()+5000;me.x=0;me.z=0;
+    document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
+    sting();flashMsg("👻 鬼抓到你了！你嚇暈被送回走廊…");
+  }else{
+    p.x=0;p.z=0;flashMsg("👻 "+p.name+" 被鬼嚇暈了！");
+    if(mode==="multi"&&!p.isBot)channel.send({type:"broadcast",event:"ghostCaught",payload:{to:p.id}});
+    if(p.isBot)p.ai.path=[];
+  }
+  if(mode==="multi")sendState();
+}
+
+// ---------- core logic ----------
+function startGame(roster,forceRoleForMe){
+  [...players.values()].filter(p=>p.isBot&&!roster.find(r=>r.id===p.id)).forEach(p=>removePlayer(p.id));
+  roster.forEach(r=>ensurePlayer(r.id,r.name,r.isBot));
+  const n=roster.length;
+  const underCount=n>=8?2:1;
+  let underIds;
+  if(forceRoleForMe==="undercover")underIds=[localId];
+  else if(forceRoleForMe==="student")underIds=shuffle(roster.filter(r=>r.id!==localId).map(r=>r.id)).slice(0,underCount);
+  else underIds=shuffle(roster.map(r=>r.id)).slice(0,underCount);
+  const studentCount=n-underCount;
+  game={phase:"playing",startId:Date.now(),endsAt:Date.now()+6*60*1000,stolen:[],
+    stealGoal:Math.min(5,STEAL.length),taskDone:0,taskGoal:studentCount*2,ejected:[],
+    winner:null,undercoverIds:underIds,lightsUntil:0,meetingEnds:0,meetingCaller:"",
+    lastTheftZone:"",horror:horror};
+  votes={};meetingCooldownUntil=Date.now()+30000;myMeetingsLeft=2;catchCooldownUntil=0;stunnedUntil=0;
+  ghost={x:19,z:11,yaw:0,path:[],cooldownUntil:Date.now()+15000,active:false};
+  const spawns=[[-19,0],[19,0],[-16,8],[16,-8],[-16,-8],[16,8],[0,10],[0,-10],[-6,0],[6,0]];
+  roster.forEach((r,i)=>{
+    const p=players.get(r.id);
+    p.ejected=false;p.crouch=false;p.stunnedUntil=0;p.inGame=true;
+    p.role=underIds.includes(r.id)?"undercover":"student";
+    p.x=spawns[i%spawns.length][0];p.z=spawns[i%spawns.length][1];
+    if(p.isBot){
+      p.ai={path:[],channelUntil:0,channelKind:null,channelId:null,suspicion:{},meetCd:0,
+        tasks:shuffle(TASKS.map((t,idx)=>idx)).slice(0,2),taskIdx:0,
+        missions:shuffle(STEAL.map(s=>s.id)).slice(0,game.stealGoal)};
+    }
+    const assign={to:r.id,role:p.role,
+      tasks:shuffle(TASKS.map((t,idx)=>idx)).slice(0,2),
+      missions:shuffle(STEAL.map(s=>s.id)).slice(0,game.stealGoal),
+      spawn:[p.x,p.z]};
+    if(r.id===localId)applyAssignment(assign);
+    else if(mode==="multi"&&!r.isBot)channel.send({type:"broadcast",event:"assign",payload:assign});
+  });
+  endedShown=false;channeling=null;
+  applyTheme();showGameUI();showRole();
+  if(horror)startAmbient();
+  if(mode==="multi")sendState();
+  updateObjective();updateHUD();
+}
+function applyAssignment(a){
+  myRole=a.role;myTasks=a.tasks||[];myMissions=a.missions||[];myTaskIdx=0;
+  const self=ensurePlayer(localId,myName,false);self.role=myRole;
+  if(a.spawn){me.x=a.spawn[0];me.z=a.spawn[1];me.yaw=me.x<0?Math.PI/2:-Math.PI/2;me.pitch=0}
+}
+function currentObjective(){
+  if(!myRole||players.get(localId)&&players.get(localId).ejected)return null;
+  if(myRole==="undercover"){
+    const id=myMissions.find(x=>!game.stolen.includes(x));
+    if(!id)return null;
+    const s=STEAL.find(x=>x.id===id);
+    return{kind:"steal",id:id,name:"偷走「"+s.name+"」",x:s.x,z:s.z};
+  }
+  if(myTaskIdx>=myTasks.length)return null;
+  const t=TASKS[myTasks[myTaskIdx]];
+  return{kind:"task",id:t.id,name:t.name,x:t.x,z:t.z};
+}
+function startInteract(){
+  if(game.phase!=="playing"||frozen()||channeling)return;
+  const obj=currentObjective();
+  if(!obj){flashMsg(myRole==="undercover"?"任務都完成了！":"你的任務都完成了，去巡邏找臥底！");return}
+  const d=Math.hypot(obj.x-me.x,obj.z-me.z);
+  if(d>2.3){flashMsg("走到黃色圈圈那裡再按互動");return}
+  channeling={kind:obj.kind,id:obj.id,until:Date.now()+2800,x:obj.x,z:obj.z,name:obj.name};
+  $("barWrap").classList.remove("hidden");
+  $("barText").textContent=(obj.kind==="steal"?"偷偷拿走…":"正在"+obj.name+"…");
+}
+function finishChannel(){
+  const c=channeling;channeling=null;$("barWrap").classList.add("hidden");
+  if(c.kind==="task"){
+    myTaskIdx++;
+    if(authoritative()){game.taskDone++;checkWin();if(mode==="multi")sendState()}
+    else channel.send({type:"broadcast",event:"taskDone",payload:{by:localId}});
+    tone(660,.25,"sine",.07,990);
+    flashMsg(game.lastTheftZone?"✅ 任務完成！線索：小偷在"+game.lastTheftZone+"附近出現過":"✅ 任務完成！還沒有東西被偷");
+  }else{
+    if(authoritative())completeSteal(players.get(localId),c.id);
+    else channel.send({type:"broadcast",event:"steal",payload:{by:localId,id:c.id}});
+    tone(520,.3,"triangle",.07,260);
+  }
+  updateObjective();
+}
+function completeSteal(stealer,itemId){
+  if(!authoritative()||game.phase!=="playing"||game.stolen.includes(itemId))return;
+  const item=STEAL.find(s=>s.id===itemId);if(!item)return;
+  game.stolen.push(itemId);game.lastTheftZone=item.zone;
+  witnessTheft(stealer,item);
+  flashMsg("🚨 有東西被偷了！（"+game.stolen.length+"/"+game.stealGoal+"）");
+  if(horror)whisper();
+  checkWin();
+  if(mode==="multi")sendState();
+  updateObjective();
+}
+function tryCatch(){
+  if(game.phase!=="playing"||frozen())return;
+  const self=players.get(localId);
+  if(self&&self.ejected)return;
+  if(myRole==="undercover"){ // sabotage: lights
+    if(Date.now()<catchCooldownUntil){flashMsg("關燈冷卻中…");return}
+    catchCooldownUntil=Date.now()+45000;
+    if(authoritative()){game.lightsUntil=Date.now()+10000;if(mode==="multi")sendState()}
+    else channel.send({type:"broadcast",event:"sabotage",payload:{by:localId}});
+    flashMsg("💡 你把燈關掉了！");
+    return;
+  }
+  if(Date.now()<catchCooldownUntil){flashMsg("抓人冷卻中…");return}
+  let best=null,bd=2.5;
+  alivePlayers().forEach(p=>{if(p.id!==localId){
+    const d=Math.hypot(p.x-me.x,p.z-me.z);if(d<bd){bd=d;best=p}}});
+  if(!best){flashMsg("附近沒有人，靠近可疑的人再抓");return}
+  catchCooldownUntil=Date.now()+15000;
+  if(authoritative())attemptCatch(self,best);
+  else channel.send({type:"broadcast",event:"catch",payload:{by:localId,target:best.id}});
+}
+function attemptCatch(catcher,target){
+  if(!authoritative()||game.phase!=="playing"||!catcher||!target||target.ejected)return;
+  if(Math.hypot(catcher.x-target.x,catcher.z-target.z)>3.4)return;
+  if(target.role==="undercover"){
+    target.ejected=true;game.ejected.push(target.id);
+    flashMsg("🎉 "+catcher.name+" 抓到臥底 "+target.name+" 了！");
+    tone(523,.4,"sine",.08,1046);
+    checkWin();
+  }else{
+    catcher.stunnedUntil=Date.now()+8000;
+    if(catcher.id===localId)stunnedUntil=Date.now()+8000;
+    else if(mode==="multi"&&!catcher.isBot)channel.send({type:"broadcast",event:"stunned",payload:{to:catcher.id,ms:8000}});
+    flashMsg("😵 "+catcher.name+" 抓錯人了！"+target.name+" 是無辜的，罰站 8 秒");
+  }
+  if(mode==="multi")sendState();
+}
+function callMeeting(){
+  if(game.phase!=="playing"||frozen())return;
+  const self=players.get(localId);if(self&&self.ejected)return;
+  if(myMeetingsLeft<=0){flashMsg("你的開會次數用完了");return}
+  if(Date.now()<meetingCooldownUntil){flashMsg("現在還不能開會，再等一下");return}
+  myMeetingsLeft--;
+  if(authoritative())startMeeting(myName);
+  else channel.send({type:"broadcast",event:"meeting",payload:{by:localId,name:myName}});
+}
+function startMeeting(callerName){
+  if(!authoritative()||game.phase!=="playing")return;
+  game.phase="meeting";game.meetingCaller=callerName;game.meetingEnds=Date.now()+35000;
+  votes={};channeling=null;$("barWrap").classList.add("hidden");
+  // bots vote after a delay (handled in tick via voteAt)
+  players.forEach(p=>{if(p.isBot&&!p.ejected)p.ai.voteAt=Date.now()+3000+Math.random()*7000});
+  tone(440,.5,"square",.05,440);
+  if(mode==="multi")sendState();
+  showMeeting();
+}
+function castVote(targetId){
+  if(game.phase!=="meeting")return;
+  $("voteStatus").textContent="你投了，等待其他人…";
+  document.querySelectorAll("#voteList button,#skipVote").forEach(b=>b.disabled=true);
+  if(authoritative()){votes[localId]=targetId;checkVotesDone()}
+  else channel.send({type:"broadcast",event:"vote",payload:{by:localId,target:targetId}});
+}
+function botVote(p){
+  const alive=alivePlayers().filter(q=>q.id!==p.id);
+  if(!alive.length)return "skip";
+  if(p.role==="undercover"){
+    const students=alive.filter(q=>q.role==="student");
+    return students.length?students[Math.floor(Math.random()*students.length)].id:"skip";
+  }
+  let suspect=null,sv=0;
+  Object.keys(p.ai.suspicion||{}).forEach(id=>{
+    if(p.ai.suspicion[id]>sv&&alive.find(q=>q.id===id)){sv=p.ai.suspicion[id];suspect=id}});
+  if(suspect&&sv>=2)return suspect;
+  return Math.random()<.55?alive[Math.floor(Math.random()*alive.length)].id:"skip";
+}
+function checkVotesDone(){
+  if(!authoritative()||game.phase!=="meeting")return;
+  const alive=alivePlayers();
+  if(alive.every(p=>votes[p.id]!==undefined))tallyVotes();
+}
+function tallyVotes(){
+  if(game.phase!=="meeting")return;
+  const counts={};
+  Object.values(votes).forEach(t=>{if(t&&t!=="skip")counts[t]=(counts[t]||0)+1});
+  let top=null,tc=0,tie=false;
+  Object.keys(counts).forEach(id=>{
+    if(counts[id]>tc){tc=counts[id];top=id;tie=false}
+    else if(counts[id]===tc)tie=true;
+  });
+  game.phase="playing";meetingCooldownUntil=Date.now()+45000;
+  $("meetPanel").classList.add("hidden");
+  if(top&&!tie){
+    const p=players.get(top);
+    if(p){p.ejected=true;game.ejected.push(p.id);
+      flashMsg(p.role==="undercover"?"🎉 "+p.name+" 被投出去了，他就是臥底！":"😱 "+p.name+" 被投出去了，但他是無辜的…");
+    }
+  }else flashMsg("投票平手，沒有人被投出去");
+  checkWin();
+  if(mode==="multi")sendState();
+  updateHUD();
+}
+function checkWin(){
+  if(!authoritative()||game.phase==="ended")return;
+  const underAlive=alivePlayers().filter(p=>p.role==="undercover").length;
+  const studentAlive=alivePlayers().filter(p=>p.role==="student").length;
+  if(game.stolen.length>=game.stealGoal)return endGame("undercover","臥底偷滿了東西，溜走了！");
+  if(game.taskDone>=game.taskGoal)return endGame("students","學生們完成了所有任務，學校恢復和平！");
+  if(underAlive===0)return endGame("students","臥底全被抓到了！");
+  if(studentAlive<=underAlive)return endGame("undercover","學生太少了，臥底得逞了…");
+}
+function endGame(winner,reason){
+  if(game.phase==="ended")return;
+  game.phase="ended";game.winner=winner;game.endReason=reason;
+  if(mode==="multi")sendState();
+  showEnd();
+}
+function tickGame(){
+  if(!authoritative())return;
+  const now=Date.now();
+  if(game.phase==="playing"&&now>=game.endsAt)endGame("students","時間到，臥底沒偷滿東西！");
+  if(game.phase==="meeting"){
+    players.forEach(p=>{
+      if(p.isBot&&!p.ejected&&p.ai&&p.ai.voteAt&&now>=p.ai.voteAt&&votes[p.id]===undefined){
+        votes[p.id]=botVote(p);p.ai.voteAt=0;
+      }
+    });
+    checkVotesDone();
+    if(game.phase==="meeting"&&now>=game.meetingEnds)tallyVotes();
+  }
+}
+
+// ---------- multiplayer sync ----------
+function sendState(){
+  if(!channel)return;
+  const bots=[...players.values()].filter(p=>p.isBot).map(p=>({id:p.id,name:p.name,x:p.x,z:p.z,yaw:p.yaw,crouch:p.crouch,ejected:p.ejected}));
+  channel.send({type:"broadcast",event:"state",payload:{
+    phase:game.phase,startId:game.startId,endsAt:game.endsAt,stolen:game.stolen,stealGoal:game.stealGoal,
+    taskDone:game.taskDone,taskGoal:game.taskGoal,ejected:game.ejected,winner:game.winner,
+    endReason:game.endReason||"",lightsUntil:game.lightsUntil,meetingEnds:game.meetingEnds,
+    meetingCaller:game.meetingCaller,lastTheftZone:game.lastTheftZone,horror:game.horror,
+    ghost:horror?{x:ghost.x,z:ghost.z,yaw:ghost.yaw,active:ghost.active}:null,bots:bots,
+    roster:alivePlayers().concat([...players.values()].filter(p=>p.inGame&&p.ejected)).map(p=>({id:p.id,name:p.name,isBot:p.isBot,ejected:p.ejected})),
+    undercoverNames:game.phase==="ended"?game.undercoverIds.map(id=>{const p=players.get(id);return p?p.name:"?"}):[]}});
+}
+function applyState(s){
+  const newStart=s.startId!==game.startId&&s.phase!=="lobby";
+  const wasMeeting=game.phase==="meeting";
+  game=Object.assign(game,s);horror=!!s.horror;
+  (s.bots||[]).forEach(b=>{const p=ensurePlayer(b.id,b.name,true);
+    p.x=b.x;p.z=b.z;p.yaw=b.yaw;p.crouch=b.crouch;p.ejected=b.ejected});
+  (s.roster||[]).forEach(r=>{const p=ensurePlayer(r.id,r.name,r.isBot);p.inGame=true;p.ejected=r.ejected});
+  (s.ejected||[]).forEach(id=>{const p=players.get(id);if(p)p.ejected=true});
+  if(s.ghost)ghost=Object.assign(ghost,s.ghost);
+  applyTheme();
+  if(newStart){endedShown=false;showGameUI();if(horror)startAmbient()}
+  if(game.phase==="lobby")showLobby();
+  if(game.phase==="meeting"&&!wasMeeting)showMeeting();
+  if(game.phase!=="meeting")$("meetPanel").classList.add("hidden");
+  if(game.phase==="ended")showEnd();
+  updateObjective();updateHUD();
+}
+async function connectRoom(code,host){
+  roomCode=code;isHost=host;
+  if(!sb)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  channel=sb.channel("undercover-"+code,{config:{presence:{key:localId},broadcast:{self:false}}});
+  channel.on("presence",{event:"sync"},()=>{
+    const st=channel.presenceState(),list=[];
+    Object.values(st).forEach(arr=>arr.forEach(m=>list.push(m)));
+    list.forEach(m=>ensurePlayer(m.id,m.name,false));
+    const hostM=list.find(m=>m.host);if(hostM&&!isHost){horror=!!hostM.horror;applyTheme()}
+    [...players.values()].forEach(p=>{
+      if(!p.isBot&&p.id!==localId&&!list.find(m=>m.id===p.id)&&(game.phase==="lobby"||game.phase==="menu"))removePlayer(p.id);
+    });
+    renderLobby(list);
+  });
+  channel.on("broadcast",{event:"pos"},({payload})=>{
+    const p=ensurePlayer(payload.id,payload.name,false);
+    p.x=payload.x;p.z=payload.z;p.yaw=payload.yaw;p.crouch=payload.crouch;
+  });
+  channel.on("broadcast",{event:"state"},({payload})=>{if(!isHost)applyState(payload)});
+  channel.on("broadcast",{event:"assign"},({payload})=>{
+    if(payload.to===localId){applyAssignment(payload);showRole();updateObjective()}
+  });
+  channel.on("broadcast",{event:"hello"},()=>{if(isHost)sendState()});
+  channel.on("broadcast",{event:"steal"},({payload})=>{
+    if(isHost&&game.undercoverIds.includes(payload.by))completeSteal(players.get(payload.by),payload.id);
+  });
+  channel.on("broadcast",{event:"taskDone"},({payload})=>{
+    if(isHost){game.taskDone++;checkWin();sendState()}
+  });
+  channel.on("broadcast",{event:"catch"},({payload})=>{
+    if(isHost)attemptCatch(players.get(payload.by),players.get(payload.target));
+  });
+  channel.on("broadcast",{event:"sabotage"},({payload})=>{
+    if(isHost&&game.undercoverIds.includes(payload.by)){game.lightsUntil=Date.now()+10000;sendState()}
+  });
+  channel.on("broadcast",{event:"meeting"},({payload})=>{
+    if(isHost&&Date.now()>=meetingCooldownUntil)startMeeting(payload.name);
+  });
+  channel.on("broadcast",{event:"ghostCaught"},({payload})=>{
+    if(payload.to!==localId)return;
+    stunnedUntil=Date.now()+5000;me.x=0;me.z=0;channeling=null;$("barWrap").classList.add("hidden");
+    document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
+    sting();flashMsg("👻 鬼抓到你了！你嚇暈被送回走廊…");
+  });
+  channel.on("broadcast",{event:"stunned"},({payload})=>{
+    if(payload.to===localId){stunnedUntil=Date.now()+(payload.ms||8000);flashMsg("😵 你抓錯人了，罰站中…")}
+  });
+  channel.on("broadcast",{event:"vote"},({payload})=>{
+    if(isHost&&game.phase==="meeting"){votes[payload.by]=payload.target;checkVotesDone()}
+  });
+  await new Promise((res,rej)=>{
+    channel.subscribe(async status=>{
+      if(status==="SUBSCRIBED"){
+        await channel.track({id:localId,name:myName,host:isHost,horror:isHost?horror:false});
+        channel.send({type:"broadcast",event:"hello",payload:{id:localId}});
+        res();
+      }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")rej(new Error(status));
+    });
+  });
+  ensurePlayer(localId,myName,false);
+  game.phase="lobby";applyTheme();showLobby();
+}
+function rosterFromPresence(){
+  const st=channel?channel.presenceState():{},list=[];
+  Object.values(st).forEach(arr=>arr.forEach(m=>list.push({id:m.id,name:m.name,isBot:false})));
+  if(!list.find(m=>m.id===localId))list.push({id:localId,name:myName,isBot:false});
+  return list;
+}
+function renderLobby(list){
+  $("roomCodeText").textContent=roomCode;
+  $("lobbyMode").textContent=(horror?"👻 恐怖版（有鬼！）":"🌈 一般版")+"・把代碼告訴朋友，至少 3 人（或用預設人補滿）才能開始。";
+  const ul=$("lobbyList");ul.innerHTML="";
+  (list&&list.length?list:rosterFromPresence()).forEach(m=>{
+    const li=document.createElement("li");
+    li.textContent=m.name+(m.id===localId?"（你）":"")+(m.host?" 👑房主":"");
+    ul.appendChild(li);
+  });
+  $("startBtn").classList.toggle("hidden",!isHost);
+  $("waitText").classList.toggle("hidden",isHost);
+}
+
+// ---------- UI ----------
+let msgTimer=null;
+function flashMsg(t){const m=$("msg");m.textContent=t;m.classList.remove("hidden");
+  clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.classList.add("hidden"),3400)}
+function showGameUI(){
+  ["startPanel","lobbyPanel","endPanel"].forEach(id=>$(id).classList.add("hidden"));
+  ["hud","objective","cross","joy","btns","leaveBtn"].forEach(id=>$(id).classList.remove("hidden"));
+  applyTheme();
+}
+function showLobby(){
+  ["startPanel","endPanel","meetPanel","rolePanel"].forEach(id=>$(id).classList.add("hidden"));
+  ["hud","objective","cross","joy","btns","leaveBtn"].forEach(id=>$(id).classList.add("hidden"));
+  $("lobbyPanel").classList.remove("hidden");renderLobby();applyTheme();
+}
+function showRole(){
+  if(!myRole)return;
+  if(myRole==="undercover"){
+    $("roleBig").textContent="🕵️";$("roleTitle").textContent="你是臥底！";
+    $("roleText").textContent="偷偷偷走 "+game.stealGoal+" 樣東西就贏了。任務只會顯示給你，別被發現！按「抓人」鍵可以關燈製造混亂。";
+  }else{
+    $("roleBig").textContent="🎒";$("roleTitle").textContent="你是學生";
+    $("roleText").textContent="完成你的任務找線索，觀察誰鬼鬼祟祟。靠近可疑的人按「抓人」，或按「開會」投票。抓錯會罰站！";
+  }
+  $("rolePanel").classList.remove("hidden");
+}
+$("roleOk").onclick=()=>$("rolePanel").classList.add("hidden");
+function showMeeting(){
+  $("meetText").textContent=(game.meetingCaller||"有人")+" 按了緊急會議！誰最可疑？投錯人，無辜同學會被冤枉出去。";
+  const list=$("voteList");list.innerHTML="";
+  alivePlayers().filter(p=>p.id!==localId).forEach(p=>{
+    const b=document.createElement("button");b.className="ghost voteBtn";
+    b.textContent="投給 "+p.name;
+    b.onclick=()=>castVote(p.id);
+    list.appendChild(b);
+  });
+  $("skipVote").disabled=false;$("voteStatus").textContent="";
+  $("meetPanel").classList.remove("hidden");
+  tone(440,.5,"square",.05,440);
+}
+$("skipVote").onclick=()=>castVote("skip");
+function showEnd(){
+  if(endedShown)return;endedShown=true;
+  const underNames=authoritative()
+    ?game.undercoverIds.map(id=>{const p=players.get(id);return p?p.name:"?"}).join("、")
+    :(game.undercoverNames||[]).join("、");
+  $("endTitle").textContent=game.winner==="undercover"?"🕵️ 臥底贏了！":"🎉 學生贏了！";
+  $("endText").textContent=(game.endReason||"")+(underNames?" 臥底是："+underNames:"");
+  $("againBtn").textContent=(mode==="solo"||isHost)?"再玩一次":"等房主再開一局";
+  $("endPanel").classList.remove("hidden");$("meetPanel").classList.add("hidden");
+  stopAmbient();
+}
+function updateObjective(){
+  const el=$("objective");
+  if(game.phase==="menu"||game.phase==="lobby"){el.classList.add("hidden");return}
+  const self=players.get(localId);
+  if(self&&self.ejected){el.innerHTML="👻 你出局了，幽靈觀戰中";return}
+  if(myRole==="undercover"){
+    const left=myMissions.filter(id=>!game.stolen.includes(id))
+      .map(id=>STEAL.find(s=>s.id===id).name);
+    el.innerHTML="🕵️ <b>偷竊任務</b>（"+game.stolen.length+"/"+game.stealGoal+"）<br>"+
+      (left.length?"下一個："+left[0]:"完成！")+(left.length>1?"<br>之後："+left.slice(1).join("、"):"");
+  }else if(myRole==="student"){
+    const left=myTasks.slice(myTaskIdx).map(i=>TASKS[i].name);
+    el.innerHTML="🎒 <b>你的任務</b>（全班 "+game.taskDone+"/"+game.taskGoal+"）<br>"+
+      (left.length?"下一個："+left[0]:"都完成了，去巡邏抓臥底！");
+  }
+}
+function updateHUD(){
+  if(game.phase==="menu"||game.phase==="lobby")return;
+  const now=Date.now();
+  let t="";
+  if(game.phase==="playing")t="剩 "+Math.max(0,Math.ceil((game.endsAt-now)/1000))+" 秒";
+  else if(game.phase==="meeting")t="會議剩 "+Math.max(0,Math.ceil((game.meetingEnds-now)/1000))+" 秒";
+  else if(game.phase==="ended")t="遊戲結束";
+  const role=myRole==="undercover"?"🕵️ 臥底":"🎒 學生";
+  $("hud").textContent=role+"｜偷走 "+game.stolen.length+"/"+game.stealGoal+
+    "｜任務 "+game.taskDone+"/"+game.taskGoal+"｜"+t+(horror?"｜👻":"");
+  $("catchBtn").textContent=myRole==="undercover"?"關燈":"抓人";
+  $("dark").classList.toggle("hidden",!(now<game.lightsUntil));
+  if(now<game.lightsUntil&&myRole!=="undercover")$("dark").style.background="rgba(8,10,35,.72)";
+  else $("dark").style.background="rgba(8,10,35,.35)";
+}
+function leaveToMenu(){
+  if(channel){channel.unsubscribe();channel=null}
+  [...players.keys()].forEach(removePlayer);
+  game={phase:"menu",startId:0,endsAt:0,stolen:[],stealGoal:5,taskDone:0,taskGoal:8,ejected:[],
+    winner:null,undercoverIds:[],lightsUntil:0,meetingEnds:0,meetingCaller:"",lastTheftZone:"",horror:horror};
+  myRole=null;channeling=null;stopAmbient();
+  ["hud","objective","msg","cross","joy","btns","leaveBtn","dark","barWrap","lobbyPanel","endPanel","meetPanel","rolePanel"]
+    .forEach(id=>$(id).classList.add("hidden"));
+  $("startPanel").classList.remove("hidden");applyTheme();
+}
+$("leaveBtn").onclick=leaveToMenu;$("lobbyLeave").onclick=leaveToMenu;$("endLeave").onclick=leaveToMenu;
+$("againBtn").onclick=()=>{
+  if(mode==="solo"){startSolo();return}
+  if(!isHost){flashMsg("等房主開始下一局");return}
+  game.phase="lobby";sendState();showLobby();
+};
+$("tabNormal").onclick=()=>{horror=false;$("tabNormal").classList.add("on");$("tabHorror").classList.remove("on");applyTheme()};
+$("tabHorror").onclick=()=>{horror=true;$("tabHorror").classList.add("on");$("tabNormal").classList.remove("on");applyTheme();ensureAudio();whisper()};
+$("tabMulti").onclick=()=>{mode="multi";$("tabMulti").classList.add("on");$("tabSolo").classList.remove("on");
+  $("multiBox").classList.remove("hidden");$("soloBox").classList.add("hidden")};
+$("tabSolo").onclick=()=>{mode="solo";$("tabSolo").classList.add("on");$("tabMulti").classList.remove("on");
+  $("soloBox").classList.remove("hidden");$("multiBox").classList.add("hidden")};
+function readName(){myName=($("nameInput").value.trim()||"玩家").slice(0,10);return myName}
+$("createBtn").onclick=async()=>{
+  readName();fillBots=$("fillBots").checked;fillCount=+$("fillCount").value;
+  const code=Array.from({length:4},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
+  try{await connectRoom(code,true)}catch(e){alert("連線失敗，請檢查網路再試一次")}
+};
+$("joinBtn").onclick=async()=>{
+  readName();
+  const code=$("codeInput").value.trim().toUpperCase();
+  if(code.length!==4){alert("請輸入 4 碼房間代碼");return}
+  try{await connectRoom(code,false)}catch(e){alert("連線失敗，請檢查網路再試一次")}
+};
+$("startBtn").onclick=()=>{
+  const roster=rosterFromPresence();
+  if(fillBots)for(let i=0;i<fillCount;i++){const b=newBot(i);roster.push({id:b.id,name:b.name,isBot:true})}
+  if(roster.length<3){alert("至少要 3 人，或勾選用預設人補滿");return}
+  startGame(roster);
+};
+function startSolo(){
+  readName();mode="solo";isHost=true;
+  soloConfig={role:$("soloRole").value,count:+$("soloCount").value};
+  [...players.keys()].forEach(removePlayer);
+  ensurePlayer(localId,myName,false);
+  const roster=[{id:localId,name:myName,isBot:false}];
+  for(let i=0;i<soloConfig.count;i++){const b=newBot(i);roster.push({id:b.id,name:b.name,isBot:true})}
+  startGame(roster,soloConfig.role==="random"?null:soloConfig.role);
+}
+$("soloBtn").onclick=startSolo;
+
+// ---------- main loop ----------
+let lastT=performance.now(),flickerT=0,whisperT=0;
+function loop(nowMs){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(nowMs-lastT)/1000);lastT=nowMs;
+  const now=Date.now();
+  updateMe(dt);
+  const self=players.get(localId);
+  if(self){self.x=me.x;self.z=me.z;self.yaw=me.yaw;self.crouch=me.crouch}
+  simulateBots(dt);simulateGhost(dt);tickGame();
+  // channeling
+  if(channeling){
+    const d=Math.hypot(channeling.x-me.x,channeling.z-me.z);
+    if(d>2.6||game.phase!=="playing"){channeling=null;$("barWrap").classList.add("hidden");flashMsg("中斷了，要站在旁邊完成")}
+    else{
+      const remain=channeling.until-now;
+      $("barFill").style.width=Math.min(100,(1-remain/2800)*100)+"%";
+      if(remain<=0)finishChannel();
+    }
+  }
+  // objective marker
+  const obj=(game.phase==="playing")?currentObjective():null;
+  if(obj){
+    marker.visible=true;markerArrow.visible=true;
+    marker.position.set(obj.x,.12,obj.z);
+    markerArrow.position.set(obj.x,2.4+Math.sin(nowMs/300)*.18,obj.z);
+    marker.material.color.setHex(obj.kind==="steal"?0xff5470:0xffd166);
+  }else{marker.visible=false;markerArrow.visible=false}
+  // steal props visibility
+  STEAL.forEach(s=>{if(stealProps[s.id])stealProps[s.id].visible=!game.stolen.includes(s.id)});
+  // players render
+  players.forEach(p=>{
+    if(!p.mesh)return;
+    const show=p.id!==localId&&(game.phase==="playing"||game.phase==="meeting"||game.phase==="ended");
+    p.mesh.visible=!!show;if(!show)return;
+    p.mesh.position.set(p.x,(p.crouch?-.45:0)+(p.ejected?.5:0),p.z);
+    p.mesh.rotation.y=p.yaw+Math.PI;
+    const op=p.ejected?.35:1;p.bodyMat.opacity=op;p.headMat.opacity=op;
+  });
+  // ghost render + horror effects
+  const ghostShow=horror&&ghost.active&&(game.phase==="playing");
+  ghostMesh.visible=!!ghostShow;
+  if(ghostShow){
+    ghostMesh.position.set(ghost.x,.15+Math.sin(nowMs/420)*.14,ghost.z);
+    ghostMesh.rotation.y=ghost.yaw+Math.PI;
+    const gd=Math.hypot(ghost.x-me.x,ghost.z-me.z);
+    if(gd<9&&now>whisperT){whisperT=now+4200;whisper()}
+    if(gd<5&&Math.random()<dt*2)sting();
+  }
+  if(horror&&(game.phase==="playing"||game.phase==="meeting")){
+    flickerT-=dt;
+    if(flickerT<=0){flickerT=.06+Math.random()*.5;
+      hemi.intensity=Math.random()<.18?.06:.22+Math.random()*.12}
+  }
+  camera.position.set(me.x,(me.crouch?1.02:1.58)+me.y,me.z);
+  camera.rotation.order="YXZ";camera.rotation.y=me.yaw;camera.rotation.x=me.pitch;
+  if(horror){
+    flash.position.copy(camera.position);
+    const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+    flash.target.position.copy(camera.position).add(dir.multiplyScalar(10));
+  }
+  renderer.render(scene,camera);
+  updateHUD();
+  if(mode==="multi"&&channel&&(game.phase==="playing"||game.phase==="meeting")){
+    if(nowMs-lastPosSent>100){lastPosSent=nowMs;
+      channel.send({type:"broadcast",event:"pos",payload:{id:localId,name:myName,x:me.x,z:me.z,yaw:me.yaw,crouch:me.crouch}})}
+    if(isHost&&nowMs-lastStateSent>500){lastStateSent=nowMs;sendState()}
+  }
+}
+applyTheme();
+requestAnimationFrame(loop);
+</script></body></html>
