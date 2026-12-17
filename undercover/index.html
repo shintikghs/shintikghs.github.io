@@ -22,6 +22,21 @@ body.horror .panel{background:
  radial-gradient(ellipse 60% 40% at 50% 36%,rgba(150,180,255,.10),transparent 60%),
  linear-gradient(90deg,rgba(0,0,0,.96),rgba(4,6,14,.7) 25%,rgba(8,10,20,.4) 50%,rgba(4,6,14,.7) 75%,rgba(0,0,0,.96)),
  linear-gradient(180deg,#05070f,#0b0f1e 40%,#101018 62%,#060505)}
+.card:before{content:"";position:absolute;inset:10px;border:1px solid rgba(216,183,120,.28);border-radius:16px;pointer-events:none}
+.card:after{content:"✦";position:absolute;top:14px;left:50%;transform:translateX(-50%);color:#d8b778;font-size:15px;text-shadow:0 0 12px rgba(255,214,150,.9)}
+h1{text-shadow:0 0 26px rgba(255,214,150,.35)}
+button{position:relative;overflow:hidden}
+button:after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,244,214,.28),transparent);transform:skewX(-18deg);transition:left .55s}
+button:hover:after{left:130%}
+.panel{background:
+ radial-gradient(ellipse 60% 42% at 72% 22%,rgba(255,183,197,.20),transparent 60%),
+ radial-gradient(ellipse 55% 40% at 22% 78%,rgba(150,180,255,.16),transparent 60%),
+ radial-gradient(ellipse 70% 45% at 50% 38%,rgba(255,214,150,.20),transparent 60%),
+ linear-gradient(90deg,rgba(5,7,12,.92) 0%,rgba(10,13,22,.55) 22%,rgba(20,24,38,.25) 50%,rgba(10,13,22,.55) 78%,rgba(5,7,12,.92) 100%),
+ linear-gradient(180deg,#141a2a 0%,#1d2438 34%,#2a2a33 58%,#171310 100%)}
+#grade{position:fixed;inset:0;z-index:7;pointer-events:none;mix-blend-mode:soft-light;
+background:linear-gradient(180deg,rgba(255,190,170,.55),rgba(120,150,255,.35) 55%,rgba(255,220,170,.5))}
+body.horror #grade{background:linear-gradient(180deg,rgba(30,40,90,.7),rgba(0,0,0,.5));mix-blend-mode:multiply}
 .card{position:relative;background:linear-gradient(165deg,rgba(28,32,48,.82),rgba(14,16,26,.88));
 backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
 border:1px solid rgba(216,183,120,.38);border-radius:22px;padding:34px 34px 28px;max-width:600px;width:100%;
@@ -87,7 +102,7 @@ ul{line-height:1.95;font-size:16.5px;color:#eee4cc}.voteBtn{width:100%;margin:6p
 #codeDisplay{font-size:34px;letter-spacing:.5em;text-align:center;background:rgba(0,0,0,.5);border:1px solid rgba(216,183,120,.5);border-radius:12px;padding:10px;min-height:64px}
 @media(max-width:560px){#minimap{width:104px;height:82px}#areaName{width:104px;top:144px}#guide{top:100px;font-size:13px}}{.card{padding:26px 22px 22px}h1{font-size:32px}.btns{grid-template-columns:62px 62px 62px}.btns button{width:62px;height:62px}#objective{max-width:205px;font-size:12.5px}}
 </style></head><body>
-<div id="game"></div><div id="scare" class="hidden">👻</div><div id="vignette" class="hidden"></div><div id="dark" class="hidden"></div>
+<div id="game"></div><div id="grade"></div><div id="scare" class="hidden">👻</div><div id="vignette" class="hidden"></div><div id="dark" class="hidden"></div>
 <div id="cross" class="hidden">＋</div>
 <div id="hud" class="hidden"></div><div id="guide" class="hidden"><span id="guideArrow">➤</span><span id="guideText"></span></div><canvas id="minimap" class="hidden" width="264" height="208"></canvas><div id="areaName" class="hidden"></div><div id="objective" class="hidden"></div><div id="msg" class="hidden"></div>
 <div id="barWrap" class="hidden"><span id="barText">進行中…</span><div id="bar"><div id="barFill"></div></div></div>
@@ -643,6 +658,38 @@ function buildCampus(){
 
 buildSchool();
 buildCampus();
+// dreamy sky dome + clouds + cherry petals (otome polish)
+{
+  const skyGeo=new THREE.SphereGeometry(240,24,14);
+  const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+    uniforms:{top:{value:new THREE.Color(0x7fb2e0)},mid:{value:new THREE.Color(0xcfe4f2)},bot:{value:new THREE.Color(0xffe3cf)}},
+    vertexShader:"varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+    fragmentShader:"uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;"+
+      "void main(){float h=normalize(vP).y;vec3 c=h>0.18?mix(mid,top,smoothstep(0.18,0.75,h)):mix(bot,mid,smoothstep(-0.12,0.18,h));gl_FragColor=vec4(c,1.0);}"});
+  window._skyMat=skyMat;scene.add(new THREE.Mesh(skyGeo,skyMat));
+  const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88,emissive:0xfff0e0,emissiveIntensity:.25});
+  [[-70,42,-90],[30,50,-110],[90,44,-60],[-100,48,30],[70,52,80],[-40,46,100]].forEach(a=>{
+    const grp=new THREE.Group();
+    [[0,0,0,9],[8,-1,2,6.5],[-8,-1,-1,7],[3,2.5,-3,5.5]].forEach(f=>{
+      const m=new THREE.Mesh(new THREE.SphereGeometry(f[3],14,10),cloudMat);
+      m.position.set(f[0],f[1],f[2]);m.scale.y=.42;grp.add(m)});
+    grp.position.set(a[0],a[1],a[2]);scene.add(grp);
+  });
+  // cherry blossom trees near paths
+  [[-24,14],[24,14],[-24,-14],[24,-14],[0,26]].forEach(a=>{
+    cyl(a[0],1.3,a[1],.15,.23,2.6,stdMat(0x4a3428,.95));
+    [[0,3.6,0,1.7],[.9,3.1,.4,1.2],[-.9,3.2,-.4,1.25],[.2,4.3,-.3,1.1]].forEach(f=>{
+      const leaf=new THREE.Mesh(new THREE.SphereGeometry(f[3],14,11),
+        new THREE.MeshStandardMaterial({color:0xf2b8c6,roughness:.9,emissive:0xd98aa5,emissiveIntensity:.18}));
+      leaf.position.set(a[0]+f[0],f[1],a[1]+f[2]);leaf.castShadow=true;scene.add(leaf)});
+    colliders.push({minX:a[0]-.35,maxX:a[0]+.35,minZ:a[1]-.35,maxZ:a[1]+.35});
+  });
+}
+const petalGeo=new THREE.BufferGeometry();
+{const pts=[];for(let i=0;i<420;i++)pts.push((Math.random()-.5)*110,Math.random()*14,(Math.random()-.5)*85);
+ petalGeo.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));}
+const petals=new THREE.Points(petalGeo,new THREE.PointsMaterial({color:0xffc9d6,size:.14,transparent:true,opacity:.75}));
+scene.add(petals);
 // objective marker
 const marker=new THREE.Mesh(new THREE.TorusGeometry(.75,.09,10,28),
   new THREE.MeshBasicMaterial({color:0xffd166}));
@@ -688,20 +735,20 @@ function applyTheme(){
     fill.intensity=.05;fill2.intensity=.03;fill3.intensity=.03;
     flash.intensity=2.9;flash.angle=.42;renderer.toneMappingExposure=.88;
     lampMats.forEach(m=>m.color.setHex(0xff2a2a));
-    horrorProps.forEach(o=>o.visible=true);rain.visible=true;
+    horrorProps.forEach(o=>o.visible=true);rain.visible=true;petals.visible=false;if(window._skyMat){_skyMat.uniforms.top.value.setHex(0x02030a);_skyMat.uniforms.mid.value.setHex(0x0a1024);_skyMat.uniforms.bot.value.setHex(0x141018)}
   }else{
     scene.background=new THREE.Color(0x9fc4e0);scene.fog=new THREE.Fog(0xaecfe4,34,80);
     hemi.intensity=.75;sun.intensity=1.15;fill.intensity=.5;fill2.intensity=.38;fill3.intensity=.38;
     flash.intensity=0;renderer.toneMappingExposure=1.12;stopAmbient();sun.color.setHex(0xffe7bd);
     lampMats.forEach(m=>m.color.setHex(0xffe9b8));
-    horrorProps.forEach(o=>o.visible=false);rain.visible=false;
+    horrorProps.forEach(o=>o.visible=false);rain.visible=false;petals.visible=true;if(window._skyMat){_skyMat.uniforms.top.value.setHex(0x7fb2e0);_skyMat.uniforms.mid.value.setHex(0xcfe4f2);_skyMat.uniforms.bot.value.setHex(0xffe3cf)}
   }
 }
 
 // ---------- characters ----------
 function makeMesh(p){
   const grp=new THREE.Group();
-  const skin=stdMat(0xe8bfa0,.65);skin.transparent=true;
+  const skin=new THREE.MeshStandardMaterial({color:0xf2cdb2,roughness:.42,emissive:0x8a5a44,emissiveIntensity:.07});skin.transparent=true;
   const uniform=new THREE.MeshStandardMaterial({color:p.color,roughness:.82,transparent:true});
   const dark=stdMat(0x2c3242,.85);dark.transparent=true;
   const hairM=stdMat([0x241a14,0x3a2a1c,0x14100d,0x4a3421][Math.abs(p.name.length)%4],.92);hairM.transparent=true;
@@ -715,22 +762,64 @@ function makeMesh(p){
   add(boxGeo(.15,.09,.3),stdMat(0x1e1e24,.6),-.13,.045,.05);
   add(boxGeo(.15,.09,.3),stdMat(0x1e1e24,.6),.13,.045,.05);
   // torso: uniform jacket, shirt V, skirt/trouser waist
-  const torso=add(new THREE.CylinderGeometry(.24,.3,.68,14),uniform,0,1.12,0);torso.scale.z=.78;
-  add(boxGeo(.2,.34,.03),stdMat(0xf5f2ea,.85),0,1.28,.2);
-  add(boxGeo(.07,.3,.035),stdMat(0x8a2f35,.8),0,1.22,.215); // tie
-  const waist=add(new THREE.CylinderGeometry(.3,.36,.24,14),dark,0,.8,0);waist.scale.z=.8;
+  const torso=add(new THREE.CylinderGeometry(.235,.295,.68,18),uniform,0,1.12,0);torso.scale.z=.76;
+  add(boxGeo(.2,.36,.03),stdMat(0xf8f4ec,.8),0,1.29,.195); // shirt
+  const lapL=add(boxGeo(.11,.4,.025),uniform,-.13,1.27,.2);lapL.rotation.z=.32; // lapels
+  const lapR=add(boxGeo(.11,.4,.025),uniform,.13,1.27,.2);lapR.rotation.z=-.32;
+  add(boxGeo(.075,.32,.04),stdMat(0x8a2f35,.65),0,1.21,.22); // tie
+  add(new THREE.SphereGeometry(.045,10,8),stdMat(0xd8b778,.3),0,1.4,.22); // tie pin
+  [-.16,.16].forEach(dx=>add(new THREE.SphereGeometry(.028,8,8),stdMat(0xd8b778,.3),dx,1.02,.21)); // gold buttons
+  const waist=add(new THREE.CylinderGeometry(.3,.38,.26,18),dark,0,.79,0);waist.scale.z=.8;
+  // pleated skirt / trouser flare
+  const skirt=add(new THREE.CylinderGeometry(.34,.46,.34,18,1,true),dark,0,.62,0);skirt.scale.z=.82;
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;
+    const pleat=add(boxGeo(.035,.32,.02),dark,Math.sin(a)*.42,.62,Math.cos(a)*.35);pleat.rotation.y=a}
   // arms (animated) with hands
   const armGeo=new THREE.CylinderGeometry(.065,.05,.66,10);armGeo.translate(0,-.28,0);
   const armL=add(armGeo,uniform,-.33,1.38,0),armR=add(armGeo.clone(),uniform,.33,1.38,0);
   armL.rotation.z=.14;armR.rotation.z=-.14;
-  // head, hair, face
-  const head=add(new THREE.SphereGeometry(.235,20,16),skin,0,1.72,0);head.scale.set(.92,1.08,.96);
-  const hair=add(new THREE.SphereGeometry(.25,20,14,0,Math.PI*2,0,Math.PI*.58),hairM,0,1.78,-.015);
-  hair.scale.set(.96,1.05,1);
-  const hairBack=add(new THREE.CylinderGeometry(.22,.26,.5,14,1,true),hairM,0,1.5,-.13);
-  [-.082,.082].forEach(dx=>{const eye=add(new THREE.SphereGeometry(.026,8,8),
-    new THREE.MeshBasicMaterial({color:0x1c1611}),dx,1.74,.205);eye.scale.y=1.35});
-  add(boxGeo(.07,.018,.02),stdMat(0xa85f5f,.7),0,1.6,.215);
+  const handL=add(new THREE.SphereGeometry(.055,12,10),skin,-.42,.82,0);handL.scale.y=1.35;
+  const handR=add(new THREE.SphereGeometry(.055,12,10),skin,.42,.82,0);handR.scale.y=1.35;
+  // neck + head (stylized-realistic: tapered jaw via scaled spheres)
+  add(new THREE.CylinderGeometry(.07,.085,.18,12),skin,0,1.5,0);
+  const head=add(new THREE.SphereGeometry(.235,24,18),skin,0,1.74,0);head.scale.set(.9,1.1,.94);
+  const jaw=add(new THREE.SphereGeometry(.16,18,12),skin,0,1.58,.035);jaw.scale.set(.82,.9,.85);
+  // hair: volume cap + fringe + side strands + back length (variant by name)
+  const hair=add(new THREE.SphereGeometry(.258,24,16,0,Math.PI*2,0,Math.PI*.6),hairM,0,1.82,-.02);
+  hair.scale.set(.97,1.08,1.02);
+  const fringe=add(new THREE.SphereGeometry(.24,20,12,0,Math.PI*2,0,Math.PI*.42),hairM,0,1.86,.045);
+  fringe.scale.set(.95,.85,.95);fringe.rotation.x=.5;
+  [-1,1].forEach(sd=>{
+    const strand=add(new THREE.CylinderGeometry(.045,.028,.52,10),hairM,sd*.215,1.56,.06);
+    strand.rotation.z=sd*.08;
+    const strand2=add(new THREE.CylinderGeometry(.035,.02,.4,10),hairM,sd*.19,1.62,.13);
+    strand2.rotation.z=sd*.15;
+  });
+  const hairBack=add(new THREE.CylinderGeometry(.225,.27,.72,16,1,true),hairM,0,1.42,-.14);
+  if(p.name.length%2===0){ // ponytail variant
+    const pony=add(new THREE.CylinderGeometry(.07,.035,.62,12),hairM,0,1.62,-.3);
+    pony.rotation.x=.35;
+    add(new THREE.SphereGeometry(.055,10,8),stdMat(0xd8b778,.35),0,1.94,-.22);
+  }
+  // eyes: white, iris, pupil, highlight, lash line, brows, blush, nose, lips
+  const irisC=[0x4a2f1d,0x2e4a6e,0x3f6b4f,0x5b4a7a][Math.abs(p.name.charCodeAt(0)||0)%4];
+  [-.082,.082].forEach(dx=>{
+    const white=add(new THREE.SphereGeometry(.042,12,10),stdMat(0xffffff,.25),dx,1.75,.2);
+    white.scale.set(1,1.25,.45);
+    const iris=add(new THREE.SphereGeometry(.027,12,10),
+      new THREE.MeshStandardMaterial({color:irisC,roughness:.15,emissive:irisC,emissiveIntensity:.25}),dx,1.75,.228);
+    iris.scale.set(1,1.3,.4);
+    add(new THREE.SphereGeometry(.013,8,8),new THREE.MeshBasicMaterial({color:0x0a0a0a}),dx,1.75,.242);
+    add(new THREE.SphereGeometry(.009,8,8),new THREE.MeshBasicMaterial({color:0xffffff}),dx+.012,1.775,.248);
+    const lash=add(boxGeo(.085,.014,.012),stdMat(0x1c1410,.6),dx,1.805,.215);lash.rotation.z=dx<0?-.12:.12;
+    const brow=add(boxGeo(.08,.013,.012),hairM,dx,1.85,.21);brow.rotation.z=dx<0?.1:-.1;
+    const blush=add(new THREE.SphereGeometry(.045,10,8),
+      new THREE.MeshStandardMaterial({color:0xf0a8a0,roughness:1,transparent:true,opacity:.55}),dx*1.75,1.66,.185);
+    blush.scale.set(1,.55,.3);
+  });
+  add(new THREE.SphereGeometry(.02,8,8),skin,0,1.685,.225); // nose tip
+  const lips=add(new THREE.SphereGeometry(.038,12,8),stdMat(0xc46a72,.45),0,1.605,.21);
+  lips.scale.set(1.25,.5,.5);
   const label=makeLabel(p.name);label.position.y=2.22;grp.add(label);
   grp.visible=false;scene.add(grp);p.mesh=grp;p.bodyMat=uniform;p.headMat=skin;
   p.parts={armL:armL,armR:armR,legL:legL,legR:legR,torso:torso};p.animPhase=Math.random()*6;p.lastX=p.x;p.lastZ=p.z;
@@ -1639,6 +1728,12 @@ function loop(nowMs){
       hemi.intensity=Math.random()<.18?.06:.22+Math.random()*.12}
   }
   updateGuide(nowMs);
+  if(petals.visible){
+    const pos=petalGeo.attributes.position;
+    for(let i=0;i<pos.count;i++){let y=pos.getY(i)-dt*.55;if(y<0)y=14;
+      pos.setY(i,y);pos.setX(i,pos.getX(i)+Math.sin(nowMs/900+i)*dt*.35)}
+    pos.needsUpdate=true;
+  }
   if(game.phase==="playing"){
     CLUES.forEach((c,i)=>{
       if(!cluesSeen[i]&&Math.hypot(c.x-me.x,c.z-me.z)<2.2){
