@@ -251,6 +251,11 @@ input{box-sizing:border-box;max-width:100%}
 #voteList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 #voteList button{padding:16px 10px;font-family:"Noto Serif TC",serif;letter-spacing:.14em}
 @media(max-width:560px){.charGrid{grid-template-columns:1fr 1fr;gap:9px}.charCard .ph{height:118px}}
+/* hub banner: fill width, focal center (clock/arch) */
+.artBanner.hubBanner{height:250px}
+.artBanner.hubBanner img{object-fit:cover;object-position:center 36%}
+.artBanner.hubBanner .blur{display:none}
+@media(max-width:560px){.artBanner.hubBanner{height:205px}}
 </style></head><body>
 <div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與午夜列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
 <div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
@@ -271,7 +276,7 @@ input{box-sizing:border-box;max-width:100%}
 
 <!-- 中轉站 -->
 <div class="panel" id="hubPanel"><div class="card">
-<div class="artBanner"><div class="blur" data-artbg="station"></div><img data-art="station" alt="中轉站"></div><p class="kicker">The 13th Player · 中轉站 — 所有世界的起點</p>
+<div class="artBanner hubBanner"><div class="blur" data-artbg="station"></div><img data-art="station" alt="中轉站"></div><p class="kicker">The 13th Player · 中轉站 — 所有世界的起點</p>
 <h1>第十三位玩家</h1>
 <p class="sub">銀藍星空之下，渾天儀緩緩轉動。中轉站是所有世界的起點——每個副本都在等你。<b>請確認，你身邊的人還是人類。</b></p>
 <div class="rule"></div>
@@ -1422,9 +1427,9 @@ $("prologueOverlay").addEventListener("click",e=>{
  ensureAudio();if(proBusy)return;proNext()});
 $("proSkip").onclick=e=>{e.stopPropagation();endPrologue()};
 $("prologueBtn").onclick=()=>{ensureAudio();startPrologue()};
-if(!localStorage.getItem("tp-prologue-seen")){
-  const iv=setInterval(()=>{if(!$("loading")){clearInterval(iv);startPrologue()}},600);
-  setTimeout(()=>clearInterval(iv),26000);}
+/* 入場儀式：每次進遊戲都先播序章（可按「跳過序章」進中轉站） */
+{const iv=setInterval(()=>{if(!$("loading")){clearInterval(iv);startPrologue()}},400);
+ setTimeout(()=>{clearInterval(iv);if($("prologueOverlay").classList.contains("hidden"))startPrologue()},26000);}
 
 Object.assign(window,{startPrologue,showPanel,closeDialog,closePuzzle,openHistory,closeJournal,closeHistory,closeVote,backHub});
 requestAnimationFrame(loop);
