@@ -256,6 +256,16 @@ input{box-sizing:border-box;max-width:100%}
 .artBanner.hubBanner img{object-fit:cover;object-position:center 36%}
 .artBanner.hubBanner .blur{display:none}
 @media(max-width:560px){.artBanner.hubBanner{height:205px}}
+
+/* entry / login */
+#entryOverlay{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,rgba(70,90,160,.35),transparent 60%),linear-gradient(180deg,#05060f,#0a0d1e);color:#ece4d2}
+#entryOverlay.hidden{display:none}
+.entryCard{width:min(440px,100%);text-align:center;border:1px solid rgba(216,183,120,.5);border-radius:20px;padding:34px 26px;background:linear-gradient(165deg,rgba(16,19,34,.92),rgba(10,12,24,.92));box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.entryCard h1{font-size:34px;letter-spacing:.14em;margin:8px 0}
+.entryCard button{width:100%;padding:15px;margin-top:12px;font-size:16px;border-radius:12px;cursor:pointer}
+#accountBar{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:center;font-size:14px;color:#d6cbb4}
+#accountBar img{width:30px;height:30px;border-radius:50%;border:1px solid rgba(216,183,120,.6)}
+#accountBar button{padding:7px 14px;font-size:13px}
 </style></head><body>
 <div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與午夜列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
 <div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
@@ -287,6 +297,7 @@ input{box-sizing:border-box;max-width:100%}
 <button id="atlasBtn">世界圖鑑</button>
 <button id="truthBtn">真相紀錄</button>
 <button id="prologueBtn" style="grid-column:1/-1">重看序章 · 入場儀式</button>
+<div id="accountBar"></div>
 </div>
 <p class="small">操作：電腦 WASD＋滑鼠看四周（點畫面鎖定）、F 互動；手機左搖桿＋右邊拖曳看四周、按「互動」。<br>
 跟著金色箭頭走就不會迷路，卡住隨時按「提示」，提示會越來越清楚。</p>
@@ -368,12 +379,20 @@ input{box-sizing:border-box;max-width:100%}
 </div></div>
 
 
+<div id="entryOverlay" class="hidden"><div class="entryCard">
+<p class="kicker">The 13th Player</p><h1>第十三位玩家</h1>
+<p class="sub">你收到了一份不該屬於你的邀請。<br>登入後，中轉站會記住你到哪裡了；<br>不登入，每次都要重新入場。</p>
+<button id="googleLoginBtn" class="gold">使用 Google 登入</button>
+<button id="guestBtn" class="ghost">不登入，直接進入</button>
+<p class="small" id="entryMsg"></p>
+</div></div>
 <!-- Prologue 入場儀式 -->
 <div id="prologueOverlay" class="hidden">
 <div id="proStage"></div>
 <button id="proSkip">跳過序章 ≫</button>
 <div id="proTap">點擊繼續</div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -388,7 +407,7 @@ try{dialogLog=JSON.parse(localStorage.getItem("tp-dialog-current")||"[]")}catch(
 try{dialogArchive=JSON.parse(localStorage.getItem("tp-dialog-archive")||"[]")}catch(e){dialogArchive=[]}
 function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function locName(x,z){if(z<-13)return"午夜列車 · 車頭";if(z>12)return"午夜列車 · 車尾";if(z>5)return"午夜列車 · 餐車附近";return"午夜列車 · 車廂中段"}
-function saveDialogLog(){try{localStorage.setItem("tp-dialog-current",JSON.stringify(dialogLog));
+function saveDialogLog(){if(!window.__tpUser)return;try{localStorage.setItem("tp-dialog-current",JSON.stringify(dialogLog));
   localStorage.setItem("tp-dialog-archive",JSON.stringify(dialogArchive.slice(-600)))}catch(e){}}
 function recordDialog(speaker,text,loc,type){
   if(!speaker||!text)return;
@@ -1195,7 +1214,7 @@ function finalVote(id){
   }
   const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
   if(!got.includes(kind+" · "+title)){got.push(kind+" · "+title);
-    localStorage.setItem("tp-endings",JSON.stringify(got))}
+    if(window.__tpUser)localStorage.setItem("tp-endings",JSON.stringify(got))}
   recordDialog("結局 · "+kind,title+"——"+text,"午夜列車 · 終點站","結局");
   $("endKind").textContent=kind;$("endTitle").textContent=title;$("endText").textContent=text;
   showPanel("endPanel");
@@ -1418,7 +1437,7 @@ function startPrologue(){proIdx=0;proBusy=false;proClearTimers();
  recordDialog("序章 · 入場儀式",PRO_SCRIPT_SUMMARY,"中轉站","序章");
  PRO_STEPS[0]()}
 function endPrologue(){proClearTimers();proBusy=false;
- try{localStorage.setItem("tp-prologue-seen","1")}catch(e){}
+ if(window.__tpUser){try{localStorage.setItem("tp-prologue-seen","1")}catch(e){} saveProgress()}
  $("prologueOverlay").classList.add("hidden");showPanel("hubPanel");
  flashMsg("歡迎來到中轉站，第十三位玩家。")}
 $("prologueOverlay").addEventListener("click",e=>{
@@ -1427,9 +1446,68 @@ $("prologueOverlay").addEventListener("click",e=>{
  ensureAudio();if(proBusy)return;proNext()});
 $("proSkip").onclick=e=>{e.stopPropagation();endPrologue()};
 $("prologueBtn").onclick=()=>{ensureAudio();startPrologue()};
-/* 入場儀式：每次進遊戲都先播序章（可按「跳過序章」進中轉站） */
-{const iv=setInterval(()=>{if(!$("loading")){clearInterval(iv);startPrologue()}},400);
- setTimeout(()=>{clearInterval(iv);if($("prologueOverlay").classList.contains("hidden"))startPrologue()},26000);}
+
+/* ===== Google 登入（共用星海紀錄 Supabase）=====
+   不登入：每次都播序章、不記憶進度。
+   登入：進度存帳號 user_metadata，序章看過就跳過。 */
+const TP_SB_URL="https://neqjzxfnbmibnhcgcocq.supabase.co";
+const TP_SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5lcWp6eGZuYm1pYm5oY2djb2NxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMzk0MDUsImV4cCI6MjExMjkxNTQwNX0.1Yf4_XWA7Xg36yK22HOkQkXAkDqrke4piGRGdCq5BN8";
+let tpSb=null;try{tpSb=window.supabase.createClient(TP_SB_URL,TP_SB_ANON)}catch(e){console.warn(e)}
+window.__tpUser=null;let tpSaveTimer=null;
+function collectProgress(){return{prologueSeen:!!localStorage.getItem("tp-prologue-seen"),
+ playerName:localStorage.getItem("tp-player-name")||"",
+ endings:JSON.parse(localStorage.getItem("tp-endings")||"[]"),
+ dialogArchive:dialogArchive.slice(-300),stage:stage,clues:clues,talked:[...talked],
+ role:role,horror:horror,updatedAt:Date.now()}}
+async function saveProgress(){if(!window.__tpUser||!tpSb)return;
+ const prog=collectProgress();
+ try{localStorage.setItem("tp-progress-"+window.__tpUser.id,JSON.stringify(prog))}catch(e){}
+ try{await tpSb.auth.updateUser({data:{thirteenth_progress:prog}})}catch(e){console.warn("save progress",e)}}
+function queueSave(){clearTimeout(tpSaveTimer);tpSaveTimer=setTimeout(saveProgress,2500)}
+setInterval(()=>{if(window.__tpUser&&(playing||stage>0||clues.length))queueSave()},8000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveProgress()});
+function applyProgress(prog){if(!prog)return;
+ if(prog.prologueSeen)localStorage.setItem("tp-prologue-seen","1");
+ if(prog.playerName)localStorage.setItem("tp-player-name",prog.playerName);
+ if(Array.isArray(prog.endings))localStorage.setItem("tp-endings",JSON.stringify(prog.endings));
+ if(Array.isArray(prog.dialogArchive)&&prog.dialogArchive.length){dialogArchive=prog.dialogArchive;dialogLog=prog.dialogArchive.slice(-80)}
+ if(typeof prog.stage==="number")stage=prog.stage;
+ if(Array.isArray(prog.clues))clues=prog.clues;
+ if(Array.isArray(prog.talked))talked=new Set(prog.talked);
+ if(prog.role)role=prog.role; if(typeof prog.horror==="boolean")horror=prog.horror;}
+function renderAccount(){const bar=$("accountBar");if(!bar)return;
+ if(window.__tpUser){const u=window.__tpUser,m=u.user_metadata||{};
+  bar.innerHTML=(m.avatar_url?'<img src="'+m.avatar_url+'" alt="">':"")+
+   "<span>"+escHtml(m.full_name||m.name||u.email||"玩家")+" · 進度已記憶</span>"+
+   '<button id="logoutBtn">登出</button>';
+  $("logoutBtn").onclick=async()=>{await saveProgress();try{await tpSb.auth.signOut()}catch(e){}
+   window.__tpUser=null;renderAccount();flashMsg("已登出，下次進來會重新播序章。")};}
+ else bar.innerHTML='<span>訪客模式 · 不記憶進度</span><button id="hubLoginBtn">Google 登入</button>';
+ const hb=$("hubLoginBtn");if(hb)hb.onclick=tpLogin;}
+async function tpLogin(){if(!tpSb){$("entryMsg").textContent="登入元件載入失敗，請檢查網路後重整。";return}
+ try{localStorage.setItem("tp-login-pending","1")}catch(e){}
+ const{error}=await tpSb.auth.signInWithOAuth({provider:"google",
+  options:{redirectTo:"https://shintikghs.github.io/"}});
+ if(error)$("entryMsg").textContent="登入失敗："+error.message;}
+function enterGame(){ /* loading 結束後進場 */
+ const iv=setInterval(()=>{if(!$("loading")){clearInterval(iv);
+   if(window.__tpUser&&localStorage.getItem("tp-prologue-seen")){showPanel("hubPanel")}
+   else startPrologue()}},400);
+ setTimeout(()=>clearInterval(iv),30000);}
+$("googleLoginBtn").onclick=tpLogin;
+$("guestBtn").onclick=()=>{window.__tpUser=null;renderAccount();
+ $("entryOverlay").classList.add("hidden");enterGame()};
+(async function tpBoot(){
+ let session=null;
+ if(tpSb){try{const{data}=await tpSb.auth.getSession();session=data.session}catch(e){console.warn(e)}}
+ if(session&&session.user){window.__tpUser=session.user;
+  const meta=session.user.user_metadata&&session.user.user_metadata.thirteenth_progress;
+  let cache=null;try{cache=JSON.parse(localStorage.getItem("tp-progress-"+session.user.id)||"null")}catch(e){}
+  applyProgress(meta||cache);renderAccount();enterGame();
+  if(tpSb)tpSb.auth.onAuthStateChange((_e,s)=>{if(s&&s.user)window.__tpUser=s.user});
+ }else{renderAccount();$("entryOverlay").classList.remove("hidden");}
+})();
+
 
 Object.assign(window,{startPrologue,showPanel,closeDialog,closePuzzle,openHistory,closeJournal,closeHistory,closeVote,backHub});
 requestAnimationFrame(loop);
