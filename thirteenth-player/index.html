@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-academy3">
+<meta name="tp-build" content="20261217-academy4">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -2339,7 +2339,7 @@ abox(cx-gap/2-.18,1.05,cz+d/2-.34,.16,.05,.05,0xc9a45c,{metal:.7,rough:.35,noSha
 abox(cx-w/2,H/2,cz,T,H,d,wallC,{collide:true});abox(cx+w/2,H/2,cz,T,H,d,wallC,{collide:true});
 abox(cx,H+.08,cz,w+.6,.18,d+.6,0x2c3136,{});
 atext(label,cx,2.95,cz+d/2+.22,4.6);
-const rl=new THREE.PointLight(0xd8e4ee,17,18,1.5);rl.position.set(cx,3,cz);academyGroup.add(rl);
+const rl=new THREE.PointLight(0xd8e4ee,38,24,1.5);rl.position.set(cx,3,cz);academyGroup.add(rl);
 for(let i=-1;i<=1;i++)abox(cx+i*w/3.4,1.95,cz-d/2+.15,1.8,1.35,.06,0x7e94a8,{emissive:0x46586a,ei:.38,noShadow:true});
 }
 /* ===== 無人學院寫實建模（參考圖：陰天廢棄校舍） ===== */
@@ -2732,18 +2732,23 @@ atext("畢業合照\n13 人",AX+9.5,1.6,27.92,3,"#e7cf9a");
 /* Academy NPCs: same realistic Ready Player Me models as the train passengers,
    recolored per character, procedural idle / walk / patrol animation. */
 const AC_MODELS={
-"ac-lin":{model:"62f56aaf3e172e00545c2502",h:1.64,hair:0x3a2a22,top:0x8fb7d9,pants:0x33415e,shoes:0x2a2320,speed:.85,
- route:[[AX-14,13.2],[AX-14,9.4],[AX-16.1,7],[AX-16.1,3.4],[AX-11.9,3.4],[AX-11.9,7],[AX-14,9.4]]},
-"ac-xu":{model:"62fd66f93e172e005443e7cc",h:1.74,hair:0x14161c,top:0x2c3e5e,pants:0x232830,shoes:0x141414,speed:1.05,
- route:[[AX-10,13.6],[AX+10,13.6],[AX+10,16.4],[AX-10,16.4]]},
-"ac-zhou":{model:"62f56a823e172e00545c2055",h:1.72,hair:0x9a9aa2,top:0x5e4a3a,pants:0x3a342c,shoes:0x241c14,speed:.68,
- route:[[AX+14,12.6],[AX+14,8.6],[AX+14,4.2],[AX+15.6,4.2],[AX+15.6,8.6],[AX+14,8.6]]},
-"ac-empty":{model:"62f56a4e3e172e00545c1a11",h:1.70,hair:0x222630,top:0xd8dce8,pants:0x8a92a4,shoes:0x4a505c,speed:0,route:null}};
+"ac-lin":{model:"62f56aaf3e172e00545c2502",h:1.64,hair:0x3a2a22,top:0x8fb7d9,pants:0x33415e,shoes:0x2a2320,speed:.85,armZ:.42,
+ route:[[AX-14,13.2],[AX-14,9.4],[AX-16.1,7],[AX-16.1,3.4],[AX-11.9,3.4],[AX-11.9,7],[AX-14,9.4]],
+ stops:{0:{act:"glance",face:0,dur:3},1:{act:"board",face:Math.PI,dur:5},2:{act:"window",face:-Math.PI/2,dur:5},4:{act:"notebook",face:Math.PI,dur:6}}},
+"ac-xu":{model:"62fd66f93e172e005443e7cc",h:1.74,hair:0x14161c,top:0x46679c,pants:0x46505e,shoes:0x2a2d33,speed:1.05,armZ:.66,
+ route:[[AX-10,13.6],[AX+10,13.6],[AX+10,16.4],[AX-10,16.4]],
+ stops:{0:{act:"roster",face:-Math.PI/2,dur:5},1:{act:"clock",face:Math.PI/2,dur:4},2:{act:"glance",face:Math.PI,dur:3},3:{act:"roster",face:Math.PI/2,dur:4}}},
+"ac-zhou":{model:"62f56a823e172e00545c2055",h:1.72,hair:0x9a9aa2,top:0x97755a,pants:0x7d6a52,shoes:0x3a2e20,speed:.68,armZ:.58,
+ route:[[AX+14,12.6],[AX+14,8.6],[AX+14,4.2],[AX+15.6,4.2],[AX+15.6,8.6],[AX+14,8.6]],
+ stops:{0:{act:"archive",face:0,dur:5},2:{act:"shelve",face:Math.PI/2,dur:6},4:{act:"notebook",face:Math.PI,dur:6}}},
+"ac-empty":{model:"62f56a4e3e172e00545c1a11",h:1.70,hair:0x3a4152,top:0xf0f3fa,pants:0xb9c3d6,shoes:0x6a7484,speed:0,armZ:.88,route:null}};
 const acLoader=new GLTFLoader(),acModelCache={};
 function makeAcademyFigure(n){
 const g=new THREE.Group();const cfg=AC_MODELS[n.id];
-n.route=cfg.route;n.routeI=0;n.speed=cfg.speed;n.pauseT=0;n.walkPhase=Math.random()*6;n.moving=false;
+n.route=cfg.route;n.stops=cfg.stops||{};n.routeI=0;n.dir=1;n.vel=0;n.act=null;n.faceYaw=null;n.speed=cfg.speed;n.pauseT=0;n.walkPhase=Math.random()*6;n.moving=false;
 const p0=n.pos[academy.phase||0];n.x=p0[0];n.z=p0[1];g.position.set(n.x,0,n.z);
+const fill=new THREE.PointLight(n.ghost?0xdfe9ff:0xffe8cc,n.ghost?3.4:2.6,4.6,1.8);
+fill.position.set(0,1.75,.6);g.add(fill);
 const load=acModelCache[cfg.model]||(acModelCache[cfg.model]=acLoader.loadAsync(RPM+cfg.model+".glb"));
 load.then(gltf=>{
  const model=SkeletonUtils.clone(gltf.scene);
@@ -2758,8 +2763,9 @@ load.then(gltf=>{
    else if(nm==="Wolf3D_Outfit_Bottom"){o.material.map=fabricTexture(cfg.pants);o.material.color.set(0xffffff);o.material.roughness=.9}
    else if(nm==="Wolf3D_Outfit_Footwear"){o.material.color.set(cfg.shoes);o.material.roughness=.6}
    else if(nm==="Wolf3D_Body"){o.material.roughness=.72}
-   if(n.ghost){o.material.transparent=true;o.material.opacity=.58;o.material.depthWrite=false;
-     if(o.material.emissive){o.material.emissive=new THREE.Color(0x8fa8cc);o.material.emissiveIntensity=.18}}
+   if(n.ghost){o.castShadow=false;o.material.transparent=true;
+     o.material.opacity=(nm==="Wolf3D_Head"||nm==="Wolf3D_Body")?.97:.92;o.material.depthWrite=true;
+     if(o.material.emissive){o.material.emissive=new THREE.Color(0xd7e2f2);o.material.emissiveIntensity=.055}}
    o.material.needsUpdate=true}});
  g.add(model);n.model=model;
  n.bones={head:boneOf(model,"Head"),neck:boneOf(model,"Neck"),
@@ -2771,10 +2777,20 @@ load.then(gltf=>{
   lArm:boneOf(model,"LeftArm"),rArm:boneOf(model,"RightArm"),
   lFore:boneOf(model,"LeftForeArm"),rFore:boneOf(model,"RightForeArm"),
   lHand:boneOf(model,"LeftHand"),rHand:boneOf(model,"RightHand")};
- if(n.bones.lArm){n.bones.lArm.rotation.x+=.10;n.bones.lArm.rotation.z+=.34}
- if(n.bones.rArm){n.bones.rArm.rotation.x+=.10;n.bones.rArm.rotation.z-=.34}
- if(n.bones.lFore)n.bones.lFore.rotation.x-=.10;
- if(n.bones.rFore)n.bones.rFore.rotation.x-=.10;
+ g.updateMatrixWorld(true);
+ const aimArm=(bone,child,side)=>{if(!bone||!child)return;
+  const bp=new THREE.Vector3(),cp=new THREE.Vector3();
+  bone.getWorldPosition(bp);child.getWorldPosition(cp);
+  const cur=cp.sub(bp).normalize();
+  const tgt=new THREE.Vector3(side*.17,-1,.07).normalize();
+  const q=new THREE.Quaternion().setFromUnitVectors(cur,tgt);
+  const wq=new THREE.Quaternion();bone.getWorldQuaternion(wq);
+  const pq=new THREE.Quaternion();bone.parent.getWorldQuaternion(pq);
+  bone.quaternion.copy(pq.invert().multiply(q.multiply(wq)))};
+ aimArm(n.bones.lArm,n.bones.lFore,1);
+ aimArm(n.bones.rArm,n.bones.rFore,-1);
+ if(n.bones.lFore)n.bones.lFore.rotation.x-=.16;
+ if(n.bones.rFore)n.bones.rFore.rotation.x-=.16;
  const B={};Object.entries(n.bones).forEach(([k,bone])=>{
    B[k]=bone?{x:bone.rotation.x,y:bone.rotation.y,z:bone.rotation.z}:{x:0,y:0,z:0}});
  n.baseRot=B;
@@ -2818,7 +2834,7 @@ function poseAcademyNPC(n,nowMs,dt){
    if(b.rFore)b.rFore.rotation.x=B.rFore.x-Math.max(0,-sw)*.25;
    if(b.hips)b.hips.rotation.z=B.hips.z+sw*.045;
    n.mesh.position.y=Math.abs(Math.cos(w))*.035;
- }else{ // idle: arms hang with tiny sway, weight shift, legs straight
+ }else{ // idle / routine activity: arms hang, weight shift, context action
    if(b.lUp)b.lUp.rotation.x=B.lUp.x;if(b.rUp)b.rUp.rotation.x=B.rUp.x;
    if(b.lLeg)b.lLeg.rotation.x=B.lLeg.x;if(b.rLeg)b.rLeg.rotation.x=B.rLeg.x;
    if(b.lFoot)b.lFoot.rotation.x=B.lFoot.x;if(b.rFoot)b.rFoot.rotation.x=B.rFoot.x;
@@ -2826,6 +2842,17 @@ function poseAcademyNPC(n,nowMs,dt){
    if(b.rArm)b.rArm.rotation.x=B.rArm.x+Math.sin(t*1.1+1.3)*.035;
    if(b.lFore)b.lFore.rotation.x=B.lFore.x+Math.sin(t*.9)*.03;
    if(b.rFore)b.rFore.rotation.x=B.rFore.x+Math.sin(t*.9+.8)*.03;
+   const act=n.act;
+   if(act==="notebook"||act==="roster"){ // head down, both forearms up holding book/roster
+     if(b.head)b.head.rotation.x=B.head.x+.34+Math.sin(t*1.4)*.02;
+     if(b.lFore)b.lFore.rotation.x=B.lFore.x-.62;
+     if(b.rFore)b.rFore.rotation.x=B.rFore.x-.62+Math.sin(t*2.2)*.05;}
+   else if(act==="shelve"){ // reach to shelf, head follows hand
+     if(b.rArm)b.rArm.rotation.x=B.rArm.x-.72+Math.sin(t*.9)*.08;
+     if(b.rFore)b.rFore.rotation.x=B.rFore.x-.25;
+     if(b.head){b.head.rotation.x=B.head.x-.12;b.head.rotation.y=B.head.y+.25}}
+   else if(act==="board"||act==="window"||act==="clock"||act==="archive"||act==="glance"){
+     if(b.head){b.head.rotation.x=B.head.x-.06;b.head.rotation.y=B.head.y+Math.sin(t*.45)*.22}}
    if(b.hips)b.hips.rotation.z=B.hips.z+Math.sin(t*.32)*.02;
    n.mesh.position.y=0;
  }
@@ -2837,7 +2864,7 @@ flashMsg("新線索："+t);tone(880,.3,"sine",.06,1174);academySave()}
 function academyPhaseSet(p){academy.phase=Math.max(0,Math.min(AC_PHASES.length-1,p));
 const sky=[0x6d777f,0x767f88,0x7e868d,0x75655c,0x474154,0x0e1322][academy.phase];
 scene.background=new THREE.Color(sky);scene.fog.color=new THREE.Color(sky);
-hemi.intensity=[.92,.98,1,.82,.6,.34][academy.phase];hemi.color.set(0xbcc8d4);hemi.groundColor.set(0x2a2e30);scene.fog.near=17;scene.fog.far=[118,124,130,104,86,64][academy.phase];moon.intensity=.75;moon.color.set(0xaebfd4);
+hemi.intensity=[1.28,1.34,1.38,1.14,.88,.52][academy.phase];hemi.color.set(0xd4dee8);hemi.groundColor.set(0x4c535c);scene.fog.near=17;scene.fog.far=[118,124,130,104,86,64][academy.phase];moon.intensity=1.0;moon.color.set(0xc4d4e8);renderer.toneMappingExposure=1.2;
 AC_NPCS.forEach(n=>{const p2=n.pos[academy.phase];n.x=p2[0];n.z=p2[1];n.pauseT=1;
 if(n.route){let bi=0,bd=1e9;n.route.forEach((wp,i)=>{const dd=Math.hypot(wp[0]-n.x,wp[1]-n.z);if(dd<bd){bd=dd;bi=i}});n.routeI=bi}
 if(n.mesh)n.mesh.position.set(n.x,0,n.z)});
@@ -2902,7 +2929,7 @@ setTimeout(()=>{if(!academyIntroDone&&vid.readyState<2)finishAcademyIntro()},120
 
 function exitAcademy(){academyMode=false;playing=false;
 if(academyGroup)academyGroup.visible=false;
-scene.background=new THREE.Color(0x35405c);scene.fog.color=new THREE.Color(0x46536e);scene.fog.near=16;scene.fog.far=80;hemi.intensity=.85;hemi.color.set(0xfff2df);hemi.groundColor.set(0x5a4a5e);
+scene.background=new THREE.Color(0x35405c);scene.fog.color=new THREE.Color(0x46536e);scene.fog.near=16;scene.fog.far=80;hemi.intensity=.85;hemi.color.set(0xfff2df);hemi.groundColor.set(0x5a4a5e);renderer.toneMappingExposure=1.08;
 $("voteBtn").textContent="投票";hideNpcAsk();
 ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
 closeDungeonRun();const _eo=document.getElementById("entryOverlay");if(_eo)_eo.classList.add("hidden");if(typeof renderAccount==="function")renderAccount();if(typeof saveProgress==="function")saveProgress();showPanel("hubPanel")}
@@ -3038,19 +3065,29 @@ academyAnims.forEach(f=>f(nowMs,adt));
 AC_NPCS.forEach(n=>{if(!n.mesh)return;
 const d=Math.hypot(n.x-me.x,n.z-me.z);
 n.moving=false;
-if(n.route&&n.speed&&d>2.3){ // patrol route, pause & idle at each waypoint
- if(n.pauseT>0){n.pauseT-=adt}
+if(d<2.3)n.pauseT=Math.max(n.pauseT,.9); // resume routine after a beat once player leaves
+if(n.route&&n.speed&&d>2.3){ // autonomous routine along safe waypoints
+ if(n.pauseT>0){n.pauseT-=adt;
+  if(n.faceYaw!=null){let fd=Math.atan2(Math.sin(n.faceYaw-n.mesh.rotation.y),Math.cos(n.faceYaw-n.mesh.rotation.y));
+   n.mesh.rotation.y+=fd*(1-Math.exp(-adt*2.6))}}
  else{
-  const wp=n.route[n.routeI%n.route.length];
+  n.act=null;n.faceYaw=null;
+  const wp=n.route[((n.routeI%n.route.length)+n.route.length)%n.route.length];
   const dx=wp[0]-n.x,dz=wp[1]-n.z,dist=Math.hypot(dx,dz);
-  if(dist<.18){n.routeI=(n.routeI+1)%n.route.length;n.pauseT=1.6+((n.routeI*37)%3)}
+  if(dist<.18){const st=n.stops[((n.routeI%n.route.length)+n.route.length)%n.route.length];
+   if(st&&Math.random()>.22){n.act=st.act;n.faceYaw=st.face;n.pauseT=st.dur*(0.7+Math.random()*.8)}
+   else n.pauseT=.5+Math.random()*1.2;
+   if(Math.random()<.16)n.dir*=-1; // sometimes turn back, like choosing a new errand
+   n.routeI+=n.dir;n.vel=0}
   else{
-   const step=Math.min(dist,n.speed*adt);
-   n.x+=dx/dist*step;n.z+=dz/dist*step;n.moving=true;
-   n.walkPhase+=adt*(4.6+n.speed*1.6);
    const want=Math.atan2(dx,dz);
    let diff=Math.atan2(Math.sin(want-n.mesh.rotation.y),Math.cos(want-n.mesh.rotation.y));
-   n.mesh.rotation.y+=diff*(1-Math.exp(-adt*6));
+   n.mesh.rotation.y+=diff*(1-Math.exp(-adt*4.5));
+   const target=n.speed*Math.max(.22,Math.min(1,dist/.9))*Math.max(.3,Math.cos(diff));
+   n.vel+=(target-n.vel)*(1-Math.exp(-adt*3.2)); // smooth accel / decel
+   const step=Math.min(dist,n.vel*adt);
+   n.x+=dx/dist*step;n.z+=dz/dist*step;n.moving=n.vel>.04;
+   n.walkPhase+=adt*(2.6+n.vel*4.4);
   }
  }
 }
