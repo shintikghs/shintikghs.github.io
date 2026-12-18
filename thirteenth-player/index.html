@@ -522,7 +522,7 @@ border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a
  .panel::after{background-size:cover,cover;background-position:center,center 30%}
 }
 </style></head><body>
-<div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與午夜列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
+<div id="loading"><div class="box"><h2>第十三位玩家</h2><p>正在載入人物模型與列車…</p><div id="loadBarWrap"><div id="loadBar"></div></div><p id="loadText" style="opacity:.75;font-size:13px">準備中</p></div></div>
 <div id="game"></div><div id="grade"></div><div id="vignette" class="hidden"></div>
 <div id="scare" class="hidden"><svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg"><path d="M50 4 C26 4 14 26 14 52 L14 104 L28 92 L40 104 L50 92 L62 104 L74 92 L86 104 L86 52 C86 26 74 4 50 4Z" fill="rgba(240,244,255,.92)"/><ellipse cx="36" cy="46" rx="6" ry="10" fill="#0a0a12"/><ellipse cx="64" cy="46" rx="6" ry="10" fill="#0a0a12"/><ellipse cx="50" cy="70" rx="7" ry="12" fill="#0a0a12"/></svg></div>
 <div id="cross" class="hidden">＋</div>
@@ -561,8 +561,8 @@ border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a
   <button class="hubIcon" data-hub="settings" style="width:42px;height:42px">⚙</button>
  </div>
 </div>
-<button class="hubBanner" id="enterBtn"><b>午夜列車</b><span>全新副本開放中 ›</span></button>
-<button class="hubAnnounce" data-hub="announce"><b>中轉站公告</b><span id="hubAnnounceText">「午夜列車」副本將於今日 00:13 再次開啟…</span></button>
+<button class="hubBanner" id="enterBtn"><b>終點站沒有乘客</b><span>全新副本開放中 ›</span></button>
+<button class="hubAnnounce" data-hub="announce"><b>中轉站公告</b><span id="hubAnnounceText">「終點站沒有乘客」副本將於今日 00:17 再次開啟…</span></button>
 <div class="hubLeft">
  <button data-hub="activity">✦<span>活動</span></button>
  <button data-hub="tasks">✎<span>任務</span><i class="hubDot" id="taskDot" style="display:none">1</i></button>
@@ -570,7 +570,7 @@ border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a
  <button data-hub="limited">◎<span>限時</span></button>
 </div>
 <button class="hubGate" id="gateBtn"><b>世界之門</b><span>進入不同的世界 ›</span></button>
-<button class="hubChat" data-hub="chat"><em>世界</em><span id="hubChatText">夜風：有人一起打午夜列車嗎～</span></button>
+<button class="hubChat" data-hub="chat"><em>世界</em><span id="hubChatText">夜風：有人一起打終點站沒有乘客嗎～</span></button>
 <div class="hubTitle"><b>第十三位玩家</b><span>THE THIRTEENTH PLAYER</span></div>
 <div class="hubAccount" id="accountBar"></div>
 <div class="hubBottom">
@@ -586,13 +586,13 @@ border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a
 
 <div class="panel hidden" id="dungeonPanel"><div class="card">
 <p class="kicker">Choose Your Dungeon</p><h1>選擇副本</h1><div class="rule"></div>
-<div class="dungeon" id="trainCard"><div class="artBanner"><div class="blur" data-artbg="train"></div><img data-art="train" alt="午夜列車車廂"></div><h3>副本一 · 午夜列車</h3>
-<p class="sub">找出不存在的乘客。9 人之中，只有 8 名真正乘客——凌晨三點到站前投票。</p>
-<p class="small">難度 ★★☆ · 推理 / 解謎 / 多結局 · 首次免費 · 重玩 ↯30</p></div>
+<div class="dungeon" id="trainCard"><div class="artBanner"><div class="blur" data-artbg="train"></div><img data-art="train" alt="終點站沒有乘客列車車廂"></div><h3>副本一 · 終點站沒有乘客</h3>
+<p class="sub">查明列車為什麼收到一份不存在的停靠紀錄：二十年前南岬站的停靠被改寫了。</p>
+<p class="small">危險等級 C · 調查 / 對話 / 證據拼合 / 限時決策 · 首次免費 · 重玩 ↯30</p></div>
 <div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
 <p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
 <p class="small">可連線 · 點我前往</p></div>
-<div class="dungeon" id="academyCard"><h3>副本二 · 無人學院</h3><p class="sub">探索型校園懸疑：應到13人、實到12人，第十三個名字被塗掉了。教室、圖書館、地下檔案室、鐘塔自由探索。</p><p class="small">危險等級 B · 探索 / 推理 / 四結局 · 首次免費 · 重玩 ↯30 · 完成終點站沒有乘客後開放</p></div>
+<div class="dungeon" id="academyCard"><h3>副本二 · 白汀中學</h3><p class="sub">探索型校園懸疑：應到13人、實到12人，第十三個名字被塗掉了。教室、圖書館、地下檔案室、鐘塔自由探索。</p><p class="small">危險等級 B · 探索 / 推理 / 四結局 · 首次免費 · 重玩 ↯30 · 完成終點站沒有乘客後開放</p></div>
 <div class="dungeon locked"><h3>副本三 · 永不日落的海鎮<span class="lockBadge">未開放</span></h3><p class="sub">解開時間的謎題。太陽停在海平面上，已經第七天了。</p></div>
 <div class="dungeon locked"><h3>副本四 · 第七號房間<span class="lockBadge">未開放</span></h3><p class="sub">找出多出來的房客。旅館沒有第七號房間，但你聽見裡面有人敲門。</p></div>
 <div class="dungeon locked"><h3>副本五 · 失聯的星際站<span class="lockBadge">未開放</span></h3><p class="sub">調查來自未來的訊號。求救訊號來自三年前，發訊人是你。</p></div>
@@ -1509,7 +1509,7 @@ $("profileBtn").onclick=()=>{
   showPanel("infoPanel")};
 $("atlasBtn").onclick=()=>{
   $("infoTitle").textContent="世界圖鑑";
-  $("infoBody").innerHTML="副本一 · 午夜列車：9 人只有 8 名真正乘客。<br>副本二 · 無人學院：多了一張椅子。<br>"+
+  $("infoBody").innerHTML="副本一 · 終點站沒有乘客：二十年前南岬站的停靠紀錄被改寫了。<br>副本二 · 白汀中學：多了一張椅子。<br>"+
    "副本三 · 永不日落的海鎮：太陽停了七天。<br>副本四 · 第七號房間：不存在的房間有人敲門。<br>"+
    "副本五 · 失聯的星際站：求救訊號來自三年前的你。";
   showPanel("infoPanel")};
@@ -1599,10 +1599,10 @@ const HUB_MAILS=[
  {id:"m2",from:"陸予安",title:"通行卡的事",body:"你那張通行卡背面的編號，我查過了——以前真的有人用過。先別跟沈知序說。附件是我整理的檔案館鑰匙碎片。",gift:{coin:800}},
  {id:"m3",from:"來源不明",title:"不要回覆這封信",body:"如果你收到這封信，代表你已經回來了。不要讓 013 回到中轉站——這句話，你在列車上看過了嗎？",gift:{crystal:66}}];
 const HUB_TASKS=[
- {id:"t-talk",name:"與乘客交談",desc:"在午夜列車與 4 名乘客交談",cur:()=>Math.min(4,hubStats().talkedCount),goal:4,reward:{coin:600}},
+ {id:"t-talk",name:"與乘客交談",desc:"在終點站沒有乘客與 4 名乘客交談",cur:()=>Math.min(4,hubStats().talkedCount),goal:4,reward:{coin:600}},
  {id:"t-clue",name:"蒐集線索",desc:"取得 4 條線索",cur:()=>Math.min(4,hubStats().clueCount),goal:4,reward:{crystal:60}},
  {id:"t-link",name:"建立推論",desc:"在線索板連接 1 組線索",cur:()=>Math.min(1,hubStats().links),goal:1,reward:{coin:900}},
- {id:"t-end",name:"活著回來",desc:"完成午夜列車任一結局",cur:()=>Math.min(1,hubStats().endings.length),goal:1,reward:{crystal:160,coin:1500}}];
+ {id:"t-end",name:"活著回來",desc:"完成終點站沒有乘客任一結局",cur:()=>Math.min(1,hubStats().endings.length),goal:1,reward:{crystal:160,coin:1500}}];
 const HUB_ACH=[
  {id:"a-first",name:"第十三位玩家",desc:"完成第一副本並回到中轉站",ok:()=>hubStats().endings.length>0,reward:{crystal:100}},
  {id:"a-clues",name:"證據齊全",desc:"蒐集 8 條線索",ok:()=>hubStats().clueCount>=8,reward:{crystal:200}},
@@ -1622,7 +1622,7 @@ const HUB_SHOP=[
  {id:"lens",ic:"◎",name:"線索放大鏡",desc:"調查時更容易注意到細節（收藏）",cat:"crystal",type:"collectible",currency:"crystal",amount:80,permanent:true,unlock:"無",img:"icon"},
  {id:"badge",ic:"✦",name:"引導員徽章",desc:"沈知序同款銀星徽章（收藏）",cat:"crystal",type:"collectible",currency:"crystal",amount:150,permanent:true,unlock:"無",img:"icon"},
  {id:"outfit-shen-suit",ic:"✦",name:"沈知序・正式西裝",desc:"特殊主題服裝。購買後永久解鎖，可在角色頁切換，只影響外觀。",cat:"crystal",type:"outfit",currency:"crystal",amount:120,permanent:true,unlock:"無",img:"shen:suit",outfitKey:"suit",char:"沈知序"},
- {id:"outfit-shen-conductor",ic:"✦",name:"沈知序・列車長風",desc:"特殊場景收藏服裝。購買後永久解鎖，可在角色頁切換，只影響外觀。",cat:"crystal",type:"outfit",currency:"crystal",amount:180,permanent:true,unlock:"完成午夜列車任一結局後更適合收藏（不鎖主線）",img:"shen:conductor",outfitKey:"conductor",char:"沈知序"},
+ {id:"outfit-shen-conductor",ic:"✦",name:"沈知序・列車長風",desc:"特殊場景收藏服裝。購買後永久解鎖，可在角色頁切換，只影響外觀。",cat:"crystal",type:"outfit",currency:"crystal",amount:180,permanent:true,unlock:"完成終點站沒有乘客任一結局後更適合收藏（不鎖主線）",img:"shen:conductor",outfitKey:"conductor",char:"沈知序"},
  {id:"frame-silver",ic:"◇",name:"銀環頭像框",desc:"特殊頭像框。購買後永久持有，可在角色頁裝備。",cat:"crystal",type:"frame",currency:"crystal",amount:100,permanent:true,unlock:"無",img:"station"},
  {id:"title-thirteenth",ic:"✧",name:"稱號・第十三位",desc:"限定個人稱號。購買後永久持有，可在角色頁裝備。",cat:"crystal",type:"title",currency:"crystal",amount:160,permanent:true,unlock:"無",img:"station"},
  {id:"decor-armillary",ic:"◎",name:"中轉站裝飾・小型渾天儀",desc:"特殊中轉站裝飾（收藏展示）。",cat:"crystal",type:"decor",currency:"crystal",amount:200,permanent:true,unlock:"無",img:"station"},
@@ -1700,14 +1700,14 @@ function renderHub(){const h=hubState(),st=hubStats();
  const td=$("taskDot");if(td)td.style.display=taskReady?"":"none";
  const achReady=HUB_ACH.some(a=>a.ok()&&!h.achClaimed.includes(a.id));
  const ad=$("achDot");if(ad)ad.style.display=achReady?"":"none";
- const ann=[["中轉站公告","「午夜列車」副本將於今日 00:13 再次開啟…"],
+ const ann=[["中轉站公告","「終點站沒有乘客」副本將於今日 00:17 再次開啟…"],
   ["中轉站公告","世界之門穩定度 98.7%，請勿觸碰未標記的門。"],
   ["來源不明的公告","不要數人數。不要數人數。不要數人數。"],
   ["中轉站公告","記憶檔案館新增一批無主檔案，陸予安徵求協助整理。"]];
  const a=ann[Math.floor(Date.now()/86400000)%ann.length];
  const at=$("hubAnnounceText");if(at)at.textContent=a[1];
  const annB=document.querySelector(".hubAnnounce b");if(annB)annB.textContent=""+a[0];
- const chats=[["夜風","有人一起打午夜列車嗎～"],["阿哲","第九個座位到底是什麼啦"],["眠眠","我上次選錯人，結局超毛"],["路人甲","沈知序今天又站在世界之門旁邊"],["???","013 在嗎"]];
+ const chats=[["夜風","有人一起打終點站沒有乘客嗎～"],["阿哲","南岬站到底存不存在啦"],["眠眠","我上次選錯結局，超毛"],["路人甲","沈知序今天又站在世界之門旁邊"],["???","013 在嗎"]];
  const c=chats[Math.floor(Date.now()/60000)%chats.length];
  const ct=$("hubChatText");if(ct)ct.textContent=c[0]+"："+c[1];
 }
@@ -1730,15 +1730,15 @@ function hubPanel(kind){const h=hubState(),st=hubStats(),today=new Date().toDate
    return '<div class="hubRow"><div><b>'+t.name+'（'+cur+'/'+t.goal+'）</b><small>'+t.desc+'<br>獎勵：'+rewardText(t.reward)+'</small></div>'
    +'<button data-act="task" data-id="'+t.id+'" '+((got||!ok)?"disabled":"")+'>'+(got?"已領取":ok?"領取":"進行中")+'</button></div>'}).join("")+"</div>")}
  else if(kind==="activity"){hubInfo("活動",'<div class="hubList">'
-  +'<div class="hubRow"><div><b>午夜列車 · 全新副本</b><small>找出不存在的乘客，解開第九個座位的秘密。</small></div><button data-act="dungeon">前往</button></div>'
+  +'<div class="hubRow"><div><b>終點站沒有乘客 · 全新副本</b><small>查明二十年前南岬站的停靠紀錄為什麼被改寫。</small></div><button data-act="dungeon">前往</button></div>'
   +'<div class="hubRow"><div><b>記憶檔案館整理週</b><small>完成任務可獲得額外金幣，活動期間簽到獎勵照常。</small></div><button data-act="tasks">看任務</button></div></div>')}
  else if(kind==="welfare"){hubInfo("福利",'<div class="hubList">'
   +'<div class="hubRow"><div><b>每日簽到</b><small>七日補給，晶石與金幣。</small></div><button data-act="signPanel">前往</button></div>'
   +'<div class="hubRow"><div><b>新人信箱補給</b><small>中轉站與陸予安的信，附件可領取。</small></div><button data-act="mailPanel">看信箱</button></div></div>')}
  else if(kind==="limited"){hubInfo("限時",'<div class="hubList"><div class="hubRow"><div><b>00:13 訊號</b><small>每日 00:13 前後，公告欄可能出現來源不明的訊息。商店限時上架「舊車票」。</small></div><button data-act="shopPanel">去商店</button></div></div>')}
  else if(kind==="announce"){hubInfo("公告",'<div class="hubList">'
-  +'<div class="hubRow"><div><b>中轉站公告</b><small>「午夜列車」副本開放中。世界之門穩定度 98.7%，請勿觸碰未標記的門。</small></div></div>'
-  +'<div class="hubRow"><div><b>來源不明</b><small>不要數人數。如果你看見第九個座位，先確認你自己的車票。</small></div></div></div>')}
+  +'<div class="hubRow"><div><b>中轉站公告</b><small>「終點站沒有乘客」副本開放中。世界之門穩定度 98.7%，請勿觸碰未標記的門。</small></div></div>'
+  +'<div class="hubRow"><div><b>來源不明</b><small>不要相信抵達時間。如果你看見不存在的停靠紀錄，先確認你自己的車票。</small></div></div></div>')}
  else if(kind==="shop"){hubInfo("中轉站・物資交易所",tpShopHTML(h))}
  else if(kind==="crystal"||kind==="coin"||kind==="stamina"||kind==="txns"){
   const names={crystal:"金石 ◆",coin:"金幣 ●",stamina:"體力 ↯"};
@@ -1751,7 +1751,7 @@ function hubPanel(kind){const h=hubState(),st=hubStats(),today=new Date().toDate
   else{const bal=kind==="crystal"?h.crystal:kind==="coin"?h.coin:h.energy+"/240";
    const desc=kind==="crystal"?"取得：簽到、成就、副本、活動、主線里程碑。<br>用途：稀有服裝、頭像框、名牌、稱號、額外回憶、體力補充。<br>金石只能在遊戲內取得，不販售、不用付費。"
     :kind==="coin"?"取得：每日任務、副本、成就、簽到、活動。<br>用途：一般商店；角色升級／技能培養接口已預留，角色系統開放後啟用。"
-    :"上限 240，每 5 分鐘回復 1 點，離線照常回復。<br>教學／首次主線免費，重玩午夜列車消耗 30。"
+    :"上限 240，每 5 分鐘回復 1 點，離線照常回復。<br>教學／首次主線免費，重玩終點站沒有乘客消耗 30。"
      +"<br>金石補充：◆30 補 60 體力（不超過 240）、每日上限 3 次（今日已補 "+h.daily_refill_count+" 次）。"
      +'<br><button data-act="refill" '+((h.energy>=240||h.daily_refill_count>=3)?"disabled":"")+'>補充體力 ◆30</button>';
    hubInfo(names[kind],'<p class="sub">目前：'+bal+'<br>'+desc+'</p>'
@@ -1777,8 +1777,8 @@ function hubPanel(kind){const h=hubState(),st=hubStats(),today=new Date().toDate
   +'<button data-act="history">對話紀錄</button></div>'
   +HUB_SHOP.filter(it=>it.type==="memory").map(it=>'<div class="hubRow"><div><b>'+it.name+'</b><small>'+(tpOwned(h,it.id)?'已永久解鎖，可重複閱讀':'額外回憶 · ◆ 金石 '+it.amount+' 解鎖（非主線）')+'</small></div>'
    +(tpOwned(h,it.id)?'<button data-act="readMemory" data-id="'+it.id+'">閱讀</button>':'<button data-act="shopPanel">去交易所</button>')+'</div>').join("")
-  +'<div class="hubRow"><div><b>世界圖鑑</b><small>午夜列車／無人學院／永不日落的海鎮／第七號房間／失聯的星際站</small></div><button data-act="atlas">查看</button></div></div>')}
- else if(kind==="chat"){const seed=[["夜風","有人一起打午夜列車嗎～"],["阿哲","第九個座位到底是什麼啦"],["眠眠","我上次選錯人，結局超毛"],["路人甲","沈知序今天又站在世界之門旁邊"],["???","013 在嗎"]];
+  +'<div class="hubRow"><div><b>世界圖鑑</b><small>終點站沒有乘客／白汀中學／永不日落的海鎮／第七號房間／失聯的星際站</small></div><button data-act="atlas">查看</button></div></div>')}
+ else if(kind==="chat"){const seed=[["夜風","有人一起打終點站沒有乘客嗎～"],["阿哲","南岬站到底存不存在啦"],["眠眠","我上次選錯結局，超毛"],["路人甲","沈知序今天又站在世界之門旁邊"],["???","013 在嗎"]];
   const msgs=seed.concat(h.chat||[]);
   hubInfo("世界聊天",'<div class="chatLog" id="chatLog">'
    +msgs.map(m=>'<div class="chatMsg'+(m[0]==="我"?" me":"")+'"><b>'+escHtml(m[0])+'</b>'+escHtml(m[1])+'</div>').join("")
@@ -1865,13 +1865,13 @@ document.addEventListener("click",e=>{
  else if(act==="prologue")$("prologueBtn").click();
  else if(act==="chatSend"){const inp=$("chatInput"),v=(inp.value||"").trim();if(!v)return;
   h.chat=(h.chat||[]).concat([["我",v]]).slice(-30);hubSave(h);hubPanel("chat");
-  setTimeout(()=>{const h2=hubState();const replies=[["夜風","013！你回來了？"],["阿哲","列車那邊還好嗎"],["???","……你看見我了嗎"],["眠眠","小心第九個座位"]];
+  setTimeout(()=>{const h2=hubState();const replies=[["夜風","013！你回來了？"],["阿哲","列車那邊還好嗎"],["???","……你看見我了嗎"],["眠眠","小心南岬站的紀錄"]];
    h2.chat=(h2.chat||[]).concat([replies[Math.floor(Math.random()*replies.length)]]).slice(-30);hubSave(h2);
    if(!$("infoPanel").classList.contains("hidden")&&$("infoTitle").textContent==="世界聊天")hubPanel("chat")},900)}
 });
 const _showPanel=showPanel;
 showPanel=function(id){_showPanel(id);if(id==="hubPanel")renderHub();if(id==="dungeonPanel")renderDungeonClues()};
-function renderDungeonClues(){const el=$("dungeonClueList");if(!el)return;const st=hubStats();el.innerHTML=(typeof clues!=="undefined"&&clues.length)?clues.map(c=>'<div class="clue">'+escHtml(c)+"</div>").join("")+'<p class="small">推論連結：'+st.links+" 組</p>":"尚未取得線索。進入午夜列車調查後，線索會記錄在這裡。"}
+function renderDungeonClues(){const el=$("dungeonClueList");if(!el)return;const st=hubStats();el.innerHTML=(typeof clues!=="undefined"&&clues.length)?clues.map(c=>'<div class="clue">'+escHtml(c)+"</div>").join("")+'<p class="small">推論連結：'+st.links+" 組</p>":"尚未取得線索。進入終點站沒有乘客調查後，線索會記錄在這裡。"}
 const _gate=$("gateBtn");if(_gate)_gate.onclick=()=>showPanel("dungeonPanel");
 const _dun=$("dungeonBtn");if(_dun)_dun.onclick=()=>showPanel("dungeonPanel");
 renderHub();
@@ -1906,11 +1906,11 @@ const CINE_STEPS=[
   cineLater(()=>{cineBusy=false;cineNext()},2900)},
  ()=>{cineChime();
   cineHTML('<img class="cineImg cinePan" src="'+PRO_IMG.train+'" alt="">'
-   +proSub("列車廣播","「各位乘客，歡迎搭乘本次列車。本次旅程共有八位正式乘客。」"))},
+   +proSub("列車廣播","「各位乘客，歡迎搭乘 0712 號列車。本列車即將前往白汀站。」"))},
  ()=>{cineHTML('<img class="cineImg cinePan" src="'+PRO_IMG.train+'" alt="">'
    +proSub("列車廣播","「請確認您的身份。」<br>廣播結束，車廂內一片安靜。"))},
  ()=>{cineHTML('<img class="cineImg cinePan" src="'+PRO_IMG.train+'" alt="">'
-   +proSub("窗邊的女人","她抬起頭，臉色慢慢變了。<br>「等等……我們這裡不是有九個人嗎？」<br>所有人同時看向你。"));whisper();},
+   +proSub("窗邊的女人","她抬起頭，臉色慢慢變了。<br>「等等……這班車不應該經過南岬。」<br>所有人同時看向你。"));whisper();},
  ()=>{const pname=localStorage.getItem("tp-player-name")||"未登記";
   tone(523,1.1,"triangle",.04,784);
   cineHTML('<img class="cineImg" style="filter:brightness(.45) blur(2px)" src="'+PRO_IMG.train+'" alt="">'
@@ -1921,8 +1921,8 @@ const CINE_STEPS=[
    +'<div class="row"><span>目的地</span><b>未知</b></div>'
    +'<div class="row"><span>ONE WAY TICKET</span><b>00:13</b></div></div>')},
  ()=>{cineHTML('<img class="cineImg" style="filter:brightness(.4)" src="'+PRO_IMG.train+'" alt="">'+'<div class="proCenter"><div class="proLineEn">MAIN QUEST UNLOCKED · 主要任務</div>'
-   +'<div class="proLine">找出第九位乘客</div>'
-   +'<div class="proLineEn">你們之中，有人不應該在這裡 · 你的身分 '+role+'</div></div>')},
+   +'<div class="proLine">查明不存在的停靠紀錄</div>'
+   +'<div class="proLineEn">二十年前的停靠被改寫了 · 你的身分 '+role+'</div></div>')},
 ];
 function cineNext(){cineClear();cineBusy=false;cineIdx++;
  if(cineIdx>=cineSteps().length){endCine();return}
@@ -3641,8 +3641,8 @@ const PRO_STEPS=[
  // PART 05 任務發布・登車
  ()=>{proStageHTML('<div class="redAlert"></div><div class="signalWrap">'
    +'<div class="proLineEn" style="color:#ffb3ba">偵測到副本入口開啟</div>'
-   +'<div class="proLine">午夜列車</div><div class="proLineEn">INSTANCE 001 · MIDNIGHT TRAIN</div>'
-   +'<div class="proLine" style="font-size:17px">身份推理／探索 · 參與人數 9 · 危險等級未知<br>通關條件：找出不屬於列車的乘客</div></div>');
+   +'<div class="proLine">終點站沒有乘客</div><div class="proLineEn">INSTANCE 001 · TERMINUS</div>'
+   +'<div class="proLine" style="font-size:17px">懸疑推理／封閉空間／因果謎題 · 危險等級 C<br>通關條件：查明南岬站停靠紀錄被改寫的真相</div></div>');
    sting();proBusy=true;proLater(()=>{proBusy=false;proNext()},3000);},
  ()=>{proStageHTML(shenScene(PRO_IMG.station,"calm","coat")
    +proSub("沈知序","「你的第一個副本。」<br>「為什麼是我？」<br>「因為你已經被選中了。而且這次，似乎沒有拒絕的選項。」"));},
@@ -3652,7 +3652,7 @@ const PRO_STEPS=[
    +proSub("沈知序","「記住三件事。<br>第一，不要相信所有自稱知道規則的人。<br>第二，不要隨便把你的線索告訴別人。<br>第三——如果有人問你是不是第十三位玩家，<b>不要回答。</b>」"));},
  ()=>{proStageHTML(shenScene(PRO_IMG.train,"gentle","coat")
    +proSub("沈知序","列車門開始關閉。你還來不及追問，只聽見他最後說：<br>「祝你好運。」"));
-   recordDialog("沈知序","記住三件事：不要相信所有自稱知道規則的人；不要隨便把線索告訴別人；如果有人問你是不是第十三位玩家，不要回答。祝你好運。","午夜列車 · 月台","序章");},
+   recordDialog("沈知序","記住三件事：不要相信所有自稱知道規則的人；不要隨便把線索告訴別人；如果有人問你是不是第十三位玩家，不要回答。祝你好運。","終點站沒有乘客 · 月台","序章");},
 ];
 function proParticles(){const cv=$("proParticles");if(!cv)return;
  cv.width=innerWidth;cv.height=innerHeight;const ctx=cv.getContext("2d");
