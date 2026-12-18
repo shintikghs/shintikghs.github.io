@@ -3437,7 +3437,7 @@ function loop(nowMs){
   updateNpcBubble();
   // marker + guide arrow
   const tp=playing?(academyMode?academyTarget():targetPos()):null;
-  if(tp&&(academyMode||stage<5)){
+  if(tp&&(academyMode||termMode||stage<5)){
     marker.visible=true;markerArrow.visible=true;
     marker.position.set(tp.x,.1,tp.z);
     markerArrow.position.set(tp.x,2.5+Math.sin(nowMs/300)*.16,tp.z);
@@ -3449,7 +3449,7 @@ function loop(nowMs){
       let rel=ang-(me.yaw+Math.PI);
       $("guideArrow").style.transform="rotate("+(-rel*180/Math.PI-90)+"deg)";
       const d=Math.hypot(tp.x-me.x,tp.z-me.z);
-      if(d<2.6)$("guideText").textContent=STAGES[stage].guide+"（到了！按「互動」）";
+      if(d<2.6&&!termMode)$("guideText").textContent=STAGES[stage].guide+"（到了！按「互動」）";
     }
   }
   // horror / suspense effects
@@ -4077,8 +4077,8 @@ termBox(g,cx-5.5,.12,0,1.1,.08,42,0xd8c690,{rough:.8});
 termBox(g,cx-8.6,-.25,0,4.6,.1,44,0x1c1e22,{});
 [-9.4,-7.8].forEach(dx=>termBox(g,cx+dx,-.12,0,.14,.12,44,0x8a8f98,{metal:.8,rough:.35}));
 for(let z=-20;z<=20;z+=2)termBox(g,cx-8.6,-.18,z,3.2,.08,.5,0x3a2c20,{});
-const train=termBox(g,cx-11.5,1.85,0,3.4,3.7,40,abandoned?0x232830:0x1d2738,{metal:.35,rough:.45});
-termBox(g,cx-9.75,2.55,0,.08,1.0,38,0xbfd4e8,{emissive:0x5a748c,ei:abandoned?.12:.5,noShadow:true});
+const train=termBox(g,cx-11.5,1.85,0,3.4,3.7,40,abandoned?0x39424e:0x3d5878,{metal:.35,rough:.45,emissive:abandoned?0x11161d:0x16283e,ei:.55});
+termBox(g,cx-9.75,2.55,0,.08,1.0,38,0xd8ecff,{emissive:0x9fc4e8,ei:abandoned?.35:1.15,noShadow:true});
 for(let z=-17;z<=17;z+=4.25)termBox(g,cx-9.72,1.15,z,.08,1.15,1.5,0x11161f,{metal:.4});
 termText(title,cx+3.4,3.5,-8,7,g,-Math.PI/2);
 termText(sub,cx+3.4,2.5,-8,6,g,-Math.PI/2);
@@ -4105,6 +4105,24 @@ termText("0712 白汀站 準點",105.2,2.6,-2,3.8,p,-Math.PI/2);
 termBox(p,104.6,1.5,13,3.4,3,3.6,0x3a342c,{});
 termBox(p,102.85,1.8,13,.08,1.5,2.4,0xbfd4e8,{emissive:0x46586a,ei:.4,noShadow:true});
 termText("售票亭",104.6,3.35,13,2.6,p,-Math.PI/2);
+termText("月台時鐘",105.2,3.85,6,2.4,p,-Math.PI/2);
+termText("電子看板",105.2,3.85,-2,2.4,p,-Math.PI/2);
+// glowing markers over investigables
+[[103.6,6],[103.6,-2],[101.8,13]].forEach(([x,z])=>{
+const cone=new THREE.Mesh(new THREE.ConeGeometry(.34,.85,4),new THREE.MeshBasicMaterial({color:0xffd76a}));
+cone.rotation.x=Math.PI;cone.position.set(x,3.15,z);p.add(cone);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.05,8,28),new THREE.MeshBasicMaterial({color:0xffd76a}));
+ring.rotation.x=Math.PI/2;ring.position.set(x,.08,z);p.add(ring)});
+// three boarding doors on train side, lit frames + signs + markers
+[[-12,"第一節車廂\n上車"],[0,"餐車附近\n上車"],[12,"最後一節車廂\n上車"]].forEach(([z,label])=>{
+termBox(p,90.28,1.35,z,.1,2.5,1.7,0xffe9bf,{emissive:0xffc46a,ei:1.25,noShadow:true});
+termBox(p,90.34,1.35,z,.06,2.3,.14,0x2c3442,{noShadow:true});
+termText(label,90.42,3.15,z,3.4,p,Math.PI/2);
+const cone=new THREE.Mesh(new THREE.ConeGeometry(.4,1.0,4),new THREE.MeshBasicMaterial({color:0x7dffb0}));
+cone.rotation.x=Math.PI;cone.position.set(95.9,2.9,z);p.add(cone);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.06,8,32),new THREE.MeshBasicMaterial({color:0x7dffb0}));
+ring.rotation.x=Math.PI/2;ring.position.set(95.9,.08,z);p.add(ring);
+const dl=new THREE.PointLight(0xffe0b8,20,11,1.6);dl.position.set(93.5,2.6,z);p.add(dl)});
 const n=termGroups.nanjia;
 termText("南岬",-104.8,2.2,-10,3.2,n,Math.PI/2);
 termText("00:43",-104.8,2.2,0,2.6,n,Math.PI/2);
@@ -4130,6 +4148,9 @@ const TERM_SPOTS={
 clock:{x:103.6,z:6,name:"月台時鐘",phase:"platform"},
 board:{x:103.6,z:-2,name:"電子看板",phase:"platform"},
 booth:{x:101.8,z:13,name:"售票亭",phase:"platform"},
+doorFirst:{x:95.9,z:-12,name:"第一節車廂車門",phase:"platform",door:"first"},
+doorMiddle:{x:95.9,z:0,name:"餐車附近車門",phase:"platform",door:"middle"},
+doorLast:{x:95.9,z:12,name:"最後一節車廂車門",phase:"platform",door:"last"},
 seatTicket:{x:-1.6,z:-6.8,name:"座位底下・舊車票",phase:"investigate"},
 luggageRack:{x:1.6,z:-3.7,name:"行李架・無寄件人信封",phase:"investigate"},
 window:{x:-2.2,z:2.5,name:"車窗・反光影像",phase:"investigate"},
@@ -4188,25 +4209,29 @@ return el}
 function termSay(speaker,text,loc){recordDialog(speaker,text,loc||"終點站沒有乘客","劇情")}
 function termGuide(){
 if(!termMode)return;
-const g={system:"確認界域系統的任務",platform:"調查月台：時鐘、看板、售票亭，再決定登車位置",
+const g={system:"確認界域系統的任務",platform:"調查月台（"+term.platformSeen.length+"/3）：時鐘、看板、售票亭；或按「上車」選登車位置",
 meet:"認識車廂裡的六個人（按「異常事件」推進）",follow:"選擇跟隨的對象",
 investigate:"主線任務 02：確認列車是否曾經停靠南岬站",
 testimony:"餐車集合：詢問六個人（每人三個問題）",
 reasoning:"提交你的推理",nanjiaChoice:"列車停在南岬站，決定是否下車",
 nanjia:"調查南岬月台的四個地點",done:"副本完成"}[term.phase]||"調查中";
-$("guideText").textContent=g;
+let guideOut=g;
+if(term.phase==="platform"){let nb=null,nd=5.5;
+Object.values(TERM_SPOTS).filter(v=>v.phase==="platform").forEach(v=>{const d=Math.hypot(v.x-me.x,v.z-me.z)-(v.door?1.2:0);if(d<nd){nd=d;nb=v}});
+if(nb)guideOut+="｜靠近："+nb.name+"，按「互動」"}
+$("guideText").textContent=guideOut;
 let extra="";
 if(term.phase==="investigate"&&term.deadline){
 const s=Math.max(0,Math.ceil((term.deadline-Date.now())/1000));
 extra="｜剩餘 "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")+
 "｜證據 "+term.investigated.length+"/8"}
 $("hud").textContent="終點站沒有乘客｜證據 "+term.evidence.length+extra;
-$("voteBtn").textContent={meet:"異常事件",investigate:"前往餐車",testimony:"推理",
+$("voteBtn").textContent={platform:"上車",meet:"異常事件",investigate:"前往餐車",testimony:"推理",
 reasoning:"推理",nanjia:"最終抉擇"}[term.phase]||"任務";
 updateLeaveBtn()}
 const orig_term_targetPos=targetPos;
 targetPos=function(){if(!termMode||academyMode)return orig_term_targetPos();
-const spots=Object.entries(TERM_SPOTS).filter(([k,v])=>v.phase===term.phase&&
+const spots=Object.entries(TERM_SPOTS).filter(([k,v])=>v.phase===term.phase&&!v.door&&
 !(term.phase==="investigate"&&term.investigated.includes(k))&&
 !(term.phase==="nanjia"&&term.platformObjects.includes(k))&&
 !(term.phase==="platform"&&term.platformSeen.includes(k)));
@@ -4218,6 +4243,11 @@ if(termMode&&(term.phase==="platform"||term.phase==="nanjia"||term.phase==="nanj
 const cx=term.phase==="platform"?100:-100;
 return nx<cx-4.6||nx>cx+6.2||nz<-19||nz>19}
 return orig_term_collide(nx,nz)};
+function termBoardChoice(){
+termChoices("登上列車 0712",
+"列車已經進站，車門開著。你要從哪裡上車？\n\n登車位置會影響你先遇見誰：第一節先遇見沈知序，餐車附近先遇見陸予安，最後一節先遇見江臨。\n月台物件可以先不查完。",
+["從第一節車廂上車","從餐車附近上車","從最後一節車廂上車","先繼續調查月台"],
+i=>{if(i<3)termEnterTrain(["first","middle","last"][i]);else{termClosePanel();termGuide()}})}
 function termEnterTrain(boarding){
 term.boarding=boarding;term.phase="meet";termSave();
 buildTermPlatforms();termGroups.platform.visible=false;termGroups.nanjia.visible=false;
@@ -4436,7 +4466,7 @@ const cb=document.createElement("button");cb.className="askClose";cb.textContent
 cb.onclick=hideNpcAsk;box.appendChild(cb)}
 function termInteract(){
 if(!playing||anyPanelOpen())return;
-let best=null,bd=3.0;
+let best=null,bd=term.phase==="platform"?4.6:3.0;
 Object.entries(TERM_SPOTS).forEach(([k,v])=>{if(v.phase!==term.phase)return;
 const d=Math.hypot(v.x-me.x,v.z-me.z);if(d<bd){bd=d;best={kind:"spot",id:k}}});
 NPCS.forEach(n=>{if(!TERM_CAST[n.id]||!n.mesh||!n.mesh.visible)return;
@@ -4447,7 +4477,8 @@ if(!best){flashMsg("靠近人物或調查點，再按「互動」");return}
 if(best.kind==="npc"){termTalk(best.npc);return}
 const id=best.id,spot=TERM_SPOTS[id];
 if(term.phase==="platform"){
-if(term.platformSeen.includes(id)){flashMsg("已調查："+spot.name);return}
+if(spot.door){termEnterTrain(spot.door);return}
+if(term.platformSeen.includes(id)){flashMsg("已調查："+spot.name+"。按「上車」可以登車");return}
 term.platformSeen.push(id);termSave();
 const texts={clock:"月台時鐘停在 00:17。秒針還在動，分針卻不走。",
 board:"電子看板顯示列車準點。刷新的一瞬間，閃過兩個字：「曾延誤」。",
@@ -4455,11 +4486,12 @@ booth:"售票亭裡有一張沒有目的地的舊車票。背面寫著：「不�
 termSay("調查",texts[id],"白汀站 · 月台");
 if(id==="booth")termEvidence("無目的地車票","車票背面：「不要相信抵達時間。」");
 termChoices(spot.name,texts[id]+
-(term.platformSeen.length>=3?"\n\n列車進站了。你要從哪裡上車？":""),
+"\n\n已調查 "+term.platformSeen.length+"/3。列車車門開著，可以直接上車。",
 term.platformSeen.length>=3?
-["從最近的第一節車廂上車","走到列車中段，從餐車附近上車","走到最後一節車廂上車"]:
-["繼續調查"],
+["從第一節車廂上車","從餐車附近上車","從最後一節車廂上車"]:
+["繼續調查月台","現在上車"],
 i=>{if(term.platformSeen.length>=3)termEnterTrain(["first","middle","last"][i]);
+else if(i===1)termBoardChoice();
 else{termClosePanel();termGuide()}});
 return}
 if(term.phase==="investigate"){
@@ -4571,9 +4603,9 @@ function termPlatform(){
 term.phase="platform";termSave();
 buildTermPlatforms();termGroups.platform.visible=true;termGroups.nanjia.visible=false;
 NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
-me.x=101.5;me.z=12;me.yaw=-.28;me.pitch=-.03;
+me.x=100.6;me.z=1.6;me.yaw=1.32;me.pitch=-.02;
 termClosePanel();termGuide();
-flashMsg("主線任務 01：登上指定列車 0712 · 00:17 · 目的地白汀站");
+flashMsg("主線任務 01：登上列車 0712。調查月台，或按「上車」選位置");
 termSay("任務","主線任務 01：登上指定列車。列車編號 0712，發車時間 00:17，目的地白汀站。","白汀站 · 月台")}
 /* 接管第一副本入口與互動 */
 startStory=startTerminus;
@@ -4585,7 +4617,8 @@ talkTo=function(npc){if(termMode&&TERM_CAST[npc.id]){termTalk(npc);return}return
 const orig_term_openVote=openVote;
 openVote=function(){if(academyMode)return orig_term_openVote();
 if(!termMode||!playing)return orig_term_openVote();
-if(term.phase==="meet")termAnomaly();
+if(term.phase==="platform")termBoardChoice();
+else if(term.phase==="meet")termAnomaly();
 else if(term.phase==="investigate")termEndInvestigation();
 else if(term.phase==="testimony"){
 const talkedAll=Object.keys(TERM_CAST).every(id=>(term.testimony[id]||[]).length>0);
@@ -4600,7 +4633,7 @@ updateGuide=function(){if(academyMode)return orig_term_updateGuide();
 if(termMode){termGuide();return}return orig_term_updateGuide()};
 const orig_term_showHint=showHint;
 showHint=function(){if(academyMode)return orig_term_showHint();
-if(termMode){flashMsg({platform:"調查時鐘、電子看板與售票亭，登車位置會影響你先遇見誰。",
+if(termMode){flashMsg({platform:"金色標記是時鐘、看板、售票亭；綠色標記是三個車門。也可以直接按「上車」選位置，不用查完。",
 meet:"跟六個人說話後，按「異常事件」推進劇情。",
 investigate:"三分鐘內調查八個物件；證據越多，後續資訊越完整。",
 testimony:"每個人問至少一個問題，問完六個人按「推理」。",
@@ -4635,7 +4668,9 @@ const banner=$("enterBtn");if(banner){const b=banner.querySelector("b");if(b)b.t
 const ann=$("hubAnnounceText");if(ann)ann.textContent="「終點站沒有乘客」副本將於今日 00:17 再次開啟…";
 const loading=document.querySelector("#loading p");if(loading)loading.textContent="正在載入人物模型與列車…";
 })();
-window.__terminus={state:()=>term,start:startTerminus,interact:termInteract,
+$("actBtn").onclick=()=>interact();$("voteBtn").onclick=()=>openVote();
+$("hintBtnTop").onclick=()=>showHint();$("leaveBtn").onclick=()=>backHub();
+window.__terminus={state:()=>term,me:()=>me,setPos:(x,z,yaw)=>{me.x=x;me.z=z;if(yaw!=null)me.yaw=yaw},start:startTerminus,interact:termInteract,boardChoice:termBoardChoice,platform:termPlatform,enterTrain:termEnterTrain,guide:termGuide,
 anomaly:termAnomaly,follow:termFollowRoute,endInvestigation:termEndInvestigation,
 reasoning:termReasoning,settlement:termSettlement,cast:TERM_CAST,spots:TERM_SPOTS};
 
