@@ -4067,6 +4067,187 @@ new THREE.MeshStandardMaterial({color:color,roughness:opts.rough==null?.85:opts.
 metalness:opts.metal||0,emissive:opts.emissive||0,emissiveIntensity:opts.ei||0,
 transparent:!!opts.transparent,opacity:opts.opacity||1}));
 m.position.set(x,y,z);m.castShadow=!opts.noShadow;m.receiveShadow=true;parent.add(m);return m}
+/* 依 Tai 兩張參考圖：雨夜月台、濕反光地磚、雨棚燈、2月台吊牌、發車看板、玻璃售票處 */
+function termCanvas(w,h,draw){const cv=document.createElement("canvas");cv.width=w;cv.height=h;
+draw(cv.getContext("2d"),w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t}
+function termSignPlane(parent,tex,x,y,z,w,h,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));m.position.set(x,y,z);if(ry)m.rotation.y=ry;parent.add(m);return m}
+function decorateTermPlatform(p){
+const steel=0x39424e,dark=0x1c232e;
+// wet reflective dark tile floor overlay + tactile paving
+const tileTex=termCanvas(512,512,(g,w,h)=>{g.fillStyle="#232a33";g.fillRect(0,0,w,h);
+for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=44+Math.random()*16;
+g.fillStyle=`rgb(${v},${v+7},${v+15})`;g.fillRect(x*128+2,y*128+2,124,124);
+g.fillStyle="rgba(255,230,190,.05)";g.fillRect(x*128+8,y*128+8,110,26)}
+g.strokeStyle="rgba(8,10,14,.9)";g.lineWidth=4;
+for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,h);g.stroke();
+g.beginPath();g.moveTo(0,i*128);g.lineTo(w,i*128);g.stroke()}});
+tileTex.wrapS=tileTex.wrapT=THREE.RepeatWrapping;tileTex.repeat.set(3,9);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(11.5,42),
+new THREE.MeshStandardMaterial({map:tileTex,emissive:0x8a97a8,emissiveMap:tileTex,emissiveIntensity:.5,roughness:.16,metalness:.62}));
+floor.rotation.x=-Math.PI/2;floor.position.set(100.8,.02,0);floor.receiveShadow=true;p.add(floor);
+const tactTex=termCanvas(128,128,(g,w,h)=>{g.fillStyle="#a8894a";g.fillRect(0,0,w,h);
+g.fillStyle="#c9a45c";for(let y=8;y<h;y+=24)for(let x=8;x<w;x+=24){g.beginPath();g.arc(x,y,7,0,7);g.fill()}});
+tactTex.wrapS=tactTex.wrapT=THREE.RepeatWrapping;tactTex.repeat.set(1,42);
+const tact=new THREE.Mesh(new THREE.PlaneGeometry(.85,42),
+new THREE.MeshStandardMaterial({map:tactTex,roughness:.35,metalness:.25}));
+tact.rotation.x=-Math.PI/2;tact.position.set(95.9,.045,0);p.add(tact);
+// light reflection streaks on wet floor
+[-14,-6,2,10,16].forEach(z=>{const st=new THREE.Mesh(new THREE.PlaneGeometry(1.5,5.5),
+new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));
+st.rotation.x=-Math.PI/2;st.position.set(101.5,.06,z);p.add(st)});
+// canopy: beams, corrugated roof edge, fluorescent strip lights
+for(let z=-19;z<=19;z+=4.75){termBox(p,101,4.55,z,11,.14,.22,steel,{metal:.65,rough:.4});
+const tube=termBox(p,101.8,4.38,z+1.6,.14,.06,2.6,0xfff3d8,{emissive:0xffe9bf,ei:2.2,noShadow:true});
+const pl=new THREE.PointLight(0xffe2b8,15,13,1.7);pl.position.set(101.8,4.1,z+1.6);p.add(pl)}
+termBox(p,103.5,4.72,0,8,.12,42,0x252d38,{metal:.55,rough:.5});
+termBox(p,96.2,4.62,0,.3,.28,42,steel,{metal:.65});
+// steel pillars with bases (station side + platform edge)
+[-16,-8,0,8,16].forEach(z=>{[105.8,96.4].forEach(x=>{
+termBox(p,x,2.25,z,.42,4.5,.42,steel,{metal:.7,rough:.38});
+termBox(p,x,.18,z,.72,.36,.72,dark,{metal:.6})})});
+// hanging 2月台 sign near spawn, facing arriving player (south)
+const signTex=termCanvas(1024,320,(g,w,h)=>{g.fillStyle="#10151d";g.fillRect(0,0,w,h);
+g.strokeStyle="#5a6675";g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);
+g.fillStyle="#e8ecf2";g.textBaseline="middle";
+g.font="700 190px sans-serif";g.fillText("2",70,168);
+g.font="600 104px 'Noto Serif TC',serif";g.fillText("月台",300,118);
+g.font="500 56px sans-serif";g.fillStyle="#aeb9c6";g.fillText("Platform 2",302,232);
+g.strokeStyle="#5a6675";g.beginPath();g.moveTo(760,50);g.lineTo(760,270);g.stroke();
+g.fillStyle="#e8ecf2";g.font="700 150px sans-serif";g.fillText("→",800,168)});
+termSignPlane(p,signTex,100.7,3.6,9.5,3.7,1.16,0);
+[-1.3,1.3].forEach(dx=>termBox(p,100.7+dx,4.4,9.5,.05,.5,.05,steel,{metal:.7}));
+// departure board hanging centre, flickers 準點/曾延誤
+const boardCv=document.createElement("canvas");boardCv.width=1024;boardCv.height=420;
+const boardTex=new THREE.CanvasTexture(boardCv);boardTex.colorSpace=THREE.SRGBColorSpace;
+const drawBoard=delayed=>{const g=boardCv.getContext("2d");
+g.fillStyle="#0a0d12";g.fillRect(0,0,1024,420);
+g.strokeStyle="#4a5462";g.lineWidth=6;g.strokeRect(6,6,1012,408);
+g.fillStyle="#9fb0c2";g.font="500 44px 'Noto Serif TC',serif";g.textBaseline="middle";
+g.fillText("車次",60,62);g.fillText("開往",300,62);g.fillText("發車時間",540,62);g.fillText("月台",850,62);
+g.font="600 84px monospace";g.fillStyle="#ffb84d";g.fillText("0712",55,185);
+g.fillStyle="#e8ecf2";g.font="600 84px 'Noto Serif TC',serif";g.fillText("白汀",300,185);
+g.font="600 84px monospace";g.fillText("00:17",535,185);g.fillText("2",875,185);
+g.font="600 72px 'Noto Serif TC',serif";
+g.fillStyle=delayed?"#ff5a4d":"#7dff9a";g.fillText(delayed?"曾延誤":"準點",300,330);
+g.fillStyle="#5a6a7a";g.font="500 40px sans-serif";g.fillText("On time",620,330);
+boardTex.needsUpdate=true};
+drawBoard(false);
+termSignPlane(p,boardTex,100.8,3.25,-1,4.4,1.8,0);
+[-1.7,1.7].forEach(dx=>termBox(p,100.8+dx,4.42,-1,.05,.4,.05,steel,{metal:.7}));
+setInterval(()=>{if(!p.visible)return;drawBoard(true);
+setTimeout(()=>drawBoard(false),420)},3400);
+// round clock on pillar
+const clockTex=termCanvas(384,384,(g,w,h)=>{g.fillStyle="#e9e4d4";g.beginPath();g.arc(192,192,178,0,7);g.fill();
+g.strokeStyle="#222a34";g.lineWidth=16;g.stroke();
+g.fillStyle="#222a34";for(let i=0;i<12;i++){const a=i*Math.PI/6;
+g.save();g.translate(192+Math.sin(a)*145,192-Math.cos(a)*145);g.rotate(a);g.fillRect(-5,-16,10,32);g.restore()}
+const hand=(a,len,wd)=>{g.strokeStyle="#161c24";g.lineWidth=wd;g.beginPath();g.moveTo(192,192);
+g.lineTo(192+Math.sin(a)*len,192-Math.cos(a)*len);g.stroke()};
+hand((17/60)*Math.PI*2,128,10);hand(((0+17/60)/12)*Math.PI*2,88,15);
+g.beginPath();g.arc(192,192,14,0,7);g.fill()});
+const clock=new THREE.Mesh(new THREE.CircleGeometry(.62,36),
+new THREE.MeshBasicMaterial({map:clockTex,transparent:true,side:THREE.DoubleSide}));
+clock.position.set(104.6,2.9,8);clock.rotation.y=-Math.PI/2;p.add(clock);
+termBox(p,104.85,2.9,8,.18,1.45,1.45,dark,{metal:.6});
+termText("月台時鐘",104.4,3.95,8,2.0,p,-Math.PI/2);
+// glass ticket office (售票處 Tickets) station side
+const booth=new THREE.Group();p.add(booth);
+termBox(booth,105.6,1.7,-4,2.6,3.4,7.5,0x2a323e,{metal:.55,rough:.42});
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(6.6,1.9),
+new THREE.MeshStandardMaterial({color:0xcfe4f2,transparent:true,opacity:.34,roughness:.08,metalness:.4,emissive:0x8fb6cc,ei:.35}));
+glass.rotation.y=-Math.PI/2;glass.position.set(104.28,1.95,-4);booth.add(glass);
+termBox(booth,104.7,1.05,-4,.9,.12,6.8,0x8a94a2,{metal:.75,rough:.3}); // counter
+[-6.8,-4,-1.2].forEach(z=>termBox(booth,104.3,1.95,z,.07,2.0,.12,steel,{metal:.7}));
+const ticketSign=termCanvas(1024,220,(g,w,h)=>{g.fillStyle="#16283e";g.fillRect(0,0,w,h);
+g.fillStyle="#e8ecf2";g.textBaseline="middle";
+g.font="600 96px 'Noto Serif TC',serif";g.fillText("售票處",330,112);
+g.font="500 58px sans-serif";g.fillStyle="#aeb9c6";g.fillText("Tickets",640,122);
+g.strokeStyle="#e8ecf2";g.lineWidth=7;g.strokeRect(120,45,150,130);
+g.beginPath();g.moveTo(120,110);g.lineTo(270,110);g.stroke()});
+termSignPlane(booth,ticketSign,104.24,3.15,-4,6.6,1.42,-Math.PI/2);
+// posters + lit interior glow + queue rails
+[-6.2,-1.8].forEach((z,i)=>{const pt=termCanvas(256,384,(g,w,h)=>{
+g.fillStyle=i?"#31465e":"#5e4631";g.fillRect(0,0,w,h);g.fillStyle="#e8e2d0";
+g.font="600 44px 'Noto Serif TC',serif";g.fillText(i?"時刻表":"白汀站",34,80);
+g.fillStyle="rgba(232,226,208,.75)";for(let y=140;y<340;y+=34)g.fillRect(34,y,188,10)});
+termSignPlane(booth,pt,104.22,1.95,z,.85,1.28,-Math.PI/2)});
+const bl=new THREE.PointLight(0xffe9bf,18,9,1.6);bl.position.set(104.6,2.6,-4);booth.add(bl);
+[-6.4,-4,-1.6].forEach(z=>{termBox(p,103.2,.5,z,.07,1.0,.07,0x9aa4b2,{metal:.8});
+const s=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshBasicMaterial({color:0xc9d4e2}));
+s.position.set(103.2,1.04,z);p.add(s)});
+termBox(p,103.2,.92,-4,.04,.07,4.9,0x8e2432,{rough:.6});
+// information pillar with route map
+termBox(p,104.9,1.85,4.5,.55,3.7,1.5,steel,{metal:.65,rough:.4});
+const infoTex=termCanvas(512,1024,(g,w,h)=>{g.fillStyle="#16283e";g.fillRect(0,0,w,360);
+g.fillStyle="#e8ecf2";g.beginPath();g.arc(256,105,62,0,7);g.fill();
+g.fillStyle="#16283e";g.font="700 92px sans-serif";g.textAlign="center";g.fillText("i",256,138);
+g.fillStyle="#e8ecf2";g.font="600 58px 'Noto Serif TC',serif";g.fillText("旅客服務中心",256,245);
+g.font="500 42px sans-serif";g.fillStyle="#aeb9c6";g.fillText("Information  ←",256,315);
+g.fillStyle="#e6e2d4";g.fillRect(0,360,w,h-360);
+g.strokeStyle="#7a8a9a";g.lineWidth=5;
+const routes=[["#3a6ea8",[[60,920],[180,760],[256,640],[380,500],[440,420]]],
+["#a83a3a",[[60,460],[200,560],[256,640],[360,780],[450,900]]],
+["#3a8a5e",[[256,980],[256,640],[256,400]]]];
+routes.forEach(([c,pts])=>{g.strokeStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+pts.forEach(([x,y])=>{g.fillStyle="#fff";g.beginPath();g.arc(x,y,13,0,7);g.fill();g.strokeStyle=c;g.stroke()})});
+g.fillStyle="#222a34";g.font="600 40px 'Noto Serif TC',serif";g.fillText("白汀",256,610)});
+termSignPlane(p,infoTex,104.6,1.85,4.5,1.35,2.7,-Math.PI/2);
+// exit sign + stairs/escalator background (north end, station side)
+const exitTex=termCanvas(640,220,(g,w,h)=>{g.fillStyle="#10151d";g.fillRect(0,0,w,h);
+g.fillStyle="#ffd76a";g.font="700 110px sans-serif";g.textBaseline="middle";g.fillText("↑",50,118);
+g.font="600 96px 'Noto Serif TC',serif";g.fillText("出口",190,112);
+g.font="500 48px sans-serif";g.fillStyle="#aeb9c6";g.fillText("Exit",400,122)});
+termSignPlane(p,exitTex,103.8,3.4,-13,3.2,1.1,0);
+for(let i=0;i<9;i++)termBox(p,104.8,.22+i*.34,-15.5-i*.62,2.6,.16,.66,0x39424e,{metal:.55,rough:.45});
+termBox(p,103.6,2.2,-18, .12,.12,6.5,0x9aa4b2,{metal:.8}).rotation.x=.5;
+// vending machine lit
+termBox(p,105.5,1.05,-10.5,.9,2.1,1.15,0x24303e,{metal:.5,rough:.4});
+const vendTex=termCanvas(300,640,(g,w,h)=>{g.fillStyle="#dfeaf2";g.fillRect(0,0,w,h);
+const cols=["#c94f4f","#4f7ac9","#57a86b","#d8a84d","#7a5ec9","#4fb8c9"];
+for(let r=0;r<5;r++)for(let c=0;c<4;c++){g.fillStyle=cols[(r*4+c)%6];
+g.fillRect(24+c*64,36+r*104,44,78);g.fillStyle="rgba(255,255,255,.55)";g.fillRect(24+c*64,36+r*104,44,16)}});
+termSignPlane(p,vendTex,105.02,1.12,-10.5,.95,2.0,-Math.PI/2);
+const vl=new THREE.PointLight(0xcfe4ff,9,6,1.7);vl.position.set(104.4,1.5,-10.5);p.add(vl);
+// metal benches right side
+[-9,6.5,15].forEach(z=>{for(let i=0;i<4;i++)
+termBox(p,104.9,.52,z-1.35+i*.9,.95,.09,.78,0x2c3540,{metal:.7,rough:.35});
+termBox(p,105.42,.95,z,.1,.75,3.7,0x2c3540,{metal:.7,rough:.35});
+[-1.6,1.6].forEach(dz=>termBox(p,104.9,.26,z+dz,.8,.52,.12,steel,{metal:.65}))});
+// silver train: warm windows, stripe, roof units (over existing body)
+for(let z=-17;z<=17;z+=4.25){
+termBox(p,90.24,2.45,z,.07,.95,3.1,0xffd9a0,{emissive:0xffbe78,ei:1.5,noShadow:true});
+termBox(p,90.22,1.55,z,.06,.22,3.9,0x2c3e55,{metal:.6,noShadow:true});
+termBox(p,88.6,3.95,z,1.7,.34,2.2,0x9aa6b4,{metal:.7,rough:.35})}
+// overhead wires + gantry across tracks
+[-13,3].forEach(z=>{termBox(p,92,5.6,z,.22,5.6,.22,steel,{metal:.65});
+termBox(p,97,8.1,z,11,.22,.22,steel,{metal:.65});
+for(let x=92.5;x<=101;x+=1.4)termBox(p,x,7.75,z,.07,.6,.07,steel,{metal:.6})});
+[91.2,92.4,93.6].forEach((x,i)=>{const wire=new THREE.Mesh(
+new THREE.CylinderGeometry(.016,.016,44,5),new THREE.MeshBasicMaterial({color:0x6a7684}));
+wire.rotation.x=Math.PI/2;wire.position.set(x,7.4+i*.35,0);p.add(wire)});
+// misty city backdrop silhouettes beyond train + far end
+const cityTex=termCanvas(2048,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);
+gr.addColorStop(0,"#1b2636");gr.addColorStop(.7,"#2c3a4e");gr.addColorStop(1,"#3d4c60");
+g.fillStyle=gr;g.fillRect(0,0,w,h);
+for(let i=0;i<46;i++){const bw=50+Math.random()*130,bh=90+Math.random()*300,x=Math.random()*w;
+g.fillStyle=`rgba(16,24,36,${.55+Math.random()*.4})`;g.fillRect(x,h-bh,bw,bh);
+g.fillStyle="rgba(255,214,150,.8)";
+for(let k=0;k<26;k++)if(Math.random()<.55)g.fillRect(x+8+Math.random()*(bw-18),h-bh+12+Math.random()*(bh-30),5,7)}
+g.fillStyle="rgba(190,205,225,.16)";g.fillRect(0,h-120,w,120)});
+const city=new THREE.Mesh(new THREE.PlaneGeometry(90,20),
+new THREE.MeshBasicMaterial({map:cityTex,transparent:true,opacity:.92}));
+city.rotation.y=Math.PI/2;city.position.set(78,7,0);p.add(city);
+const city2=city.clone();city2.rotation.y=0;city2.position.set(96,7,-34);p.add(city2);
+// rain points
+const rainGeo=new THREE.BufferGeometry();const rp=new Float32Array(900*3);
+for(let i=0;i<900;i++){rp[i*3]=94+Math.random()*14;rp[i*3+1]=Math.random()*7;rp[i*3+2]=-20+Math.random()*40}
+rainGeo.setAttribute("position",new THREE.BufferAttribute(rp,3));
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xaec6dc,size:.045,transparent:true,opacity:.55}));
+p.add(rain);
+setInterval(()=>{if(!p.visible)return;const a=rainGeo.attributes.position;
+for(let i=0;i<900;i++){let y=a.getY(i)-.55;if(y<0)y=7;a.setY(i,y)}a.needsUpdate=true},50);
+}
 function buildTermPlatforms(){
 if(termGroups.platform)return;
 const mk=(cx,title,sub,abandoned)=>{
@@ -4077,7 +4258,7 @@ termBox(g,cx-5.5,.12,0,1.1,.08,42,0xd8c690,{rough:.8});
 termBox(g,cx-8.6,-.25,0,4.6,.1,44,0x1c1e22,{});
 [-9.4,-7.8].forEach(dx=>termBox(g,cx+dx,-.12,0,.14,.12,44,0x8a8f98,{metal:.8,rough:.35}));
 for(let z=-20;z<=20;z+=2)termBox(g,cx-8.6,-.18,z,3.2,.08,.5,0x3a2c20,{});
-const train=termBox(g,cx-11.5,1.85,0,3.4,3.7,40,abandoned?0x39424e:0x3d5878,{metal:.35,rough:.45,emissive:abandoned?0x11161d:0x16283e,ei:.55});
+const train=termBox(g,cx-11.5,1.85,0,3.4,3.7,40,abandoned?0x39424e:0xaebac6,{metal:.78,rough:.32,emissive:abandoned?0x11161d:0x2a3644,ei:.35});
 termBox(g,cx-9.75,2.55,0,.08,1.0,38,0xd8ecff,{emissive:0x9fc4e8,ei:abandoned?.35:1.15,noShadow:true});
 for(let z=-17;z<=17;z+=4.25)termBox(g,cx-9.72,1.15,z,.08,1.15,1.5,0x11161f,{metal:.4});
 termText(title,cx+3.4,3.5,-8,7,g,-Math.PI/2);
@@ -4108,7 +4289,7 @@ termText("售票亭",104.6,3.35,13,2.6,p,-Math.PI/2);
 termText("月台時鐘",105.2,3.85,6,2.4,p,-Math.PI/2);
 termText("電子看板",105.2,3.85,-2,2.4,p,-Math.PI/2);
 // glowing markers over investigables
-[[103.6,6],[103.6,-2],[101.8,13]].forEach(([x,z])=>{
+[[103.4,8],[100.8,.6],[102.6,-4]].forEach(([x,z])=>{
 const cone=new THREE.Mesh(new THREE.ConeGeometry(.34,.85,4),new THREE.MeshBasicMaterial({color:0xffd76a}));
 cone.rotation.x=Math.PI;cone.position.set(x,3.15,z);p.add(cone);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.75,.05,8,28),new THREE.MeshBasicMaterial({color:0xffd76a}));
@@ -4123,6 +4304,7 @@ cone.rotation.x=Math.PI;cone.position.set(95.9,2.9,z);p.add(cone);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.95,.06,8,32),new THREE.MeshBasicMaterial({color:0x7dffb0}));
 ring.rotation.x=Math.PI/2;ring.position.set(95.9,.08,z);p.add(ring);
 const dl=new THREE.PointLight(0xffe0b8,20,11,1.6);dl.position.set(93.5,2.6,z);p.add(dl)});
+decorateTermPlatform(p);
 const n=termGroups.nanjia;
 termText("南岬",-104.8,2.2,-10,3.2,n,Math.PI/2);
 termText("00:43",-104.8,2.2,0,2.6,n,Math.PI/2);
@@ -4145,9 +4327,9 @@ const tl=new THREE.PointLight(0xffffff,9,9,1.6);tl.position.set(.42,1.25,.4);fig
 fig.position.set(-103,0,-14);fig.visible=false;n.add(fig);termGroups.figure=fig;
 }
 const TERM_SPOTS={
-clock:{x:103.6,z:6,name:"月台時鐘",phase:"platform"},
-board:{x:103.6,z:-2,name:"電子看板",phase:"platform"},
-booth:{x:101.8,z:13,name:"售票亭",phase:"platform"},
+clock:{x:103.4,z:8,name:"月台時鐘",phase:"platform"},
+board:{x:100.8,z:.6,name:"電子看板",phase:"platform"},
+booth:{x:102.6,z:-4,name:"售票亭",phase:"platform"},
 doorFirst:{x:95.9,z:-12,name:"第一節車廂車門",phase:"platform",door:"first"},
 doorMiddle:{x:95.9,z:0,name:"餐車附近車門",phase:"platform",door:"middle"},
 doorLast:{x:95.9,z:12,name:"最後一節車廂車門",phase:"platform",door:"last"},
@@ -4603,7 +4785,7 @@ function termPlatform(){
 term.phase="platform";termSave();
 buildTermPlatforms();termGroups.platform.visible=true;termGroups.nanjia.visible=false;
 NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
-me.x=100.6;me.z=1.6;me.yaw=1.32;me.pitch=-.02;
+me.x=100.8;me.z=18.1;me.yaw=.03;me.pitch=.01;
 termClosePanel();termGuide();
 flashMsg("主線任務 01：登上列車 0712。調查月台，或按「上車」選位置");
 termSay("任務","主線任務 01：登上指定列車。列車編號 0712，發車時間 00:17，目的地白汀站。","白汀站 · 月台")}
