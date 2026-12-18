@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>第十三位玩家</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="tp-build" content="20261217-academy5">
+<meta name="tp-build" content="20261218-terminus">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -592,7 +592,7 @@ border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a
 <div class="dungeon" id="schoolCard"><h3>特殊副本 · 學校臥底</h3>
 <p class="sub">整個校園、臥底偷東西、多人連線＋預設人、一般版／恐怖版。</p>
 <p class="small">可連線 · 點我前往</p></div>
-<div class="dungeon" id="academyCard"><h3>副本二 · 無人學院</h3><p class="sub">探索型校園懸疑：應到13人、實到12人，第十三個名字被塗掉了。教室、圖書館、地下檔案室、鐘塔自由探索。</p><p class="small">危險等級 B · 探索 / 推理 / 四結局 · 首次免費 · 重玩 ↯30 · 完成午夜列車後開放</p></div>
+<div class="dungeon" id="academyCard"><h3>副本二 · 無人學院</h3><p class="sub">探索型校園懸疑：應到13人、實到12人，第十三個名字被塗掉了。教室、圖書館、地下檔案室、鐘塔自由探索。</p><p class="small">危險等級 B · 探索 / 推理 / 四結局 · 首次免費 · 重玩 ↯30 · 完成終點站沒有乘客後開放</p></div>
 <div class="dungeon locked"><h3>副本三 · 永不日落的海鎮<span class="lockBadge">未開放</span></h3><p class="sub">解開時間的謎題。太陽停在海平面上，已經第七天了。</p></div>
 <div class="dungeon locked"><h3>副本四 · 第七號房間<span class="lockBadge">未開放</span></h3><p class="sub">找出多出來的房客。旅館沒有第七號房間，但你聽見裡面有人敲門。</p></div>
 <div class="dungeon locked"><h3>副本五 · 失聯的星際站<span class="lockBadge">未開放</span></h3><p class="sub">調查來自未來的訊號。求救訊號來自三年前，發訊人是你。</p></div>
@@ -675,6 +675,7 @@ border:1px solid rgba(231,207,154,.6);background:rgba(8,10,16,.55);color:#e7cf9a
 <div id="proTap">點擊繼續</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets-items.js?v=20261218-terminus"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
@@ -982,7 +983,7 @@ function buildTrain(){
   const moonMesh=new THREE.Mesh(new THREE.SphereGeometry(4,20,16),
     new THREE.MeshBasicMaterial({color:0xe8eef8}));
   moonMesh.position.set(-55,38,-95);scene.add(moonMesh);
-  const sign=makeLabel("13 號車廂 · 車次 1313",2.6);sign.position.set(0,2.72,-19.6);scene.add(sign);
+  const sign=makeLabel("列車 0712 · 白汀站",2.6);sign.position.set(0,2.72,-19.6);scene.add(sign);
 }
 buildTrain();
 // ghostly figure outside window
@@ -1969,7 +1970,7 @@ $("cineSkip").onclick=e=>{e.stopPropagation();endCine()};
 function enterDungeon(dungeonId){
  const cfg=DUNGEON_CONFIG[dungeonId];if(!cfg)return;
  const h=hubState();const run=h.dungeonRuns[dungeonId];
- if(dungeonId==="forgotten-academy"&&!firstDone()){flashMsg("先完成第一副本「午夜列車」，無人學院才會開放。");return}
+ if(dungeonId==="forgotten-academy"&&!firstDone()){flashMsg("先完成第一副本「終點站沒有乘客」，白汀中學才會開放。");return}
  const first=dungeonId==="forgotten-academy"?!(academy.endings&&academy.endings.length):!firstDone();
  const cost=(first&&(cfg.first_clear_free||cfg.tutorial_free))?0:cfg.replay_cost;
  const startFn=dungeonId==="forgotten-academy"?startAcademy:startStory;
@@ -2013,7 +2014,7 @@ function startGame(){
 }
 function firstDone(){try{return ended||JSON.parse(localStorage.getItem("tp-endings")||"[]").length>0}catch(e){return ended}}
 function updateLeaveBtn(){const b=$("leaveBtn");if(b)b.style.display=firstDone()?"":"none"}
-function backHub(){if(typeof academyMode!=="undefined"&&academyMode){exitAcademy();return}closeDungeonRun();if(!firstDone()){flashMsg("還不能離開。先完成第一副本「午夜列車」。");return;}
+function backHub(){if(typeof academyMode!=="undefined"&&academyMode){exitAcademy();return}closeDungeonRun();if(!firstDone()){flashMsg("還不能離開。先完成第一副本「終點站沒有乘客」。");return;}
   playing=false;NPCS.forEach(n=>n.mesh.visible=false);
   ["hud","guide","cross","joy","btns","topBtns","msg"].forEach(id=>$(id).classList.add("hidden"));
   $("vignette").classList.add("hidden");flash.intensity=0;
@@ -3888,8 +3889,8 @@ const ITEM_CLUES={
  tang:"舊照片：8 張臉，你的位置上坐著別人。",
  zhou:"座位刻字：「第九個位置永遠留給歸來的人」。",
  he:"未知乘客低語：「你終於來了。」"};
-const _talkTo=talkTo;
-talkTo=function(npc){_talkTo(npc);if(ITEM_CLUES[npc.id])addClue(ITEM_CLUES[npc.id]);
+const term_talkTo=talkTo;
+talkTo=function(npc){term_talkTo(npc);if(ITEM_CLUES[npc.id])addClue(ITEM_CLUES[npc.id]);
  if(photoChoice==="C"&&npc.id==="chen")addClue("沈知序的回訊：「名冊被擦掉的那一格，先別讓任何人知道你看見了。」");
  setTimeout(maybePhotoChoice,600);};
 // clue board with linking
@@ -3980,4 +3981,936 @@ window.__qa={me,NPCS,scene,camera,startGame,poseNPC,showPanel,hubPanel,renderHub
 Object.assign(window,{startPrologue,showPanel,closeDialog,closePuzzle,openHistory,closeJournal,closeHistory,closeVote,backHub});
 requestAnimationFrame(loop);
 try{if(new URLSearchParams(location.search).get("qa")==="academy"){setTimeout(()=>{document.getElementById("entryOverlay").classList.add("hidden");(document.getElementById("loading")||{classList:{add(){}}}).classList.add("hidden");academy.introSeen=true;startAcademy();var q=new URLSearchParams(location.search).get("pos");var P={gate:[200,40.5,.1],hall:[200,-3.5,.12],office:[194,2.2,-.04],class:[186,10.8,-.03],library:[214,10.6,-.03],archive:[215,-6,0],tower:[200,-14,.18]}[q];if(P&&P[2]!=null)me.pitch=P[2];if(P){me.x=P[0];me.z=P[1];me.yaw=0}},800)}}catch(e){}
+
+/* ===== 第一副本《終點站沒有乘客》取代《午夜列車》 =====
+依 Tai 2026-12-18 腳本 STEP 0-1 至 STEP 7-2；結局後半待補，不編造改寫者真相。 */
+const TERM_KEY="tp-terminus-v1";
+let term={phase:"system",boarding:null,attitude:null,follow:null,evidence:[],investigated:[],
+platformSeen:[],testimony:{},reasoning:null,alightChoice:null,platformObjects:[],
+completed:false,runCount:0,accepted:null,firstClue:null,tier:null,startedAt:0,ending:null,hiddenUnlocked:false,extraDialogueUnlocked:false,badgeFound:false,recordingFound:false};
+try{term=Object.assign(term,JSON.parse(localStorage.getItem(TERM_KEY)||"{}"))}catch(e){}
+let termMode=false,termTimer=null;
+const TERM_CAST={
+chen:{name:"周啟明",title:"列車長 · 48歲",portrait:()=>NPC_PORTRAITS.chen,pos:[0,-16.2]},
+lin:{name:"林若晴",title:"乘客 · 26歲",portrait:()=>NPC_PORTRAITS.lin,pos:[-1.59,-6.8]},
+gao:{name:"許文山",title:"乘客 · 67歲 · 前鐵路人員",portrait:()=>NPC_PORTRAITS.gao,pos:[1.59,-3.7]},
+zhou:{name:"陸予安",title:"乘客",portrait:()=>CHAR_IMG.lu,pos:[1.59,5.6]},
+wu:{name:"沈知序",title:"乘客",portrait:()=>SHEN_SPRITE,pos:[-1.59,-11.5]},
+jiang:{name:"江臨",title:"乘客",portrait:()=>CHAR_IMG.jiang,pos:[1.59,14.6]}};
+const TERM_TESTIMONY={
+chen:[["列車有沒有停靠南岬？","沒有。路線表上沒有這個站。"],["為什麼控制面板有異常指令？","系統偶爾會出錯。"],["你以前遇過這種情況嗎？","……二十年前有一次。"]],
+lin:[["你父親以前在哪裡工作？","鐵路調度部門。"],["他有沒有提過南岬？","他說，那裡曾經有一個不應該被刪掉的站。"],["為什麼你會知道這班車？","我不是第一次搭這班車。"]],
+gao:[["二十年前發生了什麼事？","那天的列車沒有準時抵達。"],["為什麼官方紀錄說準點？","因為後來有人修改了紀錄。"],["你知道是誰修改的嗎？","我知道他不是唯一一個做決定的人。"]],
+zhou:[["你知道南岬嗎？","知道一點。"],["你為什麼不告訴我全部？","因為你還沒找到最重要的那份紀錄。"],["你到底來這裡做什麼？","和你一樣，想知道這次會不會不一樣。"]],
+wu:[["你知道南岬站在哪裡嗎？","知道。"],["你知道二十年前的事件嗎？","比你想像的多一點。"],["你為什麼一直記錄時間？","因為這班車不只經過一次。"]],
+jiang:[["你相信列車長嗎？","你覺得呢？"],["你知道這班車有問題？","我知道有人不想讓我們知道它有問題。"],["你為什麼幫我？","我只是想看看，你能查到哪一步。"]]};
+function termSave(){try{localStorage.setItem(TERM_KEY,JSON.stringify(term))}catch(e){}
+if(window.updateGameState)updateGameState()}
+const orig_term_buildGameState=buildGameState;
+buildGameState=function(){const st=orig_term_buildGameState();st.terminus=JSON.parse(JSON.stringify(term));
+if(st.dungeon)st.dungeon.terminus=st.terminus;return st};
+const orig_term_applyProgress=applyProgress;
+applyProgress=function(prog){orig_term_applyProgress(prog);
+if(prog&&prog.terminus){term=Object.assign(term,prog.terminus);try{localStorage.setItem(TERM_KEY,JSON.stringify(term))}catch(e){}}};
+/* 江臨：克隆沈知序模型並換髮色／外套色，六人各自可辨識 */
+(function makeJiang(){
+const src=NPCS.find(n=>n.id==="wu");if(!src)return;
+const jiang={id:"jiang",name:"江臨",title:"乘客",x:1.59,z:14.6,color:0x141a26,face:2,
+desc:"看起來漫不經心，卻一直注意車廂裡的每個人。",lines:[],phase:2.7,stand:false,baseRotY:Math.PI};
+const grp=new THREE.Group();grp.position.set(jiang.x,0,jiang.z+.18);grp.rotation.y=Math.PI;
+const label=makeLabel("江臨");label.position.y=1.92;grp.add(label);jiang.label=label;
+grp.visible=false;scene.add(grp);jiang.mesh=grp;NPCS.push(jiang);
+const tryClone=()=>{if(!src.model||!src.bones){setTimeout(tryClone,600);return}
+const model=SkeletonUtils.clone(src.model);
+model.traverse(o=>{if(o.isMesh){o.material=o.material.clone();
+if(o.name==="Wolf3D_Hair"){o.material.map=null;o.material.color.set(0x0e1118)}
+if(o.name==="Wolf3D_Outfit_Top"){o.material.map=fabricTexture(0x141a26);o.material.color.set(0xffffff)}
+o.material.needsUpdate=true}});
+grp.add(model);jiang.model=model;
+jiang.bones={head:boneOf(model,"Head"),neck:boneOf(model,"Neck"),spine:boneOf(model,"Spine"),
+spine1:boneOf(model,"Spine1"),spine2:boneOf(model,"Spine2"),hips:boneOf(model,"Hips"),
+lShoulder:boneOf(model,"LeftShoulder"),rShoulder:boneOf(model,"RightShoulder"),
+lEye:boneOf(model,"LeftEye"),rEye:boneOf(model,"RightEye"),
+lUp:boneOf(model,"LeftUpLeg"),rUp:boneOf(model,"RightUpLeg"),
+lLeg:boneOf(model,"LeftLeg"),rLeg:boneOf(model,"RightLeg"),
+lFoot:boneOf(model,"LeftFoot"),rFoot:boneOf(model,"RightFoot"),
+lArm:boneOf(model,"LeftArm"),rArm:boneOf(model,"RightArm"),
+lFore:boneOf(model,"LeftForeArm"),rFore:boneOf(model,"RightForeArm"),
+lHand:boneOf(model,"LeftHand"),rHand:boneOf(model,"RightHand")};
+const B={};Object.entries(jiang.bones).forEach(([k,b])=>B[k]=b?{x:b.rotation.x,y:b.rotation.y,z:b.rotation.z}:{x:0,y:0,z:0});
+B.eye=B.lEye;jiang.baseRot=B;
+NPC_MODELS.jiang={model:"",h:1.78,hair:0x0e1118,top:0x141a26,pants:0x14161c,shoes:0x0c0c10,activity:"music",props:[]};
+};
+tryClone();
+})();
+/* 月台與南岬站場景（x=±100，與列車／學院互不干擾） */
+const termGroups={};
+function termText(txt,x,y,z,w,parent,ry){const cv=document.createElement("canvas");cv.width=768;cv.height=192;
+const g=cv.getContext("2d");g.fillStyle="rgba(13,18,32,.94)";g.fillRect(0,0,768,192);
+g.strokeStyle="#c9a45c";g.lineWidth=6;g.strokeRect(8,8,752,176);g.fillStyle="#f0e6cc";
+g.font="600 54px 'Noto Serif TC',serif";g.textAlign="center";g.textBaseline="middle";
+String(txt).split("\n").forEach((l,i,a)=>g.fillText(l,384,96+(i-(a.length-1)/2)*62));
+const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));
+m.position.set(x,y,z);if(ry)m.rotation.y=ry;parent.add(m);return m}
+function termBox(parent,x,y,z,w,h,d,color,opts){opts=opts||{};
+const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.max(.004,Math.min(.05,Math.min(w,h,d)/2.15))),
+new THREE.MeshStandardMaterial({color:color,roughness:opts.rough==null?.85:opts.rough,
+metalness:opts.metal||0,emissive:opts.emissive||0,emissiveIntensity:opts.ei||0,
+transparent:!!opts.transparent,opacity:opts.opacity||1}));
+m.position.set(x,y,z);m.castShadow=!opts.noShadow;m.receiveShadow=true;parent.add(m);return m}
+function buildTermPlatforms(){
+if(termGroups.platform)return;
+const mk=(cx,title,sub,abandoned)=>{
+const g=new THREE.Group();scene.add(g);
+termBox(g,cx,-.08,0,16,.16,42,abandoned?0x3d4148:0x4a5058,{rough:.95});
+termBox(g,cx-5.5,.12,0,1.1,.08,42,0xd8c690,{rough:.8});
+// tracks + train side
+termBox(g,cx-8.6,-.25,0,4.6,.1,44,0x1c1e22,{});
+[-9.4,-7.8].forEach(dx=>termBox(g,cx+dx,-.12,0,.14,.12,44,0x8a8f98,{metal:.8,rough:.35}));
+for(let z=-20;z<=20;z+=2)termBox(g,cx-8.6,-.18,z,3.2,.08,.5,0x3a2c20,{});
+const train=termBox(g,cx-11.5,1.85,0,3.4,3.7,40,abandoned?0x232830:0x1d2738,{metal:.35,rough:.45});
+termBox(g,cx-9.75,2.55,0,.08,1.0,38,0xbfd4e8,{emissive:0x5a748c,ei:abandoned?.12:.5,noShadow:true});
+for(let z=-17;z<=17;z+=4.25)termBox(g,cx-9.72,1.15,z,.08,1.15,1.5,0x11161f,{metal:.4});
+termText(title,cx+3.4,3.5,-8,7,g,-Math.PI/2);
+termText(sub,cx+3.4,2.5,-8,6,g,-Math.PI/2);
+// canopy pillars + lamps
+[-16,-8,0,8,16].forEach(z=>{termBox(g,cx+5.6,2.1,z,.28,4.2,.28,0x2c3442,{metal:.5});
+const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),
+new THREE.MeshBasicMaterial({color:abandoned?0x9fb4c8:0xffe2b0}));
+lamp.position.set(cx+4.6,3.9,z);g.add(lamp);
+const pl=new THREE.PointLight(abandoned?0xaebfd4:0xffe0b8,abandoned?16:26,16,1.7);
+pl.position.set(cx+4.2,3.7,z);g.add(pl)});
+termBox(g,cx+2.6,4.35,0,7.5,.16,40,0x232a36,{metal:.4});
+// benches
+[-12,2,12].forEach(z=>{termBox(g,cx+4.4,.55,z,1.1,.12,3.2,0x5d4630,{});
+termBox(g,cx+4.95,.95,z,.12,.8,3.2,0x4a3826,{})});
+g.visible=false;return g};
+termGroups.platform=mk(100,"白 汀 站","列車 0712 · 00:17",false);
+termGroups.nanjia=mk(-100,"南 岬 站","原始資料：已廢止",true);
+const p=termGroups.platform;
+// clock, board, ticket booth
+termBox(p,105.4,2.2,6,.25,2.6,2.2,0x2c3442,{metal:.4});
+termText("00:17",105.2,2.7,6,1.9,p,-Math.PI/2);
+termBox(p,105.4,2.3,-2,.25,2.4,4.4,0x141a26,{});
+termText("0712 白汀站 準點",105.2,2.6,-2,3.8,p,-Math.PI/2);
+termBox(p,104.6,1.5,13,3.4,3,3.6,0x3a342c,{});
+termBox(p,102.85,1.8,13,.08,1.5,2.4,0xbfd4e8,{emissive:0x46586a,ei:.4,noShadow:true});
+termText("售票亭",104.6,3.35,13,2.6,p,-Math.PI/2);
+const n=termGroups.nanjia;
+termText("南岬",-104.8,2.2,-10,3.2,n,Math.PI/2);
+termText("00:43",-104.8,2.2,0,2.6,n,Math.PI/2);
+termBox(n,-104.6,1.6,8,.25,2.6,4.2,0x2a2e33,{});
+termText("舊時刻表\n南岬一欄被刮除",-104.4,1.8,8,3.6,n,Math.PI/2);
+termBox(n,-104.6,1.6,15,.25,2.6,4.2,0x33302a,{});
+termText("維修公告\n路線封閉・人員撤離",-104.4,1.8,15,3.6,n,Math.PI/2);
+// flashlight figure silhouette on abandoned platform (anomaly glimpse)
+const fig=new THREE.Group();
+const robe=new THREE.Mesh(new THREE.CylinderGeometry(.26,.5,1.7,14),
+new THREE.MeshStandardMaterial({color:0x11141c,roughness:.95}));
+robe.position.y=.95;fig.add(robe);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),
+new THREE.MeshStandardMaterial({color:0x1a1e28,roughness:.9}));
+head.position.y=2.0;fig.add(head);
+const torch=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),
+new THREE.MeshBasicMaterial({color:0xffffff}));
+torch.position.set(.42,1.25,.25);fig.add(torch);
+const tl=new THREE.PointLight(0xffffff,9,9,1.6);tl.position.set(.42,1.25,.4);fig.add(tl);
+fig.position.set(-103,0,-14);fig.visible=false;n.add(fig);termGroups.figure=fig;
+}
+const TERM_SPOTS={
+clock:{x:103.6,z:6,name:"月台時鐘",phase:"platform"},
+board:{x:103.6,z:-2,name:"電子看板",phase:"platform"},
+booth:{x:101.8,z:13,name:"售票亭",phase:"platform"},
+seatTicket:{x:-1.6,z:-6.8,name:"座位底下・舊車票",phase:"investigate"},
+luggageRack:{x:1.6,z:-3.7,name:"行李架・無寄件人信封",phase:"investigate"},
+window:{x:-2.2,z:2.5,name:"車窗・反光影像",phase:"investigate"},
+eclock:{x:0,z:-12,name:"電子時鐘",phase:"investigate"},
+diningOrder:{x:-1.6,z:8.2,name:"餐車・點餐紀錄",phase:"investigate"},
+receipt:{x:1.6,z:8.2,name:"餐車桌面・撕半收據",phase:"investigate"},
+routeTable:{x:1.6,z:-15.6,name:"列車長室・路線表",phase:"investigate"},
+panel:{x:0,z:-17.2,name:"列車長室・控制面板",phase:"investigate"},
+recorder:{x:0,z:9.5,name:"餐車・舊錄音機",phase:"testimony"},
+sign:{x:-102.8,z:-10,name:"站名牌",phase:"nanjia"},
+timetable:{x:-102.8,z:0,name:"舊時刻表",phase:"nanjia"},
+signal:{x:-102.8,z:8,name:"訊號箱",phase:"nanjia"},
+waiting:{x:-102.8,z:15,name:"候車室",phase:"nanjia"}};
+const TERM_INVESTIGATE={
+seatTicket:"座位底下壓著一張舊車票，日期是二十年前。",
+luggageRack:"行李架上有一個沒有寄件人的信封，封口的膠已經脆了。",
+window:"窗戶反射出不屬於車廂內的畫面：二十年前的列車，同一個座位上，一名穿著學生制服的人正在寫字。畫面一閃就消失。",
+eclock:"電子時鐘比你的手機慢一分鐘，停在 00:42 往 00:43 跳的那一格。",
+diningOrder:"點餐紀錄最底下一頁，是二十年前的訂單，品項旁邊寫著「南岬」兩個字又被劃掉。",
+receipt:"桌面有一張被撕掉一半的收據，剩下的半張只看得出日期是二十年前。",
+routeTable:"路線表上沒有南岬站。紙面有一道新舊不同的壓痕，像是整頁被換過。",
+panel:"控制面板裡存在一筆被覆寫的指令：二十年前，這班車曾收到非預期的減速與改道指令。"};
+function termEvidence(name,text){
+if(!term.evidence.includes(name)){term.evidence.push(name);addClue(name+"："+text)}
+termSave();termGuide()}
+function termCastSetup(dining){
+NPCS.forEach(n=>{
+const c=TERM_CAST[n.id];
+if(!c){if(n.mesh)n.mesh.visible=false;return}
+n.name=c.name;n.title=c.title;
+if(n.label){const nl=makeLabel(c.name);nl.position.y=n.label.position.y;
+n.mesh.remove(n.label);n.label=nl;n.mesh.add(nl)}
+const pos=dining?{chen:[0,12.5],lin:[-1.59,8.2],gao:[1.59,8.2],zhou:[1.59,11.8],wu:[-1.59,11.8],jiang:[1.59,14.6]}[n.id]:c.pos;
+n.x=pos[0];n.z=pos[1];
+if(n.mesh){n.mesh.visible=true;n.mesh.position.set(n.x,0,n.id==="chen"?n.z:n.z+.18);
+n.mesh.rotation.y=n.id==="chen"?0:Math.PI;n.baseRotY=n.mesh.rotation.y}});
+}
+function termPanel(html){let el=$("termPanel");
+if(!el){el=document.createElement("div");el.id="termPanel";el.className="panel";document.body.appendChild(el)}
+el.innerHTML='<div class="card" style="max-width:640px">'+html+"</div>";
+el.classList.remove("hidden");
+if(document.pointerLockElement)document.exitPointerLock();
+return el}
+function termClosePanel(){const el=$("termPanel");if(el)el.classList.add("hidden")}
+function termChoices(title,body,choices,cb,portrait,opts){opts=opts||{};if(opts.voice)termVoice(opts.voice);if(opts.sound)termSound(opts.sound);
+const el=termPanel('<p class="kicker">終點站沒有乘客</p><h1 style="font-size:28px">'+title+"</h1>"+
+(opts.image?'<div style="text-align:center;margin:8px 0"><img src="'+((window.TERM_ITEM_DATA||{})[opts.image]||('assets/items/'+opts.image+'.webp'))+'" alt="" style="max-height:260px;max-width:88%;object-fit:contain;border-radius:14px;border:1px solid rgba(216,183,120,.4)" onerror="this.style.display=\'none\'"></div>':"")+
+(portrait?'<div style="text-align:center"><img src="'+portrait+'" alt="" style="max-height:300px;max-width:80%;object-fit:contain"></div>':"")+
+'<div class="sub" style="white-space:pre-line;text-align:left">'+body+"</div>"+
+'<div id="termChoiceBox"></div>');
+const box=el.querySelector("#termChoiceBox");
+choices.forEach((c,i)=>{const b=document.createElement("button");
+b.className="ghost choice";b.style.width="100%";b.style.marginTop="10px";b.textContent=c;
+b.onclick=()=>cb(i,c);box.appendChild(b)});
+return el}
+function termSay(speaker,text,loc){recordDialog(speaker,text,loc||"終點站沒有乘客","劇情")}
+function termGuide(){
+if(!termMode)return;
+const g={system:"確認界域系統的任務",platform:"調查月台：時鐘、看板、售票亭，再決定登車位置",
+meet:"認識車廂裡的六個人（按「異常事件」推進）",follow:"選擇跟隨的對象",
+investigate:"主線任務 02：確認列車是否曾經停靠南岬站",
+testimony:"餐車集合：詢問六個人（每人三個問題）",
+reasoning:"提交你的推理",nanjiaChoice:"列車停在南岬站，決定是否下車",
+nanjia:"調查南岬月台的四個地點",done:"副本完成"}[term.phase]||"調查中";
+$("guideText").textContent=g;
+let extra="";
+if(term.phase==="investigate"&&term.deadline){
+const s=Math.max(0,Math.ceil((term.deadline-Date.now())/1000));
+extra="｜剩餘 "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")+
+"｜證據 "+term.investigated.length+"/8"}
+$("hud").textContent="終點站沒有乘客｜證據 "+term.evidence.length+extra;
+$("voteBtn").textContent={meet:"異常事件",investigate:"前往餐車",testimony:"推理",
+reasoning:"推理",nanjia:"最終抉擇"}[term.phase]||"任務";
+updateLeaveBtn()}
+const orig_term_targetPos=targetPos;
+targetPos=function(){if(!termMode||academyMode)return orig_term_targetPos();
+const spots=Object.entries(TERM_SPOTS).filter(([k,v])=>v.phase===term.phase&&
+!(term.phase==="investigate"&&term.investigated.includes(k))&&
+!(term.phase==="nanjia"&&term.platformObjects.includes(k))&&
+!(term.phase==="platform"&&term.platformSeen.includes(k)));
+if(spots.length)return{x:spots[0][1].x,z:spots[0][1].z};
+return null};
+const orig_term_collide=collide;
+collide=function(nx,nz){
+if(termMode&&(term.phase==="platform"||term.phase==="nanjia"||term.phase==="nanjiaChoice")){
+const cx=term.phase==="platform"?100:-100;
+return nx<cx-4.6||nx>cx+6.2||nz<-19||nz>19}
+return orig_term_collide(nx,nz)};
+function termEnterTrain(boarding){
+term.boarding=boarding;term.phase="meet";termSave();
+buildTermPlatforms();termGroups.platform.visible=false;termGroups.nanjia.visible=false;
+termCastSetup(false);
+const spawn={first:[0,-9.5,0],middle:[0,7.5,0],last:[0,16.8,0]}[boarding];
+me.x=spawn[0];me.z=spawn[1];me.yaw=spawn[2];me.pitch=0;
+termClosePanel();termGuide();
+const first={first:"wu",middle:"zhou",last:"jiang"}[boarding];
+setTimeout(()=>termFirstDialogue(first),500)}
+function termFirstDialogue(id){
+const npc=NPCS.find(n=>n.id===id);if(!npc)return;
+if(id==="zhou"){
+termSay("陸予安","你終於來了。");termSay("我","我們認識？");
+termSay("陸予安","……不認識嗎？可能是我認錯人了。");
+termChoices("陸予安","陸予安坐在靠窗的位置，手上拿著一瓶水。他看見你，主動抬頭。\n\n「你終於來了。」\n「我們認識？」\n「……不認識嗎？」他像是發現自己說錯話，笑了一下。「可能是我認錯人了。」",
+["「你剛才說我終於來了，是什麼意思？」","「可能吧。」轉身離開。","「你知道我的名字嗎？」"],
+i=>{term.attitude=["追問","迴避","試探"][i];termSave();
+termSay("我",["你剛才說我終於來了，是什麼意思？","可能吧。","你知道我的名字嗎？"][i]);
+const reply=["……等你找到那份紀錄，我再告訴你。","嗯，可能是我看錯了。","013。這班車上，誰不知道？"][i];
+termSay("陸予安",reply);
+term.firstClue="陸予安似乎早就知道你會上車";
+termEvidence("陸予安的反應",term.firstClue+"（你的態度："+term.attitude+"）");
+termClosePanel();termGuide()},TERM_CAST.zhou.portrait());
+}else if(id==="wu"){
+termSay("沈知序","你上車的時間，比車票晚了一分鐘。");
+termChoices("沈知序","沈知序安靜地坐在第一節車廂，手上拿著一本沒有封面的記事本。\n\n「你上車的時間，比車票晚了一分鐘。」",
+["「你一直在記錄時間？」","「你怎麼知道我的車票？」"],
+i=>{term.attitude=i?"試探":"追問";termSave();
+termSay("沈知序",i?"因為這班車的紀錄，從來不只一份。":"因為這班車不只經過一次。");
+term.firstClue="沈知序在記錄列車的時間";
+termEvidence("沈知序的記事本",term.firstClue);
+termClosePanel();termGuide()},TERM_CAST.wu.portrait());
+}else{
+termSay("江臨","你也覺得這班車不對吧？");
+termChoices("江臨","江臨坐在最後一節車廂，看起來漫不經心，眼睛卻一直注意車廂裡的每個人。\n\n「你也覺得這班車不對吧？」",
+["「你發現了什麼？」","「你為什麼一直看著大家？」"],
+i=>{term.attitude=i?"試探":"追問";termSave();
+termSay("江臨",i?"因為有人不想讓我們知道它有問題。":"顯示器、時間、路線——總有一樣會先露餡。");
+term.firstClue="江臨在觀察車廂裡的每個人";
+termEvidence("江臨的觀察",term.firstClue);
+termClosePanel();termGuide()},TERM_CAST.jiang.portrait());
+}}
+function termAnomaly(){
+term.phase="follow";termSave();termGuide();
+termSay("列車廣播","各位旅客您好。本列車即將抵達下一站。請勿提前下車。","終點站沒有乘客 · 車廂");
+termSay("許文山","不可能。","終點站沒有乘客 · 車廂");
+buildTermPlatforms();if(termGroups.figure)termGroups.figure.visible=true;
+termChoices("第一個異常",
+"列車突然減速。燈光閃爍，廣播響起：\n「各位旅客您好。本列車即將抵達下一站。請勿提前下車。」\n\n窗外沒有站名，只有一座荒廢月台。月台上有一個人影，手裡拿著一盞白色手電筒。列車沒有停下，直接駛過。\n\n周啟明立刻走向列車長室；林若晴把筆記本收起來；許文山盯著窗外低聲說「不可能」；陸予安看向你；沈知序合上記事本；江臨走到車門附近。\n\n你決定跟上誰？（只能選一個，其他人的行動之後補充）",
+["跟隨周啟明（列車長室）","跟隨林若晴（她的筆記本）","跟隨陸予安（他似乎有話想說）",
+"跟隨沈知序（他盯著時間顯示器）","跟隨江臨（車廂連接門）","留在原地，觀察所有人的反應"],
+i=>termFollowRoute(["chen","lin","zhou","wu","jiang","stay"][i]))}
+function termFollowRoute(route){
+term.follow=route;termSave();
+const R={
+chen:["跟隨周啟明","你走到列車長室外，門沒有完全關上。裡面傳來周啟明的聲音：「怎麼可能又是這個站……」\n\n「你怎麼會在這裡？乘客不可以進來。」\n你追問剛才經過的月台，他只說：「那裡早就停用了。」\n\n桌上記事紙寫著「00:43，南岬」。控制面板顯示列車曾收到非預期的減速指令，路線表中沒有剛剛經過的月台。",
+"列車長手寫紀錄","「00:43，南岬」。周啟明說那裡早就停用了。"],
+lin:["跟隨林若晴","林若晴把筆記本壓在腿下。「你也看到了？」\n\n「我不知道那裡現在叫什麼名字。但我小時候，聽過有人提過那個地方。」\n「這是我父親留下來的，他以前在鐵路局工作。」\n「因為這班車不應該經過那裡。」\n\n她允許你查看筆記本，但先撕下其中一頁。封面寫著「南岬」，內頁有手繪路線圖，撕頁痕跡不是最近留下的。",
+"南岬路線草圖","林若晴父親的筆記本：南岬手繪路線圖，有一頁被撕掉（不是最近撕的）。"],
+zhou:["跟隨陸予安","陸予安站在車廂末端等你。「你有沒有發現，這班車很奇怪？」\n\n「因為你剛才的表情，跟我記得的一模一樣。算了，當我沒說。」\n他看了一眼沈知序的方向：「你最好別太早相信他。」\n\n他帶你到車廂角落：座位底下有一張舊式車票，日期是二十年前。",
+"二十年前的車票","陸予安指出的舊車票，日期是二十年前。"],
+wu:["跟隨沈知序","沈知序看著車廂上方的電子時鐘。「你有看時間嗎？」\n\n「00:43。」\n「不對。剛才應該是 00:42。」\n\n他給你看記事本上的一行字：「00:43——第二次。」\n你問他到底是誰，他合上記事本：「現在知道我的名字，對你沒有幫助。」",
+"沈知序的時間紀錄","「00:43——第二次」。列車的時間慢了一分鐘。"],
+jiang:["跟隨江臨","江臨站在車廂連接處，觀察門上的電子顯示器。「你也覺得不對吧？」\n\n顯示器寫著：「下一站：南岬　到站時間：20年前」\n\n「這可不是普通的故障。有人把兩個時間弄在一起了。」",
+"異常車站顯示器","顯示器：「下一站：南岬，到站時間：20年前」。"],
+stay:["留在原地","你留在車廂中央，看著所有人行動：周啟明進列車長室、林若晴藏起筆記本、陸予安望向你、沈知序在記事本上寫字、江臨走向連接門。\n\n幾秒後，所有人同時看向你。畫面短暫黑屏。\n\n玩家未採取追蹤行動。已記錄觀察結果。",
+"觀察結果","六名乘客都在避開同一個時間點。"]}[route];
+termSay("調查",R[1].split("\n")[0],"終點站沒有乘客 · 車廂");
+termChoices(R[0],R[1],["繼續"],()=>{termEvidence(R[2],R[3]);termStartInvestigation()},
+route!=="stay"?TERM_CAST[route].portrait():null)}
+function termStartInvestigation(){
+term.phase="investigate";term.investigated=[];term.deadline=Date.now()+180000;termSave();
+termSay("列車廣播","本列車已抵達南岬站。請所有旅客於三分鐘內下車。","終點站沒有乘客 · 車廂");
+termChoices("第一次正式調查",
+"列車突然停下，所有車廂的燈光全部熄滅。幾秒後，廣播響起：\n「本列車已抵達南岬站。請所有旅客於三分鐘內下車。」\n\n但窗外依然是黑暗。\n\n主線任務 02：確認列車是否曾經停靠南岬站。\n調查區域：第一節車廂、第二節車廂、餐車、列車長室。\n三分鐘內自由調查；時間到不會死亡，證據數量決定後續資訊。",
+["開始調查"],()=>{termClosePanel();termGuide();
+clearInterval(termTimer);
+termTimer=setInterval(()=>{if(term.phase!=="investigate"){clearInterval(termTimer);return}
+termGuide();if(Date.now()>=term.deadline)termEndInvestigation()},500)})}
+function termEndInvestigation(){
+if(term.phase!=="investigate")return;
+clearInterval(termTimer);
+const n=term.investigated.length;
+term.tier=n>=6?"hidden":n>=3?"extra":"low";term.phase="testimony";termSave();
+termCastSetup(true);me.x=0;me.z=10;me.yaw=Math.PI;me.pitch=0;
+const note=n>=6?"你找到的證據夠多，餐車的舊錄音機可以播放完整錄音。"
+:n>=3?"你找到的證據足以讓許文山說出額外證詞。"
+:"證據不足，後續推理會少一項關鍵佐證，隱藏對話無法解鎖。";
+termChoices("餐車集合","三分鐘到了。六名乘客都在餐車。\n\n"+note+
+"\n\n你可以依照自己的順序詢問他們，每個人有三個問題。問完六個人後，按「推理」。",
+["開始詢問"],()=>{termClosePanel();termGuide()})}
+function termRecording(){
+const enough=term.tier==="hidden";
+const body=enough?
+"餐車的舊錄音機按下播放：\n\n「列車 0712，前方訊號異常。」\n「請求確認是否繼續行駛。」\n「南岬方向的路線已經封閉。」\n「……我知道。」\n「但如果繼續前進，後面的維修人員就來不及撤離。」\n「我會負責。」\n\n錄音結束。":
+"餐車桌上有一台舊錄音機，但你找到的證據不足以確認它和南岬的關係，錄音內容無法完整還原。";
+termChoices("二十年前的調度錄音",body,["進入推理面板"],()=>{
+if(enough){term.recordingFound=true;termSave();termEvidence("二十年前的調度錄音","改道是為了讓維修人員安全撤離，有人說「我會負責」。")}
+termReasoning()})}
+function termReasoning(){
+term.phase="reasoning";termSave();termGuide();
+const qs=[["推理問題一：列車是否曾經停靠南岬？",
+["曾經停靠，後來紀錄被修改。","從未停靠，是系統故障。","目前證據不足，無法確認。"]],
+["推理問題二：列車為什麼改變路線？",
+["列車長操作錯誤。","有人為了讓維修人員安全撤離，主動改變路線。","有人為了掩蓋某項失竊事件而改變路線。"]],
+["推理問題三：誰知道這件事？",
+["只有列車長。","調度人員、列車長與部分乘客。","所有乘客都知道完整真相。"]]];
+const ans=[];let qi=0;
+const ask=()=>{if(qi>=qs.length){term.reasoning=ans.slice();termSave();termReasoningReactions();return}
+termChoices("推理面板",qs[qi][0],qs[qi][1],i=>{ans.push(i);qi++;ask()})};
+ask()}
+function termReasoningReactions(){
+const correct=term.reasoning[0]===0&&term.reasoning[1]===1&&term.reasoning[2]===1;
+termSay("沈知序","你找到的是事件本身。但還沒找到，誰有權力決定它應該被怎麼記錄。","終點站沒有乘客 · 餐車");
+termSay("陸予安","至少這一次，你沒有直接相信紀錄。我還以為你會跟上次一樣。","終點站沒有乘客 · 餐車");
+termSay("江臨","很好，終於有人不照著那張破表走了。不過，別高興得太早。","終點站沒有乘客 · 餐車");
+termChoices("三位男主的反應",
+"沈知序：「你找到的是事件本身。但還沒找到，誰有權力決定它應該被怎麼記錄。」\n\n陸予安：「至少這一次，你沒有直接相信紀錄。我還以為你會跟上次一樣。」說完他突然停住。\n\n江臨：「很好，終於有人不照著那張破表走了。不過，別高興得太早。」"+
+(correct?"\n\n你的推理與證據一致：列車確實停靠南岬、改道是為了撤離、知情者不只有列車長。":"\n\n你的推理已提交。紀錄是否正確，系統尚未判定。"),
+["繼續"],()=>termNanjiaArrival())}
+function termNanjiaArrival(){
+term.phase="nanjiaChoice";termSave();
+buildTermPlatforms();termGroups.nanjia.visible=true;termGroups.platform.visible=false;
+if(termGroups.figure)termGroups.figure.visible=false;
+NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
+me.x=-101.5;me.z=18;me.yaw=.28;me.pitch=-.03;termGuide();
+termSay("界域系統","異常區域：南岬站。原始資料：已廢止。當前狀態：無法辨識。請玩家確認是否下車。","南岬站");
+termChoices("南岬站",
+"列車再次減速。這次不是短暫經過，而是真的停下。車門打開。\n\n異常區域：南岬站\n原始資料：已廢止\n當前狀態：無法辨識\n請玩家確認是否下車。",
+["下車","留在車廂觀察","先詢問沈知序","先詢問陸予安","先詢問江臨"],
+i=>{term.alightChoice=["alight","stay","shen","lu","jiang"][i];termSave();
+const replies={stay:"你留在車廂，看見周啟明獨自走下月台，手裡拿著一份文件。",
+shen:"沈知序：「你必須親眼確認。」",
+lu:"陸予安：「我可以陪你，但這次你要自己做決定。」",
+jiang:"江臨：「我不攔你。只是這地方，不會把所有東西都還給你。」"};
+if(i===0){term.phase="nanjia";termSave();termClosePanel();termGuide();return}
+termSay("調查",replies[term.alightChoice],"南岬站");
+termChoices("南岬站",replies[term.alightChoice],["下車調查月台"],()=>{
+term.phase="nanjia";termSave();termClosePanel();termGuide()})})}
+const TERM_ENDINGS={
+ A:{title:"結局 A · 恢復原始紀錄",text:"你選擇恢復原始紀錄：列車曾經停靠南岬，二十年前的改道救了維修人員。被刮除的那一欄，重新出現在紀錄裡。<br><br>但誰改寫了紀錄，系統依然沒有回答。"},
+ B:{title:"結局 B · 保留現有紀錄",text:"你選擇保留現有紀錄：官方版本維持「列車從未停靠南岬」。你查到的證據被封存，像那頁被撕掉的筆記一樣。<br><br>有些紀錄被保留下來，有些被留在了月台上。"},
+ C:{title:"結局 C · 拒絕提交",text:"你拒絕提交。系統沉默了很久，最後只留下一行字：「未提交的紀錄，將由系統代為填寫。」<br><br>但這一次，你沒有把選擇交出去。"}};
+function termFinalChoice(){
+ term.phase="finalChoice";termSave();termGuide();
+ termSay("界域系統","請提交正確版本。","南岬站");
+ termChoices("最終抉擇",
+  "【界域系統】調查結束。請提交正確版本。\n\n你手上有證據、證詞與推理。南岬站的紀錄，應該以哪一個版本留下來？",
+  ["恢復原始紀錄","保留現有紀錄","拒絕提交"],
+  i=>termSettlement(["A","B","C"][i]))}
+function termSettlement(ending){
+ ending=ending||term.ending||"A";
+ term.ending=ending;term.phase="done";term.completed=true;term.runCount=(term.runCount||0)+1;
+ const correctReasoning=Array.isArray(term.reasoning)&&term.reasoning[0]===0&&term.reasoning[1]===1&&term.reasoning[2]===1;
+ term.extraDialogueUnlocked=term.tier==="hidden"&&correctReasoning;
+ term.hiddenUnlocked=!!(term.recordingFound&&term.badgeFound&&ending==="C");
+ termSave();
+ ended=true;closeDungeonRun();
+ const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
+ const label="終點站沒有乘客 · "+TERM_ENDINGS[ending].title;
+ if(!got.includes(label)){got.push(label);localStorage.setItem("tp-endings",JSON.stringify(got))}
+ termSay("界域系統","紀錄處理完成。第二副本《白汀中學》已解鎖。","南岬站");
+ const showEnd=()=>{
+  hidePanels();
+  $("endKind").textContent="第一副本 · 終點站沒有乘客";
+  $("endTitle").textContent=TERM_ENDINGS[ending].title;
+  $("endText").innerHTML=TERM_ENDINGS[ending].text+"<br><br>"+
+   (term.hiddenUnlocked?"<b>完整隱藏劇情已解鎖</b>：錄音、校徽與拒絕提交——三樣東西湊齊時，系統刪不掉的紀錄浮了出來。校徽上的「白汀中學」，是下一個界域的名字。<br><br>":"")+
+   (term.extraDialogueUnlocked?"<b>三位男主額外對話已解鎖</b>，可在對話紀錄中回顧。<br><br>":"")+
+   "—— 副本結算 ——<br>證據 "+term.evidence.length+" 項 · 登車位置 "+({first:"第一節車廂",middle:"餐車附近",last:"最後一節車廂"}[term.boarding]||"—")+
+   " · 跟隨 "+({chen:"周啟明",lin:"林若晴",zhou:"陸予安",wu:"沈知序",jiang:"江臨",stay:"留在原地"}[term.follow]||"—")+"<br>"+
+   "返回主介面後，第二副本《白汀中學》已解鎖。";
+  showPanel("endPanel");termClosePanel();updateLeaveBtn();
+  if(window.saveProgress)saveProgress()};
+ if(term.extraDialogueUnlocked){
+  termSay("沈知序","你找到的是事件本身。剩下的那個問題，我們在白汀中學見。","南岬站 · 額外對話");
+  termSay("陸予安","至少這一次，你沒有直接相信紀錄。這次，我陪你查到底。","南岬站 · 額外對話");
+  termSay("江臨","證據夠、推理也對。行，這次算你贏。下一站，別掉隊。","南岬站 · 額外對話");
+  termChoices("額外對話",
+   "沈知序：「你找到的是事件本身。剩下的那個問題，我們在白汀中學見。」\n\n陸予安：「至少這一次，你沒有直接相信紀錄。這次，我陪你查到底。」\n\n江臨：「證據夠、推理也對。行，這次算你贏。下一站，別掉隊。」",
+   ["查看結局"],()=>showEnd());
+ }else showEnd()}
+function termTalk(npc){
+const c=TERM_CAST[npc.id];if(!c)return;
+talked.add(npc.id);currentSpeaker=c.name;
+if(term.phase==="testimony"||term.phase==="reasoning"){
+const qa=TERM_TESTIMONY[npc.id].slice();
+if(npc.id==="gao"&&term.tier!=="low")
+qa.push(["（額外證詞）那天到底是誰下的決定？","下決定的人不只一個。有人負責開車，有人負責記錄——記錄的那個，後來把南岬整頁換掉了。"]);
+const box=$("npcAsk");
+box.innerHTML='<div class="askHead"><img src="'+c.portrait()+'" alt=""><b>'+c.name+"</b><small>"+c.title+"</small></div>";
+box.classList.remove("hidden");
+qa.forEach(([q,a])=>{const b=document.createElement("button");
+b.textContent="問他（"+q+"）";
+b.onclick=()=>{recordDialog("我",q,"終點站沒有乘客 · 餐車","提問");
+recordDialog(c.name,a,"終點站沒有乘客 · 餐車","證詞");
+term.testimony[npc.id]=term.testimony[npc.id]||[];
+if(!term.testimony[npc.id].includes(q))term.testimony[npc.id].push(q);
+termSave();showNpcBubble(npc,"「"+a+"」",9000);termGuide()};
+box.appendChild(b)});
+const cb=document.createElement("button");cb.className="askClose";cb.textContent="離開";
+cb.onclick=hideNpcAsk;box.appendChild(cb);
+showNpcBubble(npc,"「"+qa[0][1]+"」",7000);return}
+const lines={chen:"乘客不可以進駕駛區域。有事在這裡說。",
+lin:"你也看到了？……我說的是窗外。",
+gao:"這班車，我年輕時就坐過。那時就出過事。",
+zhou:"你終於來了。……我是說，車終於來了。",
+wu:"你有看時間嗎？",
+jiang:"你也覺得不對吧？"};
+recordDialog(c.name,lines[npc.id],"終點站沒有乘客 · 車廂","訪談");
+showNpcBubble(npc,"「"+lines[npc.id]+"」",6500);
+const box=$("npcAsk");
+box.innerHTML='<div class="askHead"><img src="'+c.portrait()+'" alt=""><b>'+c.name+"</b><small>"+c.title+"</small></div>";
+box.classList.remove("hidden");
+const cb=document.createElement("button");cb.className="askClose";cb.textContent="離開";
+cb.onclick=hideNpcAsk;box.appendChild(cb)}
+function termInteract(){
+if(!playing||anyPanelOpen())return;
+let best=null,bd=3.0;
+Object.entries(TERM_SPOTS).forEach(([k,v])=>{if(v.phase!==term.phase)return;
+const d=Math.hypot(v.x-me.x,v.z-me.z);if(d<bd){bd=d;best={kind:"spot",id:k}}});
+NPCS.forEach(n=>{if(!TERM_CAST[n.id]||!n.mesh||!n.mesh.visible)return;
+  const d=Math.hypot(n.x-me.x,n.z-me.z);
+  const limit=(term.phase==="investigate"&&best&&best.kind==="spot")?Math.min(bd,1.2):bd;
+  if(d<limit){bd=d;best={kind:"npc",npc:n}}});
+if(!best){flashMsg("靠近人物或調查點，再按「互動」");return}
+if(best.kind==="npc"){termTalk(best.npc);return}
+const id=best.id,spot=TERM_SPOTS[id];
+if(term.phase==="platform"){
+if(term.platformSeen.includes(id)){flashMsg("已調查："+spot.name);return}
+term.platformSeen.push(id);termSave();
+const texts={clock:"月台時鐘停在 00:17。秒針還在動，分針卻不走。",
+board:"電子看板顯示列車準點。刷新的一瞬間，閃過兩個字：「曾延誤」。",
+booth:"售票亭裡有一張沒有目的地的舊車票。背面寫著：「不要相信抵達時間。」"};
+termSay("調查",texts[id],"白汀站 · 月台");
+if(id==="booth")termEvidence("無目的地車票","車票背面：「不要相信抵達時間。」");
+termChoices(spot.name,texts[id]+
+(term.platformSeen.length>=3?"\n\n列車進站了。你要從哪裡上車？":""),
+term.platformSeen.length>=3?
+["從最近的第一節車廂上車","走到列車中段，從餐車附近上車","走到最後一節車廂上車"]:
+["繼續調查"],
+i=>{if(term.platformSeen.length>=3)termEnterTrain(["first","middle","last"][i]);
+else{termClosePanel();termGuide()}});
+return}
+if(term.phase==="investigate"){
+if(term.investigated.includes(id)){flashMsg("已解鎖："+spot.name+"（已經調查過了）");return}
+term.investigated.push(id);termSave();
+termSay("調查",TERM_INVESTIGATE[id],"終點站沒有乘客 · 調查");
+termEvidence(spot.name,TERM_INVESTIGATE[id]);
+termChoices(spot.name,TERM_INVESTIGATE[id]+
+"\n\n已調查 "+term.investigated.length+"/8 項。",
+term.investigated.length>=8?["前往餐車集合"]:["繼續調查"],
+()=>{if(term.investigated.length>=8)termEndInvestigation();
+else{termClosePanel();termGuide()}});
+return}
+if(term.phase==="testimony"&&id==="recorder"){termRecording();return}
+if(term.phase==="nanjia"){
+  if(term.platformObjects.includes(id)){flashMsg("已調查："+spot.name);return}
+  const done=()=>{term.platformObjects.push(id);termSave();
+   if(term.platformObjects.length>=4)termZhouMeet();
+   else{termClosePanel();termGuide()}};
+  if(id==="sign"){
+   termChoices("站名牌",
+    "站名牌正面寫著「南岬」。牌面下方，「南岬」兩個字底下，還壓著一層被刮掉的舊字痕。",
+    ["用手擦掉灰塵","拍照記錄","仔細觀察刮痕"],
+    i=>{const t=["你擦掉灰塵，舊字痕更清楚了，但還是讀不出完整的字。",
+      "你拍下站名牌。照片裡，刮痕的形狀像一串被塗掉的編號。",
+      "刮痕底下隱約是一行疑似車站代碼的數字，最後幾碼被刮得最深，像是有人不想讓它被查到。"][i];
+     termSay("調查",t,"南岬站 · 站名牌");
+     termEvidence("站名牌刮痕","「南岬」底下有被刮掉的舊字與疑似車站代碼。");
+     termChoices("站名牌",t,["繼續調查"],done,null,{image:"station-sign",sound:"click"})},
+    null,{image:"station-sign",sound:"click"});
+   return}
+  if(id==="timetable"){
+   termChoices("舊時刻表",
+    "時刻表是二十年前的。0712 號列車那一欄，紀錄被整段刪除，只留下比其他欄位更白的紙面。",
+    ["檢查刪除痕跡","與現行時刻表比對","拍照記錄"],
+    i=>{const t="被刪掉的不只 0712 一班：連續三班列車的紀錄都被刪除了。刪除的時間點，集中在事故之後的一週內。";
+     termSay("調查",t,"南岬站 · 舊時刻表");
+     termEvidence("舊時刻表","二十年前時刻表：0712 紀錄被刪，連續三班列車紀錄都被刪除。");
+     termChoices("舊時刻表",t,["繼續調查"],done,null,{image:"old-timetable",sound:"click"})},
+    null,{image:"old-timetable",sound:"click"});
+   return}
+  if(id==="signal"){
+   termChoices("訊號箱",
+    "訊號箱裡貼著一張手寫便條：「維修區域清空前，禁止恢復原路線。」便條下方的簽名被撕掉了。",
+    ["取下便條","查看訊號紀錄","檢查簽名痕跡"],
+    i=>{const t=["你取下便條。背面只有壓痕，沒有名字。",
+      "訊號紀錄停在二十年前那一晚，最後一筆是手動切換到南岬方向。",
+      "簽名處只剩撕裂的紙纖維。撕的人很急，但撕得很乾淨。"][i];
+     termSay("調查",t,"南岬站 · 訊號箱");
+     termEvidence("訊號箱便條","「維修區域清空前，禁止恢復原路線。」簽名被撕掉。");
+     termChoices("訊號箱",t,["繼續調查"],done,null,{image:"signal-box",sound:"signal"})},
+    null,{image:"signal-box",sound:"signal"});
+   return}
+  if(id==="waiting"){
+   termChoices("候車室",
+    "候車室裡有長椅、一座停擺的舊時鐘，和一個沒有上鎖的行李箱。",
+    ["打開行李箱"],
+    ()=>{termSound("suitcase");
+     termChoices("行李箱特寫",
+      "行李箱裡有三樣東西：\n\n一張路線圖，圈起了南岬站、白汀中學與維修基地。\n一份維修人員撤離名單，六個名字，其中一個被塗黑。\n一枚校徽，背面刻著「白汀中學・第六屆校外活動紀念」。",
+      ["查看路線圖","查看撤離名單","查看校徽"],
+      i=>{const items=[["route-map","證據 07・南岬路線圖","路線圖圈起南岬站、白汀中學與維修基地。"],
+        ["evacuation-list","證據 08・維修人員撤離名單","六個名字，一個被塗黑。"],
+        ["school-badge","證據 09・白汀中學校徽","背面刻著「白汀中學・第六屆校外活動紀念」。"]][i];
+       termEvidence(items[1],items[2]);
+       if(i===2){term.badgeFound=true;termSave()}
+       const rest=[0,1,2].filter(x=>!term.evidence.some(e=>e.includes(["路線圖","撤離名單","校徽"][x])));
+       if(rest.length){termChoices("行李箱特寫",items[2],["繼續查看"],()=>{
+         // reopen suitcase choices
+         termInteractWaiting(done)},null,{image:items[0],sound:"pickup"})}
+       else termPhoneObject(done)},
+      null,{image:"suitcase",sound:"suitcase"})},
+    null,{image:"suitcase",sound:"click"});
+   return}
+  return}
+flashMsg("現在還不能調查這裡")}
+function startTerminus(){
+termMode=true;academyMode=false;playing=true;ended=false;
+updateLeaveBtn();markDungeonStarted();
+role="記錄者";clues=term.evidence.map(e=>e);talked=new Set(Object.keys(term.testimony||{}));
+dialogLog=[];window.__tpRun=Date.now().toString();saveDialogLog();
+hidePanels();termClosePanel();
+["hud","guide","cross","joy","btns","topBtns"].forEach(id=>$(id).classList.remove("hidden"));
+$("vignette").classList.add("hidden");flash.intensity=0;
+hemi.intensity=.7;carLights.forEach(l=>{if(l.isPointLight)l.intensity=13});
+buildTermPlatforms();
+termGroups.platform.visible=false;termGroups.nanjia.visible=false;
+NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
+/* 重玩：重置本局進度（保留完成紀錄與結局） */
+const replay=term.completed||firstDone();
+term=Object.assign(term,{phase:"system",boarding:null,attitude:null,follow:null,evidence:[],
+investigated:[],platformSeen:[],testimony:{},reasoning:null,alightChoice:null,
+platformObjects:[],firstClue:null,tier:null,deadline:null,startedAt:Date.now(),ending:null,badgeFound:false,recordingFound:false});
+clues=[];termSave();termGuide();
+termSay("界域系統","歡迎進入第一個界域。本次任務請確認：一、列車是否依照原定路線行駛。二、列車是否曾經停靠未列入時刻表的車站。三、若發現紀錄不一致，請提交正確版本。","界域系統");
+termChoices("終點站沒有乘客",
+"00:17\n第十三位玩家\n正在建立玩家資料……身份確認完成。\n本次副本：終點站沒有乘客\n\n歡迎進入第一個界域。本次任務請確認：\n一、列車是否依照原定路線行駛。\n二、列車是否曾經停靠未列入時刻表的車站。\n三、若發現紀錄不一致，請提交正確版本。\n\n是否接受任務？",
+["接受任務","「如果我不提交呢？」"],
+i=>{term.accepted=i===0;termSave();
+if(i===1){termSay("我","如果我不提交呢？","界域系統");
+termSay("界域系統","未提交的紀錄，將由系統代為填寫。","界域系統");
+termChoices("界域系統","未提交的紀錄，將由系統代為填寫。\n\n畫面突然閃白。",
+["登上列車"],()=>termPlatform());
+}else{
+termSay("界域系統","任務已接受。請注意。本次副本中，所有乘客均具有完整的個人資料。請勿僅憑單一證詞判斷事件。","界域系統");
+termChoices("界域系統","任務已接受。請注意。本次副本中，所有乘客均具有完整的個人資料。請勿僅憑單一證詞判斷事件。\n\n畫面突然閃白。",
+["登上列車"],()=>termPlatform())}})}
+function termPlatform(){
+term.phase="platform";termSave();
+buildTermPlatforms();termGroups.platform.visible=true;termGroups.nanjia.visible=false;
+NPCS.forEach(n=>{if(n.mesh)n.mesh.visible=false});
+me.x=101.5;me.z=12;me.yaw=-.28;me.pitch=-.03;
+termClosePanel();termGuide();
+flashMsg("主線任務 01：登上指定列車 0712 · 00:17 · 目的地白汀站");
+termSay("任務","主線任務 01：登上指定列車。列車編號 0712，發車時間 00:17，目的地白汀站。","白汀站 · 月台")}
+/* 接管第一副本入口與互動 */
+startStory=startTerminus;
+const orig_term_interact=interact;
+interact=function(){if(academyMode){academyInteract();return}
+if(termMode){termInteract();return}return orig_term_interact()};
+const orig_term_talkTo=talkTo;
+talkTo=function(npc){if(termMode&&TERM_CAST[npc.id]){termTalk(npc);return}return orig_term_talkTo(npc)};
+const orig_term_openVote=openVote;
+openVote=function(){if(academyMode)return orig_term_openVote();
+if(!termMode||!playing)return orig_term_openVote();
+if(term.phase==="meet")termAnomaly();
+else if(term.phase==="investigate")termEndInvestigation();
+else if(term.phase==="testimony"){
+const talkedAll=Object.keys(TERM_CAST).every(id=>(term.testimony[id]||[]).length>0);
+if(!talkedAll){flashMsg("先詢問六個人，每人至少問一個問題，再進入推理");return}
+termRecording()}
+else if(term.phase==="nanjia"){
+if(term.platformObjects.length<4){flashMsg("先調查月台的四個物件（"+term.platformObjects.length+"/4）");return}
+termSettlement()}
+else flashMsg("現在還不能使用")};
+const orig_term_updateGuide=updateGuide;
+updateGuide=function(){if(academyMode)return orig_term_updateGuide();
+if(termMode){termGuide();return}return orig_term_updateGuide()};
+const orig_term_showHint=showHint;
+showHint=function(){if(academyMode)return orig_term_showHint();
+if(termMode){flashMsg({platform:"調查時鐘、電子看板與售票亭，登車位置會影響你先遇見誰。",
+meet:"跟六個人說話後，按「異常事件」推進劇情。",
+investigate:"三分鐘內調查八個物件；證據越多，後續資訊越完整。",
+testimony:"每個人問至少一個問題，問完六個人按「推理」。",
+nanjia:"調查站牌、站鐘、舊時刻表與校徽。"}[term.phase]||"跟著金色箭頭調查。");return}
+return orig_term_showHint()};
+const orig_term_backHub=backHub;
+backHub=function(){if(academyMode)return orig_term_backHub();
+if(termMode&&!firstDone()){flashMsg("還不能離開。先完成第一副本「終點站沒有乘客」。");return}
+termMode=false;clearInterval(termTimer);termClosePanel();
+if(termGroups.platform)termGroups.platform.visible=false;
+if(termGroups.nanjia)termGroups.nanjia.visible=false;
+return orig_term_backHub()};
+/* 主介面文字換成新副本 */
+(function renameFirstDungeon(){
+const pairs=[["副本一 · 午夜列車","副本一 · 終點站沒有乘客"],
+["完成午夜列車後開放","完成終點站沒有乘客後開放"],["副本二 · 無人學院","副本二 · 白汀中學"],["無人學院才會開放","白汀中學才會開放"],
+["先完成第一副本「午夜列車」","先完成第一副本「終點站沒有乘客」"],
+["還不能離開。先完成第一副本「午夜列車」","還不能離開。先完成第一副本「終點站沒有乘客」"]];
+const walk=()=>{document.querySelectorAll("body *").forEach(el=>{
+if(el.children.length===0&&el.textContent){
+let t=el.textContent;
+pairs.forEach(([a,b])=>{if(t.includes(a))t=t.split(a).join(b)});
+if(t!==el.textContent)el.textContent=t}})};
+walk();setInterval(walk,4000);
+const card=$("trainCard");
+if(card){const h=card.querySelector("h3");if(h)h.textContent="副本一 · 終點站沒有乘客";
+const ps=card.querySelectorAll("p");
+if(ps[0])ps[0].textContent="懸疑推理／封閉空間／因果謎題：列車收到一份不存在的停靠紀錄。二十年前的一個決定，正在被重新改寫。";
+if(ps[1])ps[1].textContent="危險等級 C · 調查 / 對話 / 證據拼合 / 限時決策 · 首次免費 · 重玩 ↯30";
+const img=card.querySelector("img");if(img)img.alt="終點站沒有乘客"}
+const banner=$("enterBtn");if(banner){const b=banner.querySelector("b");if(b)b.textContent="終點站沒有乘客"}
+const ann=$("hubAnnounceText");if(ann)ann.textContent="「終點站沒有乘客」副本將於今日 00:17 再次開啟…";
+const loading=document.querySelector("#loading p");if(loading)loading.textContent="正在載入人物模型與列車…";
+})();
+window.__terminus={state:()=>term,start:startTerminus,interact:termInteract,
+anomaly:termAnomaly,follow:termFollowRoute,endInvestigation:termEndInvestigation,
+reasoning:termReasoning,settlement:termSettlement,cast:TERM_CAST,spots:TERM_SPOTS};
+
+
+/* ===== 終點站沒有乘客 v2：STEP 7-2 之後完整結局、物品圖、聲音與語音 ===== */
+const TERM_ITEM_IMG={
+"無目的地車票":"ticket-nodest","列車長手寫紀錄":"conductor-note","南岬路線草圖":"route-sketch",
+"二十年前車票":"ticket-20y","沈知序的時間紀錄":"shen-time-note","異常車站顯示器":"display-anomaly",
+"座位底下・舊車票":"ticket-20y","行李架・無寄件人信封":"envelope","車窗・反光影像":"window-reflection",
+"電子時鐘":"eclock","餐車・點餐紀錄":"dining-order","餐車桌面・撕半收據":"torn-receipt",
+"列車長室・路線表":"route-table","列車長室・控制面板":"control-panel",
+"二十年前的調度錄音":"recorder","證據 07・南岬路線圖":"route-map",
+"證據 08・維修人員撤離名單":"evacuation-list","證據 09・白汀中學校徽":"school-badge",
+"事故調查報告":"accident-report","站名牌刮痕":"station-sign","舊時刻表":"old-timetable",
+"訊號箱便條":"signal-box","隱藏文件":"hidden-document","陸予安的反應":"ticket-20y",
+"沈知序的記事本":"shen-time-note","江臨的觀察":"display-anomaly","觀察結果":"display-anomaly"};
+function termItemImg(name){for(const k in TERM_ITEM_IMG)if(name.includes(k))return TERM_ITEM_IMG[k];return null}
+/* --- 聲音：WebAudio 合成環境音效 + 語音檔 --- */
+let termAudioCtx=null,termMaster=null,termRainNodes=null;
+term.soundOn=term.soundOn!==false;
+function termAudioInit(){
+if(termAudioCtx){if(termAudioCtx.state==="suspended")termAudioCtx.resume();return termAudioCtx}
+try{termAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+termMaster=termAudioCtx.createGain();termMaster.gain.value=term.soundOn?.9:0;
+termMaster.connect(termAudioCtx.destination)}catch(e){}
+return termAudioCtx}
+addEventListener("pointerdown",()=>{if(termMode)termAudioInit()},{passive:true});
+function termNoiseBuffer(){const ctx=termAudioCtx,b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),
+d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+function termSound(kind){
+if(!term.soundOn)return;const ctx=termAudioInit();if(!ctx)return;
+const t=ctx.currentTime;
+const tone=(f,dur,type,vol,slide,delay)=>{const o=ctx.createOscillator(),g=ctx.createGain();
+o.type=type||"sine";o.frequency.setValueAtTime(f,t+(delay||0));
+if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+(delay||0)+dur);
+g.gain.setValueAtTime(vol||.05,t+(delay||0));
+g.gain.exponentialRampToValueAtTime(.0001,t+(delay||0)+dur);
+o.connect(g);g.connect(termMaster);o.start(t+(delay||0));o.stop(t+(delay||0)+dur+.05)};
+const noise=(dur,vol,freq,delay)=>{const src=ctx.createBufferSource();src.buffer=termNoiseBuffer();
+const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1200;f.Q.value=.7;
+const g=ctx.createGain();g.gain.setValueAtTime(vol,t+(delay||0));
+g.gain.exponentialRampToValueAtTime(.0001,t+(delay||0)+dur);
+src.connect(f);f.connect(g);g.connect(termMaster);src.start(t+(delay||0));src.stop(t+(delay||0)+dur+.05)};
+if(kind==="click")tone(880,.07,"sine",.035,660);
+else if(kind==="pickup"){tone(1046,.18,"sine",.05);tone(1568,.28,"sine",.04,null,.09)}
+else if(kind==="chime"){tone(784,.5,"sine",.06);tone(587,.7,"sine",.06,null,.28)}
+else if(kind==="error"){tone(220,.35,"sawtooth",.05,110);noise(.3,.03,500)}
+else if(kind==="ping"){tone(1318,.3,"sine",.05);tone(1760,.4,"sine",.035,null,.12)}
+else if(kind==="vibrate"){noise(.18,.06,180);if(navigator.vibrate)navigator.vibrate(60)}
+else if(kind==="door"){noise(.7,.05,300);tone(98,.7,"triangle",.06,65)}
+else if(kind==="train"){noise(1.6,.07,240);tone(73,1.6,"triangle",.05,55)}
+else if(kind==="flicker"){noise(.25,.04,2400);tone(120,.2,"square",.015,90)}
+else if(kind==="signal"){tone(440,.12,"square",.03);tone(440,.12,"square",.03,null,.2)}
+else if(kind==="suitcase"){noise(.3,.06,700);tone(196,.25,"triangle",.05,147,.05)}
+else if(kind==="static"){noise(1.2,.05,1800)}
+else if(kind==="step"){noise(.09,.025,500)}
+else if(kind==="stinger"){tone(392,1.2,"triangle",.06,370);tone(587,1.2,"sine",.035,554,.15)}
+}
+function termAmbience(mode){
+const ctx=termAudioInit();if(!ctx)return;
+if(termRainNodes){try{termRainNodes.forEach(n=>n.stop&&n.stop())}catch(e){}termRainNodes=null}
+if(!mode||!term.soundOn)return;
+const src=ctx.createBufferSource();src.buffer=termNoiseBuffer();src.loop=true;
+const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=mode==="rain"?900:220;
+const g=ctx.createGain();g.gain.value=mode==="rain"?.028:.045;
+src.connect(f);f.connect(g);g.connect(termMaster);src.start();
+termRainNodes=[src];
+if(mode==="train"){const o=ctx.createOscillator(),og=ctx.createGain();
+o.type="triangle";o.frequency.value=54;og.gain.value=.018;
+o.connect(og);og.connect(termMaster);o.start();termRainNodes.push(o)}}
+let termVoiceEl=null;
+let termVoiceLoading=false;
+function termVoice(id){
+if(!term.soundOn||!id)return;
+if(!window.TERM_VOICE_DATA){if(!termVoiceLoading){termVoiceLoading=true;
+const sc=document.createElement("script");sc.src="assets-voice.js?v=20261218-terminus";
+sc.onload=()=>termVoice(id);document.head.appendChild(sc)}return}
+try{if(termVoiceEl){termVoiceEl.pause()}
+termVoiceEl=new Audio(window.TERM_VOICE_DATA[id]||("assets/voice/"+id+".mp3"));
+termVoiceEl.volume=.95;
+termVoiceEl.play().catch(()=>{})}catch(e){}}
+const TERM_VOICE_MAP={
+"各位旅客您好。本列車即將抵達下一站。請勿提前下車。":"broadcast-next",
+"本列車已抵達南岬站。請所有旅客於三分鐘內下車。":"broadcast-nanjia",
+"你終於來了。":"lu-first","……不認識嗎？可能是我認錯人了。":"lu-mistake",
+"你上車的時間，比車票晚了一分鐘。":"shen-first",
+"你也覺得這班車不對吧？":"jiang-first",
+"你找到的是事件本身。但還沒找到，誰有權力決定它應該被怎麼記錄。":"shen-reason",
+"至少這一次，你沒有直接相信紀錄。我還以為你會跟上次一樣。":"lu-reason",
+"很好，終於有人不照著那張破表走了。不過，別高興得太早。":"jiang-reason",
+"你必須親眼確認。":"shen-nanjia","我可以陪你，但這次你要自己做決定。":"lu-nanjia",
+"我不攔你。只是這地方，不會把所有東西都還給你。":"jiang-nanjia"};
+const orig_termSay=termSay;
+termSay=function(speaker,text,loc){orig_termSay(speaker,text,loc);
+const id=TERM_VOICE_MAP[text];if(id)termVoice(id)};
+/* 靜音按鈕 */
+(function termMuteBtn(){
+const bar=$("topBtns");if(!bar||$("termSoundBtn"))return;
+const b=document.createElement("button");b.id="termSoundBtn";b.className="ghost";
+const label=()=>b.textContent=term.soundOn?"聲音：開":"聲音：關";label();
+b.onclick=()=>{term.soundOn=!term.soundOn;termSave();label();
+if(termMaster)termMaster.gain.value=term.soundOn?.9:0;
+if(!term.soundOn&&termVoiceEl)termVoiceEl.pause();
+if(term.soundOn){termAudioInit();termSound("click")}};
+bar.appendChild(b)})();
+/* 線索紀錄：物品縮圖 */
+const orig_openJournal=openJournal;
+openJournal=function(){if(!termMode||academyMode)return orig_openJournal();
+if(!playing)return;
+$("journalBody").innerHTML=term.evidence.length?term.evidence.map(e=>{
+const img=termItemImg(e);
+return '<div class="clue" style="display:flex;gap:12px;align-items:center;text-align:left">'+
+(img?'<img src="'+((window.TERM_ITEM_DATA||{})[img]||('assets/items/'+img+'.webp'))+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none" onerror="this.style.display=\'none\'">':"")+
+"<span>"+escHtml(e)+"</span></div>"}).join("")
+:"還沒有證據。調查月台與車廂，證據會記錄在這裡。";
+showPanel("journalPanel");
+if(document.pointerLockElement)document.exitPointerLock()};
+/* 存檔變數（Tai 指定名稱） */
+const orig_termSave=termSave;
+termSave=function(){
+term.vars={first_boarding:term.boarding,first_follow:term.follow,
+lu_trust:term.luTrust||0,shen_attention:term.shenAttention||0,jiang_interest:term.jiangInterest||0,
+clue_count:term.evidence.length,found_audio:!!term.recordingFound,
+found_school_badge:!!term.badgeFound,found_report:!!term.foundReport,
+deduction_result:Array.isArray(term.reasoning)?(term.reasoning[0]===0&&term.reasoning[1]===1&&term.reasoning[2]===1?"correct":"submitted"):null,
+ending_type:term.ending||null};
+orig_termSave()};
+/* --- STEP 7-2-1 行李箱 / 手機未登記物件 --- */
+function termInteractWaiting(done){
+termChoices("行李箱特寫","行李箱裡還有東西沒看完。",
+["查看路線圖","查看撤離名單","查看校徽"],
+i=>{const items=[["route-map","證據 07・南岬路線圖","路線圖圈起南岬站、白汀中學與維修基地。"],
+["evacuation-list","證據 08・維修人員撤離名單","六個名字，一個被塗黑。"],
+["school-badge","證據 09・白汀中學校徽","背面刻著「白汀中學・第六屆校外活動紀念」。"]][i];
+termEvidence(items[1],items[2]);if(i===2){term.badgeFound=true;termSave()}
+const rest=[0,1,2].filter(x=>!term.evidence.some(e=>e.includes(["路線圖","撤離名單","校徽"][x])));
+termChoices("行李箱特寫",items[2],[rest.length?"繼續查看":"拿起校徽"],
+()=>{if(rest.length)termInteractWaiting(done);else termPhoneObject(done)},
+null,{image:items[0],sound:"pickup"})},
+null,{image:"suitcase"})}
+function termPhoneObject(done){
+termSound("vibrate");
+termChoices("未登記物件",
+"你的手機震動了一下。\n\n偵測到未登記物件：白汀中學校徽。\n是否加入紀錄？",
+["加入紀錄","暫時不要"],
+i=>{if(i===0){termSound("error");
+termSay("界域系統","錯誤：物件來源無法辨識，登記時間無法辨識。","南岬站 · 候車室");
+termChoices("系統錯誤","物件來源無法辨識。\n登記時間：無法辨識。\n\n校徽的登記時間欄位，是一片空白。",
+["繼續"],()=>done(),null,{image:"school-badge",sound:"error"})}
+else done()},
+null,{image:"school-badge",sound:"vibrate"})}
+/* --- STEP 7-3 周啟明 --- */
+function termZhouMeet(){
+term.phase="zhouMeet";termSave();termGuide();
+const npc=NPCS.find(n=>n.id==="chen");
+if(npc&&npc.mesh){npc.x=-101.5;npc.z=-4;npc.mesh.visible=true;
+npc.mesh.position.set(npc.x,0,npc.z);npc.mesh.rotation.y=Math.PI;npc.baseRotY=Math.PI}
+me.x=-101.5;me.z=-1;me.yaw=0;me.pitch=0;
+termSay("周啟明","你不應該找到那個。","南岬站 · 月台");
+const answers=[
+"「那不是我的。是二十年前，有個學生落在這班車上的。」",
+"「白汀中學……那一年，他們來南岬做校外活動。之後，就沒有人再提了。」",
+"「我在。二十年前那一晚，我就在這班車上。」他停頓很久。「我做了決定，也簽了字。」",
+"「我藏的不是真相。是我自己。」"];
+termChoices("周啟明",
+"周啟明站在月台上，手裡拿著一份舊文件。他看見你手上的校徽，立刻把文件藏到身後。\n\n「你不應該找到那個。」",
+["「這枚校徽是誰的？」","「白汀中學和南岬有什麼關係？」","「二十年前，你在這班車上嗎？」","「你在藏什麼？」"],
+i=>{termSay("周啟明",answers[i].replace(/[「」]/g,""),"南岬站 · 月台");
+termChoices("周啟明",answers[i]+
+"\n\n「如果你真的想知道，就去白汀中學。」\n「但不要相信你看到的第一份紀錄。」",
+["回到列車上"],()=>termDocument(),TERM_CAST.chen.portrait(),{sound:"click"})},
+TERM_CAST.chen.portrait(),{image:"school-badge"})}
+/* --- STEP 8-1 事故調查紀錄 --- */
+function termDocument(){
+term.phase="document";termSave();
+termGroups.nanjia.visible=false;termCastSetup(true);
+NPCS.forEach(n=>{if(TERM_CAST[n.id]&&n.mesh)n.mesh.visible=true});
+me.x=0;me.z=10;me.yaw=Math.PI;me.pitch=0;termGuide();termAmbience("train");
+termChoices("0712號列車事故調查紀錄",
+"回到列車上，六個人都坐在座位上。空座位上放著一份文件：《0712號列車事故調查紀錄》。\n\n內頁寫著：列車未曾停靠南岬。無特殊事件。無責任人員。\n最後一頁有手寫字跡：「如果那天沒有停下來，現在就不會有這份紀錄。」",
+["拿給沈知序看","拿給陸予安看","拿給江臨看","自己仔細讀"],
+i=>{term.foundReport=true;termSave();
+termEvidence("事故調查報告","《0712號列車事故調查紀錄》：未停靠、無特殊事件、無責任人員。末頁手寫：「如果那天沒有停下來，現在就不會有這份紀錄。」");
+const reactions=[
+["沈知序","你先看最後一頁。其他頁，都是寫給別人看的。","shen-doc",TERM_CAST.wu.portrait()],
+["陸予安","這份報告寫得太乾淨了。乾淨得像有人先想好結論，才回頭補證據。","lu-doc",TERM_CAST.zhou.portrait()],
+["江臨","事故調查紀錄？我還以為這東西早就被燒了。","jiang-doc",TERM_CAST.jiang.portrait()],
+["調查","你仔細檢查紙張：這份報告的紙，是事故日期之後第十七年才生產的。也就是說，報告是後來才補寫的。",null,null]][i];
+termSay(reactions[0],reactions[1],"終點站沒有乘客 · 車廂");
+if(reactions[2])termVoice(reactions[2]);
+termChoices(reactions[0],"「"+reactions[1]+"」",["提交最終紀錄"],
+()=>termFinalChoice(),reactions[3],{image:"accident-report",sound:"pickup"})},
+null,{image:"accident-report",sound:"pickup"})}
+/* --- STEP 8-2 / 結局 A B C --- */
+termFinalChoice=function(){
+term.phase="finalChoice";termSave();termGuide();
+termSay("界域系統","請提交最終紀錄。","終點站沒有乘客 · 車廂");
+termChoices("提交最終紀錄",
+"請提交最終紀錄。\n\n南岬站的停靠紀錄，應該以哪一個版本留下來？",
+["A：恢復原始紀錄（承認列車曾停靠南岬）",
+"B：保留現有紀錄（維持官方版本）",
+"C：拒絕提交"],
+i=>termSettlement(["A","B","C"][i]),null,{sound:"chime"})};
+const TERM_ENDING_TEXT={
+A:{title:"結局 A · 被承認的停靠",
+body:"紀錄比對中……原始紀錄恢復。\n\n南岬站的燈一盞一盞亮起來，站名牌上的字變得清晰。列車重新啟動，窗外不再是霧。\n\n沈知序：「你選擇讓所有人知道真相。」\n陸予安：「至少這一次，沒有把它藏起來。」\n江臨：「希望下一次，你還是能做出自己的決定。」\n\n因果鏈修正完成。"},
+B:{title:"結局 B · 準點抵達",
+body:"你保留了現有紀錄。車門關閉，南岬站消失在霧裡，像從來沒有存在過。\n\n但校徽還在你手上。\n\n陸予安：「你還是留下了一點東西。」\n你問他，他原本希望你選哪一個。\n陸予安：「我希望你能記得自己選了什麼。」"},
+C:{title:"結局 C · 未提交的答案",
+body:"提交失敗。請重新選擇。\n\n畫面上的文字一個一個消失。\n\n沈知序：「你終於問到正確的問題了。」\n你問：到底是誰修改了紀錄？\n沈知序：「不是一個人。」\n\n江臨打開訊號箱的隱藏夾層，裡面有一份文件，簽名欄寫著：沈知序。\n陸予安：「不對。這份文件……不是二十年前的。」\n文件日期：昨天。\n\n黑畫面浮現未知訊息：「你不該在第一個副本就找到那個名字。」\n玩家 013 的紀錄無法覆寫。"}};
+termSettlement=function(ending){
+ending=ending||"A";term.ending=ending;term.phase="done";term.completed=true;
+term.runCount=(term.runCount||0)+1;
+const correct=Array.isArray(term.reasoning)&&term.reasoning[0]===0&&term.reasoning[1]===1&&term.reasoning[2]===1;
+term.extraDialogueUnlocked=term.tier==="hidden"&&correct;
+term.hiddenUnlocked=!!(term.recordingFound&&term.badgeFound&&ending==="C");
+termSave();ended=true;closeDungeonRun();termAmbience(null);
+const got=JSON.parse(localStorage.getItem("tp-endings")||"[]");
+const label="終點站沒有乘客 · "+TERM_ENDING_TEXT[ending].title;
+if(!got.includes(label)){got.push(label);localStorage.setItem("tp-endings",JSON.stringify(got))}
+if(ending==="A"){termVoice("shen-end-a");setTimeout(()=>termVoice("lu-end-a"),2600);setTimeout(()=>termVoice("jiang-end-a"),5200)}
+if(ending==="B"){termVoice("lu-end-b1");setTimeout(()=>termVoice("lu-end-b2"),3000)}
+if(ending==="C"){termSound("error");termVoice("shen-end-c1");setTimeout(()=>termVoice("shen-end-c2"),3200);setTimeout(()=>termVoice("lu-end-c"),5200)}
+termSound("stinger");
+const showEnd=()=>{hidePanels();
+$("endKind").textContent="第一副本 · 終點站沒有乘客";
+$("endTitle").textContent=TERM_ENDING_TEXT[ending].title;
+$("endText").innerHTML=TERM_ENDING_TEXT[ending].body.replace(/\n/g,"<br>")+"<br><br>"+
+(term.hiddenUnlocked?"<b>完整隱藏劇情已解鎖</b>（錄音＋校徽＋拒絕提交）。<br><br>":"")+
+(term.extraDialogueUnlocked?"<b>三位男主額外對話已解鎖</b>，可在對話紀錄中回顧。<br><br>":"")+
+"—— 副本結算 ——<br>證據 "+term.evidence.length+" 項 · 結局 "+ending+"<br>"+
+"返回主介面後，第二副本《無人學院》：白汀中學 已解鎖。";
+showPanel("endPanel");termClosePanel();updateLeaveBtn();
+if(window.saveProgress)saveProgress()};
+if(term.extraDialogueUnlocked){
+termSay("沈知序","你找到的是事件本身。剩下的那個問題，我們在白汀中學見。","額外對話");
+termSay("陸予安","至少這一次，你沒有直接相信紀錄。這次，我陪你查到底。","額外對話");
+termSay("江臨","證據夠、推理也對。行，這次算你贏。下一站，別掉隊。","額外對話");
+termChoices("額外對話",
+"沈知序：「你找到的是事件本身。剩下的那個問題，我們在白汀中學見。」\n\n陸予安：「至少這一次，你沒有直接相信紀錄。這次，我陪你查到底。」\n\n江臨：「證據夠、推理也對。行，這次算你贏。下一站，別掉隊。」",
+["查看結局"],()=>{termVoice("shen-extra");showEnd()},null,{voice:"lu-extra"});
+}else showEnd()};
+/* --- STEP 9 回主介面：副本紀錄 + 無寄件人訊息 --- */
+const orig_termBackHub=backHub;
+backHub=function(){
+const wasDone=term.completed;
+orig_termBackHub();
+if(wasDone&&!term.hubRecordShown){
+term.hubRecordShown=true;termSave();
+setTimeout(()=>{termSound("ping");termSound("vibrate");
+termChoices("副本紀錄",
+"主介面的「副本紀錄」亮了起來。\n\n紀錄 001：《終點站沒有乘客》已完成。\n已解鎖：南岬站、0712 列車、白汀中學、異常紀錄 001。\n未知：沈知序的簽名、昨日的文件、玩家 013 的紀錄。\n\n這時，你收到一則沒有寄件人的訊息（00:17）：\n「如果你下一次又遇到我們，別急著相信我們。」\n「尤其是我。」\n寄件人：使用者不存在。",
+["知道了"],()=>termClosePanel(),null,{image:"hidden-document",sound:"ping"})},700)}};
+/* 廣播與環境音掛鉤 */
+const orig_termPlatform=termPlatform;
+termPlatform=function(){orig_termPlatform();termAmbience("rain");
+setTimeout(()=>termVoice("broadcast-platform"),1200);termSound("train")};
+const orig_termEnterTrain=termEnterTrain;
+termEnterTrain=function(b){termSound("door");orig_termEnterTrain(b);termAmbience("train")};
+const orig_termAnomaly=termAnomaly;
+termAnomaly=function(){termSound("flicker");termSound("chime");orig_termAnomaly()};
+const orig_termStartInvestigation=termStartInvestigation;
+termStartInvestigation=function(){termSound("flicker");termSound("chime");orig_termStartInvestigation()};
+const orig_termRecording=termRecording;
+termRecording=function(){termSound("static");setTimeout(()=>termVoice("recording"),600);orig_termRecording()};
+/* 證詞語音 */
+const TERM_TESTIMONY_VOICE={zhou:["lu-test1","lu-test2","lu-test3"],
+wu:["shen-test1","shen-test2","shen-test3"],jiang:["jiang-test1","jiang-test2","jiang-test3"]};
+document.addEventListener("click",e=>{
+const b=e.target.closest&&e.target.closest("#npcAsk button");
+if(!b||!termMode)return;
+const head=document.querySelector("#npcAsk.askHead b");
+if(!head)return;
+const name=head.textContent;
+const id={陸予安:"zhou",沈知序:"wu",江臨:"jiang"}[name];if(!id)return;
+const btns=[...document.querySelectorAll("#npcAsk button")];
+const idx=btns.indexOf(b);
+if(TERM_TESTIMONY_VOICE[id]&&TERM_TESTIMONY_VOICE[id][idx])
+setTimeout(()=>termVoice(TERM_TESTIMONY_VOICE[id][idx]),150)},{passive:true});
+window.__terminus.settlement=e=>termSettlement(e);
+window.__terminus.finalChoice=()=>termFinalChoice();
+window.__terminus.zhouMeet=()=>termZhouMeet();
+window.__terminus.document=()=>termDocument();
+window.__terminus.voice=termVoice;window.__terminus.sound=termSound;
+
 </script></body></html>
