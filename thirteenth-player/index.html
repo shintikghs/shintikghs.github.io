@@ -3199,8 +3199,22 @@ if(n.id==="ac-empty")academyClue("空座位的學生說：第十三個座位一�
 box.appendChild(b)});
 const cb=document.createElement("button");cb.className="askClose";cb.textContent="離開";
 cb.onclick=hideNpcAsk;box.appendChild(cb);academySave();academyGuide()}
+let academyArchiveSeqT=0;
+function academyArchiveSequence(){
+if(academy.stage>4){flashMsg("歷屆檔案中，第十三名學生的那一格是空的。");return}
+if(academy.stage<4){flashMsg("先在圖書館拼湊紀錄，再下地下檔案室。");return}
+if(!academy.archiveOpen){flashMsg("地下檔案室鎖著：按「互動」輸入密碼。");return}
+academyArchiveSeqT=Date.now();
+academyClue("地下檔案：被刪除學生的資料只剩空白名冊與一張照片底片。");
+academyChoice("第十三條校規","歷屆檔案中，第十三名學生的那一格是空的。檔案中出現第13條：「如果有人問起不存在的同學，請不要回答。」你要怎麼做？",
+["遵守校規，不回答","違反校規，公開追問","調查校規來源"],
+i=>{academy.choices.rule13=["obey","break","investigate"][i];
+academyClue("第十三條校規：不要回答不存在的同學。你選擇了"+["遵守","違反","調查來源"][i]+"。");
+if(i===2)academyClue("校規來源：第十三條是後來加上去的，墨水與塗掉名字的相同。");
+if(academy.stage===4)academyAdvance();academySave();academyGuide()})}
 function academyInteract(){
 if(!academyMode||anyPanelOpen())return;
+if(academy.stage===4&&academy.archiveOpen&&Math.hypot(me.x-(AX+15),me.z+12)<7){academyArchiveSequence();return}
 let best=null,bd=3.2;
 AC_NPCS.forEach(n=>{const d=Math.hypot(n.x-me.x,n.z-me.z);if(d<bd){bd=d;best={kind:"npc",npc:n}}});
 Object.keys(AC_SPOTS).forEach(k=>{const sp=AC_SPOTS[k];
@@ -3238,20 +3252,13 @@ openChoicePuzzle("謎題二：借閱紀錄","三份紀錄互相矛盾：名冊�
 ()=>{academyClue("借閱紀錄：編號013借過《如何被記住》，歸還日期明天；學生名冊被刪改。");
 if(academy.stage===3)academyAdvance()});
 }else if(id==="archive"){
-if(academy.archiveOpen){flashMsg("地下檔案室的門開著，往裡走調查歷屆檔案。");return}
+if(academy.archiveOpen){academyArchiveSequence();return}
 if(academy.stage<4){flashMsg("地下檔案室鎖著，門上有密碼鎖。先在圖書館拼湊紀錄。");return}
 openCodePuzzle("地下檔案室・密碼鎖","四位數密碼。提示：實到人數，寫成四位數。","0012",["應到13，實到12。","密碼由實到人數組成。","輸入 0012。"],()=>{academy.archiveOpen=true;openArchiveDoor();academySave();flashMsg("密碼正確，地下檔案室的門打開了。");academyClue("地下檔案：密碼0012。")});return
 }else if(id==="archiveIn"){
-academyClue("地下檔案：被刪除學生的資料只剩空白名冊與一張照片底片。");
-flashMsg("歷屆檔案中，第十三名學生的那一格是空的。");
+academyArchiveSequence();return
 }else if(id==="rules"){
-if(academy.stage<4){flashMsg("校規牆只有十二條。……真的嗎？");return}
-academyChoice("第十三條校規","檔案中出現第13條：「如果有人問起不存在的同學，請不要回答。」你要怎麼做？",
-["遵守校規，不回答","違反校規，公開追問","調查校規來源"],
-i=>{academy.choices.rule13=["obey","break","investigate"][i];
-academyClue("第十三條校規：不要回答不存在的同學。你選擇了"+["遵守","違反","調查來源"][i]+"。");
-if(i===2)academyClue("校規來源：第十三條是後來加上去的，墨水與塗掉名字的相同。");
-if(academy.stage===4)academyAdvance()});
+academyArchiveSequence();return
 }else if(id==="bell"){
 if(academy.stage<5){flashMsg("鐘塔的門打不開。最後一次點名還沒到。");return}
 academyFinale();
@@ -3349,6 +3356,7 @@ if(!academy.archiveOpen&&Math.hypot(me.x-(AX+15),me.z+7.4)<3.6&&nowMs-academyDoo
  academyDoorHintT=nowMs;
  flashMsg(academy.stage<4?"地下檔案室鎖著：先去圖書館比對三份紀錄，再回來輸密碼。"
   :"地下檔案室密碼鎖：按「互動」輸入密碼（提示：實到人數，寫成四位數）。")}
+if(academy.archiveOpen&&academy.stage===4&&!anyPanelOpen()&&me.x>AX+9&&me.x<AX+21&&me.z<-10.5&&me.z>-19&&Date.now()-academyArchiveSeqT>8000)academyArchiveSequence();
 const adt=Math.min(.05,(nowMs-(academyLastTick||nowMs))/1000);academyLastTick=nowMs;
 academyAnims.forEach(f=>f(nowMs,adt));
 AC_NPCS.forEach(n=>{if(!n.mesh)return;
@@ -3404,7 +3412,7 @@ if(n.label)n.label.visible=d<12;
 });
 }
 window.__academy={start:startAcademy,state:()=>academy,interact:academyInteract,npcs:AC_NPCS,colliders:academyColliders,collide:collide,
-setStage:s=>{academy.stage=s;academyPhaseSet(s)},finale:academyFinale,spots:AC_SPOTS,openArchiveDoor:openArchiveDoor,archiveDoor:()=>academyArchiveDoor,pose:poseAcademyNPC,tick:academyTick,navPath:npcNavPath,npcBlocked:npcBlocked};
+setStage:s=>{academy.stage=s;academyPhaseSet(s)},finale:academyFinale,spots:AC_SPOTS,openArchiveDoor:openArchiveDoor,archiveSequence:academyArchiveSequence,archiveDoor:()=>academyArchiveDoor,pose:poseAcademyNPC,tick:academyTick,navPath:npcNavPath,npcBlocked:npcBlocked};
 
 // ---------- loop ----------
 let lastT=performance.now(),flickerT=0,tunnelT=6,ghostT=9,heartT=0,guideT=0;
