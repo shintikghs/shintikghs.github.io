@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-1524">
+<meta name="atomlab-build" content="20261219-1535">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -139,7 +139,7 @@ select,input[type=text]{background:#14222f;color:#eef4f8;border:1px solid rgba(1
 @media(min-width:900px){#dash{top:auto;bottom:96px}}
 
 /* HUD 精簡：操作收合、不擋雙手 */
-#moveBtns{position:absolute;left:14px;bottom:calc(108px + env(safe-area-inset-bottom));display:flex;gap:7px}
+#moveBtns{position:absolute;left:12px;bottom:calc(296px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #moveBtns .tbtn.small{width:42px;height:42px;font-size:11px;opacity:.92}
 #btnOps{position:absolute;right:86px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;pointer-events:auto;
 background:linear-gradient(180deg,#ffa14d,#f4761b);border:2px solid rgba(255,225,196,.8);color:#fff;
@@ -1213,7 +1213,7 @@ return '互動：拿起 '+f.name;}
 function holdItem(item){S.held=item;item.placedOn=null;scene.attach(item.obj);
 camera.add(item.obj);item.obj.visible=true;
 item.obj.position.set(handX(),-.325,-.68);item.obj.rotation.set(.08,-.25,0);
-const s=item.kind==='container'?.72:.62;item.obj.scale.setScalar(s);
+const s=item.kind==='container'?.88:.7;item.obj.scale.setScalar(s);
 handAnim.reach=performance.now();AudioSys.pick();refreshDash();}
 /* 把手持物放到指定位置（桌面/加熱板/天平…），模型出現在該處、手持清除 */
 function placeHeldAt(item,x,y,z,label){if(S.held===item)S.held=null;
@@ -1281,82 +1281,112 @@ showToast(icon('alert')+name+' 摔破了！','','站著把玻璃器材直接放�
 logRecord('玻璃摔破',name+' 站著放下到地板摔破');
 refreshDash();save();}
 
-/* ===== 第一人稱雙手（膚色＋白色實驗衣袖）===== */
+/* ===== 第一人稱雙手（膚色＋白色實驗衣袖，仿參考圖比例）===== */
 const handAnim={reach:0,pour:0,release:0};
 let heldRot=0;
-function handX(){return clamp(.27*camera.aspect,.12,.24);}
+function handX(){return clamp(.23*camera.aspect,.106,.38);}
 function makeHand(side){const g=new THREE.Group();
-const skin=new THREE.MeshStandardMaterial({color:0xe9b891,roughness:.62,metalness:0,emissive:0x30180c,emissiveIntensity:.35});
-const skinD=new THREE.MeshStandardMaterial({color:0xdb9f74,roughness:.68,emissive:0x2a140a,emissiveIntensity:.3});
-const coat=new THREE.MeshStandardMaterial({color:0xf6f8fa,roughness:.85,side:THREE.DoubleSide});
-const coatShade=new THREE.MeshStandardMaterial({color:0xdde6ee,roughness:.9,side:THREE.DoubleSide});
-// 前臂（白色實驗衣袖，寬鬆）從畫面下方伸入
-const arm=new THREE.Mesh(new THREE.CylinderGeometry(.024,.04,.52,24,1,true),coat);arm.rotation.x=.6;arm.rotation.z=side*.2;
-put(g,arm,side*.06,-.34,.06);
-const armFold=new THREE.Mesh(new THREE.CylinderGeometry(.034,.046,.14,24,1,true),coatShade);armFold.rotation.x=.6;armFold.rotation.z=side*.2;
-put(g,armFold,side*.085,-.47,.1);
-// 袖口（白，細青藍邊）
-const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.027,.032,.055,24,1,true),coat);cuff.rotation.x=.62;cuff.rotation.z=side*.14;
-put(g,cuff,side*.016,-.08,.014);
-const cuffTrim=new THREE.Mesh(new THREE.TorusGeometry(.029,.0035,10,28),
-new THREE.MeshStandardMaterial({color:0x22b8e6,roughness:.5}));
-cuffTrim.rotation.x=.62-Math.PI/2;cuffTrim.rotation.z=side*.14;
-put(g,cuffTrim,side*.013,-.064,.006);
-// 手腕（膚色）
-const wrist=cyl(.021,.025,.07,skin,20);wrist.rotation.x=.75;wrist.rotation.z=side*.08;
-put(g,wrist,side*.005,-.042,.004);
-// 手掌（扁平自然，不要圓球）
-const palm=new THREE.Mesh(new THREE.SphereGeometry(.04,28,20),skin);
-palm.scale.set(.86,.4,1.32);put(g,palm,0,-.012,-.018);
-const palmBack=new THREE.Mesh(new THREE.SphereGeometry(.034,24,18),skinD);
-palmBack.scale.set(.9,.42,1.1);put(g,palmBack,0,-.004,-.004);
-// 手指（四指，兩節，細長有指尖）
+const skin=new THREE.MeshPhysicalMaterial({color:0xe3a87e,roughness:.58,metalness:0,clearcoat:.08,clearcoatRoughness:.7,emissive:0x2a140a,emissiveIntensity:.08});
+const skinD=new THREE.MeshPhysicalMaterial({color:0xdda078,roughness:.64,clearcoat:.05,emissive:0x241108,emissiveIntensity:.06});
+const nailMat=new THREE.MeshPhysicalMaterial({color:0xf3cfc0,roughness:.32,clearcoat:.5});
+const coat=new THREE.MeshStandardMaterial({color:0xf7f9fb,roughness:.92,side:THREE.DoubleSide});
+const coatShade=new THREE.MeshStandardMaterial({color:0xd9e3ec,roughness:.95,side:THREE.DoubleSide});
+// 前臂方向：從手腕往外、往下、往鏡頭斜出畫面下方（不是直筒戳在邊邊）
+const armDir=new THREE.Vector3(side*.32,-.94,.14).normalize();
+const wristPos=new THREE.Vector3(0,-.006,.052);
+const orientY=dir=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
+// 白色實驗衣袖：錐形＋橢圓截面＋布料摺痕環，袖口貼合手腕
+const arm=new THREE.Mesh(new THREE.CylinderGeometry(.054,.034,.5,28,1),coat);
+arm.quaternion.copy(orientY(armDir));arm.scale.set(1.14,1,.76);
+arm.position.copy(wristPos).addScaledVector(armDir,.25);g.add(arm);
+for(const[t,r]of[[.15,.039],[.26,.045],[.38,.05]]){
+const fold=new THREE.Mesh(new THREE.TorusGeometry(r,.0045,10,32),coatShade);
+fold.quaternion.copy(orientY(armDir));fold.rotateX(Math.PI/2);fold.scale.set(1.14,.76,1);
+fold.position.copy(wristPos).addScaledVector(armDir,t);g.add(fold);}
+// 袖口（短、貼腕，細青藍邊）
+const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.037,.034,.075,28,1),coat);
+cuff.quaternion.copy(orientY(armDir));cuff.scale.set(1.12,1,.78);
+cuff.position.copy(wristPos).addScaledVector(armDir,.038);g.add(cuff);
+const cuffTrim=new THREE.Mesh(new THREE.TorusGeometry(.035,.0022,10,32),
+new THREE.MeshStandardMaterial({color:0x8fd0e8,roughness:.5}));
+cuffTrim.quaternion.copy(orientY(armDir));cuffTrim.rotateX(Math.PI/2);cuffTrim.scale.set(1.12,.78,1);
+cuffTrim.position.copy(wristPos).addScaledVector(armDir,.004);g.add(cuffTrim);
+// 手腕（膚色，連接手掌與袖口，不穿模）
+const wrist=new THREE.Mesh(new THREE.CapsuleGeometry(.023,.04,6,20),skin);
+wrist.quaternion.copy(orientY(armDir));wrist.scale.set(1.08,1,.82);
+wrist.position.copy(wristPos).addScaledVector(armDir,-.012);g.add(wrist);
+// 手掌（扁平自然＋掌丘，不要圓球）
+const palm=new THREE.Mesh(new THREE.SphereGeometry(.05,32,24),skin);
+palm.scale.set(.96,.43,1.32);put(g,palm,0,0,-.012);
+const palmBack=new THREE.Mesh(new THREE.SphereGeometry(.043,28,20),skinD);
+palmBack.scale.set(.94,.4,1.1);put(g,palmBack,0,.009,.008);
+const thenar=new THREE.Mesh(new THREE.SphereGeometry(.029,24,18),skin);
+thenar.scale.set(.78,.45,1.3);thenar.rotation.y=side*.4;put(g,thenar,-side*.027,-.007,-.02);
+const hypo=new THREE.Mesh(new THREE.SphereGeometry(.024,20,16),skinD);
+hypo.scale.set(.72,.42,1.2);put(g,hypo,side*.03,-.008,-.016);
+// 四指（食指在內側靠拇指，三節＋指甲，自然彎曲）
 const fingers=[];
-for(let i=0;i<4;i++){const fx=(i-1.5)*.0175;const len=[.052,.06,.056,.044][i];
-const j1=new THREE.Group();j1.position.set(fx,-.01,-.062);j1.rotation.y=(i-1.5)*.045;g.add(j1);
-const seg1=new THREE.Mesh(new THREE.CapsuleGeometry(.0072,len*.52,5,14),skin);
-seg1.rotation.x=Math.PI/2;seg1.position.z=-len*.27;j1.add(seg1);
-const knuckle=new THREE.Mesh(new THREE.SphereGeometry(.0078,14,10),skinD);
-knuckle.position.z=-len*.54;j1.add(knuckle);
-const j2=new THREE.Group();j2.position.z=-len*.54;j1.add(j2);
-const seg2=new THREE.Mesh(new THREE.CapsuleGeometry(.0062,len*.44,5,14),skin);
-seg2.rotation.x=Math.PI/2;seg2.position.z=-len*.23;j2.add(seg2);
-const tip=new THREE.Mesh(new THREE.SphereGeometry(.0064,14,10),skin);
-tip.scale.set(1,.82,1.25);tip.position.z=-len*.47;j2.add(tip);
-fingers.push({j1,j2});}
-// 拇指（內側，兩節）
-const tj=new THREE.Group();tj.position.set(-side*.032,-.016,-.032);g.add(tj);
-const th1=new THREE.Mesh(new THREE.CapsuleGeometry(.0082,.03,5,14),skin);
-th1.rotation.x=Math.PI/2.3;th1.rotation.z=side*.62;th1.position.set(-side*.01,-.002,-.014);tj.add(th1);
-const th2=new THREE.Mesh(new THREE.CapsuleGeometry(.007,.024,5,14),skin);
-th2.rotation.x=Math.PI/1.9;th2.rotation.z=side*.35;th2.position.set(-side*.024,-.004,-.034);tj.add(th2);
+const fingerLen=[.07,.079,.075,.06],fingerRad=[.0115,.012,.0115,.01];
+for(let i=0;i<4;i++){const fx=-side*(1.5-i)*.0225;const len=fingerLen[i],rad=fingerRad[i];
+const j1=new THREE.Group();j1.position.set(fx,.002,-.07);j1.rotation.y=side*(i-1.5)*.05;g.add(j1);
+const knuckle=new THREE.Mesh(new THREE.SphereGeometry(rad*1.08,16,12),skinD);
+knuckle.scale.set(1,.82,1.1);j1.add(knuckle);
+let parent=j1;const joints=[j1];
+for(const[pi,pr]of[[.42,1],[.33,.9],[.25,.78]]){
+const segLen=len*pi;
+const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad*pr,segLen*.82,6,16),skin);
+seg.rotation.x=Math.PI/2;seg.position.z=-segLen/2;parent.add(seg);
+const joint=new THREE.Group();joint.position.z=-segLen;parent.add(joint);
+joints.push(joint);parent=joint;}
+const tip=new THREE.Mesh(new THREE.SphereGeometry(rad*.82,16,12),skin);
+tip.scale.set(.95,.85,1.3);tip.position.z=.002;parent.add(tip);
+const nail=new THREE.Mesh(new THREE.SphereGeometry(rad*.72,14,10),nailMat);
+nail.scale.set(1,.3,1.45);nail.position.set(0,rad*.62,.004);parent.add(nail);
+fingers.push({joints});}
+// 拇指（內側，兩節＋指甲，朝前內伸）
+const tj=new THREE.Group();tj.position.set(-side*.04,-.01,-.03);tj.rotation.y=side*.58;tj.rotation.x=-.1;g.add(tj);
+const thBase=new THREE.Mesh(new THREE.SphereGeometry(.015,18,14),skinD);
+thBase.scale.set(1,.85,1.25);tj.add(thBase);
+let thParent=tj;const thJoints=[tj];
+for(const[segLen,rad]of[[.044,.0122],[.037,.0105]]){
+const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad,segLen*.82,6,16),skin);
+seg.rotation.x=Math.PI/2;seg.position.z=-segLen/2;thParent.add(seg);
+const joint=new THREE.Group();joint.position.z=-segLen;thParent.add(joint);
+thJoints.push(joint);thParent=joint;}
+const thTip=new THREE.Mesh(new THREE.SphereGeometry(.009,16,12),skin);
+thTip.scale.set(.95,.85,1.3);thParent.add(thTip);
+const thNail=new THREE.Mesh(new THREE.SphereGeometry(.0075,14,10),nailMat);
+thNail.scale.set(1,.3,1.4);thNail.position.set(0,.006,.003);thParent.add(thNail);
 g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-g.scale.setScalar(.68);g.userData={fingers,tj,side};return g;}
+g.userData={fingers,thJoints,side};return g;}
 const handL=makeHand(-1),handR=makeHand(1);
 camera.add(handL);camera.add(handR);
 function setCurl(hand,curl){for(const f of hand.userData.fingers){
-f.j1.rotation.x=-curl*.95;f.j2.rotation.x=-curl*1.25;}
-hand.userData.tj.rotation.x=-curl*.55;hand.userData.tj.rotation.z=hand.userData.side*curl*.3;}
-function updateHands(now){const hx=handX();const hs=camera.aspect>1?.58:.68;handL.scale.setScalar(hs);handR.scale.setScalar(hs);
+f.joints[0].rotation.x=-curl*.38;f.joints[1].rotation.x=-curl*.62;f.joints[2].rotation.x=-curl*.48;}
+hand.userData.thJoints[0].rotation.x=-.1-curl*.3;
+hand.userData.thJoints[1].rotation.x=-curl*.55;hand.userData.thJoints[2].rotation.x=-curl*.4;}
+function updateHands(now){const hx=handX();const hs=camera.aspect>1?.8:.86;
+handL.scale.setScalar(hs);handR.scale.setScalar(hs);
 const moving=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.hypot(joyVec.x,joyVec.y)>.15)&&S.started&&!S.paused;
-const bob=moving?Math.sin(now*.011)*.01:Math.sin(now*.0016)*.0035;
-const sway=moving?Math.sin(now*.0055)*.008:Math.sin(now*.0011)*.003;
-// 左手：自然伸出，掌心朝下微張
-handL.position.set(-hx-.01+sway,-.285+bob,-.74);
-handL.rotation.set(-.32,-.28,.1);setCurl(handL,.14+Math.sin(now*.0013)*.04);
-// 右手：持物握住容器，否則自然伸出
-let rx=hx+.01-sway,ry=-.285-bob,rz=-.74,rrz=-.1,rrx=-.32;
-let curl=S.held?.98:.16;
+const bob=moving?Math.sin(now*.011)*.008:Math.sin(now*.0016)*.003;
+const sway=moving?Math.sin(now*.0055)*.006:Math.sin(now*.0011)*.0025;
+// 左手：畫面下方左側自然伸出，手指朝前內（仿參考圖）
+handL.position.set(-hx+sway,-.238+bob,-.68);
+handL.rotation.set(.04,-.28,.1);setCurl(handL,.42+Math.sin(now*.0013)*.035);
+// 右手：持物時在容器右側握住，否則下方右側自然伸出
+let rx=hx-sway,ry=-.238-bob,rz=-.68,rrx=.04,rry=.28,rrz=-.1;
+let curl=.42;
+if(S.held){rx=hx+.045;ry=-.258-bob;rz=-.66;rrx=.16;rry=.66;rrz=-.16;curl=.78;}
 const rp=(now-handAnim.reach)/380;
-if(rp>=0&&rp<1){const k=Math.sin(rp*Math.PI);rz-=.15*k;ry+=.045*k;curl=.16+.76*rp;}
+if(rp>=0&&rp<1){const k=Math.sin(rp*Math.PI);rz-=.1*k;ry+=.035*k;curl=.42+.42*rp;}
 const rel=(now-handAnim.release)/420;
-if(rel>=0&&rel<1){const k=Math.sin(rel*Math.PI);rz-=.12*k;ry-=.025*k;curl=.92-.6*rel;}
+if(rel>=0&&rel<1){const k=Math.sin(rel*Math.PI);rz-=.08*k;ry-=.02*k;curl=Math.max(.42,curl-.4*rel);}
 const pp=(now-handAnim.pour)/900;
 let tilt=0;
-if(pp>=0&&pp<1){tilt=Math.sin(pp*Math.PI)*.95;rrz-=tilt*.75;ry+=.04*Math.sin(pp*Math.PI);}
-handR.position.set(rx,ry,rz);handR.rotation.set(rrx,S.held?.48:.28,rrz);setCurl(handR,curl);
-if(S.held){S.held.obj.position.set(rx-.032,ry-.052,rz-.03);
-S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.025);}}
+if(pp>=0&&pp<1){tilt=Math.sin(pp*Math.PI)*.95;rrz-=tilt*.7;ry+=.035*Math.sin(pp*Math.PI);}
+handR.position.set(rx,ry,rz);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl);
+if(S.held){S.held.obj.position.set(hx+.002,ry-.012,rz-.03);
+S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.02);}}
 
 
 /* 倒在地板/桌面：液體成灘、固體成堆，疊加另一物質一樣會反應 */
