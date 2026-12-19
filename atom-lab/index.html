@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-2112">
+<meta name="atomlab-build" content="20261219-2118">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -401,6 +401,13 @@ const REACTIONS=[
 {a:'h2so4c',b:'water',cond:'mix',danger:1,name:'濃硫酸稀釋放熱（危險）',eq:'H₂SO₄(濃) + H₂O → 稀硫酸 + 大量熱',obs:'劇烈放熱、冒蒸氣！正確做法：把濃硫酸沿器壁慢慢加入水中並攪拌，絕不可把水加入濃硫酸。',temp:+45,steam:1,bubbles:1,warn:'水入濃酸會沸騰噴濺，造成嚴重灼傷！'},
 {a:'na',b:'water',cond:'mix',danger:1,name:'鈉與水反應（危險）',eq:'2Na + 2H₂O → 2NaOH + H₂↑',obs:'鈉浮在水面快速移動、熔成小球，產生氫氣與氫氧化鈉，大量放熱，氫氣可能燃燒。',bubbles:2,gas:'H₂',temp:+35,phTo:13,warn:'反應劇烈，氫氣易燃！真實實驗只能用綠豆大小、戴護目鏡並加防護屏。'},
 {a:'citric',b:'nahco3',cond:'mix',name:'檸檬酸與小蘇打反應',eq:'C₆H₈O₇ + 3NaHCO₃ → C₆H₅Na₃O₇ + 3H₂O + 3CO₂↑',obs:'冒出大量二氧化碳氣泡（氣泡飲料的原理）。',bubbles:2,gas:'CO₂'},
+{a:'h2so4c',b:'naoh',cond:'mix',danger:1,name:'強酸強鹼中和',eq:'H₂SO₄(濃) + 2NaOH → Na₂SO₄ + 2H₂O',obs:'劇烈大量放熱！濃硫酸與氫氧化鈉中和，冒蒸氣、溶液沸騰噴濺。',temp:+55,steam:1,bubbles:2,phTo:7,warn:'濃硫酸遇鹼劇烈放熱噴濺，戴護目鏡！'},
+{a:'h2so4c',b:'koh',cond:'mix',danger:1,name:'強酸強鹼中和',eq:'H₂SO₄(濃) + 2KOH → K₂SO₄ + 2H₂O',obs:'劇烈大量放熱！濃硫酸與氫氧化鉀中和，冒蒸氣、溶液沸騰噴濺。',temp:+55,steam:1,bubbles:2,phTo:7,warn:'濃硫酸遇鹼劇烈放熱噴濺，戴護目鏡！'},
+{a:'h2so4c',b:'caoh2',cond:'mix',danger:1,name:'強酸強鹼中和',eq:'H₂SO₄(濃) + Ca(OH)₂ → CaSO₄↓ + 2H₂O',obs:'劇烈大量放熱！生成硫酸鈣沉澱，冒蒸氣。',temp:+50,steam:1,bubbles:2,phTo:7,precip:0xffffff,warn:'濃硫酸遇鹼劇烈放熱噴濺，戴護目鏡！'},
+{a:'h2so4c',b:'nh3',cond:'mix',danger:1,name:'強酸強鹼中和',eq:'H₂SO₄(濃) + 2NH₃·H₂O → (NH₄)₂SO₄ + 2H₂O',obs:'劇烈大量放熱！冒蒸氣，氨味消失。',temp:+48,steam:1,bubbles:2,phTo:6,warn:'濃硫酸遇鹼劇烈放熱噴濺，戴護目鏡！'},
+{a:'acetic',b:'nh3',cond:'mix',name:'酸鹼中和',eq:'CH₃COOH + NH₃·H₂O → CH₃COONH₄ + H₂O',obs:'放熱，溶液變熱，醋味與氨味變淡。',temp:+12,phTo:7},
+{a:'citric',b:'caoh2',cond:'mix',name:'酸鹼中和',eq:'2檸檬酸 + 3Ca(OH)₂ → 檸檬酸鈣 + 6H₂O',obs:'大量放熱！溶液溫度明顯跳升。',temp:+20,phTo:8},
+{a:'citric',b:'nh3',cond:'mix',name:'酸鹼中和',eq:'檸檬酸 + 3NH₃·H₂O → 檸檬酸銨 + 3H₂O',obs:'放熱，溶液變熱。',temp:+16,phTo:7},
 {a:'nh3',b:'hcl',cond:'mix',name:'氨與鹽酸中和',eq:'NH₃·H₂O + HCl → NH₄Cl + H₂O',obs:'氨味消失，生成氯化銨。',temp:+5,phTo:6},
 ];
 const DISSOLVE={nacl:'氯化鈉溶於水，形成無色食鹽水。',nahco3:'碳酸氫鈉部分溶於水。',cuso4s:'硫酸銅晶體溶於水，形成藍色溶液。',ethanol:'乙醇與水互溶。'};
@@ -780,6 +787,12 @@ const dtex=new THREE.CanvasTexture(dc);dtex.colorSpace=THREE.SRGBColorSpace;
 const disp=new THREE.Mesh(new THREE.PlaneGeometry(.17,.057),new THREE.MeshBasicMaterial({map:dtex}));
 put(g,disp,0,.052,.133);disp.rotation.x=-.25;
 g.userData.balanceDisp={canvas:dc,ctx:dc.getContext('2d'),tex:dtex};
+const tareBtn=cyl(.026,.026,.014,M.orange,24);tareBtn.rotation.x=Math.PI/2;put(g,tareBtn,.125,.045,.122);
+const tc=document.createElement('canvas');tc.width=128;tc.height=64;const tg=tc.getContext('2d');
+tg.fillStyle='#ffffff';tg.font='800 40px "Noto Sans TC",Inter,Arial,sans-serif';tg.textAlign='center';
+tg.fillText('歸零',64,45);const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
+const tareLbl=new THREE.Mesh(new THREE.PlaneGeometry(.045,.023),new THREE.MeshBasicMaterial({map:ttex,transparent:true}));
+put(g,tareLbl,.125,.045,.131);
 // 秤盤上直接倒的藥品（液體灘／固體堆實物）
 const panContents=new THREE.Group();panContents.position.y=.109;g.add(panContents);
 g.userData.panContents=panContents;
@@ -907,7 +920,7 @@ const e=kind==='thermometer'
 ?{kind:'tool',equip:kind,name:EQUIP[kind],contents:{},temp:25,state:'table',insertedInto:null,home:{x,y,z}}
 :{kind:'equip',equip:kind,name:EQUIP[kind],home:{x,y,z}};
 reg(mesh,e);
-if(kind==='balance'){e.balance={contents:{},damagedUntil:0,lastSec:-1};drawBalanceDisplay(e);}
+if(kind==='balance'){e.balance={contents:{},damagedUntil:0,lastSec:-1,tare:0,lastMass:null};drawBalanceDisplay(e);}
 if(kind==='hotplate'){e.hotplate={on:false,plateTemp:25,fxT:0,_dispKey:''};drawHotplateDisplay(e);}
 return e;}
 
@@ -1305,7 +1318,7 @@ const r=checkReaction(c,'mix');
 if(!r){const ids=contentsList(c).map(([id])=>id);
 if(ids.includes('water')&&DISSOLVE[subId]&&ids.length<=2)
 showToast('溶解','',DISSOLVE[subId]);
-else if(ids.length>1)showToast('已加入 '+s.name+' '+s.formula,'','目前無明顯反應。試著加熱、攪拌，或加入其他物質看看。');
+else if(ids.length>1)showToast('已加入 '+s.name+' '+s.formula,'','目前無明顯反應。');
 else showToast('已加入 '+s.name+' '+s.formula,'','');
 logRecord('加入物質',c.name+' 加入 '+s.name+'（'+s.formula+'）'+amt+(s.state==='固體'?' g':' mL'));}
 updateContainerVisual(c);refreshDash();save();return true;}
@@ -1500,11 +1513,12 @@ if(f.kind==='equip'&&f.equip==='burette'&&S.held)return '互動：把'+S.held.na
 if(f.kind==='equip'&&f.equip==='balance'&&balanceDamaged(f))return '電子天平維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now());
 if(f.kind==='equip'&&f.equip==='balance'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'直接倒在天平上';
 if(f.kind==='equip'&&f.equip==='balance'&&S.held&&S.held.kind==='container')return '互動：把容器放到天平上秤量';
-if(f.kind==='equip'&&f.equip==='balance')return '互動：使用電子天平';
+if(f.kind==='equip'&&f.equip==='balance')return '互動：天平歸零';
 if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'倒入電解槽';
 if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='container')return '互動：電解容器';
 if(f.kind==='equip'&&f.equip==='electrolysis')return contentsList(ELECTRO).length?'互動：開始電解槽內內容物':'互動：查看電解槽';
 if(f.kind==='equip'&&f.equip==='tuberack')return S.held&&S.held.type==='testtube'?'互動：把試管放回試管架':'互動：使用試管架';
+if(f.kind==='equip'&&equipDamaged(f))return f.name+'維修中 '+equipDamageLeft(f);
 if(f.kind==='equip')return '互動：使用 '+f.name;
 return '互動：拿起 '+f.name;}
 
@@ -1631,7 +1645,7 @@ else{item.obj.rotation.set(0,S.player.yaw,0);item.obj.position.set(x,y,z);}
 item.placedOn=label||null;item.onEquip=equip||null;
 handAnim.release=performance.now();AudioSys.drop();refreshDash();save();}
 function placeOnEquip(c,kind,dy,dx=0,dz=0){if(S.held!==c)return false;
-let best=null,bd=3.2;for(const i of interactables){if(i.kind==='equip'&&i.equip===kind){
+let best=null,bd=3.2;for(const i of interactables){if(i.kind==='equip'&&i.equip===kind&&!equipDamaged(i)){
 const d=Math.hypot(i.obj.position.x-S.player.x,i.obj.position.z-S.player.z);
 if(d<bd){bd=d;best=i;}}}
 if(!best)return false;
@@ -1656,6 +1670,8 @@ Math.hypot(S.player.x-TUBE_RACK.x,S.player.z-TUBE_RACK.z)<1.7&&returnTubeToRack(
 const f=focused;
 if(f&&f.kind==='equip'&&f.equip==='balance'&&balanceDamaged(f)){
 showToast(icon('alert')+'天平損壞','','維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now()));return;}
+if(f&&f.kind==='equip'&&equipDamaged(f)){
+showToast(icon('alert')+f.name+'損壞','','維修中 '+equipDamageLeft(f));return;}
 if(f&&f.kind==='equip'&&['hotplate','stirrer','balance'].includes(f.equip)){
 const dy=f.equip==='balance'?.108:f.equip==='stirrer'?.12:.11;
 placeHeldAt(item,f.obj.position.x,f.obj.position.y+dy,f.obj.position.z,f.name,f);
@@ -2017,6 +2033,10 @@ showToast(icon('alert')+'危險物質灑在'+pt.where,'',danger.name,'');}
 else{const hasSolid=entries.some(([id])=>SUB[id]&&SUB[id].state==='固體');
 const hasLiquid=entries.some(([id])=>SUB[id]&&SUB[id].state!=='固體');
 showToast((isNew?'灑在':'疊加在')+pt.where,'',names+(hasSolid&&hasLiquid?'灑成一堆、液體形成一灘。':hasSolid?'灑成一堆。':'形成一灘，慢慢擴散開來。')+(isNew?'':' 目前無明顯反應。'));}}
+if(entries.some(([id])=>SUB[id]&&SUB[id].state!=='固體')){
+const near=interactables.find(i=>i.kind==='equip'&&DAMAGEABLE_EQUIP.includes(i.equip)&&
+Math.hypot(i.obj.position.x-pt.x,i.obj.position.z-pt.z)<.34&&Math.abs(i.obj.position.y-pt.y)<.35);
+if(near)damageEquip(near);}
 logRecord('倒出',names+' 倒在'+pt.where+(r?'，發生反應：'+r.name:''));
 save();return sp;}
 function updatePuddles(now){for(let i=puddles.length-1;i>=0;i--){const pu=puddles[i];const age=now-pu.t0;
@@ -2179,8 +2199,15 @@ logRecord('倒入滴定管',names+'，共約 '+Math.round(BURETTE.vol)+' mL');sa
 
 /* 電子天平（無蓋）：不用容器也可直接倒藥品上秤盤；腐蝕性物質使天平冒黑煙損壞五分鐘 */
 const BALANCE_DAMAGE_MS=5*60*1000;
-function balanceMass(e){let m=0;for(const[id,v]of Object.entries(e.balance.contents)){
+const CONTAINER_MASS={beaker:85,testtube:18,flask:95,cylinder:60,roundflask:110,evapdish:35};
+function contentsMass(contents){let m=0;for(const[id,v]of Object.entries(contents||{})){
 if(v<=0.01)continue;m+=SUB[id]&&SUB[id].state==='固體'?v:v*1.02;}return m;}
+function balanceRawMass(e){let m=contentsMass(e.balance.contents);
+for(const c of Object.values(S.containers)){if(S.held!==c&&c.onEquip===e)
+m+=(CONTAINER_MASS[c.type]||85)+contentsMass(c.contents);}return m;}
+function balanceMass(e){return balanceRawMass(e)-(e.balance.tare||0);}
+function tareBalance(e){e.balance.tare=balanceRawMass(e);drawBalanceDisplay(e);
+showToast('電子天平已歸零','','0.0 g');AudioSys.click();}
 function balanceContentsText(e){const l=Object.entries(e.balance.contents).filter(([,v])=>v>0.01);
 return l.length?l.map(([id,v])=>SUB[id].name+' 約 '+Math.round(v)+(SUB[id].state==='固體'?' g':' mL')).join('、'):'（秤盤是空的）';}
 function balanceDamaged(e){return e.balance&&e.balance.damagedUntil>Date.now();}
@@ -2194,7 +2221,7 @@ g.fillText(fmtCountdown(e.balance.damagedUntil-Date.now()),192,104);}
 else{g.fillStyle='#7dd7f5';g.font='900 52px Outfit,Inter,Arial,sans-serif';
 g.fillText(balanceMass(e).toFixed(1)+' g',192,62);
 g.fillStyle='#9fc6de';g.font='700 26px "Noto Sans TC",Inter,Arial,sans-serif';
-g.fillText('精密電子天平',192,104);}
+g.fillText(e.balance.tare?'已歸零':'精密電子天平',192,104);}
 d.tex.needsUpdate=true;}
 function drawBalanceCard(e){const c=e.obj.userData.balanceCard;if(!c)return;const g=c.ctx;
 g.clearRect(0,0,320,176);g.fillStyle='rgba(20,16,14,.94)';
@@ -2232,24 +2259,77 @@ for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,rr=Math.sqrt(Math.random()
 const gr=new THREE.Mesh(new THREE.IcosahedronGeometry(.004+Math.random()*.006,0),gm);
 gr.position.set(Math.cos(a)*rr,baseY+Math.max(.004,H*(1-rr/R))+.003,Math.sin(a)*rr);grp.add(gr);}}
 drawBalanceDisplay(e);}
+const DAMAGEABLE_EQUIP=['hotplate','balance','stirrer','microscope','phmeter','ironstand','pipette','dropper','glassrod'];
+function equipDamaged(e){if(!e)return false;
+if(e.equip==='balance')return balanceDamaged(e);
+return !!(e.damagedUntil&&e.damagedUntil>Date.now());}
+function equipDamageLeft(e){const until=e.equip==='balance'?(e.balance?e.balance.damagedUntil:0):(e.damagedUntil||0);
+return fmtCountdown(until-Date.now());}
+function makeSmokeCard(e){if(e.obj.userData.dmgSmoke)return;
+const N=70,pos=new Float32Array(N*3),vel=[];
+for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*.16;pos[i*3+1]=Math.random()*.45;pos[i*3+2]=(Math.random()-.5)*.14;
+vel.push([(Math.random()-.5)*.03,.18+Math.random()*.22,(Math.random()-.5)*.03]);}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');
+const gr=g.createRadialGradient(32,32,2,32,32,30);
+gr.addColorStop(0,'rgba(20,22,26,.95)');gr.addColorStop(.55,'rgba(25,28,33,.55)');gr.addColorStop(1,'rgba(25,28,33,0)');
+g.fillStyle=gr;g.fillRect(0,0,64,64);
+const tex=new THREE.CanvasTexture(cv);
+const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0x22262c,size:.08,map:tex,transparent:true,opacity:.62,depthWrite:false}));
+pts.position.y=.14;pts.renderOrder=6;e.obj.add(pts);
+const cc=document.createElement('canvas');cc.width=320;cc.height=176;
+const ctex=new THREE.CanvasTexture(cc);ctex.colorSpace=THREE.SRGBColorSpace;
+const card=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex,transparent:true,depthWrite:false}));
+card.scale.set(.34,.187,1);card.position.set(0,.58,0);e.obj.add(card);
+e.obj.userData.dmgSmoke={pts,vel};e.obj.userData.dmgCard={sprite:card,canvas:cc,ctx:cc.getContext('2d'),tex:ctex};}
+function drawDamageCard(e){const c=e.obj.userData.dmgCard;if(!c)return;const g=c.ctx;
+g.clearRect(0,0,320,176);g.fillStyle='rgba(20,16,14,.94)';
+g.beginPath();g.roundRect(4,4,312,168,18);g.fill();
+g.strokeStyle='#f4761b';g.lineWidth=4;g.beginPath();g.roundRect(4,4,312,168,18);g.stroke();
+g.textAlign='center';g.fillStyle='#ffb37a';g.font='800 30px "Noto Sans TC",Inter,Arial,sans-serif';
+g.fillText(e.name+'損壞',160,50);
+g.fillStyle='#c9b8ac';g.font='700 23px "Noto Sans TC",Inter,Arial,sans-serif';g.fillText('維修中',160,86);
+g.fillStyle='#ff8a5c';g.font='900 56px Outfit,Inter,Arial,sans-serif';
+g.fillText(equipDamageLeft(e),160,152);c.tex.needsUpdate=true;}
+function damageEquip(e){if(!e||!DAMAGEABLE_EQUIP.includes(e.equip))return false;
+if(equipDamaged(e))return true;
+if(e.equip==='hotplate'&&e.hotplate)e.hotplate.on=false;
+if(e.equip==='balance'){e.balance.damagedUntil=Date.now()+BALANCE_DAMAGE_MS;e.balance.lastSec=-1;
+e.obj.userData.balanceSmoke.pts.visible=true;e.obj.userData.balanceCard.sprite.visible=true;
+drawBalanceDisplay(e);drawBalanceCard(e);}
+else{e.damagedUntil=Date.now()+5*60*1000;e._dmgSec=-1;makeSmokeCard(e);
+e.obj.userData.dmgSmoke.pts.visible=true;e.obj.userData.dmgCard.sprite.visible=true;drawDamageCard(e);}
+AudioSys.warn();AudioSys.noise(.7,900,.16);
+showToast(icon('alert')+e.name+'損壞了！','','維修中 '+equipDamageLeft(e));
+logRecord('儀器損壞',e.name+' 碰到液體冒黑煙，五分鐘後修復');save();return true;}
+function updateEquipDamage(){for(const e of interactables){
+if(e.kind!=='equip'||e.equip==='balance'||!e.damagedUntil)continue;
+const smoke=e.obj.userData.dmgSmoke,card=e.obj.userData.dmgCard;
+if(equipDamaged(e)){if(smoke){smoke.pts.visible=true;
+const pos=smoke.pts.geometry.attributes.position;
+for(let j=0;j<smoke.vel.length;j++){const v=smoke.vel[j];
+let x=pos.getX(j)+v[0]*.016,y=pos.getY(j)+v[1]*.016,z=pos.getZ(j)+v[2]*.016;
+if(y>.5){y=.01;x=(Math.random()-.5)*.16;z=(Math.random()-.5)*.14;}
+pos.setXYZ(j,x,y,z);}pos.needsUpdate=true;}
+if(card)card.sprite.visible=true;
+const sec=Math.ceil((e.damagedUntil-Date.now())/1000);
+if(sec!==e._dmgSec){e._dmgSec=sec;drawDamageCard(e);}}
+else{e.damagedUntil=0;if(smoke)smoke.pts.visible=false;if(card)card.sprite.visible=false;
+showToast(e.name+'維修完成','','');logRecord('儀器修復',e.name+' 維修完成');}}}
 function balanceCorrosive(id){const s=SUB[id];if(!s)return false;
 return s.danger.includes('腐蝕')||(s.ph!=null&&(s.ph<=1||s.ph>=13))||id==='na';}
 function pourOntoBalance(e,entries){if(balanceDamaged(e)){
-showToast(icon('alert')+'天平損壞維修中','','還要 '+fmtCountdown(e.balance.damagedUntil-Date.now())+
-' 才能使用，先不要再倒東西上去。');AudioSys.warn();return false;}
+showToast(icon('alert')+'天平損壞','','維修中 '+fmtCountdown(e.balance.damagedUntil-Date.now()));AudioSys.warn();return false;}
 for(const[id,v]of entries){e.balance.contents[id]=(e.balance.contents[id]||0)+v;S.discovered[id]=1;}
 refreshBalancePan(e);AudioSys.pour();
 spawnProp('stream',{obj:e.obj,type:'beaker'},{color:mixColorOf(entries),solid:entries.every(([id])=>SUB[id].state==='固體'),dur:2000});
 const names=entries.map(([id])=>SUB[id].name).join('、');
-const bad=entries.map(([id])=>id).find(balanceCorrosive);
+const bad=entries.map(([id])=>id).find(id=>SUB[id]&&SUB[id].state!=='固體');
 if(bad){e.balance.damagedUntil=Date.now()+BALANCE_DAMAGE_MS;e.balance.lastSec=-1;
 e.obj.userData.balanceSmoke.pts.visible=true;e.obj.userData.balanceCard.sprite.visible=true;
 drawBalanceDisplay(e);drawBalanceCard(e);AudioSys.warn();AudioSys.noise(.7,900,.16);
 if(!S.goggles)injureEyes({name:SUB[bad].name+'腐蝕天平冒煙'});
-showToast(icon('alert')+'天平被腐蝕損壞了！','',
-'秤盤上目前：'+
-balanceContentsText(e)+'，約 '+balanceMass(e).toFixed(1)+' g。',
-'腐蝕性藥品不可直接倒在天平上，要用容器盛裝再秤！');
+showToast(icon('alert')+'天平損壞了！','','','');
 logRecord('天平損壞',SUB[bad].name+' 直接倒上秤盤，天平冒黑煙損壞五分鐘');}
 else{showToast('已倒在天平上','','秤盤上目前：'+
 balanceContentsText(e)+'，質量約 '+balanceMass(e).toFixed(1)+' g。');
@@ -2257,6 +2337,8 @@ logRecord('天平秤量','直接倒上秤盤：'+balanceContentsText(e)+'，約 
 refreshDash();save();return true;}
 function updateBalances(now){for(const e of interactables){
 if(e.kind!=='equip'||e.equip!=='balance'||!e.balance)continue;
+const _m=Math.round(balanceMass(e)*10)/10;
+if(e.balance.lastMass!==_m){e.balance.lastMass=_m;drawBalanceDisplay(e);}
 const smoke=e.obj.userData.balanceSmoke,card=e.obj.userData.balanceCard;
 if(balanceDamaged(e)){smoke.pts.visible=true;card.sprite.visible=true;
 const pos=smoke.pts.geometry.attributes.position;
@@ -2267,9 +2349,9 @@ pos.setXYZ(j,x,y,z);}
 pos.needsUpdate=true;
 const sec=Math.ceil((e.balance.damagedUntil-Date.now())/1000);
 if(sec!==e.balance.lastSec){e.balance.lastSec=sec;drawBalanceDisplay(e);drawBalanceCard(e);}}
-else if(e.balance.damagedUntil){e.balance.damagedUntil=0;e.balance.contents={};
+else if(e.balance.damagedUntil){e.balance.damagedUntil=0;e.balance.contents={};e.balance.tare=0;
 smoke.pts.visible=false;card.sprite.visible=false;refreshBalancePan(e);
-showToast('天平維修完成','','黑煙停了，秤盤已清理，電子天平可以再使用了。');
+showToast('天平維修完成','','');
 logRecord('天平維修完成','損壞五分鐘後恢復使用');}}}
 
 
@@ -2476,6 +2558,14 @@ if(S.held.kind==='container'){const entries=contentsList(S.held).map(([id,v])=>[
 if(!entries.length){showToast('容器是空的','','先加入物質再倒上天平。');return;}
 S.held.contents={};S.held.colorHex=null;S.held.precipColor=null;S.held.phOverride=null;S.held.temp=25;S.held._done=new Set();
 updateContainerVisual(S.held);pourOntoBalance(f,entries);refreshDash();return;}}
+if(f&&f.kind==='equip'&&DAMAGEABLE_EQUIP.includes(f.equip)&&f.equip!=='balance'){
+const entries=S.held.kind==='reagent'?[[S.held.sub,SUB[S.held.sub].state==='固體'?5:20]]:
+S.held.kind==='container'?contentsList(S.held).map(([id,v])=>[id,v]):[];
+const hasLiquid=entries.some(([id])=>SUB[id]&&SUB[id].state!=='固體');
+if(hasLiquid){spawnProp('stream',{obj:f.obj,type:'beaker'},{color:mixColorOf(entries),dur:2000});
+if(S.held.kind==='container'){S.held.contents={};S.held.colorHex=null;S.held.precipColor=null;
+S.held.phOverride=null;S.held.temp=25;S.held._done=new Set();updateContainerVisual(S.held);}
+damageEquip(f);refreshDash();save();return;}}
 if(f&&f.kind==='equip'&&f.equip==='burette'){
 if(S.held.kind==='reagent'){safetyCheck(S.held.sub);
 pourIntoBurette([[S.held.sub,SUB[S.held.sub].state==='固體'?5:20]]);return;}
@@ -2538,6 +2628,7 @@ if(S.held){showToast('手上已經拿著 '+S.held.name,'','先按「放下」（
 if(f.kind==='reagent'){safetyCheck(f.sub);holdItem(f);showSubInfo(f.sub);return;}
 holdItem(f);}
 function useEquip(f){AudioSys.click();
+if(equipDamaged(f)){showToast(icon('alert')+f.name+'損壞','','維修中 '+equipDamageLeft(f));AudioSys.warn();return;}
 if(f.equip==='goggles'){S.goggles=true;$('btnGoggles').classList.add('on');
 showToast(icon('goggles')+'已戴上護目鏡','','安全第一！操作酸鹼與有毒物質時都要戴。');return;}
 const c=S.held&&S.held.kind==='container'?S.held:null;
@@ -2558,9 +2649,9 @@ else{const l=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
 showToast('滴定管','',l.length?(l.map(([id])=>SUB[id].name).join('、')+'，約 '+Math.round(BURETTE.vol)+' mL。'):'空');}}
 else if(f.equip==='balance'){
 if(balanceDamaged(f)){showToast(icon('alert')+'天平損壞','','維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now()));AudioSys.warn();}
-else if(c){const w=(totalVol(c)*1.02+85).toFixed(1);placeHeldAt(c,f.obj.position.x,f.obj.position.y+.108,f.obj.position.z,'電子天平');showToast('電子天平','',w+' g');}
+else if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.108,f.obj.position.z,'電子天平',f);drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}
 else if(S.held&&S.held.kind==='reagent')pourHeld();
-else showToast('電子天平','','秤盤上目前：'+balanceContentsText(f)+'，質量約 '+balanceMass(f).toFixed(1)+' g。');}
+else tareBalance(f);}
 else if(f.equip==='phmeter'){if(c){spawnProp('probes',c,{dur:3800});const ph=containerPH(c);
 showToast('pH 計','','pH '+(ph!=null?ph:'—'));}
 else showToast('pH 計','','');}
@@ -2826,7 +2917,7 @@ camera.rotation.order='YXZ';const menuDrift=S.started?0:Math.sin(now/6500)*.2;ca
 updateHands(now); // 雙手擺動/握持/倒出傾斜
 updateReagentRespawns(); // 藥櫃補貨倒數
 updateThermometerRespawns(); // 溫度計補貨倒數
-updateBalances(now); // 天平黑煙／損壞倒數
+updateBalances(now);updateEquipDamage(); // 儀器黑煙／損壞倒數
 if(S.started&&!S.paused){const simDt=Math.min(.25,rawDt);updateHotplates(simDt,now);updateThermometers(simDt);} // 加熱板持續加熱＋溫度計讀數
 updateFocus();updateFx(now);updateProps(now);updatePuddles(now);drawMinimap();
 renderer.render(scene,camera);}
@@ -2834,7 +2925,7 @@ requestAnimationFrame(animate);
 
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
 window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
-ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
+ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,balanceRawMass,tareBalance,drawBalanceDisplay,damageEquip,equipDamaged,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
 toggleHotplate,hotplateContainer,insertThermometer,explodeContainer,thermoRespawns,drawHotplateDisplay,refreshHeatButton,updateHotplates,updateThermometers,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
