@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-1548">
+<meta name="atomlab-build" content="20261219-1625">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -59,12 +59,13 @@ select,input[type=text]{background:#14222f;color:#eef4f8;border:1px solid rgba(1
 #actions{position:absolute;left:118px;right:86px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none}
 .abtn{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,rgba(45,62,78,.94),rgba(20,31,42,.94));color:#eef4f8;border:1px solid rgba(251,146,60,.62);border-radius:999px;padding:8px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .abtn:active{background:#f4761b}.abtn:active .ic{color:#fff}
-#toast{z-index:35;position:absolute;left:50%;top:23%;transform:translateX(-50%);width:min(560px,94vw);background:linear-gradient(165deg,rgba(42,56,70,.96),rgba(15,24,33,.97));border:1px solid rgba(103,215,245,.65);border-top:3px solid #f4761b;border-radius:16px;padding:14px 16px;pointer-events:auto;box-shadow:0 14px 40px rgba(0,0,0,.55)}
-#toast h3{margin:0 0 6px;font-size:17px;color:#67d7f5;display:flex;align-items:center;gap:8px}
-#toast .eq{font-size:16px;font-weight:700;color:#ffd9ae;margin:6px 0;word-break:break-all}
-#toast p{margin:4px 0;font-size:14px;line-height:1.6;color:#e2edf5}
+#toast{z-index:35;position:absolute;left:50%;top:calc(138px + env(safe-area-inset-top));transform:translateX(-50%);width:min(360px,92vw);max-height:26vh;overflow:auto;background:linear-gradient(165deg,rgba(42,56,70,.94),rgba(15,24,33,.95));border:1px solid rgba(103,215,245,.55);border-left:4px solid #f4761b;border-radius:13px;padding:9px 12px;pointer-events:auto;box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:pointer}
+#toast h3{margin:0 0 3px;font-size:14.5px;color:#67d7f5;display:flex;align-items:center;gap:8px}
+#toast .eq{font-size:13.5px;font-weight:700;color:#ffd9ae;margin:3px 0;word-break:break-all}
+#toast p{margin:2px 0;font-size:12.5px;line-height:1.5;color:#e2edf5}
 #toast .warn{color:#fca5a5;display:flex;gap:7px;align-items:flex-start}
 #toast .warn .ic{color:#fca5a5;margin-top:2px}
+#toast .toastX{margin-left:auto;color:#9db8cc;font-size:16px;line-height:1;padding:0 2px}
 /* touch */
 #joy{position:absolute;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:rgba(30,45,60,.42);border:1px solid rgba(164,196,219,.5);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5e7fa,#22b8e6 70%);box-shadow:0 4px 12px rgba(0,0,0,.4)}
@@ -104,9 +105,11 @@ select,input[type=text]{background:#14222f;color:#eef4f8;border:1px solid rgba(1
 .hbtn{width:44px;height:44px;border-radius:50%;padding:0;justify-content:center;background:linear-gradient(180deg,rgba(52,70,88,.88),rgba(22,34,46,.9));border:1px solid rgba(190,220,240,.5);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2)}
 .hbtn .ic{width:20px;height:20px;color:#dff3fc}
 .hbtn.on{background:linear-gradient(180deg,#ffa14d,#f4761b);border-color:#ffc08a}
-#quest{position:absolute;left:10px;top:calc(52px + env(safe-area-inset-top));max-width:230px;background:linear-gradient(165deg,rgba(250,252,253,.94),rgba(226,236,243,.92));color:#22384c;border-radius:14px;padding:10px 13px;box-shadow:0 10px 24px rgba(0,0,0,.28);border-left:4px solid #f4761b}
-#quest b{display:block;font-size:13.5px;letter-spacing:.04em}
-#quest span{font-size:12.5px;color:#4c6478;line-height:1.5}
+#quest{position:absolute;left:10px;top:calc(54px + env(safe-area-inset-top));max-width:190px;background:linear-gradient(165deg,rgba(250,252,253,.92),rgba(226,236,243,.9));color:#22384c;border-radius:12px;padding:7px 10px;box-shadow:0 8px 20px rgba(0,0,0,.24);border-left:4px solid #f4761b;pointer-events:auto}
+#quest b{display:flex;align-items:center;gap:6px;font-size:12.5px;letter-spacing:.04em}
+#questToggle{margin-left:auto;background:rgba(34,56,76,.1);border:0;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:1;color:#33536e;cursor:pointer;flex:none}
+#quest.collapsed #questText{display:none}
+#quest span{font-size:11.5px;color:#4c6478;line-height:1.45}
 #hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;pointer-events:auto}
 .slot{position:relative;width:52px;height:52px;border-radius:13px;background:linear-gradient(180deg,rgba(250,252,253,.92),rgba(218,231,240,.9));border:1.5px solid rgba(120,150,175,.55);color:#33536e;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(0,0,0,.3)}
 .slot .ic{width:26px;height:26px}
@@ -118,7 +121,7 @@ select,input[type=text]{background:#14222f;color:#eef4f8;border:1px solid rgba(1
 #dash{bottom:calc(196px + env(safe-area-inset-bottom))}
 #held{bottom:calc(300px + env(safe-area-inset-bottom))}
 #touchBtns{bottom:calc(104px + env(safe-area-inset-bottom))}
-@media(max-width:899px){#keyHints{display:none}.slot{width:46px;height:46px}#minimap{width:72px;height:72px}#quest{max-width:196px;padding:8px 11px}}
+@media(max-width:899px){#keyHints{display:none}.slot{width:46px;height:46px}#minimap{width:72px;height:72px}#quest{max-width:168px;padding:6px 9px}}
 @media(min-width:900px){#dash{bottom:96px}#held{bottom:110px}#actions{bottom:78px}#joy{display:none}}
 
 /* 手機排版微調 */
@@ -128,19 +131,19 @@ select,input[type=text]{background:#14222f;color:#eef4f8;border:1px solid rgba(1
 #brand{font-size:12px}
 .hbtn{width:40px;height:40px}.hbtn .ic{width:18px;height:18px}
 #minimap{width:64px;height:64px;right:10px;top:calc(106px + env(safe-area-inset-top));bottom:auto}
-#hotbar{left:calc(50% + 20px)}
-.slot{width:43px;height:43px}.slot .ic{width:23px;height:23px}
-#joy{width:84px;height:84px}#knob{left:24px;top:24px;width:36px;height:36px}
+#hotbar{left:50%;bottom:calc(8px + env(safe-area-inset-bottom));opacity:.92}
+.slot{width:38px;height:38px;background:linear-gradient(180deg,rgba(250,252,253,.78),rgba(218,231,240,.72))}.slot .ic{width:20px;height:20px}
+#joy{width:84px;height:84px;opacity:.55;background:rgba(30,45,60,.25)}#knob{left:24px;top:24px;width:36px;height:36px}
 #actions{left:104px;right:82px;bottom:calc(68px + env(safe-area-inset-bottom))}
 .abtn{padding:7px 9px;font-size:12px}
 #dash{max-width:52vw}
-#touchBtns{bottom:calc(68px + env(safe-area-inset-bottom))}
+#touchBtns{bottom:calc(64px + env(safe-area-inset-bottom));opacity:.88}
 }
 @media(min-width:900px){#dash{top:auto;bottom:96px}}
 
 /* HUD 精簡：操作收合、不擋雙手 */
 #moveBtns{position:absolute;left:12px;bottom:calc(296px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-#moveBtns .tbtn.small{width:42px;height:42px;font-size:11px;opacity:.92}
+#moveBtns .tbtn.small{width:42px;height:42px;font-size:11px;opacity:.8}
 #btnOps{position:absolute;right:86px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;pointer-events:auto;
 background:linear-gradient(180deg,#ffa14d,#f4761b);border:2px solid rgba(255,225,196,.8);color:#fff;
 display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:10.5px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.4)}
@@ -153,7 +156,7 @@ grid-template-columns:repeat(4,1fr);gap:8px;box-shadow:0 18px 44px rgba(0,0,0,.5
 #actions .abtn{flex-direction:column;gap:4px;border-radius:13px;padding:10px 4px;font-size:12px;justify-content:center}
 #actions .abtn .ic{width:20px;height:20px}
 #prompt{top:51%}
-#dash{top:calc(186px + env(safe-area-inset-top))}
+#dash{top:calc(232px + env(safe-area-inset-top));font-size:11.5px;padding:7px 10px;min-width:0;opacity:.94}
 @media(min-width:900px){#moveBtns{display:none}#btnOps{right:calc(50% - 205px);bottom:76px}#actions{bottom:140px}#dash{top:auto;bottom:122px}}
 
 #hud button{touch-action:manipulation}
@@ -217,7 +220,7 @@ body.eye-injured #eyeInjury{opacity:1;animation:eyeSway 3.2s ease-in-out infinit
 <button class="hbtn" id="btnMute" aria-label="音效開關" title="音效開關"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L13 18.5v-13L7.5 10Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></button>
 <button class="hbtn" id="btnPause" aria-label="設定與暫停" title="設定與暫停"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="2.6"/></svg></button>
 </div></div>
-<div id="quest"><b>探索實驗室</b><span id="questText">試著拿起一個燒杯吧！</span></div>
+<div id="quest"><b>探索實驗室<button id="questToggle" aria-label="收起任務提示">–</button></b><span id="questText">試著拿起一個燒杯吧！</span></div>
 <div id="cross"></div>
 <div id="prompt" class="hidden"></div>
 <div id="toast" class="hidden"></div>
@@ -1017,10 +1020,10 @@ d.position.y=top-ph*.13;});}}
 
 /* ===== 化學邏輯 ===== */
 let toastTimer=null;
-function showToast(title,eq,obs,warn){const el=$('toast');
-el.innerHTML='<h3>'+title+'</h3>'+(eq?'<div class="eq">'+eq+'</div>':'')+'<p>'+obs+'</p>'+(warn?'<p class="warn">'+icon('alert')+'<span>'+warn+'</span></p>':'');
+function showToast(title,eq,obs,warn,dur){const el=$('toast');
+el.innerHTML='<h3>'+title+'<span class="toastX" aria-label="關閉">×</span></h3>'+(eq?'<div class="eq">'+eq+'</div>':'')+'<p>'+obs+'</p>'+(warn?'<p class="warn">'+icon('alert')+'<span>'+warn+'</span></p>':'');
 el.classList.remove('hidden');clearTimeout(toastTimer);
-toastTimer=setTimeout(()=>el.classList.add('hidden'),6500);}
+toastTimer=setTimeout(()=>el.classList.add('hidden'),dur||5200);}
 $('toast').addEventListener('click',()=>$('toast').classList.add('hidden'));
 
 let eyeTimer=null;
@@ -1212,7 +1215,7 @@ if(f.kind==='equip')return '互動：使用 '+f.name;
 return '互動：拿起 '+f.name;}
 function holdItem(item){S.held=item;item.placedOn=null;scene.attach(item.obj);
 camera.add(item.obj);item.obj.visible=true;
-item.obj.position.set(handX(),-.325,-.68);item.obj.rotation.set(.08,-.25,0);
+item.obj.position.set(.02,-.19,-.64);item.obj.rotation.set(.08,-.25,0);
 const s=item.kind==='container'?.74:.62;item.obj.scale.setScalar(s);
 handAnim.reach=performance.now();AudioSys.pick();refreshDash();}
 /* 把手持物放到指定位置（桌面/加熱板/天平…），模型出現在該處、手持清除 */
@@ -1326,8 +1329,8 @@ const hypo=new THREE.Mesh(new THREE.SphereGeometry(.024,20,16),skinD);
 hypo.scale.set(.72,.42,1.2);put(g,hypo,side*.03,-.008,-.016);
 // 四指（食指在內側靠拇指，三節＋指甲，自然彎曲）
 const fingers=[];
-const fingerLen=[.07,.079,.075,.06],fingerRad=[.0115,.012,.0115,.01];
-for(let i=0;i<4;i++){const fx=-side*(1.5-i)*.0225;const len=fingerLen[i],rad=fingerRad[i];
+const fingerLen=[.068,.078,.074,.056],fingerRad=[.0102,.0106,.0102,.0088];
+for(let i=0;i<4;i++){const fx=-side*(1.5-i)*.0235;const len=fingerLen[i],rad=fingerRad[i];
 const j1=new THREE.Group();j1.position.set(fx,.002,-.07);j1.rotation.y=side*(i-1.5)*.05;g.add(j1);
 const knuckle=new THREE.Mesh(new THREE.SphereGeometry(rad*1.08,16,12),skinD);
 knuckle.scale.set(1,.82,1.1);j1.add(knuckle);
@@ -1341,14 +1344,14 @@ joints.push(joint);parent=joint;}
 const tip=new THREE.Mesh(new THREE.SphereGeometry(rad*.82,16,12),skin);
 tip.scale.set(.95,.85,1.3);tip.position.z=.002;parent.add(tip);
 const nail=new THREE.Mesh(new THREE.SphereGeometry(rad*.72,14,10),nailMat);
-nail.scale.set(1,.3,1.45);nail.position.set(0,rad*.62,.004);parent.add(nail);
+nail.scale.set(.85,.25,1.15);nail.position.set(0,rad*.62,.004);parent.add(nail);
 fingers.push({joints});}
 // 拇指（內側，兩節＋指甲，朝前內伸）
-const tj=new THREE.Group();tj.position.set(-side*.04,-.01,-.03);tj.rotation.y=side*.58;tj.rotation.x=-.1;g.add(tj);
+const tj=new THREE.Group();tj.position.set(-side*.04,-.01,-.03);tj.rotation.y=side*.38;tj.rotation.x=-.1;g.add(tj);
 const thBase=new THREE.Mesh(new THREE.SphereGeometry(.015,18,14),skinD);
 thBase.scale.set(1,.85,1.25);tj.add(thBase);
 let thParent=tj;const thJoints=[tj];
-for(const[segLen,rad]of[[.044,.0122],[.037,.0105]]){
+for(const[segLen,rad]of[[.037,.0118],[.03,.0102]]){
 const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad,segLen*.82,6,16),skin);
 seg.rotation.x=Math.PI/2;seg.position.z=-segLen/2;thParent.add(seg);
 const joint=new THREE.Group();joint.position.z=-segLen;thParent.add(joint);
@@ -1356,40 +1359,44 @@ thJoints.push(joint);thParent=joint;}
 const thTip=new THREE.Mesh(new THREE.SphereGeometry(.009,16,12),skin);
 thTip.scale.set(.95,.85,1.3);thParent.add(thTip);
 const thNail=new THREE.Mesh(new THREE.SphereGeometry(.0075,14,10),nailMat);
-thNail.scale.set(1,.3,1.4);thNail.position.set(0,.006,.003);thParent.add(thNail);
+thNail.scale.set(.85,.25,1.1);thNail.position.set(0,.006,.003);thParent.add(thNail);
 g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
 g.userData={fingers,thJoints,side};return g;}
 const handL=makeHand(-1),handR=makeHand(1);
 camera.add(handL);camera.add(handR);
-function setCurl(hand,curl){for(const f of hand.userData.fingers){
-f.joints[0].rotation.x=-curl*.38;f.joints[1].rotation.x=-curl*.62;f.joints[2].rotation.x=-curl*.48;}
+function setCurl(hand,curl,spread){const sd=hand.userData.side;
+hand.userData.fingers.forEach((f,i)=>{f.joints[0].rotation.y=sd*(i-1.5)*(.05+(spread||0));
+f.joints[0].rotation.x=-curl*.38;f.joints[1].rotation.x=-curl*.62;f.joints[2].rotation.x=-curl*.48;});
 hand.userData.thJoints[0].rotation.x=-.1-curl*.3;
 hand.userData.thJoints[1].rotation.x=-curl*.55;hand.userData.thJoints[2].rotation.x=-curl*.4;}
-function updateHands(now){const hx=handX();const hs=camera.aspect>1?.68:.72;
+function updateHands(now){
+const portrait=camera.aspect<1;
+const hs=portrait?1.18:1.0; // 照 Tai 手繪：雙手大面積佔下半部左右
 handL.scale.setScalar(hs);handR.scale.setScalar(hs);
 const moving=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.hypot(joyVec.x,joyVec.y)>.15)&&S.started&&!S.paused;
-const bob=moving?Math.sin(now*.011)*.006:Math.sin(now*.0016)*.002;
-const sway=moving?Math.sin(now*.0055)*.005:Math.sin(now*.0011)*.002;
-// 飲料模擬遊戲式雙手：從畫面下緣斜伸入、低垂，只露手指/手掌/袖口
-// 掌心朝下朝內（rotation.x 負值=手指下垂）、拇指在內側，絕不平舉掌心朝上
+const bob=moving?Math.sin(now*.011)*.008:Math.sin(now*.0016)*.003;
+const sway=moving?Math.sin(now*.0055)*.006:Math.sin(now*.0011)*.002;
 const pp=(now-handAnim.pour)/900;
 let tilt=0;if(pp>=0&&pp<1)tilt=Math.sin(pp*Math.PI)*.95;
-// 左手：空手/持物都低垂下緣；倒出時稍微抬起扶容器
-const liftL=tilt*.05;const ex=camera.aspect<1?.165:hx*.94;
-handL.position.set(-ex+sway,-.365+bob+liftL,-.6);
-handL.rotation.set(-.62+tilt*.25,-.1,.22);setCurl(handL,.5+Math.sin(now*.0013)*.03);
-// 右手：空手低垂下緣；持物時從容器右下方握住側面（飲料遊戲拿杯位置）
-let rx=ex-sway,ry=-.365-bob,rz=-.6,rrx=-.62,rry=.1,rrz=-.22;
-let curl=.5;
-if(S.held){rx=hx+.062;ry=-.29-bob;rz=-.62;rrx=-.3;rry=.58;rrz=-.3;curl=.85;}
-const rp=(now-handAnim.reach)/380;
-if(rp>=0&&rp<1){const k=Math.sin(rp*Math.PI);rz-=.09*k;ry+=.07*k;rrx+=.35*k;curl=.5+.4*rp;}
-const rel=(now-handAnim.release)/420;
-if(rel>=0&&rel<1){const k=Math.sin(rel*Math.PI);rz-=.06*k;ry-=.015*k;curl=Math.max(.5,curl-.4*rel);}
-if(tilt>0){rrz-=tilt*.65;ry+=.055*tilt;rrx+=tilt*.2;}
-handR.position.set(rx,ry,rz);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl);
-if(S.held){S.held.obj.position.set(hx,-.3-bob+tilt*.055,-.64);
-S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.015);}}
+const rp=(now-handAnim.reach)/380, rel=(now-handAnim.release)/420;
+const reaching=rp>=0&&rp<1, releasing=rel>=0&&rel<1;
+handL.visible=true;handR.visible=true; // 空手也顯示雙手
+const ex=portrait?.132:.24;
+// 左手：下左大手，手指朝上張開、自然微彎；倒出時抬起扶容器
+let lx=-ex+sway,ly=-.335+bob,lrx=.98,lry=.15,lrz=.24,lcurl=.3,lspread=.1;
+if(tilt>0){lx=-.075;ly=-.24+tilt*.03;lrx=.55;lry=-.3;lrz=.35;lcurl=.7;lspread=.04;}
+handL.position.set(lx,ly,-.55);handL.rotation.set(lrx,lry,lrz);setCurl(handL,lcurl,lspread);
+// 右手：空手下右大手手指張開；持物時移到容器右下握住
+let rx=ex-sway,ry=-.335-bob,rrx=.98,rry=-.15,rrz=-.24,curl=.3,spread=.1;
+const cx=portrait?.02:.1, cy=-.19;
+if(S.held){rx=cx+.075;ry=cy-.03-bob;rrx=.45;rry=.55;rrz=-.3;curl=.88;spread=.03;
+handR.scale.setScalar(portrait?1.05:.9);}
+if(reaching){const k=Math.sin(rp*Math.PI);ry+=.09*k;rrx-= .45*k;curl=.3+.5*rp;spread=.1-.06*rp;}
+if(releasing&&!S.held){ry-=.04*rel;curl=.7-.4*rel;spread=.04+.06*rel;}
+if(tilt>0){rrz-=tilt*.6;ry+=.05*tilt;rrx+=tilt*.15;curl=.9;}
+handR.position.set(rx,ry,S.held?-.6:-.55);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl,spread);
+if(S.held){S.held.obj.position.set(cx,cy-bob+tilt*.05,-.64);
+S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.012);}}
 
 
 /* 倒在地板/桌面：液體成灘、固體成堆，疊加另一物質一樣會反應 */
@@ -1719,7 +1726,7 @@ togglePause(false);showToast('實驗室已重置','','所有容器已清空，�
 $('btnEnter').onclick=()=>{AudioSys.init();AudioSys.chime();
 S.started=true;$('start').classList.add('hidden');$('hud').classList.remove('hidden');
 refreshDash();showToast(icon('flask')+'歡迎來到 ATOM LAB','',
-'先拿島桌上的燒杯，再去左邊試劑櫃 R-01 加入鹽酸與碳酸鈉，看它冒泡！手機用搖桿移動、右半邊滑動看方向。');};
+'拿燒杯 → 去左邊試劑櫃 R-01 加鹽酸＋碳酸鈉，看它冒泡！',null,4000);};
 
 /* 還原存檔容器內容 */
 if(S._savedContainers){const list=Object.values(S.containers);const saved=Object.values(S._savedContainers);
@@ -1735,11 +1742,12 @@ b.innerHTML=icon(icn)+'<small>'+(i+1)+'</small>';b.title=CONTAINER_TYPES[type].n
 b.onclick=()=>{AudioSys.init();if(S.held){if(S.held.type!==type)showToast('手上已經拿著 '+S.held.name,'','先放下（Q）再換容器。');return;}
 const c=newContainer(type,S.player.x,0,S.player.z);holdItem(c);handAnim.reach=performance.now();AudioSys.click();refreshDash();};
 el.appendChild(b);});}
+$('questToggle').onclick=e=>{e.stopPropagation();const q=$('quest');q.classList.toggle('collapsed');e.currentTarget.textContent=q.classList.contains('collapsed')?'+':'–';};
 function refreshQuest(){const el=$('questText');if(!el)return;
-if(!S.held)el.textContent='試著拿起一個燒杯吧！（點下方快捷欄或島桌上的燒杯）';
+if(!S.held)el.textContent='點下方快捷欄，拿起一個燒杯吧！';
 else if(S.held.kind==='reagent')el.textContent='拿著'+S.held.name+'，對準容器按「倒出」加入。';
 else if(totalVol(S.held)===0)el.textContent='去左邊試劑櫃 R-01，對準瓶子按「加入」物質。';
-else el.textContent='再加入另一種物質，或用下方操作做實驗（加熱／滴定／電解）。';}
+else el.textContent='再加一種物質，或按「操作」做實驗。';}
 function drawMinimap(){const cv=$('minimap');if(!cv||!S.started)return;const g=cv.getContext('2d');
 const W=164,H=164;g.clearRect(0,0,W,H);
 g.fillStyle='#22384c';g.fillRect(0,0,W,H);
