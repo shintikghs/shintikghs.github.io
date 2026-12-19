@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-2130">
+<meta name="atomlab-build" content="20261219-2152">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -210,6 +210,22 @@ box-shadow:0 0 0 10px #1b2836,0 0 0 13px rgba(125,215,245,.5),0 18px 44px rgba(0
 .scopeBtns button{border:1px solid rgba(164,196,219,.5);background:rgba(70,96,120,.5);color:#eef4f8;
 border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:pointer}
 .scopeBtns button.on{background:linear-gradient(180deg,#ffa14d,#f4761b);border-color:#ffc08a;color:#fff}
+
+/* 觸控裝置（橫向手機/平板）：搖桿與操作按鈕照顯示，不只看寬度（Tai：我搖桿呢） */
+@media(pointer:coarse),(hover:none){
+#keyHints{display:none!important}
+#joy{display:block;width:84px;height:84px;opacity:.55;background:rgba(30,45,60,.25)}
+#knob{left:24px;top:24px;width:36px;height:36px}
+#moveBtns{display:flex;bottom:calc(150px + env(safe-area-inset-bottom))}
+#touchBtns{display:flex;left:50%;right:auto;transform:translateX(-50%);
+bottom:calc(54px + env(safe-area-inset-bottom));flex-direction:row;align-items:center;gap:10px;opacity:.74}
+#touchBtns .tbtn{width:56px;height:56px;font-size:14px}
+#touchBtns .tbtn.small{width:46px;height:46px;font-size:11.5px}
+#btnOps{left:calc(50% - 140px);right:auto;bottom:calc(58px + env(safe-area-inset-bottom));
+width:46px;height:46px;font-size:9.5px;opacity:.78}
+#actions{bottom:calc(126px + env(safe-area-inset-bottom))}
+#dash{top:calc(232px + env(safe-area-inset-top));bottom:auto}
+}
 </style></head><body>
 <div id="game"></div>
 <div id="eyeInjury" aria-hidden="true"></div>
@@ -1004,15 +1020,15 @@ bench(-3.4,-5.35,6.4,1.05);bench(3.6,-5.35,4.6,1.05);
 bench(-7.85,-.6,5.6,1.0,Math.PI/2);
 // 右側開放式電解區（原冷卻區已移除，右後角留作走道）
 bench(7.1,-2.85,3.0,1.0,Math.PI/2);
-// 前牆電腦工作區
-bench(-4.6,5.35,4.2,1.0,Math.PI);
-for(let i=0;i<2;i++){const x=-5.6+i*2;
-const mon=RB(.86,.54,.045,M.black,.02);put(scene,mon,x,1.32,5.62);
+// 電腦工作區（右牆空區，電解區南側靠牆，不擋週期表牆）
+bench(7.95,2.9,4.2,1.0,-Math.PI/2);
+for(let i=0;i<2;i++){const z=1.9+i*2;
+const mon=RB(.86,.54,.045,M.black,.02);put(scene,mon,8.22,1.32,z,Math.PI/2);
 const scr=new THREE.Mesh(new THREE.PlaneGeometry(.78,.46),new THREE.MeshStandardMaterial({color:0x0b2f47,emissive:0x155e86,emissiveIntensity:.85}));
-put(scene,scr,x,1.32,5.59);scr.rotation.y=Math.PI;
-const stand=box(.07,.3,.07,M.dark);put(scene,stand,x,1.02,5.62);
-const kb=RB(.62,.03,.22,M.dark,.01);put(scene,kb,x,.97,5.25);
-stool(x,4.55);}
+put(scene,scr,8.19,1.32,z);scr.rotation.y=-Math.PI/2;
+const stand=box(.07,.3,.07,M.dark);put(scene,stand,8.22,1.02,z);
+const kb=RB(.62,.03,.22,M.dark,.01);put(scene,kb,7.82,.97,z,Math.PI/2);
+stool(6.95,z);}
 // 儲存櫃（前牆右）
 for(let i=0;i<3;i++){const cab=RB(1.05,2.25,.55,M.white,.04);put(scene,cab,2.6+i*1.12,1.13,5.62);collide(2.6+i*1.12,5.62,1.1,.65);
 const win=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.5),M.glass);put(scene,win,2.6+i*1.12,1.45,5.33);win.rotation.y=Math.PI;
@@ -1133,7 +1149,7 @@ zoneSignPending.forEach(a=>zoneSign(...a));
 zoneSign('HEATING STATION','加熱區',-3.6,3.05,-5.9,0,2.9);
 zoneSign('OBSERVATION STATION','觀察區',2.9,3.05,-5.9,0,3.0);
 zoneSign('ELECTROLYSIS STATION','電解區',8.38,3.0,-2.85,-Math.PI/2,2.4);
-zoneSign('ATOM LAB','化學實驗室',0,3.05,5.9,Math.PI,3.0);
+zoneSign('ATOM LAB','化學實驗室',3.7,3.05,5.9,Math.PI,2.6);
 /* 分子結構大螢幕（主實驗室牆面）*/
 (function moleculeScreen(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
 const grad=g.createRadialGradient(512,256,60,512,256,620);grad.addColorStop(0,'#0e3a5c');grad.addColorStop(1,'#06182c');
@@ -1177,43 +1193,71 @@ else{const chunk=RB(.085,.07,.06,mat,.018);put(g,chunk,0,.045,0);chunk.rotation.
 const chunk2=RB(.05,.045,.045,mat,.014);put(g,chunk2,.045,.028,.02);chunk2.rotation.y=-.5;}
 return g;}
 (function periodicWall(){
-const CW=.38,CH=.285,CX=-1.7,TOP=3.0,Z=5.9,HTOT=9*CH+.34,CY=TOP-(9*CH)/2+.17;
-const frame=RB(18*CW+.22,HTOT,.09,M.dark,.04);frame.position.set(CX,CY,Z-.02);scene.add(frame);
-// 背景格子畫布（符號＋中文名＋原子序，分類色）
-const c=document.createElement('canvas');c.width=2048;c.height=820;const g=c.getContext('2d');
-g.fillStyle='#0d2236';g.fillRect(0,0,2048,820);
-g.fillStyle='#fff';g.font='900 44px Outfit,Arial,sans-serif';g.textAlign='center';
-g.fillText('PERIODIC TABLE  元素週期表',1024,52);
-const catBg={'鹼金屬':'#7c2d12','鹼土金屬':'#713f12','過渡金屬':'#1e3a5f','貧金屬':'#334155','類金屬':'#134e4a','非金屬':'#14532d','鹵素':'#4a044e','稀有氣體':'#155e75','鑭系元素':'#581c87','錒系元素':'#7f1d1d'};
-const px=2048/(18*CW+.22),py=820/HTOT;
+// 圖三質感：淺色牆面＋深藍標題牌橘底線＋每格透明壓克力展示盒＋實物樣品
+const CW=.38,CH=.25,CX=-1.6,TOP=2.92,Z=5.9,HTOT=9*CH+.24,CY=TOP-(9*CH)/2-.06,WALLW=18*CW+.3;
+// 淺色展示牆板
+const panel=RB(WALLW,HTOT,.05,new THREE.MeshStandardMaterial({color:0xe9eff4,roughness:.55,metalness:.05}),.02);
+panel.position.set(CX,CY,Z+.03);scene.add(panel);
+const panelTrim=box(WALLW,.035,.06,M.orangeGlow);panelTrim.position.set(CX,CY-HTOT/2-.01,Z+.02);scene.add(panelTrim);
+// 深藍標題牌：Periodic Table of the Elements＋橘色底線
+(function titlePlaque(){const c=document.createElement('canvas');c.width=1536;c.height=128;const g=c.getContext('2d');
+g.fillStyle='#16283d';g.beginPath();g.roundRect(0,0,1536,128,18);g.fill();
+g.fillStyle='#f4761b';g.fillRect(24,112,1488,8);
+// 原子圖示
+g.strokeStyle='#e8f2fa';g.lineWidth=5;g.save();g.translate(92,60);
+for(const a of[0,Math.PI/3,2*Math.PI/3]){g.save();g.rotate(a);g.beginPath();g.ellipse(0,0,52,20,0,0,7);g.stroke();g.restore();}
+g.fillStyle='#7dd3fc';g.beginPath();g.arc(0,0,9,0,7);g.fill();g.restore();
+g.fillStyle='#ffffff';g.font='700 58px Outfit,Inter,Arial,sans-serif';g.textAlign='left';
+g.fillText('Periodic Table of the Elements',180,82);
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+const plaque=new THREE.Mesh(new THREE.PlaneGeometry(4.9,.41),
+new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.45,roughness:.35}));
+plaque.position.set(CX,3.36,Z-.06);plaque.rotation.y=Math.PI;scene.add(plaque);
+const pback=RB(4.98,.47,.04,M.dark,.02);pback.position.set(CX,3.36,Z-.02);scene.add(pback);})();
+// 背景格子畫布：淺色壓克力盒面、符號左上、分類色細邊
+const c=document.createElement('canvas');c.width=2048;c.height=700;const g=c.getContext('2d');
+const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#f4f8fb');bg.addColorStop(1,'#e6edf3');
+g.fillStyle=bg;g.fillRect(0,0,2048,700);
+const catAccent={'鹼金屬':'#e0653a','鹼土金屬':'#d99a2b','過渡金屬':'#4a7fb5','貧金屬':'#7a8fa3','類金屬':'#3a9a8c','非金屬':'#4da35a','鹵素':'#9a5fb5','稀有氣體':'#3a9ac2','鑭系元素':'#b55f8c','錒系元素':'#c25f5f'};
+const px=2048/WALLW,py=700/HTOT;
 function cellXY(e){const u=(e.group-9.5)*CW,v=TOP-(e.period-.5)*CH-(e.period>=8?.12:0);
 return{x:CX-u,y:v};}
 for(const e of PT_ELEMENTS){const{x,y}=cellXY(e);
-const lx=(x-(CX-(18*CW+.22)/2))*px,ly=((CY+HTOT/2)-y)*py;
-const w=CW*px-4,h=CH*py-4;
-g.fillStyle=catBg[e.cat];g.beginPath();g.roundRect(lx-w/2,ly-h/2,w,h,8);g.fill();
-g.strokeStyle='rgba(125,211,252,.5)';g.lineWidth=2;g.stroke();
-g.fillStyle='#bae6fd';g.font='700 19px Arial';g.textAlign='left';g.fillText(e.z,lx-w/2+6,ly-h/2+22);
-g.fillStyle='#fff';g.font='900 40px Outfit,Arial,sans-serif';g.textAlign='center';
-g.fillText(e.sym,lx,ly-8);
-g.font='700 24px "Noto Sans TC",Arial,sans-serif';g.fillText(e.zh,lx,ly+h/2-10);}
+const lx=((CX+WALLW/2)-x)*px,ly=((CY+HTOT/2)-y)*py;
+const w=CW*px-5,h=CH*py-5;
+// 壓克力盒面：近白微透＋柔和陰影邊
+g.fillStyle='rgba(255,255,255,.94)';g.beginPath();g.roundRect(lx-w/2,ly-h/2,w,h,7);g.fill();
+g.strokeStyle='#b7c9d8';g.lineWidth=2;g.stroke();
+g.fillStyle=catAccent[e.cat];g.fillRect(lx-w/2+3,ly-h/2+3,w-6,5);
+// 符號左上、原子序右上、中文名左下
+g.fillStyle='#1c2f42';g.font='800 38px Outfit,Arial,sans-serif';g.textAlign='left';
+g.fillText(e.sym,lx-w/2+9,ly-h/2+40);
+g.fillStyle='#8aa2b5';g.font='700 18px Arial';g.textAlign='right';
+g.fillText(e.z,lx+w/2-8,ly-h/2+26);
+g.fillStyle='#5b7a94';g.font='600 19px "Noto Sans TC",Arial,sans-serif';g.textAlign='left';
+g.fillText(e.zh,lx-w/2+9,ly+h/2-8);}
 const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
-const board=new THREE.Mesh(new THREE.PlaneGeometry(18*CW+.22,HTOT),
-new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.5,roughness:.4}));
-board.position.set(CX,CY,Z-.075);board.rotation.y=Math.PI;scene.add(board);
-// 每格實物樣品（可拿取）
+const board=new THREE.Mesh(new THREE.PlaneGeometry(WALLW,HTOT),
+new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.32,roughness:.5}));
+board.position.set(CX,CY,Z-.005);board.rotation.y=Math.PI;scene.add(board);
+// 每格透明壓克力展示盒＋實物樣品（可拿取）
+const acrylicMat=new THREE.MeshPhysicalMaterial({color:0xdff2fc,transparent:true,opacity:.16,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:2,depthWrite:false});
+const acrylicEdge=new THREE.LineBasicMaterial({color:0xa9c8dc,transparent:true,opacity:.85});
+const boxGeo=new THREE.BoxGeometry(CW-.035,CH-.03,.09);
+const edgeGeo=new THREE.EdgesGeometry(boxGeo);
 for(const e of PT_ELEMENTS){const{x,y}=cellXY(e);
-const sample=makeElementSample(e);sample.scale.setScalar(.62);
-sample.position.set(x,y-.085,Z-.16);sample.rotation.y=Math.PI;scene.add(sample);
-const hit=new THREE.Mesh(new THREE.BoxGeometry(CW*.94,CH*.94,.16),
+const acr=new THREE.Mesh(boxGeo,acrylicMat);acr.position.set(x,y,Z-.055);acr.renderOrder=6;scene.add(acr);
+const edges=new THREE.LineSegments(edgeGeo,acrylicEdge);edges.position.copy(acr.position);scene.add(edges);
+const sample=makeElementSample(e);sample.scale.setScalar(1.15);
+sample.position.set(x,y-CH/2+.014,Z-.06);sample.rotation.y=Math.PI;scene.add(sample);
+const hit=new THREE.Mesh(new THREE.BoxGeometry(CW*.96,CH*.96,.2),
 new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
-hit.position.set(x,y,Z-.16);scene.add(hit);
+hit.position.set(x,y,Z-.07);scene.add(hit);
 const subId=EL_SUB[e.sym]||('el_'+e.sym.toLowerCase());
 const data={kind:'reagent',sub:subId,name:e.zh+' '+e.sym,element:e,wallSample:true,
-home:{x,y:y-.085,z:Z-.16}};
+home:{x,y:y-CH/2+.014,z:Z-.06}};
 sample.traverse(o=>{o.userData.ref=data;});hit.userData.ref=data;
 data.obj=sample;interactables.push(data);}
-// 鑭系/錒系標示
 })();
 
 /* 發光試劑架背光＋黃黑警戒線 */
