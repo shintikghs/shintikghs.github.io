@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-1535">
+<meta name="atomlab-build" content="20261219-1548">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -1213,7 +1213,7 @@ return '互動：拿起 '+f.name;}
 function holdItem(item){S.held=item;item.placedOn=null;scene.attach(item.obj);
 camera.add(item.obj);item.obj.visible=true;
 item.obj.position.set(handX(),-.325,-.68);item.obj.rotation.set(.08,-.25,0);
-const s=item.kind==='container'?.88:.7;item.obj.scale.setScalar(s);
+const s=item.kind==='container'?.74:.62;item.obj.scale.setScalar(s);
 handAnim.reach=performance.now();AudioSys.pick();refreshDash();}
 /* 把手持物放到指定位置（桌面/加熱板/天平…），模型出現在該處、手持清除 */
 function placeHeldAt(item,x,y,z,label){if(S.held===item)S.held=null;
@@ -1291,8 +1291,8 @@ const skinD=new THREE.MeshPhysicalMaterial({color:0xdda078,roughness:.64,clearco
 const nailMat=new THREE.MeshPhysicalMaterial({color:0xf3cfc0,roughness:.32,clearcoat:.5});
 const coat=new THREE.MeshStandardMaterial({color:0xf7f9fb,roughness:.92,side:THREE.DoubleSide});
 const coatShade=new THREE.MeshStandardMaterial({color:0xd9e3ec,roughness:.95,side:THREE.DoubleSide});
-// 前臂方向：從手腕往外、往下、往鏡頭斜出畫面下方（不是直筒戳在邊邊）
-const armDir=new THREE.Vector3(side*.32,-.94,.14).normalize();
+// 前臂方向：飲料模擬遊戲式——從畫面下緣斜伸入，袖子斜向貼合前臂（不垂直圓筒）
+const armDir=new THREE.Vector3(side*.58,-.82,.42).normalize();
 const wristPos=new THREE.Vector3(0,-.006,.052);
 const orientY=dir=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
 // 白色實驗衣袖：錐形＋橢圓截面＋布料摺痕環，袖口貼合手腕
@@ -1317,7 +1317,7 @@ wrist.quaternion.copy(orientY(armDir));wrist.scale.set(1.08,1,.82);
 wrist.position.copy(wristPos).addScaledVector(armDir,-.012);g.add(wrist);
 // 手掌（扁平自然＋掌丘，不要圓球）
 const palm=new THREE.Mesh(new THREE.SphereGeometry(.05,32,24),skin);
-palm.scale.set(.96,.43,1.32);put(g,palm,0,0,-.012);
+palm.scale.set(.88,.4,1.22);put(g,palm,0,0,-.012);
 const palmBack=new THREE.Mesh(new THREE.SphereGeometry(.043,28,20),skinD);
 palmBack.scale.set(.94,.4,1.1);put(g,palmBack,0,.009,.008);
 const thenar=new THREE.Mesh(new THREE.SphereGeometry(.029,24,18),skin);
@@ -1365,28 +1365,31 @@ function setCurl(hand,curl){for(const f of hand.userData.fingers){
 f.joints[0].rotation.x=-curl*.38;f.joints[1].rotation.x=-curl*.62;f.joints[2].rotation.x=-curl*.48;}
 hand.userData.thJoints[0].rotation.x=-.1-curl*.3;
 hand.userData.thJoints[1].rotation.x=-curl*.55;hand.userData.thJoints[2].rotation.x=-curl*.4;}
-function updateHands(now){const hx=handX();const hs=camera.aspect>1?.8:.86;
+function updateHands(now){const hx=handX();const hs=camera.aspect>1?.68:.72;
 handL.scale.setScalar(hs);handR.scale.setScalar(hs);
 const moving=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.hypot(joyVec.x,joyVec.y)>.15)&&S.started&&!S.paused;
-const bob=moving?Math.sin(now*.011)*.008:Math.sin(now*.0016)*.003;
-const sway=moving?Math.sin(now*.0055)*.006:Math.sin(now*.0011)*.0025;
-// 左手：畫面下方左側自然伸出，手指朝前內（仿參考圖）
-handL.position.set(-hx+sway,-.238+bob,-.68);
-handL.rotation.set(.04,-.28,.1);setCurl(handL,.42+Math.sin(now*.0013)*.035);
-// 右手：持物時在容器右側握住，否則下方右側自然伸出
-let rx=hx-sway,ry=-.238-bob,rz=-.68,rrx=.04,rry=.28,rrz=-.1;
-let curl=.42;
-if(S.held){rx=hx+.045;ry=-.258-bob;rz=-.66;rrx=.16;rry=.66;rrz=-.16;curl=.78;}
-const rp=(now-handAnim.reach)/380;
-if(rp>=0&&rp<1){const k=Math.sin(rp*Math.PI);rz-=.1*k;ry+=.035*k;curl=.42+.42*rp;}
-const rel=(now-handAnim.release)/420;
-if(rel>=0&&rel<1){const k=Math.sin(rel*Math.PI);rz-=.08*k;ry-=.02*k;curl=Math.max(.42,curl-.4*rel);}
+const bob=moving?Math.sin(now*.011)*.006:Math.sin(now*.0016)*.002;
+const sway=moving?Math.sin(now*.0055)*.005:Math.sin(now*.0011)*.002;
+// 飲料模擬遊戲式雙手：從畫面下緣斜伸入、低垂，只露手指/手掌/袖口
+// 掌心朝下朝內（rotation.x 負值=手指下垂）、拇指在內側，絕不平舉掌心朝上
 const pp=(now-handAnim.pour)/900;
-let tilt=0;
-if(pp>=0&&pp<1){tilt=Math.sin(pp*Math.PI)*.95;rrz-=tilt*.7;ry+=.035*Math.sin(pp*Math.PI);}
+let tilt=0;if(pp>=0&&pp<1)tilt=Math.sin(pp*Math.PI)*.95;
+// 左手：空手/持物都低垂下緣；倒出時稍微抬起扶容器
+const liftL=tilt*.05;const ex=camera.aspect<1?.165:hx*.94;
+handL.position.set(-ex+sway,-.365+bob+liftL,-.6);
+handL.rotation.set(-.62+tilt*.25,-.1,.22);setCurl(handL,.5+Math.sin(now*.0013)*.03);
+// 右手：空手低垂下緣；持物時從容器右下方握住側面（飲料遊戲拿杯位置）
+let rx=ex-sway,ry=-.365-bob,rz=-.6,rrx=-.62,rry=.1,rrz=-.22;
+let curl=.5;
+if(S.held){rx=hx+.062;ry=-.29-bob;rz=-.62;rrx=-.3;rry=.58;rrz=-.3;curl=.85;}
+const rp=(now-handAnim.reach)/380;
+if(rp>=0&&rp<1){const k=Math.sin(rp*Math.PI);rz-=.09*k;ry+=.07*k;rrx+=.35*k;curl=.5+.4*rp;}
+const rel=(now-handAnim.release)/420;
+if(rel>=0&&rel<1){const k=Math.sin(rel*Math.PI);rz-=.06*k;ry-=.015*k;curl=Math.max(.5,curl-.4*rel);}
+if(tilt>0){rrz-=tilt*.65;ry+=.055*tilt;rrx+=tilt*.2;}
 handR.position.set(rx,ry,rz);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl);
-if(S.held){S.held.obj.position.set(hx+.002,ry-.012,rz-.03);
-S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.02);}}
+if(S.held){S.held.obj.position.set(hx,-.3-bob+tilt*.055,-.64);
+S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.015);}}
 
 
 /* 倒在地板/桌面：液體成灘、固體成堆，疊加另一物質一樣會反應 */
@@ -1794,7 +1797,14 @@ requestAnimationFrame(animate);
 window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
-if(__at==='burette'||__at==='electro'){
+if(__at&&__at.startsWith('hand')){
+setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
+S.player.x=0;S.player.z=2.4;S.player.yaw=0;S.player.pitch=-.22;
+if(__at!=='handempty'){const bk=Object.values(S.containers).find(c=>c.type==='beaker');
+holdItem(bk);addSubstance(bk,'cuso4',110);
+if(__at==='handpour')setInterval(()=>{handAnim.pour=performance.now();},1400);}
+window.__autotestDone=true;},700);}
+else if(__at==='burette'||__at==='electro'){
 setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
 if(__at==='electro'){S.player.x=4.6;S.player.z=-2.7;S.player.yaw=-Math.PI/2;S.player.pitch=-.06;}
 else{S.player.x=6.2;S.player.z=-2.6;S.player.yaw=-Math.PI/2;S.player.pitch=-.18;
