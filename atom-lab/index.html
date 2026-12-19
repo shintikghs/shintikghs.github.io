@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-1937">
+<meta name="atomlab-build" content="20261219-2052">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -184,6 +184,18 @@ width:46px;height:46px;font-size:9.5px;opacity:.78}
 #actions{bottom:calc(126px + env(safe-area-inset-bottom))}
 }
 
+/* 加熱板開/關按鈕（容器在板上或板開著時出現，不擋雙手） */
+#btnHeatToggle{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom));
+z-index:28;pointer-events:auto;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+background:linear-gradient(180deg,rgba(45,62,78,.94),rgba(20,31,42,.94));color:#eef4f8;
+border:1.5px solid rgba(103,215,245,.6);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:800;
+box-shadow:0 10px 24px rgba(0,0,0,.45)}
+#btnHeatToggle .ic{width:17px;height:17px;color:#67d7f5}
+#btnHeatToggle.on{background:linear-gradient(180deg,#ffa14d,#f4761b);border-color:#ffc08a;color:#fff}
+#btnHeatToggle.on .ic{color:#fff}
+#btnHeatToggle.danger{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca;color:#fff}
+@media(min-width:900px){#btnHeatToggle{bottom:calc(142px + env(safe-area-inset-bottom))}}
+
 /* 顯微鏡觀察畫面 */
 #scopeView{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:14px;
 background:radial-gradient(ellipse 80% 70% at 50% 42%,rgba(14,42,58,.88),rgba(5,10,16,.96))}
@@ -220,7 +232,7 @@ border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:point
 <h2>操作教學</h2>
 <p><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20.5h6M12 16.5v4"/></svg><span>電腦：<span class="kbd">W A S D</span> 移動、滑鼠看方向（點畫面鎖定）、<span class="kbd">Shift</span> 奔跑、<span class="kbd">C</span> 蹲下、<span class="kbd">E</span> 拿取／加入／放下、<span class="kbd">Q</span> 放下手持物、<span class="kbd">F</span> 倒出／倒入、<span class="kbd">Esc</span> 暫停</span></p>
 <p><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>手機：左下搖桿移動、右半邊滑動看方向、橘色大按鈕會依情境變成「拿取／加入／倒入／使用」，另有「倒出」「放下」鈕；手指左右上下滑動改變視角，可與搖桿同時多點觸控。</span></p>
-<p><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M10 3v5.2L5.2 17a2.2 2.2 0 0 0 2 3.2h9.6a2.2 2.2 0 0 0 2-3.2L14 8.2V3"/><path d="M7.6 14h8.8"/></svg><span>玩法：先拿一個容器（燒杯／試管／錐形瓶），再對準試劑架上的瓶子按互動加入物質；或開「背包」搜尋物質直接加入。手持容器時下方會出現加熱、冷卻、攪拌、過濾、電解、滴定、測量等操作。</span></p>
+<p><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M10 3v5.2L5.2 17a2.2 2.2 0 0 0 2 3.2h9.6a2.2 2.2 0 0 0 2-3.2L14 8.2V3"/><path d="M7.6 14h8.8"/></svg><span>玩法：先拿一個容器（燒杯／試管／錐形瓶），再對準試劑架上的瓶子按互動加入物質；或開「背包」搜尋物質直接加入。手持容器時下方會出現加熱、冷卻、攪拌、過濾、電解、滴定、測量等操作。容器放上加熱板後按「開啟加熱板」，開著會持續升溫、沸騰、蒸乾，太熱容器會爆掉，記得按關閉；溫度計可以拿起來、對準容器按互動插入測溫，拿出來放桌面安全，站著直接放地板會摔破（蹲下放才安全）。</span></p>
 <p><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5h19l-.8 5A3 3 0 0 1 17.7 17h-2.2a3 3 0 0 1-2.8-2l-.2-.7a1.6 1.6 0 0 0-3 0l-.2.7a3 3 0 0 1-2.8 2H4.3a3 3 0 0 1-3-2.5Z"/><path d="M2.5 9.5 5 5.5M21.5 9.5 19 5.5"/></svg><span>安全：做危險／爆炸實驗前記得按右上「護目鏡」戴上；沒戴硬要做，眼睛會受傷，畫面會模糊、暗角、重影好一陣子才恢復。</span></p>
 <div class="row"><button class="btn" id="btnTutBack">知道了</button></div>
 </div></div>
@@ -253,6 +265,7 @@ border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;cursor:point
 <div id="dash"></div>
 <div id="held"></div>
 <button id="btnOps" class="hidden" aria-label="實驗操作"></button>
+<button id="btnHeatToggle" class="hidden" aria-label="加熱板開關"></button>
 <div id="actions"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="moveBtns">
@@ -681,14 +694,51 @@ new THREE.MeshStandardMaterial({map:labelTexture(sub.formula,sub.en,accent,
 hazard:st.hazard||(sub.danger.includes('易燃')?'flame':(sub.danger.includes('腐蝕')||sub.danger.includes('有毒'))?'corrosive':null)}),roughness:.55}));
 put(g,label,0,H*.52,0);label.rotation.y=0;
 return g;}
+/* 溫度計刻度（-10～110°C）與液柱 */
+let _thermoScaleTex=null;
+function thermoScaleTexture(){if(_thermoScaleTex)return _thermoScaleTex;
+const c=document.createElement('canvas');c.width=168;c.height=1160;const g=c.getContext('2d');
+g.fillStyle='#f7fafc';g.fillRect(0,0,168,1160);
+g.fillStyle='rgba(230,59,46,.16)';g.fillRect(0,0,168,1160*(110-90)/120); // 90°C 以上警戒區
+g.fillStyle='#2563eb';g.fillRect(0,0,168,54);
+g.fillStyle='#fff';g.font='800 30px Outfit,Inter,Arial,sans-serif';g.textAlign='center';g.fillText('°C',84,38);
+g.strokeStyle='#22384c';g.fillStyle='#22384c';g.textAlign='left';
+for(let t=-10;t<=110;t+=2){const y=1160*(110-t)/120;const major=t%10===0,mid=t%10===0||t%10===-0;
+g.lineWidth=major?5:2.4;g.beginPath();g.moveTo(8,y);g.lineTo(major?62:38,y);g.stroke();
+if(major){g.font='800 34px Outfit,Inter,Arial,sans-serif';g.fillText(String(t),70,y+12);}}
+const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+_thermoScaleTex=tex;return tex;}
+const THERMO_BASE_Y=.032,THERMO_TOP_Y=.298;
+function setThermometerTemp(obj,temp){const th=obj&&obj.userData.thermo;if(!th)return;
+const k=clamp((temp+10)/120,0,1),len=Math.max(.004,k*(THERMO_TOP_Y-THERMO_BASE_Y));
+th.column.scale.y=len;th.column.position.y=THERMO_BASE_Y+len/2;}
 /* 器材 */
 function equipMesh(kind){const g=new THREE.Group();
 if(kind==='dropper'){const tube=cyl(.008,.004,.16,M.labGlass,14);put(g,tube,0,.09,0);
 const bulb=new THREE.Mesh(new THREE.SphereGeometry(.022,18,14),new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.5}));
 bulb.scale.y=1.25;put(g,bulb,0,.19,0);}
-else if(kind==='thermometer'){const tube=cyl(.009,.009,.24,M.labGlass,14);put(g,tube,0,.12,0);
-const bulb=new THREE.Mesh(new THREE.SphereGeometry(.02,16,12),new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.3}));
-put(g,bulb,0,.015,0);const line=cyl(.003,.003,.16,new THREE.MeshBasicMaterial({color:0xe63b2e}),8);put(g,line,0,.1,0);}
+else if(kind==='thermometer'){
+// 刻度背板（白底黑刻度＋紅色警戒區）
+const plate=RB(.046,.3,.006,new THREE.MeshStandardMaterial({color:0xf7fafc,roughness:.45}),.008);put(g,plate,0,.155,-.009);
+const scale=new THREE.Mesh(new THREE.PlaneGeometry(.042,.29),
+new THREE.MeshBasicMaterial({map:thermoScaleTexture()}));put(g,scale,0,.155,-.0055);
+// 玻璃毛細管＋紅色液柱（液柱高度隨溫度，setThermometerTemp 控制）
+const tube=cyl(.0075,.0075,.3,M.labGlass,16);put(g,tube,0,.155,0);
+const column=cyl(.0034,.0034,1,new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.25,emissive:0x8f130c,emissiveIntensity:.55}),10);
+column.castShadow=false;put(g,column,0,.08,0);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.016,20,16),
+new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.22,emissive:0x8f130c,emissiveIntensity:.5}));
+bulb.scale.y=1.3;put(g,bulb,0,.018,0);
+const bulbGlass=new THREE.Mesh(new THREE.SphereGeometry(.019,20,16),M.labGlass);
+bulbGlass.scale.y=1.3;put(g,bulbGlass,0,.018,0);
+// 頂端掛環＋藍色標籤
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.013,.0035,10,24),M.steel);put(g,ring,0,.318,0);
+const tag=RB(.03,.02,.004,new THREE.MeshStandardMaterial({color:0x2563eb,roughness:.4}),.003);put(g,tag,0,.292,-.006);
+// 加大互動範圍，手機好瞄準
+const hit=new THREE.Mesh(new THREE.BoxGeometry(.085,.36,.085),
+new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+hit.position.y=.16;g.add(hit);
+g.userData.thermo={column,hit};setThermometerTemp(g,25);}
 else if(kind==='glassrod'){const rod=cyl(.007,.007,.26,M.labGlass,12);rod.rotation.z=1.2;put(g,rod,0,.05,0);}
 else if(kind==='funnel'){const cone=cyl(.085,.016,.1,M.labGlass,28);put(g,cone,0,.17,0);
 const stem=cyl(.012,.012,.12,M.labGlass,14);put(g,stem,0,.06,0);
@@ -737,10 +787,17 @@ else if(kind==='hotplate'){const base=RB(.34,.09,.3,M.dark,.025);put(g,base,0,.0
 const plate=cyl(.13,.13,.02,new THREE.MeshStandardMaterial({color:0x3a3f46,roughness:.35,metalness:.6,emissive:0x000000}),34);
 put(g,plate,0,.1,0);g.userData.plate=plate;
 const knob=cyl(.028,.028,.03,M.orange,20);knob.rotation.x=Math.PI/2;put(g,knob,-.1,.045,.16);
-const led=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),M.cyanGlow);put(g,led,.1,.06,.155);
-const disp=new THREE.Mesh(new THREE.PlaneGeometry(.13,.05),
-new THREE.MeshBasicMaterial({map:labelTexture('25.0 ℃','電子加熱板','#d63b2e')}));
-put(g,disp,.07,.045,.152);}
+const knobMark=box(.006,.02,.006,M.white);put(g,knobMark,-.1,.062,.176);
+const led=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),
+new THREE.MeshStandardMaterial({color:0x67d7f5,emissive:0x0891b2,emissiveIntensity:1.1,roughness:.3}));
+put(g,led,.145,.075,.152);
+// 動態顯示幕（容器溫度／板面溫度＋開關狀態，drawHotplateDisplay 同步）
+const dc=document.createElement('canvas');dc.width=384;dc.height=144;
+const dtex=new THREE.CanvasTexture(dc);dtex.colorSpace=THREE.SRGBColorSpace;
+const disp=new THREE.Mesh(new THREE.PlaneGeometry(.15,.056),new THREE.MeshBasicMaterial({map:dtex}));
+put(g,disp,.055,.045,.152);
+g.userData.hotplateDisp={canvas:dc,ctx:dc.getContext('2d'),tex:dtex};
+g.userData.hotplateLed=led;g.userData.hotplateKnob=knob;g.userData.hotplateKnobMark=knobMark;}
 else if(kind==='stirrer'){const base=RB(.3,.1,.28,M.white,.025);put(g,base,0,.05,0);
 const top=cyl(.12,.12,.018,M.steel,32);put(g,top,0,.11,0);
 const dial=cyl(.032,.032,.025,M.orange,20);dial.rotation.x=Math.PI/2;put(g,dial,0,.05,.15);}
@@ -791,14 +848,24 @@ const lid=RB(.35,.025,.23,new THREE.MeshStandardMaterial({color:0x1d4ed8,roughne
 for(let i=0;i<6;i++){const sl=RB(.15,.004,.055,M.labGlass,.004);put(g,sl,-.1+(i%3)*.1,.075+Math.floor(i/3)*.012,-.045+Math.floor(i/3)*.09);sl.rotation.y=.12;}
 const lab=new THREE.Mesh(new THREE.PlaneGeometry(.24,.07),
 new THREE.MeshBasicMaterial({map:labelTexture('玻片','SLIDES','#2563eb')}));put(g,lab,0,.045,.113);}
-else if(kind==='goggles'){const lens=RB(.2,.07,.03,new THREE.MeshPhysicalMaterial({color:0xbfe8ff,transparent:true,opacity:.45,roughness:.08}),.03);
-put(g,lens,0,.05,0);const strap=box(.24,.025,.02,M.orange);put(g,strap,0,.06,-.03);}
+else if(kind==='goggles'){const frameMat=new THREE.MeshStandardMaterial({color:0x155e75,roughness:.35,metalness:.15});
+const lensMat=new THREE.MeshPhysicalMaterial({color:0xbfe8ff,transparent:true,opacity:.4,roughness:.06});
+for(const sx of[-1,1]){const fr=RB(.085,.018,.062,frameMat,.02);put(g,fr,sx*.052,.018,0);
+const lens=RB(.07,.02,.048,lensMat,.016);put(g,lens,sx*.052,.02,.001);
+const temple=box(.012,.01,.11,frameMat);put(g,temple,sx*.098,.018,-.07);}
+const bridge=box(.03,.012,.014,frameMat);put(g,bridge,0,.022,.012);
+const strap=new THREE.Mesh(new THREE.TorusGeometry(.085,.007,10,32,Math.PI),M.orange);
+strap.rotation.x=Math.PI/2;strap.rotation.z=Math.PI;strap.scale.set(1.15,.75,1);put(g,strap,0,.02,-.035);}
 return g;}
 const EQUIP={dropper:'滴管',thermometer:'溫度計',glassrod:'玻璃棒',funnel:'漏斗＋濾紙',balance:'電子天平',phmeter:'pH 計',
 hotplate:'加熱板',stirrer:'磁力攪拌器',electrolysis:'電解槽',burette:'滴定管',microscope:'顯微鏡',slidebox:'玻片盒',goggles:'護目鏡',pipette:'移液器',ironstand:'鐵架台',drawer:'抽屜'};
 function placeEquip(kind,x,y,z,ry=0){const mesh=equipMesh(kind);mesh.position.set(x,y,z);mesh.rotation.y=ry;scene.add(mesh);
-const e={kind:'equip',equip:kind,name:EQUIP[kind],home:{x,y,z}};reg(mesh,e);
+const e=kind==='thermometer'
+?{kind:'tool',equip:kind,name:EQUIP[kind],contents:{},temp:25,state:'table',insertedInto:null,home:{x,y,z}}
+:{kind:'equip',equip:kind,name:EQUIP[kind],home:{x,y,z}};
+reg(mesh,e);
 if(kind==='balance'){e.balance={contents:{},damagedUntil:0,lastSec:-1};drawBalanceDisplay(e);}
+if(kind==='hotplate'){e.hotplate={on:false,plateTemp:25,fxT:0,_dispKey:''};drawHotplateDisplay(e);}
 return e;}
 
 /* 場景佈置 */
@@ -1108,7 +1175,7 @@ const ice=RB(.035,.03,.035,new THREE.MeshPhysicalMaterial({color:0xeaf7ff,transp
 ice.position.set(Math.cos(a)*t.r*1.35,t.h*.58,Math.sin(a)*t.r*1.35);
 ice.rotation.set(i,i*1.7,i*.6);g.add(ice);anim.parts.ice.push(ice);}
 spawnFx(c,'steam',.6,2400);}
-else if(kind==='probes'){const th=equipMesh('thermometer');th.position.set(-.035,t.h*.35,0);th.rotation.z=.22;g.add(th);
+else if(kind==='probes'){const th=equipMesh('thermometer');th.position.set(-.035,t.h*.35,0);th.rotation.z=.22;setThermometerTemp(th,c.temp||25);g.add(th);
 const ph=equipMesh('phmeter');ph.position.set(.075,t.h*.55,0);ph.rotation.z=-.18;g.add(ph);}
 else if(kind==='dropper'){const d=equipMesh('dropper');d.position.set(0,t.h+.03,0);g.add(d);
 anim.parts.drips=[0,1,2].map(i=>{const dr=dripMesh(col);dr.position.y=t.h+.02;g.add(dr);return dr;});}
@@ -1174,7 +1241,7 @@ return null;}
 function applyReaction(c,r){
 if(r.color!=null)c.colorHex=r.color;
 if(r.precip!=null)c.precipColor=r.precip;
-if(r.temp)c.temp=clamp(c.temp+r.temp,0,100);
+if(r.temp)c.temp=clamp(c.temp+r.temp,0,320);
 if(r.phTo!=null)c.phOverride=r.phTo;
 if(r.a==='na'&&r.b==='water'){spawnSodiumFx(c);AudioSys.bubbles(true);AudioSys.sizzle();}
 else{
@@ -1213,13 +1280,14 @@ updateContainerVisual(c);AudioSys.pour();showToast('已清空 '+c.name,'','廢�
 
 /* 操作（手持容器時）*/
 const ACTIONS=[
-{id:'heat',label:''+icon('flame')+'加熱',fn(c){placeOnEquip(c,'hotplate',.11);spawnProp('heatglow',c,{dur:3600});c.temp=clamp(c.temp+25,0,100);AudioSys.sizzle();spawnFx(c,'steam',1.3,3200);
-const r=checkReaction(c,'heat');
-if(!r){if(c.temp>=95&&totalVol(c)>0){showToast('沸騰／蒸發','','溶液接近沸騰，水蒸氣冒出；持續加熱可蒸發結晶。','小心燙傷與噴濺！');
-if(contentsList(c).some(([id])=>id==='nacl')){c.precipColor=0xffffff;showToast('蒸發結晶','NaCl(aq) —蒸發→ NaCl(s)','水分蒸發，白色氯化鈉晶體析出。');logRecord('蒸發結晶','氯化鈉溶液蒸發析出晶體');}}
-else showToast('加熱中','','溫度升到 '+Math.round(c.temp)+'°C。');logRecord('加熱',c.name+' 加熱至 '+Math.round(c.temp)+'°C');}
-updateContainerVisual(c);refreshDash();}},
-{id:'cool',label:''+icon('snow')+'冷卻',fn(c){spawnProp('icebath',c,{dur:4200});c.temp=clamp(c.temp-20,0,100);AudioSys.tone(500,.3,'sine',.08,-200);
+{id:'heat',label:''+icon('flame')+'加熱',fn(c){
+if(!placeOnEquip(c,'hotplate',.11)){showToast('加熱板','','走近一台加熱板（中央島桌或後牆加熱區），再按「加熱」把容器放上去。');return;}
+spawnProp('heatglow',c,{dur:3600});
+const e=c.onEquip;
+if(e&&e.hotplate&&!e.hotplate.on)toggleHotplate(e,true);
+else showToast('加熱中','','容器已在加熱板上，溫度持續上升中。目前 '+c.temp.toFixed(1)+'°C，太熱記得按「關閉加熱板」。');
+refreshDash();}},
+{id:'cool',label:''+icon('snow')+'冷卻',fn(c){spawnProp('icebath',c,{dur:4200});c.temp=clamp(c.temp-20,0,320);AudioSys.tone(500,.3,'sine',.08,-200);
 showToast('冷卻','','溫度降到 '+Math.round(c.temp)+'°C'+(c.temp<=5?'，接近結冰，容器外壁出現水珠。':'。'));
 logRecord('冷卻',c.name+' 冷卻至 '+Math.round(c.temp)+'°C');refreshDash();}},
 {id:'stir',label:''+icon('stir')+'攪拌',fn(c){placeOnEquip(c,'stirrer',.12);spawnProp('stir',c,{dur:3400});AudioSys.noise(.5,600,.08);spawnFx(c,'bubbles',.9,1800);
@@ -1263,14 +1331,37 @@ ops.innerHTML=icon('flask')+'操作';
 if(S.held&&S.held.kind==='container'){for(const a of ACTIONS){const b=document.createElement('button');
 b.className='abtn';b.innerHTML=a.label;b.onclick=()=>{$('actions').classList.remove('open');a.fn(S.held);};el.appendChild(b);}}
 else if(S.held&&S.held.kind==='reagent'){const b=document.createElement('button');b.className='abtn';
-b.innerHTML=icon('info')+'物質資訊';b.onclick=()=>showSubInfo(S.held.sub);el.appendChild(b);}}
-function refreshDash(){const c=(S.held&&S.held.kind==='container')?S.held:null;const el=$('dash');
-if(!c){el.innerHTML='<b>儀表板</b><br>拿起容器後顯示<br>溫度／pH／體積／質量';}
-else{const ph=containerPH(c);const list=contentsList(c).map(([id,v])=>SUB[id].name+' '+Math.round(v)).join('、')||'（空）';
-el.innerHTML='<b>'+c.name+'</b> '+list+'<br>'+icon('thermo')+' <b style="color:'+(c.temp>=45?'#ff8a5c':c.temp>=35?'#ffb37a':'#eef4f8')+'">'+Math.round(c.temp)+'°C'+(c.temp>=45?' 發熱中':'')+'</b>　pH '+(ph!=null?ph:'—')+
-'<br>體積 '+Math.round(totalVol(c))+' mL　質量 '+(totalVol(c)*1.02).toFixed(1)+' g';}
+b.innerHTML=icon('info')+'物質資訊';b.onclick=()=>showSubInfo(S.held.sub);el.appendChild(b);}
+else if(S.held&&S.held.equip==='thermometer'){const b=document.createElement('button');b.className='abtn';
+b.innerHTML=icon('thermo')+'看溫度';b.onclick=()=>{$('actions').classList.remove('open');
+showToast(icon('thermo')+'溫度計','','目前讀數 '+S.held.temp.toFixed(1)+'°C。對準容器按「互動／插入」把溫度計插進去，就會即時顯示容器溫度；放桌面安全，站著直接放地板會摔破。');};
+el.appendChild(b);}}
+function dashContainer(){
+if(S.held&&S.held.kind==='container')return S.held;
+const cs=Object.values(S.containers);
+return cs.find(c=>c.onEquip&&c.onEquip.equip==='hotplate'&&c.onEquip.hotplate&&c.onEquip.hotplate.on)
+||cs.find(c=>c.thermometer)
+||cs.find(c=>c.onEquip&&c.onEquip.equip==='hotplate')||null;}
+function renderDash(){const el=$('dash');const c=dashContainer();
+const heldThermo=S.held&&S.held.equip==='thermometer'?S.held:null;
+if(c){const ph=containerPH(c);const list=contentsList(c).map(([id,v])=>SUB[id].name+' '+Math.round(v)).join('、')||'（空）';
+const tc=c.temp>=95?'#ff6b5c':c.temp>=70?'#ff8a5c':c.temp>=45?'#ffb37a':'#eef4f8';
+let extra='';
+if(c.onEquip&&c.onEquip.equip==='hotplate'&&c.onEquip.hotplate){const hp=c.onEquip.hotplate;
+extra+='<br>'+icon('flame')+' 加熱板 <b style="color:'+(hp.on?'#ffa14d':'#9db8cc')+'">'+(hp.on?'開・持續加熱中':'關')+'</b>　板面 '+Math.round(hp.plateTemp)+'°C';}
+if(c.thermometer)extra+='<br>'+icon('thermo')+' 溫度計讀數 <b>'+c.thermometer.temp.toFixed(1)+'°C</b>';
+if(heldThermo)extra+='<br>'+icon('thermo')+' 手持溫度計 <b>'+heldThermo.temp.toFixed(1)+'°C</b>';
+el.innerHTML='<b>'+c.name+'</b> '+list+'<br>'+icon('thermo')+' <b style="color:'+tc+'">'+c.temp.toFixed(1)+'°C'+(c.temp>=99?' 沸騰中':c.temp>=70?' 很燙':c.temp>=45?' 發熱中':'')+'</b>　pH '+(ph!=null?ph:'—')+
+'<br>體積 '+Math.round(totalVol(c))+' mL　質量 '+(totalVol(c)*1.02).toFixed(1)+' g'+extra;}
+else if(heldThermo){el.innerHTML='<b>溫度計</b><br>'+icon('thermo')+' <b style="font-size:15px">'+heldThermo.temp.toFixed(1)+'°C</b>'+
+'<br>對準容器按「插入」測溫<br>放桌面安全・站著放地板會破';}
+else{const rr=(typeof thermoRespawns!=='undefined'&&thermoRespawns.length)?thermoRespawns[0]:null;
+el.innerHTML='<b>儀表板</b><br>拿起容器後顯示<br>溫度／pH／體積／質量'+
+(rr?'<br>'+icon('thermo')+' 溫度計補貨中 '+fmtCountdown(rr.until-Date.now()):'');}}
+function refreshDash(){renderDash();
 $('held').innerHTML=S.held?('手持<br><b>'+S.held.name+'</b>'):'';
-refreshActions();refreshHotbar();refreshQuest();if(typeof drawMinimap==='function')drawMinimap();}
+refreshActions();refreshHotbar();refreshQuest();if(typeof drawMinimap==='function')drawMinimap();
+if(typeof refreshHeatButton==='function')refreshHeatButton();}
 function showSubInfo(id){const s=SUB[id];
 showToast(s.name+' '+s.formula,s.en+'｜'+s.cat+'｜'+s.state,
 s.desc+'<br>酸鹼性：'+(s.ph!=null?'pH 約 '+s.ph:'—')+(s.molar?'｜分子量 '+s.molar:''),
@@ -1310,6 +1401,8 @@ renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0
 if(t.clientX>innerWidth*.35){lookId=t.identifier;lx=t.clientX;ly=t.clientY;}},{passive:true});
 $('btnInteract').addEventListener('click',()=>interact());
 $('btnOps').addEventListener('click',()=>{$('actions').classList.toggle('open');AudioSys.click();});
+$('btnHeatToggle').addEventListener('click',()=>{AudioSys.init();
+if(heatBtnTarget)toggleHotplate(heatBtnTarget);});
 $('btnDrop').addEventListener('click',()=>dropHeld());
 $('btnPour').addEventListener('click',()=>pourHeld());
 $('btnRun').addEventListener('pointerdown',e=>{e.preventDefault();S.player.run=!S.player.run;e.currentTarget.classList.toggle('on',S.player.run);AudioSys.click();});
@@ -1323,21 +1416,40 @@ raycaster.setFromCamera({x:0,y:0},camera);
 const objs=interactables.filter(i=>i!==S.held).map(i=>i.obj);
 const hits=raycaster.intersectObjects(objs,true);
 focused=null;
-if(hits.length){const d0=hits[0].distance;
+if(hits.length){const d0=hits[0].distance;const first=hits[0].object.userData.ref;
 const near=hits.filter(h=>h.distance<d0+.42);
-const pref=near.find(h=>{const r=h.object.userData.ref;return r&&(r.kind==='container'||r.kind==='reagent');});
-focused=(pref||hits[0]).object.userData.ref;}
+// 瞄準溫度計／加熱板本體時不要被旁邊容器搶走（要插入／拔出／開關）
+if(first&&(first.equip==='thermometer'||first.equip==='hotplate'))focused=first;
+else{const pref=near.find(h=>{const r=h.object.userData.ref;return r&&(r.kind==='container'||r.kind==='reagent'||r.equip==='thermometer');});
+focused=(pref||hits[0]).object.userData.ref;}}
+if(focused!==updateFocus._last){updateFocus._last=focused;
+if(typeof refreshHeatButton==='function')refreshHeatButton();}
 const p=$('prompt');
 if(focused){p.textContent=promptText(focused);p.classList.remove('hidden');}
 else p.classList.add('hidden');
 const bi=$('btnInteract');
 bi.textContent=!focused?'互動':
+(S.held&&S.held.equip==='thermometer'&&focused.kind==='container')?'插入':
+(focused.equip==='thermometer'&&focused.state==='inserted')?'拔出':
+(focused.equip==='thermometer'&&S.held&&S.held.kind==='container')?'插入':
+(focused.kind==='equip'&&focused.equip==='hotplate'&&S.held&&S.held.kind==='container')?'放上':
+(focused.kind==='equip'&&focused.equip==='hotplate')?(focused.hotplate&&focused.hotplate.on?'關閉':'開啟'):
 (S.held&&S.held.kind==='slide'&&focused.kind==='reagent')?'滴樣':
 (S.held&&S.held.kind==='container'&&focused.kind==='reagent')?'加入':
 (S.held&&S.held.kind==='reagent'&&(focused.kind==='container'||focused.equip==='electrolysis'||focused.equip==='burette'||focused.equip==='balance'))?'倒入':
 (S.held&&S.held.kind==='container'&&focused.equip==='electrolysis')?'電解':
 focused.kind==='equip'?'使用':'拿取';}
 function promptText(f){
+if(S.held&&S.held.equip==='thermometer'&&f.kind==='container')return '互動：把溫度計插入 '+f.name+' 測溫（目前 '+f.temp.toFixed(1)+'°C）';
+if(f.equip==='thermometer'&&f.state==='inserted'&&S.held&&f.insertedInto===S.held)
+return '溫度計插在手上容器裡（讀數 '+f.temp.toFixed(1)+'°C），放下容器後可拔出';
+if(f.equip==='thermometer'&&f.state==='inserted')return '互動：拔出溫度計（讀數 '+f.temp.toFixed(1)+'°C）';
+if(f.equip==='thermometer'&&S.held&&S.held.kind==='container')return '互動：把溫度計插入手上的 '+S.held.name;
+if(f.equip==='thermometer'&&!S.held)return '互動：拿起溫度計（讀數 '+f.temp.toFixed(1)+'°C）';
+if(f.kind==='equip'&&f.equip==='hotplate'){const hp=f.hotplate,cc=hotplateContainer(f);
+if(S.held&&S.held.kind==='container')return '互動：把 '+S.held.name+' 放上加熱板';
+if(S.held&&S.held.equip==='thermometer')return cc?'互動：把溫度計插入加熱板上的 '+cc.name:'加熱板上沒有容器，先放一個容器';
+return '互動：'+(hp&&hp.on?'關閉':'開啟')+'加熱板'+(cc?'（'+cc.name+' '+cc.temp.toFixed(1)+'°C）':'（板面 '+Math.round(hp?hp.plateTemp:25)+'°C）');}
 if(S.held&&S.held.kind==='container'&&f.kind==='reagent')return '互動：加入 '+f.name;
 if(S.held&&S.held.kind==='reagent'&&f.kind==='container')return '互動：把 '+S.held.name+' 倒入 '+f.name;
 if(S.held&&f.kind==='container')return '互動：查看 '+f.name;
@@ -1466,24 +1578,31 @@ if(scopeEquip&&scopeEquip.slide===scopeSlide)scopeEquip.slide=null;
 const slide=scopeSlide;closeScope();holdItem(slide);
 showToast('已拿下玻片','','玻片在手上。對準玻片盒按互動可清洗重用，或滴新物質再觀察。');});
 
-function holdItem(item){S.held=item;item.placedOn=null;scene.attach(item.obj);
+function holdItem(item){
+if(item.equip==='thermometer'){if(item.insertedInto&&item.insertedInto.thermometer===item)item.insertedInto.thermometer=null;
+item.insertedInto=null;item.state='held';}
+S.held=item;item.placedOn=null;item.onEquip=null;scene.attach(item.obj);
 camera.add(item.obj);item.obj.visible=true;
 item.obj.position.set(.085,-.27,-.64);item.obj.rotation.set(.08,-.25,0);
-const s=item.kind==='container'?.52:item.kind==='slide'?.95:.46;item.obj.scale.setScalar(s);
+const s=item.kind==='container'?.52:item.kind==='slide'?.95:item.equip==='thermometer'?.62:.46;item.obj.scale.setScalar(s);
 handAnim.reach=performance.now();AudioSys.pick();refreshDash();}
 /* 把手持物放到指定位置（桌面/加熱板/天平…），模型出現在該處、手持清除 */
-function placeHeldAt(item,x,y,z,label){if(S.held===item)S.held=null;
+function placeHeldAt(item,x,y,z,label,equip){if(S.held===item)S.held=null;
 scene.add(item.obj);item.obj.visible=true; // 不強制顯示子物件：液體/液面/沉澱層依內容物決定，避免隱藏沉澱圓筒露出
 if(item.kind==='container')updateContainerVisual(item);
-item.obj.scale.setScalar(1);item.obj.rotation.set(0,S.player.yaw,0);
-item.obj.position.set(x,y,z);item.placedOn=label||null;
+item.obj.scale.setScalar(1);
+if(item.equip==='thermometer'){item.state='table';item.insertedInto=null;
+// 溫度計平躺放（桌面／器材／蹲下放地板），不會站著倒下摔破
+item.obj.rotation.set(0,S.player.yaw,Math.PI/2);item.obj.position.set(x,y+.022,z);}
+else{item.obj.rotation.set(0,S.player.yaw,0);item.obj.position.set(x,y,z);}
+item.placedOn=label||null;item.onEquip=equip||null;
 handAnim.release=performance.now();AudioSys.drop();refreshDash();save();}
 function placeOnEquip(c,kind,dy,dx=0,dz=0){if(S.held!==c)return false;
 let best=null,bd=3.2;for(const i of interactables){if(i.kind==='equip'&&i.equip===kind){
 const d=Math.hypot(i.obj.position.x-S.player.x,i.obj.position.z-S.player.z);
 if(d<bd){bd=d;best=i;}}}
 if(!best)return false;
-placeHeldAt(c,best.obj.position.x+dx,best.obj.position.y+dy,best.obj.position.z+dz,best.name);
+placeHeldAt(c,best.obj.position.x+dx,best.obj.position.y+dy,best.obj.position.z+dz,best.name,best);
 return true;}
 function returnTubeToRack(item){const slots=globalThis.TUBE_RACK?TUBE_RACK.slots:[];
 const empty=slots.find(slot=>!Object.values(S.containers).some(c=>c!==item&&S.held!==c&&
@@ -1492,6 +1611,11 @@ if(!empty)return false;
 placeHeldAt(item,empty.x,empty.y,empty.z,'試管架');
 showToast('試管放回試管架','','試管已插回架上。');return true;}
 function dropHeld(){if(!S.held)return;const item=S.held;
+const f0=focused;
+// 手持溫度計對準容器按「放下」＝插入測溫（不是丟掉）
+if(item.equip==='thermometer'&&f0&&f0.kind==='container'){insertThermometer(item,f0);return;}
+if(item.equip==='thermometer'&&f0&&f0.kind==='equip'&&f0.equip==='hotplate'){
+const cc=hotplateContainer(f0);if(cc){insertThermometer(item,cc);return;}}
 // 手持試管且在試管架附近放下 → 自動插回架上空位
 if(item.type==='testtube'&&globalThis.TUBE_RACK&&
 Math.hypot(S.player.x-TUBE_RACK.x,S.player.z-TUBE_RACK.z)<1.7&&returnTubeToRack(item))return;
@@ -1501,13 +1625,16 @@ if(f&&f.kind==='equip'&&f.equip==='balance'&&balanceDamaged(f)){
 showToast(icon('alert')+'天平損壞維修中','','還要 '+fmtCountdown(f.balance.damagedUntil-Date.now())+' 才能使用，先不要放東西上去。');return;}
 if(f&&f.kind==='equip'&&['hotplate','stirrer','balance'].includes(f.equip)){
 const dy=f.equip==='balance'?.108:f.equip==='stirrer'?.12:.11;
-placeHeldAt(item,f.obj.position.x,f.obj.position.y+dy,f.obj.position.z,f.name);return;}
+placeHeldAt(item,f.obj.position.x,f.obj.position.y+dy,f.obj.position.z,f.name,f);
+if(f.equip==='hotplate'&&item.kind==='container'&&f.hotplate&&!f.hotplate.on)
+showToast('已放上加熱板','','按「開啟加熱板」按鈕、或對準加熱板按互動，就會持續加熱；太熱容器會爆掉，記得關。');
+return;}
 const fx=clamp(S.player.x-Math.sin(S.player.yaw)*.75,-8,8),fz=clamp(S.player.z-Math.cos(S.player.yaw)*.75,-5.5,5.5);
 // 中央島桌桌面高 .985、其他實驗桌 .95、地面 0
 let y=0;for(const c of colliders){if(fx>c.x1&&fx<c.x2&&fz>c.z1&&fz<c.z2)y=.95;}
 if(Math.abs(fx)<2.34&&fz>-.4-.79&&fz<-.4+.79)y=.985;
 // 玻璃物品站著直接放到地板會摔破；蹲下放、或放桌面/器材上則安全
-const isGlass=item.kind==='reagent'||item.kind==='slide'||['beaker','testtube','flask','cylinder','roundflask'].includes(item.type);
+const isGlass=item.kind==='reagent'||item.kind==='slide'||item.equip==='thermometer'||['beaker','testtube','flask','cylinder','roundflask'].includes(item.type);
 if(y===0&&isGlass&&!S.player.crouch){breakGlass(item,fx,fz);return;}
 placeHeldAt(item,fx,y,fz,y>0?'桌面':'地面');
 if(y===0&&isGlass)showToast('輕輕放好了','','蹲下放玻璃器材到地板，安全不破。');}
@@ -1544,24 +1671,43 @@ reg(bottle,{kind:'reagent',sub:subId,name:sub.name+' '+sub.formula,home:r.home})
 showToast(sub.name+' 補貨完成','','藥櫃原位置已經放上新的'+sub.name+'了。');
 logRecord('試劑補貨',sub.name+' 打破五分鐘後補上新瓶');}
 else{const sec=Math.ceil(ms/1000);if(sec!==r.lastSec){r.lastSec=sec;drawRespawnCard(r,ms);}}}}
-function breakGlass(item,x,z){
-const entries=item.kind==='container'?contentsList(item).map(([id,v])=>[id,v]):
-[[item.sub,SUB[item.sub].state==='固體'?5:20]];
-const name=item.name;
-// 碎片實物
+/* 溫度計摔破：原位置倒數五分鐘補新溫度計（比照試劑補貨） */
+const thermoRespawns=[];
+function scheduleThermometerRespawn(item){
+const home=(item.home&&item.home.y>.5)?item.home:{x:-.65,y:.985,z:-.15};
+const canvas=document.createElement('canvas');canvas.width=256;canvas.height=168;
+const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+sprite.scale.set(.34,.223,1);sprite.position.set(home.x,home.y+.36,home.z);scene.add(sprite);
+const r={until:Date.now()+REAGENT_RESPAWN_MS,home,name:'溫度計',sprite,canvas,ctx:canvas.getContext('2d'),tex,lastSec:-1};
+thermoRespawns.push(r);drawRespawnCard(r,REAGENT_RESPAWN_MS);}
+function updateThermometerRespawns(){
+for(let i=thermoRespawns.length-1;i>=0;i--){const r=thermoRespawns[i];const ms=r.until-Date.now();
+if(ms<=0){scene.remove(r.sprite);r.tex.dispose();thermoRespawns.splice(i,1);
+placeEquip('thermometer',r.home.x,r.home.y,r.home.z);
+showToast(icon('thermo')+'溫度計補貨完成','','原位置已經放上新的溫度計了，可以拿起來插入容器測溫。');
+logRecord('溫度計補貨','摔破五分鐘後補上新溫度計');refreshDash();}
+else{const sec=Math.ceil(ms/1000);if(sec!==r.lastSec){r.lastSec=sec;drawRespawnCard(r,ms);}}}}
+function spawnShards(x,y,z,n=34,spread=.42){
 const shardMat=new THREE.MeshPhysicalMaterial({color:0xcfeaf5,transparent:true,opacity:.72,roughness:.06,metalness:.05,side:THREE.DoubleSide});
-const shards=new THREE.Group();shards.position.set(x,.01,z);scene.add(shards);
-for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,rr=.03+Math.sqrt(Math.random())*.42;
+const shards=new THREE.Group();shards.position.set(x,y,z);scene.add(shards);
+for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,rr=.03+Math.sqrt(Math.random())*spread;
 const big=i<8;
 const sh=new THREE.Mesh(big?new THREE.ConeGeometry(.028+Math.random()*.03,.006,3):
 new THREE.IcosahedronGeometry(.008+Math.random()*.016,0),shardMat);
 sh.position.set(Math.cos(a)*rr,.006+Math.random()*.012,Math.sin(a)*rr);
 sh.rotation.set(Math.random()*.7,Math.random()*Math.PI,Math.random()*.7);
 sh.scale.y=.45;sh.castShadow=true;shards.add(sh);}
-setTimeout(()=>scene.remove(shards),45000);
+setTimeout(()=>scene.remove(shards),45000);return shards;}
+function breakGlass(item,x,z){
+const entries=item.kind==='container'?contentsList(item).map(([id,v])=>[id,v]):
+item.kind==='reagent'?[[item.sub,SUB[item.sub].state==='固體'?5:20]]:[];
+const name=item.name;
+// 容器裡插著溫度計一起摔破：溫度計也要補貨
+const insertedThermo=item.kind==='container'?item.thermometer:null;
+spawnShards(x,.01,z,34,.42);
 // 內容物灑出（可再疊加反應）
 if(entries.length)spawnSpill(entries,{x,y:0,z,where:'地上'});
-// 容器消失
 if(item.obj.parent)item.obj.parent.remove(item.obj);
 const idx=interactables.indexOf(item);if(idx>=0)interactables.splice(idx,1);
 if(item.kind==='container')delete S.containers[item.id];
@@ -1570,9 +1716,14 @@ handAnim.release=performance.now();
 AudioSys.noise(.5,4200,.22);AudioSys.tone(1900,.28,'triangle',.1,-900);
 setTimeout(()=>AudioSys.noise(.3,5200,.12),90);
 if(item.kind==='reagent')scheduleReagentRespawn(item);
+if(item.equip==='thermometer')scheduleThermometerRespawn(item);
+if(insertedThermo){const ti=interactables.indexOf(insertedThermo);
+if(ti>=0)interactables.splice(ti,1);scheduleThermometerRespawn(insertedThermo);}
 showToast(icon('alert')+name+' 摔破了！','',item.kind==='reagent'?
 '站著把玻璃器材直接放到地板，摔碎了，內容物灑了一地。藥櫃原位置會倒數五分鐘，時間到才補上新的，倒數期間不能拿。':
-'站著把玻璃器材直接放到地板，摔碎了，內容物灑了一地。蹲下再放、或放到桌面／器材上就不會破。去抽屜或背包拿一個新的吧。','小心碎玻璃，不要用手撿！');
+item.equip==='thermometer'?
+'站著把溫度計直接放到地板，玻璃管摔碎了，紅色液柱灑出來。原位置會倒數五分鐘，時間到補上新的溫度計，倒數期間背包也不能拿。蹲下再放、或放到桌面上就不會破。':
+'站著把玻璃器材直接放到地板，摔碎了，內容物灑了一地。'+(insertedThermo?'插在裡面的溫度計也一起破了，原位置倒數五分鐘補貨。':'')+'蹲下再放、或放到桌面／器材上就不會破。去抽屜或背包拿一個新的吧。','小心碎玻璃，不要用手撿！');
 logRecord('玻璃摔破',name+' 站著放下到地板摔破');
 refreshDash();save();}
 
@@ -1580,107 +1731,66 @@ refreshDash();save();}
 const handAnim={reach:0,pour:0,release:0};
 let heldRot=0;
 function handX(){return clamp(.23*camera.aspect,.106,.38);}
+// Tai 提供的 createLabHand（修長纖細、手背朝上、手指輕彎）
+function createLabHand(THREE,side=1){
+const hand=new THREE.Group();
+const skin=new THREE.MeshStandardMaterial({color:0xf1c9a9,roughness:.8});
+const sleeve=new THREE.MeshStandardMaterial({color:0xf5f7fa,roughness:.65});
+const cuff=new THREE.MeshStandardMaterial({color:0x9edce9,roughness:.5});
+function sphere(parent,x,y,z,sx,sy,sz,material){
+const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);
+mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);parent.add(mesh);return mesh;}
+function segment(parent,a,b,radius,material){
+const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b);
+const direction=new THREE.Vector3().subVectors(end,start);
+const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius*.82,radius,direction.length(),14),material);
+mesh.position.copy(start).add(end).multiplyScalar(.5);
+mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+parent.add(mesh);
+sphere(parent,...a,radius,radius,radius,material);
+sphere(parent,...b,radius*.92,radius*.92,radius*.92,material);}
+// 手掌（窄長）
+sphere(hand,0,.10,0,.078,.112,.03,skin);
+sphere(hand,0,.045,.004,.076,.07,.036,skin);
+// 手指：小指至食指，輕彎（指尖略朝掌心 -z）
+const fingers=[
+[-.072,.19,-.010,.088],[-.034,.228,-.008,.106],
+[.004,.238,-.006,.112],[.042,.218,-.004,.098]];
+fingers.forEach(([x,y,z,length])=>{
+const base=[x,y,z];
+const middle=[x*1.10,y+length*.5,z-.012];
+const tip=[x*1.22,y+length*.96,z-.03];
+segment(hand,base,middle,.0185,skin);
+segment(hand,middle,tip,.0148,skin);});
+// 拇指（內側朝前）
+segment(hand,[-.078,.07,.002],[-.128,.028,-.006],.021,skin);
+segment(hand,[-.128,.028,-.006],[-.142,.088,-.02],.017,skin);
+// 手腕連接袖口與手掌（不脫節）
+segment(hand,[0,-.11,0],[0,.03,0],.042,skin);
+// 實驗袍袖子＋袖口
+const arm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.32,24),sleeve);
+arm.position.set(0,-.23,0);arm.rotation.z=side*-.18;hand.add(arm);
+const wrist=new THREE.Mesh(new THREE.TorusGeometry(.07,.0085,8,32),cuff);
+wrist.position.set(0,-.095,0);wrist.rotation.x=Math.PI/2;hand.add(wrist);
+hand.scale.x=side;
+return hand;}
 function makeHand(side){const g=new THREE.Group();
-const skin=new THREE.MeshPhysicalMaterial({color:0xe0a276,roughness:.7,metalness:0,clearcoat:.03,clearcoatRoughness:.85,sheen:.35,sheenColor:0xffc9a3,emissive:0x2a140a,emissiveIntensity:.05});
-const skinD=new THREE.MeshPhysicalMaterial({color:0xd19066,roughness:.74,clearcoat:.02,sheen:.25,sheenColor:0xffbd92,emissive:0x241108,emissiveIntensity:.04});
-const nailMat=new THREE.MeshPhysicalMaterial({color:0xeec4b2,roughness:.38,clearcoat:.35});
-const coat=new THREE.MeshStandardMaterial({color:0xf7f9fb,roughness:.92,side:THREE.DoubleSide});
-const coatShade=new THREE.MeshStandardMaterial({color:0xd9e3ec,roughness:.95,side:THREE.DoubleSide});
-// 前臂方向：飲料模擬遊戲式——從畫面下緣斜伸入，袖子斜向貼合前臂（不垂直圓筒）
-const armDir=new THREE.Vector3(side*.5,-.78,.48).normalize();
-const wristPos=new THREE.Vector3(0,-.006,.052);
-const orientY=dir=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
-// 白色實驗衣袖：錐形＋橢圓截面＋布料摺痕環，袖口貼合手腕
-const arm=new THREE.Mesh(new THREE.CylinderGeometry(.054,.034,.5,28,1),coat);
-arm.quaternion.copy(orientY(armDir));arm.scale.set(1.14,1,.76);
-arm.position.copy(wristPos).addScaledVector(armDir,.25);g.add(arm);
-for(const[t,r]of[[.15,.039],[.26,.045],[.38,.05]]){
-const fold=new THREE.Mesh(new THREE.TorusGeometry(r,.0045,10,32),coatShade);
-fold.quaternion.copy(orientY(armDir));fold.rotateX(Math.PI/2);fold.scale.set(1.14,.76,1);
-fold.position.copy(wristPos).addScaledVector(armDir,t);g.add(fold);}
-// 袖口（短、貼腕，細青藍邊）
-const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.037,.034,.075,28,1),coat);
-cuff.quaternion.copy(orientY(armDir));cuff.scale.set(1.12,1,.78);
-cuff.position.copy(wristPos).addScaledVector(armDir,.038);g.add(cuff);
-const cuffTrim=new THREE.Mesh(new THREE.TorusGeometry(.035,.0022,10,32),
-new THREE.MeshStandardMaterial({color:0x8fd0e8,roughness:.5}));
-cuffTrim.quaternion.copy(orientY(armDir));cuffTrim.rotateX(Math.PI/2);cuffTrim.scale.set(1.12,.78,1);
-cuffTrim.position.copy(wristPos).addScaledVector(armDir,.004);g.add(cuffTrim);
-// 手腕（膚色，連接手掌與袖口，不穿模）
-const wrist=new THREE.Mesh(new THREE.CapsuleGeometry(.023,.04,6,20),skin);
-wrist.quaternion.copy(orientY(armDir));wrist.scale.set(1.08,1,.82);
-wrist.position.copy(wristPos).addScaledVector(armDir,-.012);g.add(wrist);
-// 手掌（扁平自然＋掌丘，不要圓球）
-const palm=new THREE.Mesh(new THREE.SphereGeometry(.05,32,24),skin);
-palm.scale.set(.96,.42,1.08);put(g,palm,0,0,-.008);
-const palmBack=new THREE.Mesh(new THREE.SphereGeometry(.043,28,20),skinD);
-palmBack.scale.set(1,.4,.98);put(g,palmBack,0,.008,.004);
-// 掌骨橋：把四指根部整片連進手掌，不留縫隙
-const metaBridge=new THREE.Mesh(new THREE.SphereGeometry(.042,28,20),skin);
-metaBridge.scale.set(1.08,.4,.62);put(g,metaBridge,0,.001,-.052);
-// 指蹼：相鄰手指根部之間平順連接
-for(let i=0;i<3;i++){const wx=-side*(1-i)*.0215;
-const web=new THREE.Mesh(new THREE.SphereGeometry(.0135,18,14),skin);
-web.scale.set(.85,.34,1.5);web.rotation.y=side*.08;put(g,web,wx,-.002,-.062);}
-const thenar=new THREE.Mesh(new THREE.SphereGeometry(.029,24,18),skin);
-thenar.scale.set(.82,.46,1.18);thenar.rotation.y=side*.35;put(g,thenar,-side*.026,-.006,-.016);
-const hypo=new THREE.Mesh(new THREE.SphereGeometry(.024,20,16),skinD);
-hypo.scale.set(.76,.43,1.08);put(g,hypo,side*.029,-.007,-.013);
-// 四指（食指在內側靠拇指，三節＋指甲，自然彎曲）
-const fingers=[];
-const fingerLen=[.063,.072,.068,.052],fingerRad=[.0088,.0091,.0086,.0074];
-const fingerBaseZ=[-.058,-.064,-.061,-.052];
-for(let i=0;i<4;i++){const fx=-side*(1.5-i)*.0215;const len=fingerLen[i],rad=fingerRad[i];
-const j1=new THREE.Group();j1.position.set(fx,.001,fingerBaseZ[i]);j1.rotation.y=side*(i-1.5)*.02;g.add(j1);
-// 指根肉墊：埋進掌骨橋，手指與手掌連成一片
-const rootPad=new THREE.Mesh(new THREE.SphereGeometry(rad*1.45,18,14),skin);
-rootPad.scale.set(1.05,.62,1.7);rootPad.position.z=.008;j1.add(rootPad);
-const knuckle=new THREE.Mesh(new THREE.SphereGeometry(rad*1.05,16,12),skinD);
-knuckle.scale.set(1,.8,1.05);knuckle.position.set(0,.0015,-.004);j1.add(knuckle);
-let parent=j1;const joints=[j1];
-for(const[pi,pr]of[[.44,1],[.32,.87],[.24,.7]]){
-const segLen=len*pi;
-const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad*pr,segLen*.74,6,16),skin);
-seg.rotation.x=Math.PI/2;seg.scale.set(.94,1,1);seg.position.z=-segLen/2;parent.add(seg);
-const joint=new THREE.Group();joint.position.z=-segLen;parent.add(joint);
-if(pi!==.24){const jk=new THREE.Mesh(new THREE.SphereGeometry(rad*pr*.98,16,12),skin);
-jk.scale.set(.98,.82,1);joint.add(jk);
-const crease=new THREE.Mesh(new THREE.TorusGeometry(rad*pr*.9,.0011,8,20),skinD);
-crease.position.z=.0015;joint.add(crease);}
-joints.push(joint);parent=joint;}
-const tip=new THREE.Mesh(new THREE.SphereGeometry(rad*.72,16,12),skin);
-tip.scale.set(.92,.82,1.25);tip.position.z=.001;parent.add(tip);
-const nail=new THREE.Mesh(new THREE.SphereGeometry(rad*.6,14,10),nailMat);
-nail.scale.set(.8,.22,1);nail.position.set(0,rad*.52,.002);parent.add(nail);
-fingers.push({joints});}
-// 拇指（內側，兩節＋指甲，朝前內伸）
-const tj=new THREE.Group();tj.position.set(-side*.033,-.008,-.02);tj.rotation.y=side*.3;tj.rotation.x=-.12;tj.rotation.z=-side*.1;g.add(tj);
-const thBase=new THREE.Mesh(new THREE.SphereGeometry(.015,18,14),skinD);
-thBase.scale.set(1,.85,1.25);tj.add(thBase);
-let thParent=tj;const thJoints=[tj];
-for(const[segLen,rad]of[[.033,.011],[.026,.0094]]){
-const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad,segLen*.82,6,16),skin);
-seg.rotation.x=Math.PI/2;seg.position.z=-segLen/2;thParent.add(seg);
-const joint=new THREE.Group();joint.position.z=-segLen;thParent.add(joint);
-thJoints.push(joint);thParent=joint;}
-const thTip=new THREE.Mesh(new THREE.SphereGeometry(.009,16,12),skin);
-thTip.scale.set(.95,.85,1.3);thParent.add(thTip);
-const thNail=new THREE.Mesh(new THREE.SphereGeometry(.0064,14,10),nailMat);
-thNail.scale.set(.8,.22,1);thNail.position.set(0,.0052,.002);thParent.add(thNail);
+const inner=createLabHand(THREE,side);
+// 轉成第一人稱：手背朝上、手指朝前下方輕彎、袖子斜伸入畫面
+inner.rotation.set(-.78,0,side*.08);
+inner.position.set(0,-.055,.03);
+g.add(inner);
 g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-g.userData={fingers,thJoints,side};return g;}
+g.userData={inner,side};return g;}
 const handL=makeHand(-1),handR=makeHand(1);
 camera.add(handL);camera.add(handR);
 function setCurl(hand,curl,spread){const sd=hand.userData.side;
-const restCurl=[.05,.035,.045,.08]; // 放鬆伸展微彎（手背朝上、手指朝前，不要蜷成爪）
-hand.userData.fingers.forEach((f,i)=>{const rc=restCurl[i];
-f.joints[0].rotation.y=sd*(i-1.5)*(.016+(spread||0)*.55);
-f.joints[0].rotation.x=-(rc+curl*.16);f.joints[1].rotation.x=-(rc*1.1+curl*.24);f.joints[2].rotation.x=-(rc*.9+curl*.18);});
-hand.userData.thJoints[0].rotation.x=-.12-curl*.1;
-hand.userData.thJoints[1].rotation.x=-.08-curl*.2;hand.userData.thJoints[2].rotation.x=-.05-curl*.14;}
+hand.userData.inner.rotation.x=-.78-curl*.38;
+hand.userData.inner.rotation.z=sd*(.12+(spread||0)*.5);
+hand.userData.inner.position.y=-.055+curl*.02;}
 function updateHands(now){
 const portrait=camera.aspect<1;
-const hs=portrait?1.0:.92; // 照 Tai 手繪：雙手大面積佔下半部左右
+const hs=portrait?.44:.42; // 照 Tai 手繪：雙手大面積佔下半部左右
 handL.scale.setScalar(hs);handR.scale.setScalar(hs);
 const moving=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.hypot(joyVec.x,joyVec.y)>.15)&&S.started&&!S.paused;
 const bob=moving?Math.sin(now*.011)*.008:Math.sin(now*.0016)*.003;
@@ -1690,20 +1800,20 @@ let tilt=0;if(pp>=0&&pp<1)tilt=Math.sin(pp*Math.PI)*.95;
 const rp=(now-handAnim.reach)/380, rel=(now-handAnim.release)/420;
 const reaching=rp>=0&&rp<1, releasing=rel>=0&&rel<1;
 handL.visible=true;handR.visible=true; // 空手也顯示雙手
-const ex=portrait?.118:.22;
+const ex=portrait?.13:.24;
 // 左手：下左大手，手指朝上張開、自然微彎；倒出時抬起扶容器
-let lx=-ex+sway,ly=-.205+bob,lrx=-.52,lry=-.14,lrz=-.06,lcurl=0,lspread=.02;
+let lx=-ex+sway,ly=-.235+bob,lrx=.08,lry=-.18,lrz=.1,lcurl=0,lspread=.02;
 if(tilt>0){lx=-.075;ly=-.22+tilt*.03;lrx=-.34;lry=.2;lrz=.18;lcurl=.34;lspread=.02;}
-handL.position.set(lx,ly,-.52);handL.rotation.set(lrx,lry,lrz);setCurl(handL,lcurl,lspread);
+handL.position.set(lx,ly,-.62);handL.rotation.set(lrx,lry,lrz);setCurl(handL,lcurl,lspread);
 // 右手：空手下右大手手指張開；持物時移到容器右下握住
-let rx=ex-sway,ry=-.205-bob,rrx=-.52,rry=.14,rrz=.06,curl=0,spread=.02;
+let rx=ex-sway,ry=-.235-bob,rrx=.08,rry=.18,rrz=-.1,curl=0,spread=.02;
 const cx=portrait?.085:.12, cy=-.27;
-if(S.held){rx=cx+.062;ry=cy-.015-bob;rrx=-.3;rry=.7;rrz=.12;curl=.52;spread=.015;
-handR.scale.setScalar(portrait?1.05:.9);}
+if(S.held){rx=cx+.075;ry=cy-.06-bob;rrx=.05;rry=.45;rrz=-.25;curl=.55;spread=.01;
+handR.scale.setScalar(portrait?.46:.44);}
 if(reaching){const k=Math.sin(rp*Math.PI);ry+=.07*k;rrx-=.18*k;curl=.05+.3*rp;spread=.05-.03*rp;}
 if(releasing&&!S.held){ry-=.04*rel;curl=.3-.22*rel;spread=.04+.04*rel;}
 if(tilt>0){rrz-=tilt*.45;ry+=.05*tilt;rrx+=tilt*.1;curl=.5;}
-handR.position.set(rx,ry,S.held?-.6:-.52);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl,spread);
+handR.position.set(rx,ry,S.held?-.62:-.62);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl,spread);
 if(S.held){S.held.obj.position.set(cx,cy-bob+tilt*.05,-.64);
 S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.012);}}
 
@@ -2035,8 +2145,195 @@ smoke.pts.visible=false;card.sprite.visible=false;refreshBalancePan(e);
 showToast('天平維修完成','','黑煙停了，秤盤已清理，電子天平可以再使用了。');
 logRecord('天平維修完成','損壞五分鐘後恢復使用');}}}
 
+
+/* ===== 加熱板開/關持續加熱＋溫度計插入測溫（Tai 2026-12-19）=====
+   容器放上加熱板後按開/關；開著持續升溫，沸騰→蒸發→蒸乾→過熱爆裂。
+   溫度計可拿取、插入容器即時讀溫；站著放地板摔破（breakGlass＋五分鐘補貨）。 */
+function hotplateContainer(e){
+return Object.values(S.containers).find(c=>S.held!==c&&
+((c.onEquip===e)||(c.placedOn==='加熱板'&&Math.hypot(c.obj.position.x-e.obj.position.x,c.obj.position.z-e.obj.position.z)<.06)))||null;}
+function drawHotplateDisplay(e){const d=e.obj.userData.hotplateDisp;if(!d||!e.hotplate)return;
+const hp=e.hotplate,c=hotplateContainer(e);
+const main=c?c.temp:hp.plateTemp;
+const key=(hp.on?'1':'0')+'|'+main.toFixed(1)+'|'+Math.round(hp.plateTemp)+'|'+(c?c.id:'');
+if(key===hp._dispKey)return;hp._dispKey=key;
+const g=d.ctx;g.clearRect(0,0,384,144);
+g.fillStyle=hp.on?'#2a1408':'#0a2233';g.fillRect(0,0,384,144);
+g.strokeStyle=hp.on?'#f4761b':'#1d7ea6';g.lineWidth=6;g.strokeRect(3,3,378,138);
+g.textAlign='center';
+g.fillStyle=hp.on?'#ffb37a':'#67d7f5';g.font='800 30px "Noto Sans TC",Inter,Arial,sans-serif';
+g.fillText(hp.on?'● 加熱中 ON':'○ 已關閉 OFF',192,40);
+g.fillStyle=main>=95?'#ff8a7a':'#ffffff';g.font='900 58px Outfit,Inter,Arial,sans-serif';
+g.fillText(main.toFixed(1)+'°C',192,102);
+g.fillStyle='#9fc6de';g.font='700 24px "Noto Sans TC",Inter,Arial,sans-serif';
+g.fillText(c?('容器溫度・板面 '+Math.round(hp.plateTemp)+'°C'):'板面溫度・電子加熱板',192,134);
+d.tex.needsUpdate=true;}
+let heatBtnTarget=null,heatBtnKey='';
+function refreshHeatButton(){const btn=$('btnHeatToggle');if(!btn)return;
+let target=null;
+if(focused&&focused.kind==='equip'&&focused.equip==='hotplate')target=focused;
+else{let bd=1e9;for(const e of interactables){
+if(e.kind!=='equip'||e.equip!=='hotplate'||!e.hotplate)continue;
+const d=Math.hypot(e.obj.position.x-S.player.x,e.obj.position.z-S.player.z);
+const relevant=hotplateContainer(e)||e.hotplate.on;
+if(relevant&&d<2.6&&d<bd){bd=d;target=e;}}}
+heatBtnTarget=target;
+if(!target||!S.started){btn.classList.add('hidden');heatBtnKey='';return;}
+const hp=target.hotplate,c=hotplateContainer(target);
+const danger=c&&c.temp>=110;
+const label=hp.on
+?icon('flame')+'關閉加熱板'+(c?'・'+c.temp.toFixed(1)+'°C':'・板面 '+Math.round(hp.plateTemp)+'°C')
+:icon('flame')+'開啟加熱板'+(c?'・'+c.name+' '+c.temp.toFixed(1)+'°C':'');
+btn.classList.remove('hidden');
+btn.classList.toggle('on',hp.on);btn.classList.toggle('danger',!!danger);
+if(label!==heatBtnKey){heatBtnKey=label;btn.innerHTML=label;}}
+function toggleHotplate(e,forceOn){if(!e||!e.hotplate)return;
+const hp=e.hotplate;hp.on=forceOn!=null?forceOn:!hp.on;
+const c=hotplateContainer(e);
+AudioSys.click();
+if(hp.on){AudioSys.sizzle();spawnProp('heatglow',c||{obj:e.obj,type:'beaker'},{dur:3600});
+showToast(icon('flame')+'加熱板已開啟','',c?
+c.name+' 開始持續加熱，目前 '+c.temp.toFixed(1)+'°C。開著就會一直升溫：沸騰、蒸乾之後太熱容器會爆掉，記得按「關閉加熱板」。':
+'板面開始升溫。把容器放上去就會持續加熱；沒放容器時板面很燙，不要碰。',
+'加熱中不要離開，太熱會爆裂噴濺！');
+logRecord('加熱板開啟',c?c.name+' 放上加熱板持續加熱':'加熱板開啟（無容器）');}
+else{showToast(icon('flame')+'加熱板已關閉','',c?
+c.name+' 停止加熱，目前 '+c.temp.toFixed(1)+'°C，會慢慢降溫。板面還燙，小心不要碰。':
+'板面慢慢降溫中。');
+logRecord('加熱板關閉',c?c.name+' 停止加熱，'+c.temp.toFixed(1)+'°C':'加熱板關閉');}
+drawHotplateDisplay(e);refreshDash();}
+function insertThermometer(thermo,c){
+if(c.thermometer&&c.thermometer!==thermo){showToast('溫度計','','這個容器已經插了一支溫度計（讀數 '+c.thermometer.temp.toFixed(1)+'°C）。');return false;}
+if(thermo.insertedInto&&thermo.insertedInto!==c&&thermo.insertedInto.thermometer===thermo)
+thermo.insertedInto.thermometer=null;
+if(S.held===thermo)S.held=null;
+const t=CONTAINER_TYPES[c.type]||{r:.085,h:.17};
+c.obj.add(thermo.obj);thermo.obj.visible=true;thermo.obj.scale.setScalar(1);
+thermo.obj.position.set(-t.r*.38,Math.max(.02,t.h*.3),t.r*.18);
+thermo.obj.rotation.set(-.1,0,.24);
+thermo.state='inserted';thermo.insertedInto=c;c.thermometer=thermo;
+handAnim.release=performance.now();AudioSys.pick();
+showToast(icon('thermo')+'溫度計已插入 '+c.name,'',
+'目前讀數 '+thermo.temp.toFixed(1)+'°C，容器溫度 '+c.temp.toFixed(1)+'°C，液柱會即時跟著升降。對準溫度計按「拔出」可拿回來。');
+logRecord('溫度計測溫',c.name+'：'+c.temp.toFixed(1)+'°C');
+refreshDash();save();return true;}
+function explodeContainer(c,e){
+const entries=contentsList(c).map(([id,v])=>[id,v]);
+const x=c.obj.position.x,y=c.obj.position.y,z=c.obj.position.z;
+const thermo=c.thermometer;
+// 爆裂特效（獨立 holder，容器移除後特效還在）
+const holder=new THREE.Group();holder.position.set(x,y,z);scene.add(holder);
+const dummy={obj:holder,type:c.type};
+spawnFx(dummy,'sparks',2.2,3200);spawnFx(dummy,'flame',1.4,2600);
+spawnFx(dummy,'steam',2.2,4200);spawnFx(dummy,'bubbles',1.6,2600);
+setTimeout(()=>scene.remove(holder),6500);
+spawnShards(x,y+.01,z,46,.55);
+if(entries.length)spawnSpill(entries,{x,y,z,where:'加熱板上'});
+if(c.obj.parent)c.obj.parent.remove(c.obj);
+const idx=interactables.indexOf(c);if(idx>=0)interactables.splice(idx,1);
+delete S.containers[c.id];
+if(S.held===c)S.held=null;
+if(thermo){const ti=interactables.indexOf(thermo);if(ti>=0)interactables.splice(ti,1);
+scheduleThermometerRespawn(thermo);}
+if(e&&e.hotplate){e.hotplate.on=false;drawHotplateDisplay(e);}
+AudioSys.noise(.9,700,.3);AudioSys.tone(90,.7,'sawtooth',.16,-40);
+setTimeout(()=>{AudioSys.noise(.4,5200,.16);AudioSys.tone(1900,.3,'triangle',.1,-900);},120);
+const near=Math.hypot(S.player.x-x,S.player.z-z)<2.6;
+if(near&&!S.goggles)injureEyes({name:'容器過熱爆裂'});
+showToast(icon('alert')+c.name+' 過熱爆掉了！','',
+'加熱太久、溫度太高，玻璃容器爆裂，內容物噴濺灑在加熱板上。加熱板已自動斷電，碎片與灑出物會慢慢清理掉；去快捷欄／抽屜／背包拿一個新的容器就能繼續實驗。'+
+(thermo?'插在裡面的溫度計也破了，原位置倒數五分鐘補貨。':''),
+'真實實驗：沸騰後不可蒸乾加熱，必須關火並戴護目鏡！');
+logRecord('容器爆裂',c.name+' 過熱爆裂，內容物灑出，加熱板自動斷電');
+refreshDash();save();}
+let dashLiveT=0;
+function updateHotplates(dt,now){
+for(const e of interactables){
+if(e.kind!=='equip'||e.equip!=='hotplate'||!e.hotplate)continue;
+const hp=e.hotplate,c=hotplateContainer(e);
+// 板面溫度：開→320°C，關→室溫
+const target=hp.on?320:25;
+hp.plateTemp+=(target-hp.plateTemp)*Math.min(1,dt*(hp.on?.32:.07));
+if(Math.abs(hp.plateTemp-target)<.2)hp.plateTemp=target;
+// 視覺：加熱盤發紅、LED、旋鈕
+const plate=e.obj.userData.plate;
+if(plate){const k=clamp((hp.plateTemp-25)/295,0,1);
+plate.material.emissive.setRGB(k*.95,k*.28,0);plate.material.emissiveIntensity=k*1.6;}
+const led=e.obj.userData.hotplateLed;
+if(led){led.material.color.setHex(hp.on?0xff5a3c:0x67d7f5);
+led.material.emissive.setHex(hp.on?0xcc2200:0x0891b2);
+led.material.emissiveIntensity=hp.on?1.8+Math.sin(now*.01)*.5:1.1;}
+const mark=e.obj.userData.hotplateKnobMark;
+if(mark)mark.position.x=-.1+(hp.on?.016:-.016);
+if(hp.on&&c){
+const entries=contentsList(c);
+const liquid=entries.filter(([id])=>SUB[id]&&SUB[id].state!=='固體');
+const liquidVol=liquid.reduce((a,[,v])=>a+v,0);
+const vol=totalVol(c);
+const plateFactor=clamp(hp.plateTemp/180,.25,1);
+let rate;
+if(vol<=0.01)rate=4.5;                                   // 空容器乾燒
+else if(liquidVol<=0.01)rate=2.2;                        // 固體
+else rate=clamp(420/(vol+40),1.6,5.5);                   // 溶液（量越多升越慢）
+c.temp+=rate*plateFactor*dt;
+c._heatWarn=c._heatWarn||{};
+// 需加熱的反應（碳酸氫鈉分解、硫酸銅晶體失水等）
+if(c.temp>=78)checkReaction(c,'heat');
+if(liquidVol>0.01&&c.temp>=99){
+if(!c._heatWarn.boil){c._heatWarn.boil=1;AudioSys.bubbles(true);AudioSys.sizzle();
+showToast(icon('flame')+'沸騰了！','',c.name+' 溶液沸騰，水蒸氣冒出。繼續開著會蒸發、蒸乾，然後過熱爆掉——不需要的話現在就關加熱板。','小心燙傷與噴濺，戴護目鏡！');
+logRecord('沸騰',c.name+' 加熱沸騰');
+if(entries.some(([id])=>id==='nacl'))c.precipColor=0xffffff;}
+// 蒸發：液體逐漸減少，液面下降；液體還多時溫度停在沸點附近
+const evap=Math.min(liquidVol,3.4*dt);
+for(const[id,v]of liquid){c.contents[id]=Math.max(0,v-evap*(v/liquidVol));
+if(c.contents[id]<=0.01)delete c.contents[id];}
+if(liquidVol-evap>12)c.temp=Math.min(c.temp,101.5);
+updateContainerVisual(c);
+if(liquidVol-evap<=0.01&&!c._heatWarn.dry){c._heatWarn.dry=1;
+if(totalVol(c)>0.01)c.precipColor=c.precipColor!=null?c.precipColor:containerColor(c);
+updateContainerVisual(c);
+showToast(icon('alert')+'蒸乾了！','',c.name+' 液體已蒸乾，溫度會快速衝高，再不關加熱板容器就要爆掉了！','立刻關閉加熱板！');
+AudioSys.warn();logRecord('蒸乾',c.name+' 加熱蒸乾');}}
+const dangerTemp=vol<=0.01?175:liquidVol<=0.01?205:118;
+if(c.temp>=dangerTemp&&!c._heatWarn.danger){c._heatWarn.danger=1;AudioSys.warn();
+showToast(icon('alert')+'太熱了！','',''+c.name+' 已達 '+Math.round(c.temp)+'°C，玻璃快撐不住了，再加熱就會爆掉！','立刻關閉加熱板！');}
+// 過熱爆裂門檻
+const boom=(vol<=0.01&&c.temp>=240)||(liquidVol<=12&&vol>0.01&&c.temp>=165)||(liquidVol<=0.01&&vol>0.01&&c.temp>=260);
+if(boom){explodeContainer(c,e);continue;}
+// 加熱視覺節奏：光圈／蒸氣／沸騰冒泡
+hp.fxT+=dt;
+if(hp.fxT>2.8){hp.fxT=0;spawnProp('heatglow',c,{dur:3000});
+if(c.temp>65)spawnFx(c,'steam',c.temp>95?1.6:.9,2800);
+if(c.temp>92&&liquidVol>0.01)spawnFx(c,'bubbles',1.3,2600);}}
+drawHotplateDisplay(e);}
+// 所有容器自然降溫／回溫到室溫（不在開啟的加熱板上時）
+for(const c of Object.values(S.containers)){
+const e=c.onEquip,onPlate=e&&e.equip==='hotplate'&&e.hotplate&&e.hotplate.on&&hotplateContainer(e)===c;
+if(onPlate)continue;
+if(Math.abs(c.temp-25)>.05){const d=c.temp-25;
+c.temp-=Math.sign(d)*Math.min(Math.abs(d),dt*(Math.abs(d)*.018+.09));
+if(c.temp<60&&c._heatWarn)c._heatWarn={};}}}
+function updateThermometers(dt){
+for(const item of interactables){
+if(item.equip!=='thermometer'||item.kind!=='tool')continue;
+const target=item.state==='inserted'&&item.insertedInto?item.insertedInto.temp:25;
+const rate=item.state==='inserted'?1.6:.25;
+item.temp+=(target-item.temp)*Math.min(1,dt*rate);
+setThermometerTemp(item.obj,item.temp);}
+// 儀表板／開關按鈕即時同步（4 次/秒，不重建操作面板）
+dashLiveT+=dt;
+if(dashLiveT>.25){dashLiveT=0;
+const active=interactables.some(e=>e.kind==='equip'&&e.equip==='hotplate'&&e.hotplate&&e.hotplate.on)
+||dashContainer()||(S.held&&S.held.equip==='thermometer');
+if(active&&S.started){renderDash();refreshHeatButton();}}}
+
 function pourHeld(){if(!S.started||S.paused||!S.held)return;AudioSys.init();handAnim.pour=performance.now();
 const f=focused;
+if(S.held.equip==='thermometer'){
+if(f&&f.kind==='container')insertThermometer(S.held,f);
+else showToast(icon('thermo')+'溫度計','','目前讀數 '+S.held.temp.toFixed(1)+'°C。對準容器按「互動／插入」測溫；溫度計不能倒出東西。');
+return;}
 if(S.held.kind==='slide'){if(f&&f.kind==='reagent'){safetyCheck(f.sub);
 applySampleToSlide(S.held,[[f.sub,SUB[f.sub].state==='固體'?1:2]]);}
 else showToast('玻片','','對準試劑瓶按「倒出／互動」把物質滴到玻片上，或把玻片放到顯微鏡觀察。');return;}
@@ -2103,6 +2400,12 @@ if(S.held&&f.kind==='equip'&&f.equip==='burette'){pourHeld();return;}
 if(S.held&&S.held.kind==='reagent'&&f.kind==='equip'&&f.equip==='electrolysis'){pourHeld();return;}
 if(S.held&&S.held.kind==='reagent'&&f.kind==='equip'&&f.equip==='balance'){pourHeld();return;}
 // 手持容器對電解槽按互動：維持原流程（放上電解槽電解），不倒入；倒入用「倒出」
+if(S.held&&S.held.equip==='thermometer'&&f.kind==='container'){insertThermometer(S.held,f);return;}
+if(f.equip==='thermometer'&&f.state==='inserted'&&S.held&&f.insertedInto===S.held){
+showToast(icon('thermo')+'溫度計','','溫度計正插在你手上的容器裡，讀數 '+f.temp.toFixed(1)+'°C。先把容器放下，再對準溫度計按「拔出」。');return;}
+if(f.equip==='thermometer'&&S.held&&S.held.kind==='container'){insertThermometer(f,S.held);return;}
+if(f.equip==='thermometer'&&!S.held){holdItem(f);
+showToast(icon('thermo')+'拿起溫度計','','目前讀數 '+f.temp.toFixed(1)+'°C。對準容器按「插入」測溫；放桌面安全，站著直接放地板會摔破，蹲下放才安全。');return;}
 if(f.kind==='equip'){useEquip(f);return;}
 if(S.held){showToast('手上已經拿著 '+S.held.name,'','先按「放下」（Q）再拿其他東西。');return;}
 if(f.kind==='reagent'){safetyCheck(f.sub);holdItem(f);showSubInfo(f.sub);return;}
@@ -2111,7 +2414,14 @@ function useEquip(f){AudioSys.click();
 if(f.equip==='goggles'){S.goggles=true;$('btnGoggles').classList.add('on');
 showToast(icon('goggles')+'已戴上護目鏡','','安全第一！操作酸鹼與有毒物質時都要戴。');return;}
 const c=S.held&&S.held.kind==='container'?S.held:null;
-if(f.equip==='hotplate'){if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.11,f.obj.position.z,'加熱板');ACTIONS[0].fn(c);}else showToast('加熱板','','先拿起一個容器，再對加熱板按互動加熱。');}
+if(f.equip==='hotplate'){
+if(S.held&&S.held.equip==='thermometer'){const cc=hotplateContainer(f);
+if(cc)insertThermometer(S.held,cc);
+else showToast(icon('thermo')+'溫度計','','加熱板上沒有容器。先把容器放上加熱板，再插入溫度計測溫。');}
+else if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.11,f.obj.position.z,'加熱板',f);
+showToast('已放上加熱板','','按「開啟加熱板」按鈕、或再對準加熱板按一次互動，就會持續加熱；開著一直升溫，太熱容器會爆掉，記得關。');
+refreshHeatButton();}
+else toggleHotplate(f);}
 else if(f.equip==='stirrer'){if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.12,f.obj.position.z,'磁力攪拌器');ACTIONS[2].fn(c);}else showToast('磁力攪拌器','','拿起容器後可攪拌混合。');}
 else if(f.equip==='electrolysis'){if(c)ACTIONS[4].fn(c);
 else if(S.held&&S.held.kind==='reagent')pourHeld();
@@ -2128,8 +2438,9 @@ else showToast('電子天平','','秤盤上目前：'+balanceContentsText(f)+'�
 else if(f.equip==='phmeter'){if(c){spawnProp('probes',c,{dur:3800});const ph=containerPH(c);
 showToast('pH 計','','pH '+(ph!=null?ph:'—')+(ph!=null?'（'+(ph<7?'酸性':ph>7?'鹼性':'中性')+'）':'，容器是空的。'));}
 else showToast('pH 計','','拿起容器後可測 pH。');}
-else if(f.equip==='thermometer'){if(c){spawnProp('probes',c,{dur:3800});showToast('溫度計','','目前 '+Math.round(c.temp)+'°C。');}
-else showToast('溫度計','','拿起容器後可測溫度。');}
+else if(f.equip==='thermometer'){ // 背包拿新溫度計：直接拿在手上
+if(S.held)showToast('手上已經拿著 '+S.held.name,'','先放下手上的東西，再拿溫度計。');
+else{holdItem(f);showToast(icon('thermo')+'拿起溫度計','','目前讀數 '+f.temp.toFixed(1)+'°C。對準容器按「插入」測溫；站著直接放地板會摔破。');}}
 else if(f.equip==='funnel'){if(c)ACTIONS[3].fn(c);else showToast('漏斗＋濾紙','','拿起有沉澱的容器可過濾。');}
 else if(f.equip==='slidebox'){if(S.held&&S.held.kind==='slide')washSlide(S.held);
 else if(S.held)showToast('手上已經拿著 '+S.held.name,'','先放下手上的東西，再拿玻片。');
@@ -2255,6 +2566,8 @@ $('equipGrid').innerHTML=[...Object.keys(CONTAINER_TYPES).map(t=>'<button class=
 document.querySelectorAll('#equipGrid .item').forEach(b=>b.onclick=()=>{closePanel();
 if(S.held){showToast('手上已經拿著 '+S.held.name,'','先放下再拿新的。');return;}
 if(b.dataset.cont){const c=newContainer(b.dataset.cont,S.player.x,0,S.player.z);holdItem(c);}
+else if(b.dataset.eq==='thermometer'&&thermoRespawns.length){
+showToast(icon('thermo')+'溫度計補貨中','','還要 '+fmtCountdown(thermoRespawns[0].until-Date.now())+' 才有新的溫度計，倒數期間不能拿。');}
 else{const e=placeEquip(b.dataset.eq,S.player.x,0,S.player.z);useEquip(e);
 if(b.dataset.eq!=='goggles')showToast(EQUIP[b.dataset.eq],'','已放到你面前，瞄準它按互動使用。');}});}
 $('btnBag').onclick=()=>{AudioSys.init();openBag();};
@@ -2332,6 +2645,7 @@ el.appendChild(b);});}
 $('questToggle').onclick=e=>{e.stopPropagation();const q=$('quest');q.classList.toggle('collapsed');e.currentTarget.textContent=q.classList.contains('collapsed')?'+':'–';};
 function refreshQuest(){const el=$('questText');if(!el)return;
 if(!S.held)el.textContent='點下方快捷欄，拿起一個燒杯吧！';
+else if(S.held.equip==='thermometer')el.textContent='拿著溫度計，對準容器按「插入」測溫；站著放地板會破。';
 else if(S.held.kind==='reagent')el.textContent='拿著'+S.held.name+'，對準容器按「倒出」加入。';
 else if(totalVol(S.held)===0)el.textContent='去左邊試劑櫃 R-01，對準瓶子按「加入」物質。';
 else el.textContent='再加一種物質，或按「操作」做實驗。';}
@@ -2385,7 +2699,9 @@ camera.position.set(S.player.x,eyeH,S.player.z);
 camera.rotation.order='YXZ';const menuDrift=S.started?0:Math.sin(now/6500)*.2;camera.rotation.y=S.player.yaw+menuDrift;camera.rotation.x=S.player.pitch+(S.started?0:-.035+Math.sin(now/9000)*.02);
 updateHands(now); // 雙手擺動/握持/倒出傾斜
 updateReagentRespawns(); // 藥櫃補貨倒數
+updateThermometerRespawns(); // 溫度計補貨倒數
 updateBalances(now); // 天平黑煙／損壞倒數
+if(S.started&&!S.paused){updateHotplates(dt,now);updateThermometers(dt);} // 加熱板持續加熱＋溫度計讀數
 updateFocus();updateFx(now);updateProps(now);updatePuddles(now);drawMinimap();
 renderer.render(scene,camera);}
 requestAnimationFrame(animate);
@@ -2393,6 +2709,7 @@ requestAnimationFrame(animate);
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
 window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
 ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
+toggleHotplate,hotplateContainer,insertThermometer,explodeContainer,thermoRespawns,drawHotplateDisplay,refreshHeatButton,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
 if(__at==='neutral'){
@@ -2490,6 +2807,27 @@ else{S.player.x=0;S.player.z=2.2;S.player.yaw=0;S.player.pitch=-.3;
 const bk=Object.values(S.containers).find(c=>c.type==='beaker');
 holdItem(bk);addSubstance(bk,'water',90);
 setTimeout(()=>addSubstance(bk,'na',5),450);}
+window.__autotestDone=true;},700);}
+else if(__at==='heat'||__at==='explode'){
+setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
+const plate=interactables.find(i=>i.kind==='equip'&&i.equip==='hotplate'&&Math.abs(i.obj.position.x+2.0)<.1);
+const bk=Object.values(S.containers).find(c=>c.type==='beaker'&&Math.abs(c.obj.position.x+.35)<.1)||Object.values(S.containers).find(c=>c.type==='beaker');
+S.player.x=-2.0;S.player.z=.42;S.player.yaw=0;S.player.pitch=-.46;
+holdItem(bk);addSubstance(bk,'water',80);
+placeHeldAt(bk,plate.obj.position.x,plate.obj.position.y+.11,plate.obj.position.z,'加熱板',plate);
+const th=interactables.find(i=>i.equip==='thermometer');
+if(th)insertThermometer(th,bk);
+toggleHotplate(plate,true);
+if(__at==='explode'){bk.temp=150;bk.contents={water:8};updateContainerVisual(bk);}
+console.log('HEAT_TEST_START',bk.temp,plate.hotplate.on);
+window.__autotestDone=true;},700);}
+else if(__at==='thermo'||__at==='thermobreak'){
+setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
+const th=interactables.find(i=>i.equip==='thermometer');
+if(__at==='thermo'){S.player.x=-.65;S.player.z=.72;S.player.yaw=0;S.player.pitch=-.42;holdItem(th);th.temp=72.4;setThermometerTemp(th.obj,72.4);}
+else{S.player.x=0;S.player.z=3.1;S.player.yaw=0;S.player.pitch=-.5;S.player.crouch=false;
+holdItem(th);setTimeout(()=>dropHeld(),650);}
+console.log('THERMO_TEST',th.state,th.temp);
 window.__autotestDone=true;},700);}
 else if(__at){
 setTimeout(()=>{window.__atomlab.enter();
