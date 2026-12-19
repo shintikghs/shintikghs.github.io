@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-2118">
+<meta name="atomlab-build" content="20261219-2130">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -347,8 +347,48 @@ const SUBS=[
 {id:'citric',name:'檸檬酸',en:'Citric acid',formula:'C₆H₈O₇',cat:'酸類',state:'固體',color:0xffffff,css:'#ffffff',ph:3,molar:192.1,danger:'刺激性',desc:'白色晶體，柑橘類水果中的有機酸，與小蘇打反應冒泡。'},
 {id:'cuso4s',name:'硫酸銅晶體',en:'Copper sulfate pentahydrate',formula:'CuSO₄·5H₂O',cat:'鹽類',state:'固體',color:0x2f6fd0,css:'#2f6fd0',ph:4,molar:249.7,danger:'有害',desc:'藍色晶體，加熱失去結晶水變白色。'},
 ];
+
+/* ===== 元素週期表：118 元素實物樣品（牆上展示櫃可拿取）===== */
+const PT_ELEMENTS='H氫 He氦 Li鋰 Be鈹 B硼 C碳 N氮 O氧 F氟 Ne氖 Na鈉 Mg鎂 Al鋁 Si矽 P磷 S硫 Cl氯 Ar氬 K鉀 Ca鈣 Sc鈧 Ti鈦 V釩 Cr鉻 Mn錳 Fe鐵 Co鈷 Ni鎳 Cu銅 Zn鋅 Ga鎵 Ge鍺 As砷 Se硒 Br溴 Kr氪 Rb銣 Sr鍶 Y釔 Zr鋯 Nb鈮 Mo鉬 Tc鎝 Ru釕 Rh銠 Pd鈀 Ag銀 Cd鎘 In銦 Sn錫 Sb銻 Te碲 I碘 Xe氙 Cs銫 Ba鋇 La鑭 Ce鈰 Pr鐠 Nd釹 Pm鉕 Sm釤 Eu銪 Gd釓 Tb鋱 Dy鏑 Ho鈥 Er鉺 Tm銩 Yb鐿 Lu鎦 Hf鉿 Ta鉭 W鎢 Re錸 Os鋨 Ir銥 Pt鉑 Au金 Hg汞 Tl鉈 Pb鉛 Bi鉍 Po釙 At砈 Rn氡 Fr鍅 Ra鐳 Ac錒 Th釷 Pa鏷 U鈾 Np錼 Pu鈽 Am鋂 Cm鋦 Bk鉳 Cf鉲 Es鑀 Fm鐨 Md鍆 No鍩 Lr鐒 Rf鑪 Db𨧀 Sg𨭎 Bh𨨏 Hs𨭆 Mt䥑 Ds鐽 Rg錀 Cn鎶 Nh鉨 Fl鈇 Mc鏌 Lv鉝 Ts鿬 Og鿫'.split(' ').map((t,i)=>{
+const m=t.match(/^([A-Z][a-z]?)(.*)$/),sym=m[1],zh=m[2],z=i+1;
+let group,period;
+if(z===1){group=1;period=1;}else if(z===2){group=18;period=1;}
+else if(z<=10){period=2;group=z<=4?z-2:z+8;}
+else if(z<=18){period=3;group=z<=12?z-10:z;}
+else if(z<=36){period=4;group=z-18;}
+else if(z<=54){period=5;group=z-36;}
+else if(z>=57&&z<=71){period=8;group=z-54;}
+else if(z<=86){period=6;group=z<=56?z-54:z-68;}
+else if(z>=89&&z<=103){period=9;group=z-86;}
+else{period=7;group=z<=88?z-86:z-100;}
+const alkali='Li Na K Rb Cs Fr'.split(' '),alkaline='Be Mg Ca Sr Ba Ra'.split(' '),
+halogen='F Cl Br I At Ts'.split(' '),noble='He Ne Ar Kr Xe Rn Og'.split(' '),
+metalloid='B Si Ge As Sb Te Po'.split(' '),nonmetal='H C N O P S Se'.split(' '),
+post='Al Ga In Sn Tl Pb Bi Nh Fl Mc Lv'.split(' ');
+let cat='過渡金屬';
+if(alkali.includes(sym))cat='鹼金屬';else if(alkaline.includes(sym))cat='鹼土金屬';
+else if(halogen.includes(sym))cat='鹵素';else if(noble.includes(sym))cat='稀有氣體';
+else if(metalloid.includes(sym))cat='類金屬';else if(nonmetal.includes(sym))cat='非金屬';
+else if(post.includes(sym))cat='貧金屬';else if(z>=57&&z<=71)cat='鑭系元素';
+else if(z>=89&&z<=103)cat='錒系元素';
+const gas='H N O F Cl He Ne Ar Kr Xe Rn'.split(' ').includes(sym);
+const liquid=sym==='Br'||sym==='Hg';
+const sealed=z>=84||sym==='Tc'||sym==='Pm'||cat==='稀有氣體'&&z>54;
+const colors={H:0xdbeafe,He:0xfde68a,Li:0xc0c8d0,Be:0x9fb4a8,B:0x5b4a3a,C:0x2b2b2e,N:0xdbeafe,O:0xbfdbfe,F:0xd9f99d,Ne:0xff9d5c,Na:0xd9dee3,Mg:0xd7dde2,Al:0xc9d2d9,Si:0x4a5568,P:0xe63b2e,S:0xf7d038,Cl:0xa3d635,Ar:0xc4b5fd,K:0xc9c2d8,Ca:0xd8d3c3,Cr:0xb8c4cc,Mn:0xb8a8b0,Fe:0x6b6f75,Co:0x7a8aa0,Ni:0xb0b8a8,Cu:0xb87333,Zn:0xb9c4cc,Br:0x7a2e12,Kr:0xe0e7ff,Ag:0xe5e7eb,Cd:0xc2c8ce,Sn:0xc8ccd0,I:0x5b2a86,Xe:0xa5f3fc,Cs:0xd8c9a3,Ba:0xcac2a8,Pt:0xe8e8ec,Au:0xf5c518,Hg:0xc0c8d4,Pb:0x5a6270,U:0x8a9a5b};
+const catColor={'鹼金屬':0xd8c9b8,'鹼土金屬':0xd8d3c3,'過渡金屬':0xb8c2cc,'貧金屬':0xc2c8ce,'類金屬':0x7a8a7a,'非金屬':0x8a7a5a,'鹵素':0xa8c686,'稀有氣體':0xc4d8e8,'鑭系元素':0xc9b8c8,'錒系元素':0xb8a898};
+const color=colors[sym]!=null?colors[sym]:catColor[cat];
+return{z,sym,zh,group,period,cat,state:gas?'氣體':liquid?'液體':'固體',sealed,color};});
+const EL_SUB={Na:'na',Mg:'mg',Fe:'fe',Cu:'cu',Zn:'zn',I:'iodine'};
+for(const e of PT_ELEMENTS){if(EL_SUB[e.sym])continue;
+const diatomic='H N O F Cl Br'.split(' ').includes(e.sym);
+SUBS.push({id:'el_'+e.sym.toLowerCase(),name:e.zh,en:e.sym,formula:diatomic?e.sym+'₂':e.sym,
+cat:'元素',state:e.state,color:e.color,css:'#'+e.color.toString(16).padStart(6,'0'),ph:null,molar:null,
+element:e,sealed:e.sealed,
+danger:e.sealed?'密封展示樣品，勿開啟':e.cat==='鹼金屬'?'遇水劇烈反應，戴護目鏡':e.cat==='鹵素'?'有毒，通風操作，戴護目鏡':'戴護目鏡操作',
+desc:e.zh+'（'+e.sym+'，原子序 '+e.z+'，'+e.cat+'，'+e.state+'）'+(e.sealed?'，密封展示樣品。':'元素樣品。')});}
+
 const SUB={};SUBS.forEach(s=>SUB[s.id]=s);
-const CATS=['全部','酸類','鹼類','鹽類','金屬','指示劑','有機物','氧化劑','非金屬','溶劑'];
+const CATS=['全部','酸類','鹼類','鹽類','金屬','元素','指示劑','有機物','氧化劑','非金屬','溶劑'];
 
 /* ===== 反應引擎：真實反應規則 =====
    a,b: 反應物 id（b 可為 null 表單一物質操作）
@@ -410,6 +450,27 @@ const REACTIONS=[
 {a:'citric',b:'nh3',cond:'mix',name:'酸鹼中和',eq:'檸檬酸 + 3NH₃·H₂O → 檸檬酸銨 + 3H₂O',obs:'放熱，溶液變熱。',temp:+16,phTo:7},
 {a:'nh3',b:'hcl',cond:'mix',name:'氨與鹽酸中和',eq:'NH₃·H₂O + HCl → NH₄Cl + H₂O',obs:'氨味消失，生成氯化銨。',temp:+5,phTo:6},
 ];
+
+REACTIONS.push(
+{a:'el_k',b:'water',cond:'mix',danger:1,name:'鉀與水反應',eq:'2K + 2H₂O → 2KOH + H₂↑',obs:'鉀與水劇烈反應，熔成小球快速移動，氫氣燃燒呈紫色火焰，大量放熱。',bubbles:2,gas:'H₂',temp:+40,phTo:13,flame:1,warn:'反應比鈉更劇烈，戴護目鏡！'},
+{a:'el_ca',b:'water',cond:'mix',name:'鈣與水反應',eq:'Ca + 2H₂O → Ca(OH)₂ + H₂↑',obs:'鈣沉在水底冒泡，產生氫氣與微溶的氫氧化鈣，溶液變混濁。',bubbles:1,gas:'H₂',temp:+8,phTo:12,precip:0xf2f7ee},
+{a:'el_li',b:'water',cond:'mix',danger:1,name:'鋰與水反應',eq:'2Li + 2H₂O → 2LiOH + H₂↑',obs:'鋰浮在水面冒泡移動，產生氫氣與氫氧化鋰，放熱。',bubbles:2,gas:'H₂',temp:+20,phTo:13,warn:'戴護目鏡！'},
+{a:'fe',b:'hcl',cond:'mix',name:'鐵與鹽酸反應',eq:'Fe + 2HCl → FeCl₂ + H₂↑',obs:'鐵表面冒泡，產生氫氣，溶液漸呈淺綠色。',bubbles:1,gas:'H₂',color:0xa8c8a0},
+{a:'el_al',b:'hcl',cond:'mix',name:'鋁與鹽酸反應',eq:'2Al + 6HCl → 2AlCl₃ + 3H₂↑',obs:'鋁表面冒泡產生氫氣，逐漸溶解。',bubbles:1,gas:'H₂'},
+{a:'el_al',b:'naoh',cond:'mix',name:'鋁與氫氧化鈉反應',eq:'2Al + 2NaOH + 6H₂O → 2Na[Al(OH)₄] + 3H₂↑',obs:'鋁在強鹼中冒泡溶解，產生氫氣。',bubbles:1,gas:'H₂',temp:+10},
+{a:'cu',b:'agno3',cond:'mix',name:'銅置換銀',eq:'Cu + 2AgNO₃ → Cu(NO₃)₂ + 2Ag',obs:'銅表面析出銀白色銀，溶液漸變藍色。',precip:0xe5e7eb,color:0x7ab8e8},
+{a:'zn',b:'cuso4',cond:'mix',name:'鋅置換銅',eq:'Zn + CuSO₄ → ZnSO₄ + Cu',obs:'鋅表面析出紅色銅，藍色溶液逐漸褪色。',precip:0xb87333,color:0xdfe9e4},
+{a:'el_cl',b:'naoh',cond:'mix',name:'氯氣與氫氧化鈉反應',eq:'Cl₂ + 2NaOH → NaCl + NaClO + H₂O',obs:'氯氣被鹼吸收，黃綠色褪去，生成漂白水成分次氯酸鈉。',color:0xf2f7ee},
+{a:'el_cl',b:'water',cond:'mix',name:'氯氣溶於水',eq:'Cl₂ + H₂O ⇌ HCl + HClO',obs:'氯氣部分溶於水形成氯水，具漂白與殺菌作用。',color:0xd8e8a8},
+{a:'el_br',b:'ki',cond:'mix',name:'溴置換碘',eq:'Br₂ + 2KI → 2KBr + I₂',obs:'溶液變深棕色，生成碘。',color:0x8a5a1d},
+{a:'el_f',b:'water',cond:'mix',danger:1,name:'氟與水反應',eq:'2F₂ + 2H₂O → 4HF + O₂↑',obs:'氟與水劇烈反應，產生氧氣與腐蝕性氫氟酸。',bubbles:2,gas:'O₂',temp:+35,warn:'氟極毒極腐蝕，戴護目鏡！'},
+{a:'mg',b:null,cond:'heat',name:'鎂燃燒',eq:'2Mg + O₂ —點燃→ 2MgO',obs:'鎂帶燃燒發出耀眼白光，生成白色氧化鎂粉末。',flame:1,temp:+60,precip:0xffffff,warn:'強光刺眼，勿直視！'},
+{a:'el_c',b:null,cond:'heat',name:'碳燃燒',eq:'C + O₂ —點燃→ CO₂',obs:'碳燃燒發紅光，生成二氧化碳。',flame:1,temp:+45,gas:'CO₂'},
+{a:'el_s',b:null,cond:'heat',name:'硫燃燒',eq:'S + O₂ —點燃→ SO₂',obs:'硫熔化後燃燒呈藍色火焰，產生刺激性二氧化硫。',flame:1,temp:+35,gas:'SO₂',warn:'二氧化硫刺激呼吸道，通風操作！'},
+{a:'el_p',b:null,cond:'heat',danger:1,name:'磷燃燒',eq:'4P + 5O₂ —點燃→ 2P₂O₅',obs:'磷燃燒產生大量白煙，生成五氧化二磷。',flame:1,temp:+50,steam:1,warn:'白煙刺激，戴護目鏡！'},
+{a:'el_h',b:'el_o',cond:'heat',danger:1,name:'氫氧燃燒',eq:'2H₂ + O₂ —點燃→ 2H₂O',obs:'氫氣與氧氣混合點燃爆鳴，生成水。',flame:1,temp:+55,steam:1,warn:'氫氧混合會爆炸，戴護目鏡！'},
+{a:'na',b:'el_cl',cond:'heat',name:'鈉與氯氣反應',eq:'2Na + Cl₂ —點燃→ 2NaCl',obs:'鈉在氯氣中燃燒呈黃色火焰，生成白色氯化鈉。',flame:1,temp:+45,precip:0xffffff});
+
 const DISSOLVE={nacl:'氯化鈉溶於水，形成無色食鹽水。',nahco3:'碳酸氫鈉部分溶於水。',cuso4s:'硫酸銅晶體溶於水，形成藍色溶液。',ethanol:'乙醇與水互溶。'};
 
 /* ===== 音效（程序合成）===== */
@@ -792,7 +853,8 @@ const tc=document.createElement('canvas');tc.width=128;tc.height=64;const tg=tc.
 tg.fillStyle='#ffffff';tg.font='800 40px "Noto Sans TC",Inter,Arial,sans-serif';tg.textAlign='center';
 tg.fillText('歸零',64,45);const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
 const tareLbl=new THREE.Mesh(new THREE.PlaneGeometry(.045,.023),new THREE.MeshBasicMaterial({map:ttex,transparent:true}));
-put(g,tareLbl,.125,.045,.131);
+put(g,tareLbl,.125,.045,.131);tareBtn.userData.tareBtn=true;tareLbl.userData.tareBtn=true;
+const tareHit=cyl(.042,.042,.02,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),20);tareHit.rotation.x=Math.PI/2;put(g,tareHit,.125,.045,.13);tareHit.userData.tareBtn=true;
 // 秤盤上直接倒的藥品（液體灘／固體堆實物）
 const panContents=new THREE.Group();panContents.position.y=.109;g.add(panContents);
 g.userData.panContents=panContents;
@@ -974,7 +1036,7 @@ const edge=box(.52,.03,5.2,M.orangeGlow);put(shelfG,edge,0,1.225+i*.52,0);}
 for(const z of[-2.55,2.55]){const post=RB(.48,1.85,.06,M.dark,.02);put(shelfG,post,0,1.55,z);}
 shelfG.position.set(-8.05,0,-.6);scene.add(shelfG);
 const CAT_ORDER=['酸類','鹼類','指示劑','溶劑','鹽類','金屬','有機物','氧化劑','非金屬'];
-globalThis.sortedSubs=[...SUBS].sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));
+globalThis.sortedSubs=SUBS.filter(s=>!s.element).sort((a,b)=>CAT_ORDER.indexOf(a.cat)-CAT_ORDER.indexOf(b.cat));
 sortedSubs.forEach((s,i)=>{const shelfIdx=Math.floor(i/12),slot=i%12;
 const bottle=makeBottle(s);
 bottle.position.set(-8.05,1.275+shelfIdx*.52,-3.02+slot*.44);
@@ -1093,6 +1155,67 @@ const scr=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.3),
 new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.75,roughness:.25}));
 scr.position.set(0,2.15,-5.9);scene.add(scr);
 const frame=RB(4.74,2.44,.07,M.dark,.03);frame.position.set(0,2.15,-5.95);scene.add(frame);})();
+
+/* 元素週期表展示牆（前牆）：每格實物樣品，十字對準可拿取 */
+function makeElementSample(e){
+const g=new THREE.Group();
+const mat=new THREE.MeshStandardMaterial({color:e.color,roughness:e.cat.includes('金屬')||e.cat==='過渡金屬'?.28:.55,
+metalness:(e.cat.includes('金屬')||e.cat==='過渡金屬'||e.cat==='鑭系元素'||e.cat==='錒系元素')?.85:.1,
+emissive:e.state==='氣體'?e.color:0x000000,emissiveIntensity:e.state==='氣體'?.35:0});
+if(e.sealed||e.state==='氣體'||e.state==='液體'){
+const vial=cyl(.032,.036,.13,M.labGlass,20);put(g,vial,0,.065,0);
+const inner=cyl(.026,.03,e.state==='液體'?.07:.1,new THREE.MeshPhysicalMaterial({color:e.color,transparent:true,opacity:e.state==='氣體'?.55:.92,roughness:.1,emissive:e.color,emissiveIntensity:e.state==='氣體'?.5:.15,depthWrite:false}),18);
+put(g,inner,0,e.state==='液體'?.04:.06,0);
+const cap=cyl(.034,.034,.025,new THREE.MeshStandardMaterial({color:e.sealed?0xf7c948:0x2b3542,roughness:.4}),20);put(g,cap,0,.142,0);
+if(e.sealed){const ring=new THREE.Mesh(new THREE.TorusGeometry(.037,.006,8,24),new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.4}));
+ring.rotation.x=Math.PI/2;put(g,ring,0,.1,0);}}
+else if(e.cat==='非金屬'||e.cat==='鹵素'||e.cat==='類金屬'){
+for(let i=0;i<5;i++){const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(.022+((i*37)%10)*.0016,0),mat);
+cr.castShadow=true;put(g,cr,(i-2)*.026,.026+((i*13)%3)*.012,(i%2)*.03-.015);cr.rotation.set(i,i*2,i*3);}
+const dish=cyl(.062,.045,.018,M.labGlass,24);put(g,dish,0,.009,0);}
+else{const chunk=RB(.085,.07,.06,mat,.018);put(g,chunk,0,.045,0);chunk.rotation.y=.4;
+const chunk2=RB(.05,.045,.045,mat,.014);put(g,chunk2,.045,.028,.02);chunk2.rotation.y=-.5;}
+return g;}
+(function periodicWall(){
+const CW=.38,CH=.285,CX=-1.7,TOP=3.0,Z=5.9,HTOT=9*CH+.34,CY=TOP-(9*CH)/2+.17;
+const frame=RB(18*CW+.22,HTOT,.09,M.dark,.04);frame.position.set(CX,CY,Z-.02);scene.add(frame);
+// 背景格子畫布（符號＋中文名＋原子序，分類色）
+const c=document.createElement('canvas');c.width=2048;c.height=820;const g=c.getContext('2d');
+g.fillStyle='#0d2236';g.fillRect(0,0,2048,820);
+g.fillStyle='#fff';g.font='900 44px Outfit,Arial,sans-serif';g.textAlign='center';
+g.fillText('PERIODIC TABLE  元素週期表',1024,52);
+const catBg={'鹼金屬':'#7c2d12','鹼土金屬':'#713f12','過渡金屬':'#1e3a5f','貧金屬':'#334155','類金屬':'#134e4a','非金屬':'#14532d','鹵素':'#4a044e','稀有氣體':'#155e75','鑭系元素':'#581c87','錒系元素':'#7f1d1d'};
+const px=2048/(18*CW+.22),py=820/HTOT;
+function cellXY(e){const u=(e.group-9.5)*CW,v=TOP-(e.period-.5)*CH-(e.period>=8?.12:0);
+return{x:CX-u,y:v};}
+for(const e of PT_ELEMENTS){const{x,y}=cellXY(e);
+const lx=(x-(CX-(18*CW+.22)/2))*px,ly=((CY+HTOT/2)-y)*py;
+const w=CW*px-4,h=CH*py-4;
+g.fillStyle=catBg[e.cat];g.beginPath();g.roundRect(lx-w/2,ly-h/2,w,h,8);g.fill();
+g.strokeStyle='rgba(125,211,252,.5)';g.lineWidth=2;g.stroke();
+g.fillStyle='#bae6fd';g.font='700 19px Arial';g.textAlign='left';g.fillText(e.z,lx-w/2+6,ly-h/2+22);
+g.fillStyle='#fff';g.font='900 40px Outfit,Arial,sans-serif';g.textAlign='center';
+g.fillText(e.sym,lx,ly-8);
+g.font='700 24px "Noto Sans TC",Arial,sans-serif';g.fillText(e.zh,lx,ly+h/2-10);}
+const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+const board=new THREE.Mesh(new THREE.PlaneGeometry(18*CW+.22,HTOT),
+new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.5,roughness:.4}));
+board.position.set(CX,CY,Z-.075);board.rotation.y=Math.PI;scene.add(board);
+// 每格實物樣品（可拿取）
+for(const e of PT_ELEMENTS){const{x,y}=cellXY(e);
+const sample=makeElementSample(e);sample.scale.setScalar(.62);
+sample.position.set(x,y-.085,Z-.16);sample.rotation.y=Math.PI;scene.add(sample);
+const hit=new THREE.Mesh(new THREE.BoxGeometry(CW*.94,CH*.94,.16),
+new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+hit.position.set(x,y,Z-.16);scene.add(hit);
+const subId=EL_SUB[e.sym]||('el_'+e.sym.toLowerCase());
+const data={kind:'reagent',sub:subId,name:e.zh+' '+e.sym,element:e,wallSample:true,
+home:{x,y:y-.085,z:Z-.16}};
+sample.traverse(o=>{o.userData.ref=data;});hit.userData.ref=data;
+data.obj=sample;interactables.push(data);}
+// 鑭系/錒系標示
+})();
+
 /* 發光試劑架背光＋黃黑警戒線 */
 (function glowAndHazard(){
 for(let i=0;i<3;i++){const strip=box(.04,.03,5.2,M.cyanGlow);put(scene,strip,-8.32,1.42+i*.52,-.6);}
@@ -1299,14 +1422,14 @@ if(r.color!=null&&r.precip==null)spawnFx(c,'precip',.7,3000,{color:r.color});
 if(r.temp&&r.temp>=14){spawnFx(c,'steam',2.3,5600);spawnFx(c,'sparks',.9,3600);
 spawnProp('heatglow',c,{dur:5200});AudioSys.sizzle();}
 else if(r.temp&&r.temp>=6){spawnFx(c,'steam',1.4,4200);spawnProp('heatglow',c,{dur:4000});}
-if(r.steam)spawnFx(c,'steam',1.7,4800);}
+if(r.steam)spawnFx(c,'steam',1.7,4800);if(r.flame){spawnFx(c,'flame',2,4200);spawnFx(c,'sparks',1.2,3600);}}
 AudioSys.chime();if(c.type==='electro')updateElectroVisual();
 else if(c.kind==='container')updateContainerVisual(c);
 else if(c.kind==='slide')updateSlideVisual(c);
 showToast(icon('flask')+r.name,r.eq,r.obs+(r.temp?' 溫度約 '+Math.round(c.temp)+'°C。':''),r.warn);
 if(r.danger&&!S.goggles)injureEyes(r);
 logRecord(r.name,r.eq+'｜'+r.obs);S.discovered[r.a]=1;if(r.b)S.discovered[r.b]=1;save();refreshDash();}
-function addSubstance(c,subId,amount){const s=SUB[subId];const cap=CONTAINER_TYPES[c.type].cap;
+function addSubstance(c,subId,amount){const s=SUB[subId];if(s.sealed){showToast(s.name+' '+s.formula,'','密封展示樣品，勿開啟。');AudioSys.warn();return false;}const cap=CONTAINER_TYPES[c.type].cap;
 const amt=amount||(s.state==='固體'?5:20);
 if(totalVol(c)+amt>cap+30){showToast('容器快滿了','','','');AudioSys.warn();return false;}
 // 危險反應不擋下：沒戴護目鏡硬要做，眼睛會受傷（見 injureEyes）
@@ -1457,18 +1580,20 @@ $('btnCrouch').addEventListener('pointerdown',e=>{e.preventDefault();S.player.cr
 })();
 
 const raycaster=new THREE.Raycaster();raycaster.far=3.2;
-let focused=null;
+let focused=null,focusedPart=null;
 function updateFocus(){if(!S.started||S.paused){focused=null;$('prompt').classList.add('hidden');return;}
 raycaster.setFromCamera({x:0,y:0},camera);
 const objs=interactables.filter(i=>i!==S.held).map(i=>i.obj);
 const hits=raycaster.intersectObjects(objs,true);
-focused=null;
+focused=null;focusedPart=null;
 if(hits.length){const d0=hits[0].distance;const first=hits[0].object.userData.ref;
+if(hits[0].object.userData.tareBtn&&first&&first.equip==='balance'){focused=first;focusedPart='tare';}
+else{
 const near=hits.filter(h=>h.distance<d0+.42);
 // 瞄準溫度計／加熱板本體時不要被旁邊容器搶走（要插入／拔出／開關）
 if(first&&(first.equip==='thermometer'||first.equip==='hotplate'))focused=first;
 else{const pref=near.find(h=>{const r=h.object.userData.ref;return r&&(r.kind==='container'||r.kind==='reagent'||r.equip==='thermometer');});
-focused=(pref||hits[0]).object.userData.ref;}}
+focused=(pref||hits[0]).object.userData.ref;}}}
 if(focused!==updateFocus._last){updateFocus._last=focused;
 if(typeof refreshHeatButton==='function')refreshHeatButton();}
 const p=$('prompt');
@@ -1500,6 +1625,8 @@ return '互動：'+(hp&&hp.on?'關閉':'開啟')+'加熱板';}
 if(S.held&&S.held.kind==='container'&&f.kind==='reagent')return '互動：加入 '+f.name;
 if(S.held&&S.held.kind==='reagent'&&f.kind==='container')return '互動：把 '+S.held.name+' 倒入 '+f.name;
 if(S.held&&f.kind==='container')return '互動：查看 '+f.name;
+if(f.element&&S.held&&S.held.kind==='container')return '互動：加入 '+f.name+' 樣品';
+if(f.element)return '互動：拿取 '+f.name+' 樣品';
 if(f.kind==='equip'&&f.equip==='goggles')return '互動：戴上護目鏡';
 if(S.held&&S.held.kind==='slide'&&f.kind==='reagent')return '互動：把 '+SUB[f.sub].name+' 滴到玻片上';
 if(S.held&&S.held.kind==='reagent'&&f.kind==='slide')return '互動：把 '+SUB[S.held.sub].name+' 滴到玻片上';
@@ -1511,9 +1638,10 @@ if(f.kind==='equip'&&f.equip==='microscope')return f.slide?'互動：顯微鏡�
 if(f.kind==='slide')return '互動：拿起玻片';
 if(f.kind==='equip'&&f.equip==='burette'&&S.held)return '互動：把'+S.held.name+'倒入滴定管';
 if(f.kind==='equip'&&f.equip==='balance'&&balanceDamaged(f))return '電子天平維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now());
+if(f.kind==='equip'&&f.equip==='balance'&&focusedPart==='tare')return '互動：天平歸零';
 if(f.kind==='equip'&&f.equip==='balance'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'直接倒在天平上';
 if(f.kind==='equip'&&f.equip==='balance'&&S.held&&S.held.kind==='container')return '互動：把容器放到天平上秤量';
-if(f.kind==='equip'&&f.equip==='balance')return '互動：天平歸零';
+if(f.kind==='equip'&&f.equip==='balance')return '電子天平 '+balanceMass(f).toFixed(1)+' g';
 if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'倒入電解槽';
 if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='container')return '互動：電解容器';
 if(f.kind==='equip'&&f.equip==='electrolysis')return contentsList(ELECTRO).length?'互動：開始電解槽內內容物':'互動：查看電解槽';
@@ -1675,6 +1803,7 @@ showToast(icon('alert')+f.name+'損壞','','維修中 '+equipDamageLeft(f));retu
 if(f&&f.kind==='equip'&&['hotplate','stirrer','balance'].includes(f.equip)){
 const dy=f.equip==='balance'?.108:f.equip==='stirrer'?.12:.11;
 placeHeldAt(item,f.obj.position.x,f.obj.position.y+dy,f.obj.position.z,f.name,f);
+if(f.equip==='balance'){drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}
 if(f.equip==='hotplate'&&item.kind==='container'&&f.hotplate&&!f.hotplate.on)
 showToast('已放上加熱板','','');
 return;}
@@ -2202,9 +2331,21 @@ const BALANCE_DAMAGE_MS=5*60*1000;
 const CONTAINER_MASS={beaker:85,testtube:18,flask:95,cylinder:60,roundflask:110,evapdish:35};
 function contentsMass(contents){let m=0;for(const[id,v]of Object.entries(contents||{})){
 if(v<=0.01)continue;m+=SUB[id]&&SUB[id].state==='固體'?v:v*1.02;}return m;}
-function balanceRawMass(e){let m=contentsMass(e.balance.contents);
-for(const c of Object.values(S.containers)){if(S.held!==c&&c.onEquip===e)
-m+=(CONTAINER_MASS[c.type]||85)+contentsMass(c.contents);}return m;}
+const EQUIP_MASS={thermometer:25,glassrod:15,dropper:10,funnel:45,goggles:80,phmeter:180,pipette:35,slidebox:120};
+function itemMass(item){if(!item)return 0;
+if(item.kind==='container')return (CONTAINER_MASS[item.type]||85)+contentsMass(item.contents);
+if(item.kind==='reagent'){const sub=SUB[item.sub]||{};if(sub.element)return 80;
+if(sub.cat==='指示劑')return 110;
+if(sub.state==='固體')return 220;
+const density=item.sub==='h2so4c'?1.84:item.sub==='ethanol'?.79:1.02;
+return 120+250*density;}
+if(item.kind==='slide')return 5;
+if(item.equip)return EQUIP_MASS[item.equip]||100;
+return 50;}
+function balanceRawMass(e){let m=contentsMass(e.balance.contents);const counted=new Set();
+for(const item of interactables){if(item===e||S.held===item||counted.has(item))continue;
+const onPan=item.onEquip===e||(item.obj&&Math.hypot(item.obj.position.x-e.obj.position.x,item.obj.position.z-e.obj.position.z)<.13&&Math.abs(item.obj.position.y-(e.obj.position.y+.108))<.06);
+if(onPan){counted.add(item);m+=itemMass(item);}}return m;}
 function balanceMass(e){return balanceRawMass(e)-(e.balance.tare||0);}
 function tareBalance(e){e.balance.tare=balanceRawMass(e);drawBalanceDisplay(e);
 showToast('電子天平已歸零','','0.0 g');AudioSys.click();}
@@ -2625,6 +2766,9 @@ if(f.equip==='thermometer'&&!S.held){holdItem(f);
 showToast(icon('thermo')+'拿起溫度計','',f.temp.toFixed(1)+'°C');return;}
 if(f.kind==='equip'){useEquip(f);return;}
 if(S.held){showToast('手上已經拿著 '+S.held.name,'','先按「放下」（Q）再拿其他東西。');return;}
+if(f.element){safetyCheck(f.sub);const mesh=makeElementSample(f.element);
+const item={kind:'reagent',sub:f.sub,name:f.name,element:f.element};
+reg(mesh,item);holdItem(item);showSubInfo(f.sub);return;}
 if(f.kind==='reagent'){safetyCheck(f.sub);holdItem(f);showSubInfo(f.sub);return;}
 holdItem(f);}
 function useEquip(f){AudioSys.click();
@@ -2649,9 +2793,11 @@ else{const l=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
 showToast('滴定管','',l.length?(l.map(([id])=>SUB[id].name).join('、')+'，約 '+Math.round(BURETTE.vol)+' mL。'):'空');}}
 else if(f.equip==='balance'){
 if(balanceDamaged(f)){showToast(icon('alert')+'天平損壞','','維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now()));AudioSys.warn();}
+else if(focusedPart==='tare')tareBalance(f);
 else if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.108,f.obj.position.z,'電子天平',f);drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}
 else if(S.held&&S.held.kind==='reagent')pourHeld();
-else tareBalance(f);}
+else if(S.held){const it=S.held;placeHeldAt(it,f.obj.position.x,f.obj.position.y+.108,f.obj.position.z,'電子天平',f);drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}
+else{drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}}
 else if(f.equip==='phmeter'){if(c){spawnProp('probes',c,{dur:3800});const ph=containerPH(c);
 showToast('pH 計','','pH '+(ph!=null?ph:'—'));}
 else showToast('pH 計','','');}
@@ -2925,7 +3071,7 @@ requestAnimationFrame(animate);
 
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
 window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
-ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,balanceRawMass,tareBalance,drawBalanceDisplay,damageEquip,equipDamaged,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
+ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,itemMass,balanceRawMass,tareBalance,drawBalanceDisplay,damageEquip,equipDamaged,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
 toggleHotplate,hotplateContainer,insertThermometer,explodeContainer,thermoRespawns,drawHotplateDisplay,refreshHeatButton,updateHotplates,updateThermometers,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
