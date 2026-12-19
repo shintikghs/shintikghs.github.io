@@ -21,14 +21,16 @@ window.toggleReq=(inputId,dotId)=>{const el=$(inputId),dot=$(dotId);if(el&&dot)d
 window.toggleMonthlyReq=()=>{const dot=$("dotMonthlyDays");if(dot)dot.hidden=!($("sMonthly").checked&&$("sMonthlyDays").value==="")};
 window.toggleAnnualReq=()=>{const dot=$("dotAnnualDays");if(dot)dot.hidden=!([0,1,2].some(i=>$("sAnnual"+i).checked)&&$("sAnnualDays").value==="")};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const taipeiNowKey=(d=new Date())=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`};
+const today=()=>taipeiNowKey().slice(0,10);
 const fmtD=d=>d?d.replaceAll("-","/").replace(/\/0/g,"/"):"";
 const addDays=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const isStaggeredPool=pool=>/分批|伴生月卡|單人池|生日卡|日卡/.test((pool?.dateNote||"")+(pool?.name||""));
 function poolStarts(pool){return[...new Set([pool?.windowStart||pool?.firstDate||pool?.sortDate,...((pool?.rerunNote||"").match(/\d{4}-\d{2}-\d{2}/g)||[])].filter(Boolean))].sort()}
 function poolWindows(pool){const starts=poolStarts(pool);if(!starts.length)return[];return starts.map((s,i)=>({start:s,end:i===0&&pool.windowEnd?pool.windowEnd:s===pool.rerunWindowStart&&pool.rerunWindowEnd?pool.rerunWindowEnd:addDays(s,isStaggeredPool(pool)?400:20)}))}
 const poolDateMin=pool=>poolWindows(pool)[0]?.start||"";
-const isCurrentPool=(pool,chain)=>(typeof CURRENT_POOLS!=="undefined"?CURRENT_POOLS:[]).some(d=>d.pool===pool?.name&&(!chain||d.chain===chain)&&(!d.from||today()>=d.from)&&(!d.to||today()<=d.to));
+const poolStateAt=(d,nowKey=taipeiNowKey())=>(d.from&&nowKey<d.from+'T05:00')?'upcoming':(d.to&&nowKey>=d.to+'T05:00')?'ended':'active';
+const isCurrentPool=(pool,chain)=>(typeof CURRENT_POOLS!=="undefined"?CURRENT_POOLS:[]).some(d=>d.pool===pool?.name&&(!chain||d.chain===chain)&&poolStateAt(d)==='active');
 const poolDateMax=pool=>{const m=poolWindows(pool).reduce((a,w)=>w.end>a?w.end:a,"");return isCurrentPool(pool)&&today()>m?today():m};
 function poolWindowText(pool){const ws=poolWindows(pool);if(!ws.length)return"圖鑑未提供開池日期";if(pool.rerunWindowStart&&pool.rerunWindowEnd)return poolStarts(pool)[0]+" 起開放；復刻 "+pool.rerunWindowStart+"～"+pool.rerunWindowEnd;if(isStaggeredPool(pool))return poolStarts(pool).map(s=>s+(pool.name.includes("・")?" 起開放／復刻":" 起分批開放／復刻")).join("；");return ws.map(w=>w.start+"～"+w.end).join("；")}
 // 抽卡日期自動帶入：進行中的池帶當天，過往卡池帶開池日（復刻帶復刻開池日）。
@@ -216,7 +218,8 @@ const CURRENT_POOLS=[
  {chain:"limited",pool:"3.0日卡・沈星回",label:"不朽者的眠歌",display:"不朽者的眠歌（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡））",from:"2026-12-03",to:"2026-12-17",match:u=>u.chain==="limited"&&(u.pool==="3.0日卡・沈星回"||u.pool==="3.0日卡")&&(u.label||"").includes("不朽者的眠歌")},
  {chain:"rerun",pool:"單人池2",label:"復刻•黎深•脈脈傾音",display:"黎深•脈脈傾音•限定（🌙月卡）",to:"2026-12-17",match:u=>u.chain==="rerun"&&((u.label||"")==="復刻•黎深•脈脈傾音"||(u.pool==="單人池2"&&(u.label||"").includes("脈脈傾音")))},
  {chain:"rerun",pool:"2.0日卡・夏以晝",label:"復刻•夏以晝•萬鬼行絕",display:"萬鬼行絕（夏以晝•沉冥幽眷•限定（☀️日卡）、夏以晝•沉冥相遙•限定（☀️日卡））",from:"2026-12-18",to:"2026-12-25",match:u=>u.chain==="rerun"&&u.pool==="2.0日卡・夏以晝"&&((u.label||"").includes("萬鬼行絕")||(u.label||"").includes("沉冥"))}];
-const activeCurrentPools=()=>CURRENT_POOLS.filter(d=>(!d.from||today()>=d.from)&&(!d.to||today()<=d.to));
+const activeCurrentPools=(nowKey=taipeiNowKey())=>CURRENT_POOLS.filter(d=>poolStateAt(d,nowKey)==='active');
+window.__currentPoolsAt=nowKey=>activeCurrentPools(nowKey).map(d=>d.label);
 function currentUnits(){return activeCurrentPools().map(def=>{
  const unit=state.units.filter(def.match).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
  if(unit)return{...unit,displayLabel:def.display,placeholder:false};
@@ -235,8 +238,8 @@ function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!wi
  ${invalidPulls().length?`<section class="card" style="outline:2px solid var(--danger)"><b>${invalidDot()} 有 ${invalidPulls().length} 筆五星紀錄有誤</b>
  <p class="muted">卡名是池名或不在圖鑑裡（例如把池名記成卡名），或抽數超過 70（每張五星最多 70 抽）。統計先以 70 抽封頂計算；點「重新記錄」改正確，改好紅點就會消失。</p>
  ${invalidPulls().map(p=>{const u=state.units.find(x=>x.label===p.pool_name);return `<div class="row"><span>${invalidDot()} <b class="font-num">${cap70(p.pull_count)} 抽</b> ${esc(formatCardByName(p.card_name))}<br><span class="muted">${esc(pullInvalidText(p))} · ${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</span></span><button class="primary" onclick="${u?`gotoFixPull('${u.id}','${p.id}')`:`toggleFixPull('${p.id}')`}">重新記錄</button></div>${!u&&expanded['fixPull-'+p.id]?fixPullFormHtml(p):""}`}).join("")}</section>`:""}
- <section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放當前有在抽的卡池：限定「不朽者的眠歌」（沈星回•恆光初引•限定（☀️日卡）、沈星回•恆光凋華•限定（☀️日卡），2026-12-03～2026-12-17）；復刻 12/17 前是「黎深•脈脈傾音•限定（🌙月卡）」，12/18 起換官方復刻「萬鬼行絕」（夏以晝•沉冥幽眷•限定（☀️日卡）、夏以晝•沉冥相遙•限定（☀️日卡），2026-12-18 05:00～2026-12-25 04:59）。已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改，抽數、消費都能直接在這張卡改，不用往下找單位。</p>")}</h2>
- ${currentUnits().length?"":'<p class="muted">目前沒有進行中的卡池。</p>'}${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
+ ${currentUnits().length?`<section class="card" style="outline:2px solid var(--accent)"><h2>當前卡池 <span class="heart">♡</span> ${dots("當前卡池快速記錄說明","<p>這裡只放正在開放的限定／復刻卡池，依台北時間自動換池：開池日 05:00 上、關池日 04:59 下。沒有任何限定或復刻池開放時，整張「當前卡池」卡片會隱藏，不放下一池預告；免五簽到與之後的池子在「卡池預測」看。</p><p>目前排期：復刻「萬鬼行絕」（夏以晝•沉冥幽眷•限定（☀️日卡）、夏以晝•沉冥相遙•限定（☀️日卡））2026-12-18 05:00～2026-12-25 04:59。已結束的池子不列在這裡，下方「選擇卡池」還是看得到全部紀錄。</p><p>還沒有這個池的紀錄時，點「新增抽卡記錄」就會用正確的池名建好，抽數、消費都是你自己的。每池預設收起，點「展開詳情」才顯示抽數統計與修改。</p>")}</h2>
+ ${currentUnits().map(u=>{const st=unitStats(u);const exp=expenses.filter(e=>e.pool_name===u.label).reduce((a,e)=>a+e.amount,0);return `<div style="border-top:1px solid var(--border);padding:10px 0">
  <h3>${esc(u.displayLabel||u.label)}${!u.placeholder&&unitPulls(u).some(pullInvalid)?invalidDot():""} <span class="badge ${u.chain==="limited"?"b-blue":"b-pink"}">${u.chain==="limited"?"限定":"復刻"}</span> <span class="muted">${u.date||""}</span></h3>
  <p class="pink">備註：${esc((u.note||"進行中").split(/[，。；]/)[0])}</p>
  <button onclick="expanded['${u.id}']=!expanded['${u.id}'];render()">${expanded[u.id]?"收起詳情 ▴":"展開詳情 ▾"}</button>
@@ -249,7 +252,7 @@ function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!wi
  <button onclick="toggleCurrentPullForm('${esc(u.pool)}','${u.id}')">${expanded['pullForm-'+u.id]?"收起表單":"記錄抽到的五星"}</button></div>
  <div id="curPullForm-${u.id}">${expanded['pullForm-'+u.id]?pullFormHtml(u,'cur'+u.id):""}</div>
  <p><button onclick="expanded['exp-${u.id}']=!expanded['exp-${u.id}'];render()">${expanded["exp-"+u.id]?"收起花費":`查看花費（NT$${exp.toLocaleString()}）`}</button></p>
-`} ${expanded["exp-"+u.id]?expenseHtml(u.label):""}`:""}</div>`}).join("")}</section>
+`} ${expanded["exp-"+u.id]?expenseHtml(u.label):""}`:""}</div>`}).join("")}</section>`:""}
  <div class="grid4" style="margin-top:20px">${[["總抽數（含墊抽）",s.total,""],["五星思念",s.count,"gold"],["平均出五星（實際）",s.avg?s.avg.toFixed(1):"—",""],["待確認是否想要",0,"pink"]].map(([k,v,c])=>`<div class="stat"><b class="font-num ${c}">${v}</b><div class="small">${k}</div></div>`).join("")}</div>
  <section class="card" style="background:linear-gradient(120deg,var(--blue-soft),var(--pink-soft))"><div class="flex"><span class="muted"><b>♡ 運氣稱號</b></span><span class="pink" style="font-size:24px;font-weight:900">${main}${sub?"・"+sub:""}</span><b>${luckLine}</b>
  ${dots("運氣稱號定義",`<p>平均實際 ${s.avg?s.avg.toFixed(1):"—"} 抽出一張五星（共 ${s.total} 抽、${s.count} 張五星）· 想要率 ${s.count?Math.round(s.want/s.count*100):"—"}%（想要 ${s.want}／${s.count} 張）</p>${LUCK_DEF}<p>平均依日期接鏈推算；夏以晝•萬里皆與你•限定（🌙月卡）抽數不明與未記錄復刻池可能影響推算，差異都有標明。</p>`)}</div></section>
@@ -585,7 +588,8 @@ const fmtPulls=n=>Number.isInteger(Math.round(n*10)/10)?String(Math.round(n*10)/
 function packType(e){const[name,char,type]=e;const solar=(name.includes("日卡")&&!name.includes("生日卡")),mixed=char==="混池";
  if(type==="復刻")return solar?"復刻日卡":mixed?(name.includes("奔湧")?"復刻混池（四人）":"復刻混池（五人）"):"復刻單人月卡／生日卡";
  return solar?"限定日卡":mixed?"限定混池（五人）":"限定單人月卡／生日卡"}
-function planFor(e){return state.plans[e[0]]||{want:false,rank:0,outfit:true,hair:false,manual:null}}
+function planFor(e){return state.plans[e[0]]||{want:false,rank:0,outfit:true,hair:e[0]==="週年慶混池",manual:null}}
+function giftPulls(e){if(e[2]!=="限定")return 0;if(e[0].includes("生日卡"))return 20;return(e[1]==="混池"||(e[0].includes("日卡")&&!e[0].includes("生日卡")))?10:0}
 function avgPulls(e,rank){const[name,char]=e;if((name.includes("日卡")&&!name.includes("生日卡")))return[125,217,354,496][rank];
  return (char==="混池"?82.67:70.86)*(rank+1)}
 function planned(e){const p=planFor(e);if(p.manual!=null)return p.manual;let avg=avgPulls(e,p.rank);
@@ -605,9 +609,10 @@ function forecastRows(){let spent=0,spentTix=0;return window.FORECAST[version].m
  const p=planFor(e);const packTier=state.settings.packs[packType(e)]||0;
  const noFav=state.settings.packScope==="fav"&&e[1]!=="混池"&&!favorites.includes(e[1]);
  const pack=p.want&&!noFav&&packTier?packCum(PACKS[packType(e)],packTier):0;
- const avail=Math.max(0,Math.floor(inc.dia/150)+inc.tix-spent+pack);
- const row={e,inc,avail,pack,noFav,planned:planned(e)};
- if(p.want&&e[2]!=="免五")spent+=Math.max(0,row.planned-pack);return row})}
+ const gift=p.want?giftPulls(e):0;
+ const avail=Math.max(0,Math.floor(inc.dia/150)+inc.tix-spent+gift+pack);
+ const row={e,inc,avail,pack,gift,noFav,planned:planned(e)};
+ if(p.want&&e[2]!=="免五")spent+=Math.max(0,row.planned-gift-pack);return row})}
 function consensus(name){const starts=[1,2,3].map(v=>window.FORECAST[v].find(e=>e[0]===name)?.[3]).filter(Boolean);
  if(starts.length<2)return"單一來源";const ds=starts.map(s=>new Date(s));return(Math.max(...ds)-Math.min(...ds))/86400000>14?"日期分歧":"多方一致"}
 function renderForecast(){_adviceCache=null;const rows=forecastRows();const next=rows.find(r=>planFor(r.e).want&&r.e[2]!=="免五"&&r.e[4]>=today());
@@ -617,12 +622,12 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
  <p class="muted">以下所有預測僅供參考，不要太依賴；此為依照玩家自行推測順序，實際排期以官方為準。</p>
  <div class="flex" style="background:#fff;border-radius:999px;padding:4px">${[1,2,3].map(v=>`<button class="ver ${version===v?'active':''}" style="flex:1" onclick="version=${v};localStorage.setItem('forecast-version',${v});render()">版本${v}</button>`).join("")}</div>
  <section class="card wantcard">${next?`<div class="flex"><b style="color:var(--want-text)">♥ 下一個要抽</b>
- ${dots("下一個要抽詳情",`<p>到時預估 ${next.inc.dia.toLocaleString()} 鑽${next.inc.tix?` ＋ ${next.inc.tix} 券`:""}${next.pack?` ＋ 禮包 ${next.pack} 抽`:""}，約 ${next.avail} 抽。</p><p>預計抽 ${next.planned} 抽，抽完後剩約 ${Math.max(0,next.inc.dia-Math.max(0,next.planned-next.pack-next.inc.tix)*150).toLocaleString()} 鑽。</p>`)}
+ ${dots("下一個要抽詳情",`<p>到時預估 ${next.inc.dia.toLocaleString()} 鑽${next.inc.tix?` ＋ ${next.inc.tix} 券`:""}${next.gift?` ＋ 送 ${next.gift} 抽`:""}${next.pack?` ＋ 禮包 ${next.pack} 抽`:""}，約 ${next.avail} 抽。</p><p>預計抽 ${next.planned} 抽，抽完後剩約 ${Math.max(0,next.inc.dia-Math.max(0,next.planned-next.gift-next.pack-next.inc.tix)*150).toLocaleString()} 鑽。</p>`)}
  <span class="right font-num pink" style="font-size:24px">約 ${next.avail} 抽</span></div>
  <p><b>${EMOJI[next.e[1]]||""} ${esc(forecastDisplay(next.e))}</b> <span class="badge b-blue">${consensus(next.e[0])}</span></p>
  ${next.e[6].startsWith("官方")?`<p class="blue" style="font-weight:500">${esc(formatTextCards(next.e[6]))}</p>`:rumorHtml(next.e)}
  <p>${fmtD(next.e[3])} ~ ${fmtD(next.e[4])}</p>
- <p><b>預計抽 ${next.planned} 抽（平均約 ${avgPulls(next.e,planFor(next.e).rank).toFixed(1)} 抽可得${(next.e[0].includes("日卡")&&!next.e[0].includes("生日卡"))?"雙":""}${planFor(next.e).rank}階）</b></p>`
+ <p><b>預計抽 ${next.planned} 抽${next.gift?`（送 ${next.gift} 抽先扣）`:""}（平均約 ${avgPulls(next.e,planFor(next.e).rank).toFixed(1)} 抽可得${(next.e[0].includes("日卡")&&!next.e[0].includes("生日卡"))?"雙":""}${planFor(next.e).rank}階）</b></p>`
  :`<p style="color:var(--want-text)"><b>♥ 目前沒有即將到來的要抽排期，在下方排期點「標記要抽」就能加上。</b></p>`}</section>
  <section class="card flex"><span><b>氪金建議 <span class="heart">♡</span></b><br><span class="muted">開啟後，每個要抽池會顯示該池建議補的禮包（逐檔列幾個）。</span></span>
  <button class="switch ${advice?'on':''} right" aria-label="氪金建議開關" onclick="advice=!advice;render()"></button></section>
@@ -634,8 +639,8 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
 function forecastNote(){const st=state.settings;const free=window.FORECAST[version].filter(e=>e[2]==="免五");
  return `<p>目前限定保底 ${70-chainPad("limited")} 抽，復刻保底 ${70-chainPad("rerun")} 抽。</p>
  <p>以下所有預測僅供參考，不要太依賴。排期是玩家預測、非官方公告，日期可能變動；名稱用台服用字，自推的單人排期有 highlight。官方已公布的標「官方」、三個版本同步同一筆；以後收到官方排期消息會直接更新到這裡。</p>
- <p>版本1／版本2／版本3是三份不同的玩家排期推測（2026-12-15 整理）：版本1延伸到 2027 年底，版本2、版本3 是另外兩份完整排期。切換版本後，鑽石試算與氪金建議照該版本的日期重算；同一池的要抽標記、疊階與預計抽數跨版本保留，不用重標。每池的標籤是三個版本的對照結果：多方一致＝多個版本都有這池且開始日相差 14 天內；日期分歧＝多個版本都有但開始日相差超過 14 天（點三點可看各版本日期）；單一來源＝只有一個版本有這池。秦徹免五已是官方簽到活動「寂夜花述」、三個版本同步；夏以晝、沈星回免五三個版本都列、日期相同。</p>
- <p>鑽石只算保底可重複獲取的收入（不含其他活動贈送、首通與運氣成分），並依順序扣掉前面「要抽」池子的預計抽數。許願券先扣：預計抽數先用券抵（1 券 = 1 抽），不足才扣鑽，券用完後全扣鑽；不買鎏金寶箱、不買週卡。免五送的鑽石在領取日計入（秦徹•寂夜花述•限定（🌙月卡）累計簽到 15 天才領 2,000 鑽、約 1/1，不是活動第一天就算）。</p>
+ <p>版本1是綜合全部來源後判斷最有可能的一版（2026-12-19 綜合現有三版、新玩家排期圖與官方已確認事項；官方事項優先，週年慶以官方 12/29 版本上線為開池估計，玩家原圖寫 12/31 屬日期分歧）；版本2保留新玩家排期圖的原始日期作對照（週年慶 12/31～1/20），版本3保留另一份完整原始預測。舊版本1（12/18 奔湧復刻、情人節 2/10 才開等）已被官方消息與多方排期推翻、且後半段與版本2重複最高，已淘汰不再單獨保留，其合理部分已併入綜合版。切換版本後，鑽石試算與氪金建議照該版本的日期重算；同一池的要抽標記、疊階與預計抽數跨版本保留，不用重標。每池的標籤是三個版本的對照結果：多方一致＝多個版本都有這池且開始日相差 14 天內；日期分歧＝多個版本都有但開始日相差超過 14 天（點三點可看各版本日期）；單一來源＝只有一個版本有這池。秦徹免五已是官方簽到活動「寂夜花述」、三個版本同步；夏以晝、沈星回免五三個版本都列、日期相同。</p>
+ <p>鑽石只算保底可重複獲取的收入（不含其他活動贈送、首通與運氣成分），並依順序扣掉前面「要抽」池子的預計抽數。送抽先扣：限定生日池送 20 抽、限定日卡與混池送 10 抽，單人月卡與復刻池不送；預計抽數先扣送抽、再扣禮包、再用許願券抵（1 券 = 1 抽），不足才扣鑽。送抽算進該池總抽數（服裝／髮型門檻照總抽數計），沒用完不帶到下一池；不買鎏金寶箱、不買週卡。免五送的鑽石在領取日計入（秦徹•寂夜花述•限定（🌙月卡）累計簽到 15 天才領 2,000 鑽、約 1/1，不是活動第一天就算）。</p>
  <p>收入明細（照目前版本${version}與預測設定即時算，切版本或改設定就會更新）：</p><ul>
  <li>免費每月 4,330 鑽：日常（50×30） 1,500＋週常（150×4） 600＋家園週常（50×4） 200＋簽到 190＋分享（10×4） 40＋免費禮包（30×4） 120＋錦標賽（840×2） 1,680。日活、週活、錦標賽都包在這裡，按天數比例累積（月收入 ÷ 30 × 天數）。</li>
  <li>免五 ${free.length} 筆、累計 ${free.length*2000} 鑽：${free.map(e=>esc(forecastDisplay(e))+"（"+e[3]+"）").join("、")}，每筆送 2,000 鑽、不用抽，在領取日一次計入。</li>
@@ -644,8 +649,8 @@ function forecastNote(){const st=state.settings;const free=window.FORECAST[versi
 </ul>
  <p>預計抽數可選疊幾階、以平均期望抽數算（2026-12-15 依抽卡機率全表，玩家整理、非官方）：混池指定限定平均 82.67 抽／張（首金指定 25%、非定向後下金必目標、最遲 140 抽），單人月卡／生日卡平均 70.86 抽／張（首金限定 50%、最遲 140 抽），疊幾階就乘幾張。日卡雙卡含 150 抽自選盒，表上中位數雙 0／1／2／3 階為 138／211／354／495 抽、最遲 150／420／700／980 抽；平均依同一套機率推算，約 125／217／354／496 抽。</p>
  <p>服裝／髮型門檻只有混池有：混池勾「要拿服裝」（累計 75 抽）；卡池推測有說會有頭髮的混池才另外勾「要拿髮型」（累計 85 抽），推測沒說頭髮就不以髮型門檻計。單人月卡／生日卡／日卡都沒有抽多少送服裝，不另外問、照平均抽數計。平均抽數小於要拿的門檻時，以較多者（門檻）計。預計抽數也能手動改，手動值優先；改疊階或服裝／髮型會回到平均估算。</p>
- <p>禮包檔位：預測設定可依類型選通常買禮包買到第幾檔（限定／復刻 × 混池／單人月卡・生日卡／日卡，混池再依人數分）。什麼池就只有什麼禮包、不混用：生日卡只有單人月卡／生日卡禮包，不會有混池禮包。要抽池開池時禮包累計抽數加進可用抽數，預計抽數先扣禮包抽數、再扣原有許願券、最後才扣鑽；禮包抽數只算在該池，沒用完不帶到下一池。檔位照禮包表（@络绎不绝的洛弈）：每檔有最多可買個數，表上的 all抽數／累計抽數是該檔全部買滿的總抽數、不是買 1 個的抽數（例如最多買 3 個、每個 2 抽，買滿共 6 抽，總價是單個價格×3）；金額改用台幣約數：以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少，實際以台服商店價格為準。預設全部不買。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算。禮包範圍可選「只買有我推的卡池」：開啟後池內沒有自推的要抽池不買禮包（混池看池內名單，奔湧至昨夜盡頭是四人池、沒有夏以晝；其餘混池五人全員）。</p>
- <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池禮包抽數（要抽池才買）。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
+ <p>禮包檔位：預測設定可依類型選通常買禮包買到第幾檔（限定／復刻 × 混池／單人月卡・生日卡／日卡，混池再依人數分）。什麼池就只有什麼禮包、不混用：生日卡只有單人月卡／生日卡禮包，不會有混池禮包。要抽池開池時禮包累計抽數加進可用抽數，預計抽數先扣送抽、再扣禮包抽數、再扣原有許願券、最後才扣鑽；送抽與禮包抽數只算在該池，沒用完不帶到下一池。檔位照禮包表（@络绎不绝的洛弈）：每檔有最多可買個數，表上的 all抽數／累計抽數是該檔全部買滿的總抽數、不是買 1 個的抽數（例如最多買 3 個、每個 2 抽，買滿共 6 抽，總價是單個價格×3）；金額改用台幣約數：以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少，實際以台服商店價格為準。預設全部不買。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算。禮包範圍可選「只買有我推的卡池」：開啟後池內沒有自推的要抽池不買禮包（混池看池內名單，奔湧至昨夜盡頭是四人池、沒有夏以晝；其餘混池五人全員）。</p>
+ <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣送抽、再扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池送抽與禮包抽數（要抽池才計入）。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
  <p>預測設定預設全部空白，不會預填任何人的鑽石、許願券或日期；亮紅點的欄位一定要填（目前鑽石、深空許願券、起始日），有開月卡／年卡時剩餘天數也要填，填好紅點就會消失。</p>
  <p>社區風聲是玩家推測、非官方；已標註到對應排期。怕有人不想被暴雷，每池預設只顯示「查看卡池社區風聲」，點開才看「網傳為××××（預測日期月/日~月/日）」；日期照預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。</p>
  <details class="rumor"><summary>查看卡池社區風聲（沒有對應排期的）</summary><ul><li>網傳 1/21 秦徹單人池（改裝吉普車）——與現有排期日期不同，未套到其他池子</li><li>網傳 8 月混池（節氣，有新髮型）——現有排期 8 月沒有混池，未套到其他池子</li></ul></details>`}
@@ -712,14 +717,14 @@ function adviceListHtml(plan,emptyText){
  <p><b>合計約 NT$${plan.totalPrice.toLocaleString()}${plan.monthlyTotal?`（含鎏金卡 ×${plan.monthlyTotal}）`:""}</b></p>`;
 }
 function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&r.e[4]>=today());const avgPlan=advicePlan(rows,"avg"),worstPlan=advicePlan(rows,"worst");
- const need=wants.reduce((s,r)=>s+r.planned,0);
+ const need=wants.reduce((s,r)=>s+r.planned,0);const needDiaPulls=wants.reduce((s,r)=>s+Math.max(0,r.planned-r.gift),0);
  return `<section class="card"><div class="flex"><b>氪金建議（照需要的鑽石長期算） <span class="heart">♡</span></b>
- ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。都以 0 墊、小保底起算，有墊抽或大保底實際會更少。</p><p>資源照卡池預測逐池扣：到時預估鑽石（目前鑽石＋保底收入＋免五贈送，扣掉前面要抽池）＋剩餘許願券＋基準禮包抽數，先扣基準禮包、再扣券、最後扣鑽。基準禮包就是預測設定選的「通常買到第幾檔」，視為你會買的；未買的禮包不會當成已經有的抽數先算進去，只會出現在下面建議購買清單裡。後面的收入和禮包不能拿來補前面的池，所以差額是逐池累計看的；買前面池的禮包能省下鑽石留給後面，長期一起挑最划算。</p><p>建議先推月卡（鎏金卡，最划算：每日多領 100 鑽、30 天共 3,000 鑽，沒買先買、剩餘天數到期後續買，消費紀錄記到月卡會自動 +30 天；買多張是延長天數、不是每日領更多，每池只算該池結束前領得到的鑽，結束後才領到的留到後面的池；週年慶這種快開的池也會先建議鎏金卡、再補禮包），年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數），其餘依單抽價由便宜到貴挑。禮包會逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表，差額需要幾個就買幾個（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡你平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），台幣以 6r = NT$30 約算、取整數往上，實際以台服商店價格為準；五人混池復刻禮包表尚無、暫照四人混池復刻表。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
- ${wants.length?`<p>要抽 ${wants.length} 池平均共需要 ${need} 抽（約 ${(need*150).toLocaleString()} 鑽）。</p>
- <h4>建議購買清單（平均）</h4>${adviceListHtml(avgPlan,"平均不用額外買，照目前鑽石／券／基準禮包就夠。")}
+ ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。都以 0 墊、小保底起算，有墊抽或大保底實際會更少。</p><p>資源照卡池預測逐池扣：到時預估鑽石（目前鑽石＋保底收入＋免五贈送，扣掉前面要抽池）＋該池送抽＋剩餘許願券＋基準禮包抽數，先扣送抽、再扣基準禮包、再扣券、最後扣鑽。基準禮包就是預測設定選的「通常買到第幾檔」，視為你會買的；未買的禮包不會當成已經有的抽數先算進去，只會出現在下面建議購買清單裡。後面的收入和禮包不能拿來補前面的池，所以差額是逐池累計看的；買前面池的禮包能省下鑽石留給後面，長期一起挑最划算。</p><p>建議先推月卡（鎏金卡，最划算：每日多領 100 鑽、30 天共 3,000 鑽，沒買先買、剩餘天數到期後續買，消費紀錄記到月卡會自動 +30 天；買多張是延長天數、不是每日領更多，每池只算該池結束前領得到的鑽，結束後才領到的留到後面的池；週年慶這種快開的池也會先建議鎏金卡、再補禮包），年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數），其餘依單抽價由便宜到貴挑。禮包會逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表，差額需要幾個就買幾個（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡你平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），台幣以 6r = NT$30 約算、取整數往上，實際以台服商店價格為準；五人混池復刻禮包表尚無、暫照四人混池復刻表。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
+ ${wants.length?`<p>要抽 ${wants.length} 池平均共需要 ${need} 抽（送抽先扣後約 ${(needDiaPulls*150).toLocaleString()} 鑽等值）。</p>
+ <h4>建議購買清單（平均）</h4>${adviceListHtml(avgPlan,"平均不用額外買，照目前鑽石／券／送抽／基準禮包就夠。")}
  <h4>建議購買清單（最非最多・上限）</h4>${adviceListHtml(worstPlan,"最非也夠，不用額外買。")}
  <p class="muted">最非是上限、不要先課滿：先照平均清單買，真的吃保底／歪了再逐檔往上補。</p>
- <h4>每池到時預估鑽石與需要</h4>${wants.map(r=>`<div class="row"><span><b>${esc(forecastDisplay(r.e))}</b> <span class="small">${r.e[3]}</span><br><span class="small">預估鑽石（平均情境，已扣前面要抽池；鎏金卡算到該池結束前）；平均需要 ${r.planned} 抽（約 ${(r.planned*150).toLocaleString()} 鑽）</span></span><span class="font-num pink">約 ${r.inc.dia.toLocaleString()} 鑽</span></div>`).join("")}
+ <h4>每池到時預估鑽石與需要</h4>${wants.map(r=>`<div class="row"><span><b>${esc(forecastDisplay(r.e))}</b> <span class="small">${r.e[3]}</span><br><span class="small">預估鑽石（平均情境，已扣前面要抽池；鎏金卡算到該池結束前）；平均需要 ${r.planned} 抽${r.gift?`（送 ${r.gift} 抽先扣）`:""}（約 ${(Math.max(0,r.planned-r.gift)*150).toLocaleString()} 鑽等值）</span></span><span class="font-num pink">約 ${r.inc.dia.toLocaleString()} 鑽</span></div>`).join("")}
  <h4>未來要買的月卡／年卡</h4><p class="muted">${state.settings.monthly?`續買月卡（鎏金卡）：剩餘 ${state.settings.monthlyDays} 天，到期後每月買一張（每日多領 100 鑽），約 NT$150/月。`:"開月卡（鎏金卡）：還沒開月卡，每月買一張（每日多領 100 鑽），約 NT$150/月。"}${avgPlan.monthlyTotal?`照平均清單共建議購買鎏金卡 ×${avgPlan.monthlyTotal}。`:""}${worstPlan.monthlyTotal>avgPlan.monthlyTotal?`最非最多共鎏金卡 ×${worstPlan.monthlyTotal}。`:""}</p>`
  :`<p class="muted">先在下方排期標記要抽的池，這裡會直接列建議哪一池買哪個禮包、鎏金卡買幾張。</p>`}</section>`}
 function settingsHtml(){const st=state.settings;const missing=settingsMissing(st);
@@ -733,7 +738,7 @@ function settingsHtml(){const st=state.settings;const missing=settingsMissing(st
  <fieldset style="border:0"><legend>年卡（2027-01-01 起計；只有年初週年慶能開，三檔可分開勾選）</legend>
  ${["年卡一檔・鑽輝華禮（680 紫鑽）：立得 680 鑽，每週 120 紅鑽（50 週）","年卡二檔・啟願華禮（約 NT$340（¥68））：立得 680 鑽，每週 1 張許願券（50 週）","年卡三檔・相伴華禮（約 NT$340（¥68））：立得 680 鑽＋1 心，每週 1 個相伴寶箱（不計鑽）（50 週）"].map((l,i)=>`<label><input id="sAnnual${i}" type="checkbox" ${st.annual[i]?"checked":""} onchange="toggleAnnualReq()"> ${l}</label>`).join("")}
  <label style="margin-left:24px">剩餘 ${reqDot("dotAnnualDays",(st.annual||[]).some(Boolean)&&isEmptyVal(st.annualDays))} <input id="sAnnualDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.annualDays}" style="width:110px;display:inline" oninput="toggleAnnualReq()"> 天</label></fieldset>
- <h4>通常買禮包買到第幾檔 ${dots("禮包檔位說明",`<p>什麼池就只有什麼禮包、不混用：混池用混池禮包（依人數分，復刻用復刻表）、單人月卡與生日卡用單人月卡禮包（復刻用復刻表）、日卡用日卡禮包（復刻用日卡復刻表）。例如生日卡只有單人月卡／生日卡禮包，不會有混池禮包。</p><p>檔位與累計抽數照禮包表（@络绎不绝的洛弈）：原表檔位是人民幣、以 r 標示，介面改用台幣約數，以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少（3r 約 NT$15、6r 約 NT$30、30r 約 NT$150、60r 約 NT$300、68r 約 NT$340、88r 約 NT$440、128r 約 NT$640、188r 約 NT$940、368r 約 NT$1,840），實際以台服商店價格為準；「買到第幾檔」的累計抽數是買齊該檔以下所有禮包（每檔都買滿最多個數）的總抽數，總價也是每檔單個價格×個數再加總；表上的 all抽數是該檔買滿的總抽數，不是買 1 個就拿到。預設全部不買。</p><p>選了之後，該類型的要抽池開池時，禮包累計抽數會加進可用抽數；預計抽數先扣禮包抽數、再扣原有許願券、最後才扣鑽。禮包抽數只算在該池，沒用完不帶到下一池；沒標記要抽的池不買禮包。</p><p>禮包範圍選「只買有我推的卡池」時，池內沒有自推的要抽池不買禮包：單人月卡／生日卡／日卡看該角色是不是自推；混池看池內名單——限定混池與五人復刻混池是五人全員（一定有自推），奔湧至昨夜盡頭是四人池（沈星回／黎深／祁煜／秦徹，沒有夏以晝）。被跳過的池會標「無自推・不買禮包」。</p><p>目前排期的限定混池都是五人；復刻混池有四人（奔湧至昨夜盡頭）與五人（明日無處可逃／春天對花所做的事／于深空見證的）。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算，實際以官方為準。</p>`)}</h4>
+ <h4>通常買禮包買到第幾檔 ${dots("禮包檔位說明",`<p>什麼池就只有什麼禮包、不混用：混池用混池禮包（依人數分，復刻用復刻表）、單人月卡與生日卡用單人月卡禮包（復刻用復刻表）、日卡用日卡禮包（復刻用日卡復刻表）。例如生日卡只有單人月卡／生日卡禮包，不會有混池禮包。</p><p>檔位與累計抽數照禮包表（@络绎不绝的洛弈）：原表檔位是人民幣、以 r 標示，介面改用台幣約數，以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少（3r 約 NT$15、6r 約 NT$30、30r 約 NT$150、60r 約 NT$300、68r 約 NT$340、88r 約 NT$440、128r 約 NT$640、188r 約 NT$940、368r 約 NT$1,840），實際以台服商店價格為準；「買到第幾檔」的累計抽數是買齊該檔以下所有禮包（每檔都買滿最多個數）的總抽數，總價也是每檔單個價格×個數再加總；表上的 all抽數是該檔買滿的總抽數，不是買 1 個就拿到。預設全部不買。</p><p>選了之後，該類型的要抽池開池時，禮包累計抽數會加進可用抽數；預計抽數先扣送抽、再扣禮包抽數、再扣原有許願券、最後才扣鑽。送抽與禮包抽數只算在該池，沒用完不帶到下一池；沒標記要抽的池不買禮包。</p><p>禮包範圍選「只買有我推的卡池」時，池內沒有自推的要抽池不買禮包：單人月卡／生日卡／日卡看該角色是不是自推；混池看池內名單——限定混池與五人復刻混池是五人全員（一定有自推），奔湧至昨夜盡頭是四人池（沈星回／黎深／祁煜／秦徹，沒有夏以晝）。被跳過的池會標「無自推・不買禮包」。</p><p>目前排期的限定混池都是五人；復刻混池有四人（奔湧至昨夜盡頭）與五人（明日無處可逃／春天對花所做的事／于深空見證的）。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算，實際以官方為準。</p>`)}</h4>
  <fieldset style="border:0"><legend>禮包買給哪些池 ${reqDot("dotPackScope",Object.values(st.packs||{}).some(v=>+v>0)&&!st.packScope)}</legend>
  <label><input type="radio" name="packScope" value="all" ${st.packScope==="all"?"checked":""} onchange="document.getElementById('dotPackScope').hidden=true"> 要抽池都買（照下面各類型檔位）</label>
  <label><input type="radio" name="packScope" value="fav" ${st.packScope==="fav"?"checked":""} onchange="document.getElementById('dotPackScope').hidden=true"> 只買有我推的卡池（自推：${favorites.join("、")}；沒有自推的要抽池不買禮包）</label></fieldset>
@@ -765,10 +770,10 @@ function forecastCard(r){const e=r.e,p=planFor(e);const isFree=e[2]==="免五";c
  const hairTheme=/髮|頭髮|髮型|束髮/.test(e[6]);
  return `<section class="card ${p.want?"wantcard":""}" style="padding:12px 16px;${e[3]<today()?"opacity:.55":""}">
  <div class="flex"><b>${EMOJI[e[1]]||""} ${esc(forecastDisplay(e))}</b>
- ${dots(forecastDisplay(e)+"試算詳情",`${official?`<p>${esc(formatTextCards(e[6]))}。</p>`:""}<p>${official?"官方消息，三個版本同步同一筆：":`版本對照（${consensus(e[0])}）：`}${[1,2,3].map(v=>{const x=window.FORECAST[v].find(y=>y[0]===e[0]);return x?`版本${v} ${x[3].replaceAll("-","/")} 開始`:""}).filter(Boolean).join("、")}。</p><p>${fmtD(e[3])} ~ ${fmtD(e[4])}</p><p>預估 ${r.inc.dia.toLocaleString()} 鑽${r.inc.tix?` ＋ ${r.inc.tix} 券`:""}${r.pack?` ＋ 禮包 ${r.pack} 抽`:""}，約 ${r.avail} 抽。</p>${p.want?`<p>預計抽 ${r.planned} 抽，抽完後剩約 ${Math.max(0,r.inc.dia-Math.max(0,r.planned-r.pack-r.inc.tix)*150).toLocaleString()} 鑽。</p>`:""}`)}
+ ${dots(forecastDisplay(e)+"試算詳情",`${official?`<p>${esc(formatTextCards(e[6]))}。</p>`:""}<p>${official?"官方消息，三個版本同步同一筆：":`版本對照（${consensus(e[0])}）：`}${[1,2,3].map(v=>{const x=window.FORECAST[v].find(y=>y[0]===e[0]);return x?`版本${v} ${x[3].replaceAll("-","/")} 開始`:""}).filter(Boolean).join("、")}。</p><p>${fmtD(e[3])} ~ ${fmtD(e[4])}</p><p>預估 ${r.inc.dia.toLocaleString()} 鑽${r.inc.tix?` ＋ ${r.inc.tix} 券`:""}${r.gift?` ＋ 送 ${r.gift} 抽`:""}${r.pack?` ＋ 禮包 ${r.pack} 抽`:""}，約 ${r.avail} 抽。</p>${p.want?`<p>預計抽 ${r.planned} 抽，抽完後剩約 ${Math.max(0,r.inc.dia-Math.max(0,r.planned-r.gift-r.pack-r.inc.tix)*150).toLocaleString()} 鑽。</p>`:""}`)}
  <span class="right font-num pink" style="font-size:24px">約 ${r.avail} 抽</span></div>
  <div class="flex" style="margin-top:4px">${p.want?`<span class="badge b-want">♥ 要抽</span><span class="badge">${(e[0].includes("日卡")&&!e[0].includes("生日卡"))?"雙":""}${p.rank}階${p.manual!=null?"・手動抽數":""}</span>`:""}
- ${r.pack?`<span class="badge b-gold">禮包 +${r.pack} 抽</span>`:""}
+ ${giftPulls(e)?`<span class="badge b-gold">送 ${giftPulls(e)} 抽</span>`:""} ${r.pack?`<span class="badge b-gold">禮包 +${r.pack} 抽</span>`:""}
  <span class="badge ${e[2]==="限定"?"b-blue":e[2]==="復刻"?"b-pink":"b-gold"}">${e[2]}</span><span class="badge">${e[1]}</span>
  ${e[5]?'<span class="badge">不占排期</span>':""}${favorites.includes(e[1])&&e[1]!=="混池"?'<span class="badge" style="background:var(--blue);color:#fff">自推</span>':""}
  ${r.noFav&&p.want?'<span class="badge">無自推・不買禮包</span>':""}
@@ -782,7 +787,7 @@ function forecastCard(r){const e=r.e,p=planFor(e);const isFree=e[2]==="免五";c
  <span>平均約 ${avgPulls(e,p.rank).toFixed(1)} 抽可得${(e[0].includes("日卡")&&!e[0].includes("生日卡"))?"雙":""}${p.rank}階</span>
  ${e[1]==="混池"?`<div class="flex"><label><input type="checkbox" ${p.outfit?"checked":""} onchange="setPlanFlag('${esc(e[0])}','outfit',this.checked)"> 要拿服裝</label>
  ${hairTheme?`<label><input type="checkbox" ${p.hair?"checked":""} onchange="setPlanFlag('${esc(e[0])}','hair',this.checked)"> 要拿髮型</label>`:""}</div>`:""}
- <p>預計抽 <input type="number" value="${r.planned}" style="width:80px;display:inline;text-align:center" onchange="setManual('${esc(e[0])}',this.value)"> 抽${p.manual!=null?"（手動設定）":e[1]==="混池"&&r.planned>avgPulls(e,p.rank)?`（以${p.hair?"髮型":"衣服"}門檻計）`:"（以平均計）"}
+ <p>預計抽 <input type="number" value="${r.planned}" style="width:80px;display:inline;text-align:center" onchange="setManual('${esc(e[0])}',this.value)"> 抽${r.gift?`（送 ${r.gift} 抽先扣）`:""}${p.manual!=null?"（手動設定）":e[1]==="混池"&&r.planned>avgPulls(e,p.rank)?`（以${p.hair?"髮型":"衣服"}門檻計）`:"（以平均計）"}
  ${p.manual!=null?`<button class="pill" onclick="setManual('${esc(e[0])}','')">回到平均估算</button>`:""}</p>
  ${advice?adviceCardHtml(r):""}
  </div>`:""}</section>`}
