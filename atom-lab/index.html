@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-1625">
+<meta name="atomlab-build" content="20261219-1649">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -533,7 +533,7 @@ const bot=new THREE.Mesh(new THREE.SphereGeometry(t.r,26,14,0,Math.PI*2,Math.PI/
 liquid=cyl(t.r*.86,t.r*.8,1,new THREE.MeshPhysicalMaterial({color:0xd9efff,transparent:true,opacity:.88,roughness:.08,metalness:0,emissive:0x224455,emissiveIntensity:.35}),22);}
 else if(type==='flask'){const body=cyl(t.r*.42,t.r,t.h*.78,M.labGlass,30);put(g,body,0,t.h*.39,0);
 const neck=cyl(t.r*.42,t.r*.42,t.h*.3,M.labGlass,24);put(g,neck,0,t.h*.9,0);
-liquid=cyl(t.r*.88,t.r*.92,1,new THREE.MeshPhysicalMaterial({color:0xd9efff,transparent:true,opacity:.88,roughness:.08,metalness:0,emissive:0x224455,emissiveIntensity:.35}),26);}
+liquid=cyl(t.r*.6,t.r*.87,1,new THREE.MeshPhysicalMaterial({color:0xd9efff,transparent:true,opacity:.88,roughness:.08,metalness:0,emissive:0x224455,emissiveIntensity:.35}),26);}
 else if(type==='roundflask'){const body=new THREE.Mesh(new THREE.SphereGeometry(t.r,30,22),M.labGlass);body.castShadow=true;put(g,body,0,t.r,0);
 const neck=cyl(.032,.036,.11,M.labGlass,22);put(g,neck,0,t.r*2+.03,0);
 liquid=new THREE.Mesh(new THREE.SphereGeometry(t.r*.9,26,18),new THREE.MeshPhysicalMaterial({color:0xd9efff,transparent:true,opacity:.88,roughness:.08,metalness:0,emissive:0x224455,emissiveIntensity:.35}));
@@ -552,7 +552,7 @@ const surface=new THREE.Mesh(new THREE.CircleGeometry(t.r*.88,30),
 new THREE.MeshPhysicalMaterial({color:0xeaf7ff,transparent:true,opacity:.95,roughness:.05,emissive:0x335566,emissiveIntensity:.4,side:THREE.DoubleSide}));
 surface.rotation.x=-Math.PI/2;surface.visible=false;surface.renderOrder=3;g.add(surface);g.userData.surface=surface;
 const precip=cyl(t.r*.88,t.r*.84,1,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),26);
-precip.position.y=.008;precip.visible=false;g.add(precip);g.userData.precip=precip;
+precip.position.y=.008;precip.scale.y=.016;precip.visible=false;g.add(precip);g.userData.precip=precip;
 return g;}
 function newContainer(type,x,y,z,ry=0){const id='c'+(++S.seq);
 const mesh=makeContainerMesh(type);mesh.position.set(x,y,z);mesh.rotation.y=ry;scene.add(mesh);
@@ -585,8 +585,8 @@ liq.position.y=t.r*(.3+frac*.62);
 if(surf){const rr=Math.sqrt(Math.max(.05,1-Math.pow(frac*1.15-.35,2)));
 surf.scale.setScalar(rr);surf.position.y=liq.position.y+t.r*.9*liq.scale.y+.001;}}
 else{const h=Math.max(.002,frac*(t.h*.85));liq.scale.y=h;liq.position.y=.012+h/2;liq.visible=vol>0;
-const xz=c.type==='flask'?1-frac*.36:1;liq.scale.x=xz;liq.scale.z=xz;
-if(surf){surf.scale.setScalar(xz);surf.position.y=.012+h+.0012;}}
+const xz=c.type==='flask'?1-frac*.18:1;liq.scale.x=xz;liq.scale.z=xz;
+if(surf){surf.scale.setScalar(c.type==='flask'?1-frac*.52:xz);surf.position.y=.012+h+.0012;}}
 const pr=c.obj.userData.precip;
 if(c.precipColor!=null&&vol>0){pr.visible=true;pr.material.color.setHex(c.precipColor);pr.scale.y=.016;pr.position.y=.02;}
 else pr.visible=false;}
@@ -664,11 +664,25 @@ put(g,disp,.07,.045,.152);}
 else if(kind==='stirrer'){const base=RB(.3,.1,.28,M.white,.025);put(g,base,0,.05,0);
 const top=cyl(.12,.12,.018,M.steel,32);put(g,top,0,.11,0);
 const dial=cyl(.032,.032,.025,M.orange,20);dial.rotation.x=Math.PI/2;put(g,dial,0,.05,.15);}
-else if(kind==='electrolysis'){const tank=RB(.36,.24,.2,M.labGlass,.02);put(g,tank,0,.12,0);
-const water=RB(.33,.16,.17,new THREE.MeshStandardMaterial({color:0x9fd4f2,transparent:true,opacity:.55,roughness:.1}),.015);
-put(g,water,0,.09,0);
+else if(kind==='electrolysis'){const tankGlass=M.labGlass.clone();tankGlass.depthWrite=false; // 不擋槽內液體/顆粒
+const tank=RB(.36,.24,.2,tankGlass,.02);tank.renderOrder=5;put(g,tank,0,.12,0);
+// 槽內液體：高度 1 的幾何，液面隨加入量縮放（updateElectroVisual 控制），顏色依物質
+const eLiq=RB(.33,1,.17,new THREE.MeshPhysicalMaterial({color:0x9fd4f2,transparent:true,opacity:.85,roughness:.08,emissive:0x224455,emissiveIntensity:.35,depthWrite:false}),.015);
+eLiq.castShadow=false;eLiq.renderOrder=2;eLiq.visible=false;eLiq.scale.y=.001;put(g,eLiq,0,.02,0);g.userData.electroLiquid=eLiq;
+const eSurf=new THREE.Mesh(new THREE.PlaneGeometry(.33,.17),
+new THREE.MeshPhysicalMaterial({color:0xeaf7ff,transparent:true,opacity:.95,roughness:.05,emissive:0x335566,emissiveIntensity:.4,side:THREE.DoubleSide,depthWrite:false}));
+eSurf.rotation.x=-Math.PI/2;eSurf.visible=false;eSurf.renderOrder=3;put(g,eSurf,0,.03,0);g.userData.electroSurface=eSurf;
+// 沉底固體層＋顆粒：加入固體時顯示，顏色依固體物質
+const eSolid=RB(.32,1,.16,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),.01);
+eSolid.visible=false;eSolid.scale.y=.001;put(g,eSolid,0,.015,0);g.userData.electroSolid=eSolid;
+const granMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});
+const granules=new THREE.Group();
+for(let i=0;i<46;i++){const gr=new THREE.Mesh(new THREE.IcosahedronGeometry(.006+Math.random()*.008,0),granMat);
+gr.position.set((Math.random()-.5)*.29,.016+Math.random()*.02,(Math.random()-.5)*.13);
+gr.rotation.set(i*1.3,i*2.1,i*.7);granules.add(gr);}
+granules.visible=false;g.add(granules);g.userData.electroGranules=granules;g.userData.electroGranuleMat=granMat;
 for(const sx of[-.09,.09]){const rod=cyl(.014,.014,.3,sx<0?M.dark:M.steel,14);put(g,rod,sx,.24,0);
-const tube=cyl(.035,.035,.2,M.labGlass,18);put(g,tube,sx,.2,0);}
+const tube=cyl(.035,.035,.2,tankGlass,18);tube.renderOrder=5;put(g,tube,sx,.2,0);}
 const psu=RB(.24,.14,.18,M.dark,.02);put(g,psu,.36,.07,0);
 const scr=RB(.13,.055,.01,new THREE.MeshStandardMaterial({color:0x0a2a3a,emissive:0xf59e0b,emissiveIntensity:.9}),.005);
 put(g,scr,.36,.09,.095);}
@@ -796,7 +810,7 @@ placeEquip('microscope',2.6,.95,-5.4);placeEquip('balance',3.9,.95,-5.35);
 placeEquip('phmeter',4.7,.95,-5.3);placeEquip('funnel',5.4,.95,-5.35);
 newContainer('beaker',5.4,.95,-5.05);
 // 右側電解區＋滴定
-stations.electrolysis=placeEquip('electrolysis',7.1,.95,-4.1,-Math.PI/2);
+stations.electrolysis=placeEquip('electrolysis',7.1,.95,-4.1,-Math.PI/2);setTimeout(()=>updateElectroVisual(),0);
 placeEquip('burette',7.1,.95,-2.6,-Math.PI/2);setTimeout(()=>updateBuretteVisual(),0);
 newContainer('flask',6.75,.95,-2.6);
 // 左桌備用容器
@@ -893,7 +907,7 @@ hazard(0,.85,5.4,0);hazard(0,-1.65,5.4,0);hazard(-3.4,-4.55,6.8,0);hazard(6.35,-
 /* 反應特效粒子（強化版：冒泡/蒸氣/火花/火焰/沉澱雲霧/鈉球）*/
 const fxSystems=[];
 function spawnFx(container,type,intensity=1,dur=4200,opts={}){
-const t=CONTAINER_TYPES[container.type];
+const t=CONTAINER_TYPES[container.type]||{r:.14,h:.24}; // 電解槽虛擬容器 type='electro'
 const conf={
 bubbles:{n:Math.round(240*intensity),size:.021,color:0xeaf7ff,op:.92,add:false},
 steam:{n:Math.round(110*intensity),size:.06,color:0xffffff,op:.5,add:false},
@@ -912,15 +926,16 @@ else{pos[i*3+1]=Math.random()*.16;vel.push([(Math.random()-.5)*.05,.2+Math.rando
 geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
 const mat=new THREE.PointsMaterial({color:conf.color,size:conf.size,transparent:true,opacity:conf.op,
 depthWrite:false,sizeAttenuation:true,blending:conf.add?THREE.AdditiveBlending:THREE.NormalBlending});
-const pts=new THREE.Points(geo,mat);
+const pts=new THREE.Points(geo,mat);pts.renderOrder=4; // 粒子畫在液體之後，冒泡才看得見
 pts.position.y=type==='bubbles'||type==='precip'?.015:t.h*.62;
+if(opts.dx)pts.position.x=opts.dx;if(opts.dz)pts.position.z=opts.dz;
 container.obj.add(pts);
 let light=null;
 if(type==='flame'||type==='sparks'){light=new THREE.PointLight(0xff8c2e,2.6,.95,1.6);
 light.position.y=t.h+.14;container.obj.add(light);}
 fxSystems.push({pts,vel,t0:performance.now(),dur,type,h:t.h,baseOp:conf.op,baseSize:conf.size,light});}
 function spawnSodiumFx(c){ // 鈉球熔化快速移動＋火焰火花＋劇烈冒泡蒸氣
-const t=CONTAINER_TYPES[c.type];
+const t=CONTAINER_TYPES[c.type]||{r:.14,h:.24};
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.026,24,18),
 new THREE.MeshStandardMaterial({color:0xf2f5f8,roughness:.18,metalness:.75,emissive:0xff6a00,emissiveIntensity:.85}));
 ball.position.y=t.h*.58;c.obj.add(ball);
@@ -962,7 +977,7 @@ new THREE.MeshStandardMaterial({color,transparent:true,opacity:.75,roughness:.1}
 function dripMesh(color){const m=new THREE.Mesh(new THREE.SphereGeometry(.008,12,10),
 new THREE.MeshStandardMaterial({color,transparent:true,opacity:.9,roughness:.1}));m.scale.y=1.5;return m;}
 function spawnProp(kind,c,opts={}){if(!c||!c.obj)return null;
-const t=CONTAINER_TYPES[c.type],g=new THREE.Group();const anim={kind,g,t0:performance.now(),dur:opts.dur||3200,parts:{}};
+const t=CONTAINER_TYPES[c.type]||{r:.14,h:.24},g=new THREE.Group();const anim={kind,g,t0:performance.now(),dur:opts.dur||3200,parts:{}};
 const col=opts.color!=null?opts.color:0x9fd4f2;
 if(kind==='funnel'){const f=equipMesh('funnel');f.position.y=t.h-.04;g.add(f);
 const src=makeContainerMesh('flask');src.position.set(-.17,t.h+.22,0);src.rotation.z=1.9;g.add(src);
@@ -981,7 +996,7 @@ else if(kind==='electrodes'){for(const sx of[-.038,.038]){
 const rod=cyl(.009,.009,.24,sx<0?M.dark:M.steel,12);rod.position.set(sx,t.h*.55,0);g.add(rod);
 const tube=cyl(.026,.026,.17,M.labGlass,18);tube.position.set(sx,t.h*.62,0);g.add(tube);
 const cap=cyl(.027,.027,.012,M.orange,18);cap.position.set(sx,t.h*.62+.09,0);g.add(cap);}
-spawnFx(c,'bubbles',2,4200);}
+const ebi=opts.bubbles!=null?opts.bubbles:2;if(ebi>0)spawnFx(c,'bubbles',ebi,4200);}
 else if(kind==='icebath'){const bowl=cyl(t.r*1.75,t.r*1.45,t.h*.72,
 new THREE.MeshPhysicalMaterial({color:0xcfeaf5,transparent:true,opacity:.35,roughness:.08,side:THREE.DoubleSide}),30);
 bowl.position.y=t.h*.36;g.add(bowl);
@@ -1055,7 +1070,7 @@ if(r.color!=null&&r.precip==null)spawnFx(c,'precip',.7,3000,{color:r.color});
 if(r.temp&&r.temp>=18){spawnFx(c,'steam',1.6,4600);spawnFx(c,'sparks',.7,3000);}
 else if(r.temp&&r.temp>=8)spawnFx(c,'steam',1,3400);
 if(r.steam)spawnFx(c,'steam',1.7,4800);}
-AudioSys.chime();updateContainerVisual(c);
+AudioSys.chime();if(c.type==='electro')updateElectroVisual();else updateContainerVisual(c);
 showToast(icon('flask')+r.name,r.eq,r.obs+(r.gas?'（氣體：'+r.gas+'）':''),r.warn);
 if(r.danger&&!S.goggles)injureEyes(r);
 logRecord(r.name,r.eq+'｜'+r.obs);S.discovered[r.a]=1;if(r.b)S.discovered[r.b]=1;save();refreshDash();}
@@ -1096,10 +1111,8 @@ if(!r)showToast('攪拌','','混合均勻，無明顯反應。');updateContainer
 if(c.precipColor!=null){c.precipColor=null;showToast('過濾','固液分離','沉澱留在濾紙上，濾液變澄清。');logRecord('過濾',c.name+' 過濾去除沉澱');}
 else showToast('過濾','','目前沒有沉澱可分離，液體直接通過濾紙。');
 updateContainerVisual(c);refreshDash();}},
-{id:'electro',label:''+icon('bolt')+'電解',fn(c){placeOnEquip(c,'electrolysis',0,-.42,0);spawnProp('electrodes',c,{dur:4200});AudioSys.tone(120,.8,'sawtooth',.05);
-const r=checkReaction(c,'electrolysis');
-if(!r){spawnFx(c,'bubbles',1.3,3200);showToast('電解','','電極附近有少量氣泡。此溶液導電性不佳，試試加硫酸鈉或稀硫酸的水溶液。','電解產生氫氣，遠離火源！');}
-refreshDash();}},
+{id:'electro',label:''+icon('bolt')+'電解',fn(c){placeOnEquip(c,'electrolysis',0,-.42,0);
+spawnProp('electrodes',c,{dur:4200,bubbles:0});runElectrolysis(c,false);refreshDash();}},
 {id:'titrate',label:''+icon('drop')+'滴定',fn(c){placeOnEquip(c,'burette',0,.02,0);
 spawnProp('burette',c,{dur:4200,color:buretteColor()});
 const bEntries=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
@@ -1202,7 +1215,8 @@ else p.classList.add('hidden');
 const bi=$('btnInteract');
 bi.textContent=!focused?(S.held?'放下':'互動'):
 (S.held&&S.held.kind==='container'&&focused.kind==='reagent')?'加入':
-(S.held&&S.held.kind==='reagent'&&focused.kind==='container')?'倒入':
+(S.held&&S.held.kind==='reagent'&&(focused.kind==='container'||focused.equip==='electrolysis'||focused.equip==='burette'))?'倒入':
+(S.held&&S.held.kind==='container'&&focused.equip==='electrolysis')?'電解':
 focused.kind==='equip'?'使用':'拿取';}
 function promptText(f){
 if(S.held&&S.held.kind==='container'&&f.kind==='reagent')return '互動：加入 '+f.name;
@@ -1210,6 +1224,9 @@ if(S.held&&S.held.kind==='reagent'&&f.kind==='container')return '互動：把 '+
 if(S.held&&f.kind==='container')return '互動：查看 '+f.name;
 if(f.kind==='equip'&&f.equip==='goggles')return '互動：戴上護目鏡';
 if(f.kind==='equip'&&f.equip==='burette'&&S.held)return '互動：把'+S.held.name+'倒入滴定管';
+if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'倒入電解槽';
+if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='container')return '互動：電解容器（倒出可倒入槽）';
+if(f.kind==='equip'&&f.equip==='electrolysis')return contentsList(ELECTRO).length?'互動：開始電解槽內內容物':'互動：查看電解槽（什麼都可以加）';
 if(f.kind==='equip'&&f.equip==='tuberack')return S.held&&S.held.type==='testtube'?'互動：把試管放回試管架':'互動：使用試管架（拿架上試管）';
 if(f.kind==='equip')return '互動：使用 '+f.name;
 return '互動：拿起 '+f.name;}
@@ -1220,7 +1237,8 @@ const s=item.kind==='container'?.74:.62;item.obj.scale.setScalar(s);
 handAnim.reach=performance.now();AudioSys.pick();refreshDash();}
 /* 把手持物放到指定位置（桌面/加熱板/天平…），模型出現在該處、手持清除 */
 function placeHeldAt(item,x,y,z,label){if(S.held===item)S.held=null;
-scene.add(item.obj);item.obj.visible=true;item.obj.traverse(o=>o.visible=true);
+scene.add(item.obj);item.obj.visible=true; // 不強制顯示子物件：液體/液面/沉澱層依內容物決定，避免隱藏沉澱圓筒露出
+if(item.kind==='container')updateContainerVisual(item);
 item.obj.scale.setScalar(1);item.obj.rotation.set(0,S.player.yaw,0);
 item.obj.position.set(x,y,z);item.placedOn=label||null;
 handAnim.release=performance.now();AudioSys.drop();refreshDash();save();}
@@ -1289,13 +1307,13 @@ const handAnim={reach:0,pour:0,release:0};
 let heldRot=0;
 function handX(){return clamp(.23*camera.aspect,.106,.38);}
 function makeHand(side){const g=new THREE.Group();
-const skin=new THREE.MeshPhysicalMaterial({color:0xe3a87e,roughness:.58,metalness:0,clearcoat:.08,clearcoatRoughness:.7,emissive:0x2a140a,emissiveIntensity:.08});
-const skinD=new THREE.MeshPhysicalMaterial({color:0xdda078,roughness:.64,clearcoat:.05,emissive:0x241108,emissiveIntensity:.06});
-const nailMat=new THREE.MeshPhysicalMaterial({color:0xf3cfc0,roughness:.32,clearcoat:.5});
+const skin=new THREE.MeshPhysicalMaterial({color:0xe0a276,roughness:.7,metalness:0,clearcoat:.03,clearcoatRoughness:.85,sheen:.35,sheenColor:0xffc9a3,emissive:0x2a140a,emissiveIntensity:.05});
+const skinD=new THREE.MeshPhysicalMaterial({color:0xd19066,roughness:.74,clearcoat:.02,sheen:.25,sheenColor:0xffbd92,emissive:0x241108,emissiveIntensity:.04});
+const nailMat=new THREE.MeshPhysicalMaterial({color:0xeec4b2,roughness:.38,clearcoat:.35});
 const coat=new THREE.MeshStandardMaterial({color:0xf7f9fb,roughness:.92,side:THREE.DoubleSide});
 const coatShade=new THREE.MeshStandardMaterial({color:0xd9e3ec,roughness:.95,side:THREE.DoubleSide});
 // 前臂方向：飲料模擬遊戲式——從畫面下緣斜伸入，袖子斜向貼合前臂（不垂直圓筒）
-const armDir=new THREE.Vector3(side*.58,-.82,.42).normalize();
+const armDir=new THREE.Vector3(side*.5,-.78,.48).normalize();
 const wristPos=new THREE.Vector3(0,-.006,.052);
 const orientY=dir=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().normalize());
 // 白色實驗衣袖：錐形＋橢圓截面＋布料摺痕環，袖口貼合手腕
@@ -1320,58 +1338,75 @@ wrist.quaternion.copy(orientY(armDir));wrist.scale.set(1.08,1,.82);
 wrist.position.copy(wristPos).addScaledVector(armDir,-.012);g.add(wrist);
 // 手掌（扁平自然＋掌丘，不要圓球）
 const palm=new THREE.Mesh(new THREE.SphereGeometry(.05,32,24),skin);
-palm.scale.set(.88,.4,1.22);put(g,palm,0,0,-.012);
+palm.scale.set(.96,.42,1.08);put(g,palm,0,0,-.008);
 const palmBack=new THREE.Mesh(new THREE.SphereGeometry(.043,28,20),skinD);
-palmBack.scale.set(.94,.4,1.1);put(g,palmBack,0,.009,.008);
+palmBack.scale.set(1,.4,.98);put(g,palmBack,0,.008,.004);
+// 掌骨橋：把四指根部整片連進手掌，不留縫隙
+const metaBridge=new THREE.Mesh(new THREE.SphereGeometry(.042,28,20),skin);
+metaBridge.scale.set(1.08,.4,.62);put(g,metaBridge,0,.001,-.052);
+// 指蹼：相鄰手指根部之間平順連接
+for(let i=0;i<3;i++){const wx=-side*(1-i)*.0215;
+const web=new THREE.Mesh(new THREE.SphereGeometry(.0135,18,14),skin);
+web.scale.set(.85,.34,1.5);web.rotation.y=side*.08;put(g,web,wx,-.002,-.062);}
 const thenar=new THREE.Mesh(new THREE.SphereGeometry(.029,24,18),skin);
-thenar.scale.set(.78,.45,1.3);thenar.rotation.y=side*.4;put(g,thenar,-side*.027,-.007,-.02);
+thenar.scale.set(.82,.46,1.18);thenar.rotation.y=side*.35;put(g,thenar,-side*.026,-.006,-.016);
 const hypo=new THREE.Mesh(new THREE.SphereGeometry(.024,20,16),skinD);
-hypo.scale.set(.72,.42,1.2);put(g,hypo,side*.03,-.008,-.016);
+hypo.scale.set(.76,.43,1.08);put(g,hypo,side*.029,-.007,-.013);
 // 四指（食指在內側靠拇指，三節＋指甲，自然彎曲）
 const fingers=[];
-const fingerLen=[.068,.078,.074,.056],fingerRad=[.0102,.0106,.0102,.0088];
-for(let i=0;i<4;i++){const fx=-side*(1.5-i)*.0235;const len=fingerLen[i],rad=fingerRad[i];
-const j1=new THREE.Group();j1.position.set(fx,.002,-.07);j1.rotation.y=side*(i-1.5)*.05;g.add(j1);
-const knuckle=new THREE.Mesh(new THREE.SphereGeometry(rad*1.08,16,12),skinD);
-knuckle.scale.set(1,.82,1.1);j1.add(knuckle);
+const fingerLen=[.063,.072,.068,.052],fingerRad=[.0088,.0091,.0086,.0074];
+const fingerBaseZ=[-.058,-.064,-.061,-.052];
+for(let i=0;i<4;i++){const fx=-side*(1.5-i)*.0215;const len=fingerLen[i],rad=fingerRad[i];
+const j1=new THREE.Group();j1.position.set(fx,.001,fingerBaseZ[i]);j1.rotation.y=side*(i-1.5)*.02;g.add(j1);
+// 指根肉墊：埋進掌骨橋，手指與手掌連成一片
+const rootPad=new THREE.Mesh(new THREE.SphereGeometry(rad*1.45,18,14),skin);
+rootPad.scale.set(1.05,.62,1.7);rootPad.position.z=.008;j1.add(rootPad);
+const knuckle=new THREE.Mesh(new THREE.SphereGeometry(rad*1.05,16,12),skinD);
+knuckle.scale.set(1,.8,1.05);knuckle.position.set(0,.0015,-.004);j1.add(knuckle);
 let parent=j1;const joints=[j1];
-for(const[pi,pr]of[[.42,1],[.33,.9],[.25,.78]]){
+for(const[pi,pr]of[[.44,1],[.32,.87],[.24,.7]]){
 const segLen=len*pi;
-const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad*pr,segLen*.82,6,16),skin);
-seg.rotation.x=Math.PI/2;seg.position.z=-segLen/2;parent.add(seg);
+const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad*pr,segLen*.74,6,16),skin);
+seg.rotation.x=Math.PI/2;seg.scale.set(.94,1,1);seg.position.z=-segLen/2;parent.add(seg);
 const joint=new THREE.Group();joint.position.z=-segLen;parent.add(joint);
+if(pi!==.24){const jk=new THREE.Mesh(new THREE.SphereGeometry(rad*pr*.98,16,12),skin);
+jk.scale.set(.98,.82,1);joint.add(jk);
+const crease=new THREE.Mesh(new THREE.TorusGeometry(rad*pr*.9,.0011,8,20),skinD);
+crease.position.z=.0015;joint.add(crease);}
 joints.push(joint);parent=joint;}
-const tip=new THREE.Mesh(new THREE.SphereGeometry(rad*.82,16,12),skin);
-tip.scale.set(.95,.85,1.3);tip.position.z=.002;parent.add(tip);
-const nail=new THREE.Mesh(new THREE.SphereGeometry(rad*.72,14,10),nailMat);
-nail.scale.set(.85,.25,1.15);nail.position.set(0,rad*.62,.004);parent.add(nail);
+const tip=new THREE.Mesh(new THREE.SphereGeometry(rad*.72,16,12),skin);
+tip.scale.set(.92,.82,1.25);tip.position.z=.001;parent.add(tip);
+const nail=new THREE.Mesh(new THREE.SphereGeometry(rad*.6,14,10),nailMat);
+nail.scale.set(.8,.22,1);nail.position.set(0,rad*.52,.002);parent.add(nail);
 fingers.push({joints});}
 // 拇指（內側，兩節＋指甲，朝前內伸）
-const tj=new THREE.Group();tj.position.set(-side*.04,-.01,-.03);tj.rotation.y=side*.38;tj.rotation.x=-.1;g.add(tj);
+const tj=new THREE.Group();tj.position.set(-side*.033,-.008,-.02);tj.rotation.y=side*.18;tj.rotation.x=-.08;tj.rotation.z=-side*.22;g.add(tj);
 const thBase=new THREE.Mesh(new THREE.SphereGeometry(.015,18,14),skinD);
 thBase.scale.set(1,.85,1.25);tj.add(thBase);
 let thParent=tj;const thJoints=[tj];
-for(const[segLen,rad]of[[.037,.0118],[.03,.0102]]){
+for(const[segLen,rad]of[[.033,.011],[.026,.0094]]){
 const seg=new THREE.Mesh(new THREE.CapsuleGeometry(rad,segLen*.82,6,16),skin);
 seg.rotation.x=Math.PI/2;seg.position.z=-segLen/2;thParent.add(seg);
 const joint=new THREE.Group();joint.position.z=-segLen;thParent.add(joint);
 thJoints.push(joint);thParent=joint;}
 const thTip=new THREE.Mesh(new THREE.SphereGeometry(.009,16,12),skin);
 thTip.scale.set(.95,.85,1.3);thParent.add(thTip);
-const thNail=new THREE.Mesh(new THREE.SphereGeometry(.0075,14,10),nailMat);
-thNail.scale.set(.85,.25,1.1);thNail.position.set(0,.006,.003);thParent.add(thNail);
+const thNail=new THREE.Mesh(new THREE.SphereGeometry(.0064,14,10),nailMat);
+thNail.scale.set(.8,.22,1);thNail.position.set(0,.0052,.002);thParent.add(thNail);
 g.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
 g.userData={fingers,thJoints,side};return g;}
 const handL=makeHand(-1),handR=makeHand(1);
 camera.add(handL);camera.add(handR);
 function setCurl(hand,curl,spread){const sd=hand.userData.side;
-hand.userData.fingers.forEach((f,i)=>{f.joints[0].rotation.y=sd*(i-1.5)*(.05+(spread||0));
-f.joints[0].rotation.x=-curl*.38;f.joints[1].rotation.x=-curl*.62;f.joints[2].rotation.x=-curl*.48;});
-hand.userData.thJoints[0].rotation.x=-.1-curl*.3;
-hand.userData.thJoints[1].rotation.x=-curl*.55;hand.userData.thJoints[2].rotation.x=-curl*.4;}
+const restCurl=[.14,.09,.12,.2]; // 放鬆時每指微微彎曲，不直挺張開
+hand.userData.fingers.forEach((f,i)=>{const rc=restCurl[i];
+f.joints[0].rotation.y=sd*(i-1.5)*(.016+(spread||0)*.55);
+f.joints[0].rotation.x=-(rc+curl*.3);f.joints[1].rotation.x=-(rc*1.25+curl*.5);f.joints[2].rotation.x=-(rc+curl*.4);});
+hand.userData.thJoints[0].rotation.x=-.08-curl*.26;
+hand.userData.thJoints[1].rotation.x=-.06-curl*.48;hand.userData.thJoints[2].rotation.x=-.04-curl*.36;}
 function updateHands(now){
 const portrait=camera.aspect<1;
-const hs=portrait?1.18:1.0; // 照 Tai 手繪：雙手大面積佔下半部左右
+const hs=portrait?1.09:.95; // 照 Tai 手繪：雙手大面積佔下半部左右
 handL.scale.setScalar(hs);handR.scale.setScalar(hs);
 const moving=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.hypot(joyVec.x,joyVec.y)>.15)&&S.started&&!S.paused;
 const bob=moving?Math.sin(now*.011)*.008:Math.sin(now*.0016)*.003;
@@ -1381,13 +1416,13 @@ let tilt=0;if(pp>=0&&pp<1)tilt=Math.sin(pp*Math.PI)*.95;
 const rp=(now-handAnim.reach)/380, rel=(now-handAnim.release)/420;
 const reaching=rp>=0&&rp<1, releasing=rel>=0&&rel<1;
 handL.visible=true;handR.visible=true; // 空手也顯示雙手
-const ex=portrait?.132:.24;
+const ex=portrait?.138:.24;
 // 左手：下左大手，手指朝上張開、自然微彎；倒出時抬起扶容器
-let lx=-ex+sway,ly=-.335+bob,lrx=.98,lry=.15,lrz=.24,lcurl=.3,lspread=.1;
+let lx=-ex+sway,ly=-.33+bob,lrx=.92,lry=.34,lrz=.12,lcurl=.48,lspread=.03;
 if(tilt>0){lx=-.075;ly=-.24+tilt*.03;lrx=.55;lry=-.3;lrz=.35;lcurl=.7;lspread=.04;}
 handL.position.set(lx,ly,-.55);handL.rotation.set(lrx,lry,lrz);setCurl(handL,lcurl,lspread);
 // 右手：空手下右大手手指張開；持物時移到容器右下握住
-let rx=ex-sway,ry=-.335-bob,rrx=.98,rry=-.15,rrz=-.24,curl=.3,spread=.1;
+let rx=ex-sway,ry=-.33-bob,rrx=.92,rry=-.34,rrz=-.12,curl=.48,spread=.03;
 const cx=portrait?.02:.1, cy=-.19;
 if(S.held){rx=cx+.075;ry=cy-.03-bob;rrx=.45;rry=.55;rrz=-.3;curl=.88;spread=.03;
 handR.scale.setScalar(portrait?1.05:.9);}
@@ -1480,6 +1515,134 @@ for(const pile of pu.pileMeshes)pile.scale.setScalar(grow);
 if(age>42000){const f=1-(age-42000)/6000;
 pu.obj.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=Math.max(0,(o.material.userData._op??(o.material.userData._op=o.material.opacity))*f);});
 if(f<=0){scene.remove(pu.obj);puddles.splice(i,1);}}}}
+/* 電解槽：什麼都可以加（試劑瓶／容器內容物），槽有自己的內容物狀態與視覺；
+   空手按互動電解槽內內容物。虛擬容器共用反應引擎，但不進 S.containers，
+   不影響存檔（save 只存 S.containers）與儀表板（只看手持容器）。 */
+function electroEquip(){return interactables.find(i=>i.kind==='equip'&&i.equip==='electrolysis')||null;}
+const ELECTRO={kind:'electro',type:'electro',name:'電解槽',contents:{},temp:25,
+colorHex:null,precipColor:null,phOverride:null,_done:new Set(),
+get obj(){const e=electroEquip();return e?e.obj:null;}};
+function electroSplit(){const l=contentsList(ELECTRO);
+return{liquid:l.filter(([id])=>SUB[id]&&SUB[id].state!=='固體'),
+solid:l.filter(([id])=>SUB[id]&&SUB[id].state==='固體')};}
+function electroContentsText(){const l=contentsList(ELECTRO);
+if(!l.length)return '（空的）';
+return l.map(([id,v])=>SUB[id].name+' 約 '+Math.round(v)+(SUB[id].state==='固體'?' g':' mL')).join('、');}
+function electroTotalText(){const{liquid,solid}=electroSplit();
+const lv=liquid.reduce((s,[,v])=>s+v,0),sv=solid.reduce((s,[,v])=>s+v,0);
+const parts=[];if(lv>0.01)parts.push('液體約 '+Math.round(lv)+' mL');
+if(sv>0.01)parts.push('固體約 '+Math.round(sv)+' g');
+return parts.join('、')||'約 0 mL';}
+function mixColorOf(entries){let r=0,g=0,b=0,w=0;
+for(const[id,v]of entries){const col=new THREE.Color(SUB[id]?SUB[id].color:0xffffff);
+r+=col.r*v;g+=col.g*v;b+=col.b*v;w+=v;}
+return w?new THREE.Color(r/w,g/w,b/w).getHex():0xd9efff;}
+function updateElectroVisual(){const e=electroEquip();if(!e)return;
+const u=e.obj.userData;if(!u.electroLiquid)return;
+const{liquid,solid}=electroSplit();
+const liqVol=liquid.reduce((s,[,v])=>s+v,0),solidAmt=solid.reduce((s,[,v])=>s+v,0);
+const liq=u.electroLiquid,surf=u.electroSurface;
+const target=new THREE.Color(ELECTRO.colorHex!=null?ELECTRO.colorHex:mixColorOf(liquid));
+target.offsetHSL(0,.45,-.26); // 淡色溶液（醋酸/硫酸鈉）也要看得出液體顏色（遊戲化加深）
+liq.material.color.copy(target);
+const hsl={};target.getHSL(hsl);
+liq.material.opacity=clamp(.82+hsl.s*.18,.82,.98);
+if(liq.material.emissive)liq.material.emissive.copy(target).multiplyScalar(.4);
+const h=liqVol>0.01?Math.max(.02,clamp(liqVol/100,0,1)*.185):0;
+liq.visible=h>0;liq.scale.y=Math.max(.001,h);liq.position.y=.015+h/2;
+surf.visible=h>0;surf.position.y=.015+h+.001;
+surf.material.color.copy(target).lerp(new THREE.Color(0xffffff),.18);
+if(surf.material.emissive)surf.material.emissive.copy(target).multiplyScalar(.4);
+// 沉底固體層＋顆粒（沉澱也算一層）
+let sH=solidAmt>0.01?Math.max(.01,clamp(solidAmt/60,0,1)*.055):0;
+if(ELECTRO.precipColor!=null&&liqVol>0.01)sH=Math.max(sH,.014);
+const solidColor=ELECTRO.precipColor!=null?ELECTRO.precipColor:mixColorOf(solid);
+u.electroSolid.visible=sH>0;u.electroSolid.scale.y=Math.max(.001,sH);
+u.electroSolid.position.y=.012+sH/2;u.electroSolid.material.color.setHex(solidColor);
+u.electroGranules.visible=solidAmt>0.01;u.electroGranules.position.y=sH*.5;
+u.electroGranuleMat.color.setHex(solidColor);}
+function pourIntoElectro(entries){let added=0;
+for(const[id,v]of entries){ELECTRO.contents[id]=(ELECTRO.contents[id]||0)+v;added+=v;S.discovered[id]=1;}
+ELECTRO._done=new Set(); // 新物質加入後重新判定混合反應（同 addSubstance）
+updateElectroVisual();AudioSys.pour();
+const allSolid=entries.every(([id])=>SUB[id]&&SUB[id].state==='固體');
+if(allSolid)spawnFx(ELECTRO,'precip',1,1800,{color:mixColorOf(entries)});
+else spawnProp('stream',ELECTRO,{color:mixColorOf(entries),dur:1600});
+const names=entries.map(([id])=>SUB[id]?SUB[id].name+' '+SUB[id].formula:id).join('、');
+logRecord('加入電解槽',names+'；槽內目前：'+electroContentsText());
+const r=checkReaction(ELECTRO,'mix'); // 槽內混合符合既有 mix 反應就觸發（含危險反應護目鏡邏輯）
+updateElectroVisual();
+if(!r)showToast('已加入電解槽','',names+'已加入。槽裡目前有：'+electroContentsText()+
+'（'+electroTotalText()+'）。空手對準電解槽按「互動」就開始電解；也可以繼續加別的，什麼都可以加。');
+refreshDash();save();return r;}
+/* 導電性判定（誠實分強弱，不編造反應式）*/
+function electroConductivity(c){const l=contentsList(c),ids=l.map(([id])=>id);
+const liquids=l.filter(([id])=>SUB[id]&&SUB[id].state!=='固體');
+if(!liquids.length)return{level:'none',
+why:'目前只有固體，沒有水溶液可以讓離子移動，電流過不去。'};
+const aqueous=ids.includes('water')||liquids.some(([id])=>SUB[id].state==='溶液');
+if(ids.includes('h2so4c')&&!ids.includes('water'))return{level:'weak',danger:true,
+why:'濃硫酸很危險，導電與電極反應都比較複雜，這裡只看得到少量氣泡，不顯示明確反應。'};
+const STRONG=['hcl','h2so4','h2so4c','naoh','na2co3','cuso4','fecl3','agno3','bacl2','na2so4','ki','pbno3','cacl2'];
+if(ids.some(id=>STRONG.includes(id)))return{level:'strong'};
+if(aqueous&&ids.some(id=>['nacl','cuso4s'].includes(id)))return{level:'strong'}; // 鹽溶於水
+if(ids.includes('caoh2')||(aqueous&&ids.includes('nahco3')))return{level:'medium'};
+if(ids.includes('acetic'))return{level:'weak',
+why:'醋酸是弱酸，只有一部分解離成離子，所以導電性較弱，電極冒泡比較慢、比較少，但確實能導電。'};
+if(ids.includes('nh3'))return{level:'weak',
+why:'氨水是弱鹼，只有一部分解離成離子，導電性較弱，電極冒泡比較少。'};
+if(aqueous&&ids.includes('citric'))return{level:'weak',
+why:'檸檬酸是弱酸，只有一部分解離成離子，導電性較弱，電極冒泡比較少。'};
+if(ids.some(id=>['h2o2','phenol','methyl','litmus','iodine'].includes(id)))return{level:'weak',
+why:'這種溶液濃度很低、離子很少，導電性很弱，電極只有少量氣泡。'};
+const onlyEthanol=liquids.every(([id])=>id==='ethanol');
+if(onlyEthanol)return{level:'none',
+why:'乙醇幾乎不解離成離子，本身不導電。'};
+if(ids.includes('starch')&&!ids.includes('water'))return{level:'none',
+why:'澱粉溶液幾乎沒有離子，導電性很差。'};
+return{level:'none',
+why:'目前主要是水（或不溶的固體懸浮在水裡），純水導電性很差，幾乎沒有離子可以帶電流。'};}
+function electroBubbles(c,isTank,level){const inten={strong:2,medium:1.4,weak:.8}[level]||0;
+if(!inten)return;
+if(isTank){spawnFx(c,'bubbles',inten*.55,4200,{dx:-.09});spawnFx(c,'bubbles',inten*.55,4200,{dx:.09});}
+else spawnFx(c,'bubbles',inten,4200);
+AudioSys.bubbles(level==='strong');}
+/* 電解：isTank=true 為空手電解電解槽內容物；false 為手持容器放上電解槽 */
+function runElectrolysis(c,isTank){const entries=contentsList(c);
+if(!entries.length){showToast(isTank?'電解槽是空的':'容器是空的','',
+isTank?'什麼都可以加：拿試劑瓶對準電解槽按「互動／倒出」，或拿裝了內容物的容器對準電解槽按「倒出」，先把物質加進槽裡。加好之後空手按「互動」就開始電解。':
+'先加入物質再電解。酸、鹼、鹽的水溶液都能導電冒泡；純水、乙醇、純固體則幾乎不導電。');
+return null;}
+AudioSys.tone(120,.8,'sawtooth',.05);
+if(c._done)for(const k of[...c._done])if(k.endsWith('electrolysis'))c._done.delete(k); // 每次按互動都能再電解
+const r=checkReaction(c,'electrolysis'); // 水＋硫酸鈉／稀硫酸：原反應式與 2:1 說明
+if(r){AudioSys.bubbles(true);if(isTank)updateElectroVisual();return r;}
+const ids=entries.map(([id])=>id);
+const soloElec=ids.includes('na2so4')?'硫酸鈉':ids.includes('h2so4')?'稀硫酸':null;
+if(soloElec&&!ids.includes('water')){ // 電解質溶液本身就是水溶液，被電解的是水
+electroBubbles(c,isTank,'strong');
+showToast('電解水（'+soloElec+'為電解質）','2H₂O —電解→ 2H₂↑ + O₂↑',
+soloElec+'溶液本身就是水溶液，'+soloElec+'作電解質幫助導電，被電解的主要是水：兩電極冒泡，負極氫氣、正極氧氣，體積比約 2:1。',
+'氫氣易燃，遠離火源、保持通風！');
+logRecord('電解水',soloElec+'溶液電解：2H₂O —電解→ 2H₂↑ + O₂↑（體積比約 2:1）');
+save();return null;}
+const cond=electroConductivity(c);
+if(cond.level==='none'){showToast('無明顯反應','',cond.why+'電極幾乎看不到氣泡。'+
+(isTank?'想看電解冒泡，可以再加入酸、鹼或鹽的水溶液——什麼都可以先加進槽裡試。':
+'想看電解冒泡，可以加入酸、鹼或鹽的水溶液。'));
+logRecord('電解（無明顯反應）',(isTank?'電解槽：'+electroContentsText():c.name)+'；'+cond.why);
+save();return null;}
+electroBubbles(c,isTank,cond.level);
+const obs=cond.level==='strong'?'電極冒泡明顯：這是可導電的水溶液，溶液中的離子能把電流帶過去。實際電極產物依溶液裡的離子種類而定。':
+cond.level==='medium'?'電極有氣泡：這是可導電的水溶液，導電性中等。實際電極產物依溶液裡的離子種類而定。':
+cond.why;
+showToast(cond.level==='weak'?'電解中（導電性較弱）':'電解中','',obs,
+'電解可能產生氫氣等氣體，遠離火源、保持通風！');
+if(cond.danger&&!S.goggles)injureEyes({name:'電解濃硫酸'});
+logRecord('電解',(isTank?'電解槽：'+electroContentsText():c.name+'：'+entries.map(([id])=>SUB[id].name).join('、'))+
+'；導電性'+({strong:'強',medium:'中等',weak:'弱'}[cond.level]));
+save();return null;}
+
 /* 滴定管：任何液體都可倒入，顏色依物質，滴定時滴出該液體 */
 const BURETTE={contents:{},vol:0};
 function buretteColor(){const l=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
@@ -1508,6 +1671,13 @@ if(S.held.kind==='container'){const entries=contentsList(S.held).map(([id,v])=>[
 if(!entries.length){showToast('容器是空的','','先加入液體再倒入滴定管。');return;}
 S.held.contents={};S.held.colorHex=null;S.held.precipColor=null;S.held.phOverride=null;S.held._done=new Set();
 updateContainerVisual(S.held);pourIntoBurette(entries);refreshDash();return;}}
+if(f&&f.kind==='equip'&&f.equip==='electrolysis'){ // 電解槽什麼都可以加
+if(S.held.kind==='reagent'){safetyCheck(S.held.sub);
+pourIntoElectro([[S.held.sub,SUB[S.held.sub].state==='固體'?5:20]]);return;}
+if(S.held.kind==='container'){const entries=contentsList(S.held).map(([id,v])=>[id,v]);
+if(!entries.length){showToast('容器是空的','','先加入物質再倒入電解槽；槽裡目前有：'+electroContentsText()+'。');return;}
+S.held.contents={};S.held.colorHex=null;S.held.precipColor=null;S.held.phOverride=null;S.held.temp=25;S.held._done=new Set();
+updateContainerVisual(S.held);pourIntoElectro(entries);refreshDash();return;}}
 if(S.held.kind==='reagent'&&f&&f.kind==='container'){safetyCheck(S.held.sub);addSubstance(f,S.held.sub);return;}
 if(S.held.kind==='container'&&f&&f.kind==='container'&&f!==S.held){
 const src=S.held;let moved=0;
@@ -1534,6 +1704,8 @@ const f=focused;if(!f){if(S.held)dropHeld();return;}
 if(S.held&&S.held.kind==='container'&&f.kind==='reagent'){safetyCheck(f.sub);addSubstance(S.held,f.sub);return;}
 if(S.held&&S.held.kind==='reagent'&&f.kind==='container'){safetyCheck(S.held.sub);addSubstance(f,S.held.sub);return;}
 if(S.held&&f.kind==='equip'&&f.equip==='burette'){pourHeld();return;}
+if(S.held&&S.held.kind==='reagent'&&f.kind==='equip'&&f.equip==='electrolysis'){pourHeld();return;}
+// 手持容器對電解槽按互動：維持原流程（放上電解槽電解），不倒入；倒入用「倒出」
 if(f.kind==='equip'){useEquip(f);return;}
 if(S.held){showToast('手上已經拿著 '+S.held.name,'','先按「放下」（Q）再拿其他東西。');return;}
 if(f.kind==='reagent'){safetyCheck(f.sub);holdItem(f);showSubInfo(f.sub);return;}
@@ -1545,8 +1717,8 @@ const c=S.held&&S.held.kind==='container'?S.held:null;
 if(f.equip==='hotplate'){if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.11,f.obj.position.z,'加熱板');ACTIONS[0].fn(c);}else showToast('加熱板','','先拿起一個容器，再對加熱板按互動加熱。');}
 else if(f.equip==='stirrer'){if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.12,f.obj.position.z,'磁力攪拌器');ACTIONS[2].fn(c);}else showToast('磁力攪拌器','','拿起容器後可攪拌混合。');}
 else if(f.equip==='electrolysis'){if(c)ACTIONS[4].fn(c);
-else{const demo=Object.values(S.containers)[0];
-showToast('電解槽','2H₂O —電解→ 2H₂↑ + O₂↑','拿一杯加了硫酸鈉或稀硫酸的水，對電解槽按互動即可電解。');}}
+else if(S.held&&S.held.kind==='reagent')pourHeld();
+else runElectrolysis(ELECTRO,true);} // 空手互動：開始電解槽內內容物（空槽會說明怎麼加）
 else if(f.equip==='burette'){if(c){placeHeldAt(c,f.obj.position.x+.02,f.obj.position.y,f.obj.position.z,'滴定管下方');ACTIONS[5].fn(c);}
 else{const l=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
 showToast('滴定管','',l.length?('裡面裝著 '+l.map(([id])=>SUB[id].name).join('、')+'，約 '+Math.round(BURETTE.vol)+' mL。拿著任何液體對準滴定管按「倒出」也能再加入。'):
@@ -1803,6 +1975,7 @@ requestAnimationFrame(animate);
 
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
 window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
+ELECTRO,BURETTE,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
 if(__at&&__at.startsWith('hand')){
@@ -1811,6 +1984,14 @@ S.player.x=0;S.player.z=2.4;S.player.yaw=0;S.player.pitch=-.22;
 if(__at!=='handempty'){const bk=Object.values(S.containers).find(c=>c.type==='beaker');
 holdItem(bk);addSubstance(bk,'cuso4',110);
 if(__at==='handpour')setInterval(()=>{handAnim.pour=performance.now();},1400);}
+window.__autotestDone=true;},700);}
+else if(__at==='electrotank'||__at==='electrowater'){
+setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
+S.player.x=6.0;S.player.z=-4.1;S.player.yaw=-Math.PI/2;S.player.pitch=-.42;
+if(__at==='electrotank'){pourIntoElectro([['acetic',20]]);pourIntoElectro([['acetic',20]]);
+setTimeout(()=>runElectrolysis(ELECTRO,true),900);}
+else{pourIntoElectro([['water',60]]);pourIntoElectro([['na2so4',20]]);
+setTimeout(()=>runElectrolysis(ELECTRO,true),900);}
 window.__autotestDone=true;},700);}
 else if(__at==='burette'||__at==='electro'){
 setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
