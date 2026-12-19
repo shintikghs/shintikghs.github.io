@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141f2a'/%3E%3Cg fill='none' stroke='%2367d7f5' stroke-width='2.6'%3E%3Cellipse cx='32' cy='32' rx='22' ry='9'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(120 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23f4761b'/%3E%3C/svg%3E">
-<meta name="atomlab-build" content="20261219-1718">
+<meta name="atomlab-build" content="20261219-1815">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#10161d;color:#eef4f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
@@ -172,6 +172,17 @@ radial-gradient(ellipse 60% 46% at 46% 48%,rgba(255,90,40,.13),transparent 62%),
 radial-gradient(ellipse 60% 46% at 55% 53%,rgba(90,180,255,.11),transparent 62%)}
 body.eye-injured #eyeInjury{opacity:1;animation:eyeSway 3.2s ease-in-out infinite}
 @keyframes eyeSway{0%,100%{transform:translate(0,0) scale(1.02)}50%{transform:translate(7px,-4px) scale(1.045)}}
+/* 互動/放下/倒出移到中間下方微透明，不擋右手（Tai 2026-12-19） */
+@media(max-width:899px){
+#touchBtns{left:50%;right:auto;transform:translateX(-50%);bottom:calc(54px + env(safe-area-inset-bottom));
+flex-direction:row;align-items:center;gap:10px;opacity:.74}
+#touchBtns .tbtn{width:56px;height:56px;font-size:14px}
+#touchBtns .tbtn.small{width:46px;height:46px;font-size:11.5px}
+#btnOps{left:calc(50% - 140px);right:auto;bottom:calc(58px + env(safe-area-inset-bottom));
+width:46px;height:46px;font-size:9.5px;opacity:.78}
+#btnOps .ic{width:18px;height:18px}
+#actions{bottom:calc(126px + env(safe-area-inset-bottom))}
+}
 </style></head><body>
 <div id="game"></div>
 <div id="eyeInjury" aria-hidden="true"></div>
@@ -1213,7 +1224,7 @@ const p=$('prompt');
 if(focused){p.textContent=promptText(focused);p.classList.remove('hidden');}
 else p.classList.add('hidden');
 const bi=$('btnInteract');
-bi.textContent=!focused?(S.held?'放下':'互動'):
+bi.textContent=!focused?'互動':
 (S.held&&S.held.kind==='container'&&focused.kind==='reagent')?'加入':
 (S.held&&S.held.kind==='reagent'&&(focused.kind==='container'||focused.equip==='electrolysis'||focused.equip==='burette'))?'倒入':
 (S.held&&S.held.kind==='container'&&focused.equip==='electrolysis')?'電解':
@@ -1232,8 +1243,8 @@ if(f.kind==='equip')return '互動：使用 '+f.name;
 return '互動：拿起 '+f.name;}
 function holdItem(item){S.held=item;item.placedOn=null;scene.attach(item.obj);
 camera.add(item.obj);item.obj.visible=true;
-item.obj.position.set(.02,-.19,-.64);item.obj.rotation.set(.08,-.25,0);
-const s=item.kind==='container'?.74:.62;item.obj.scale.setScalar(s);
+item.obj.position.set(.085,-.27,-.64);item.obj.rotation.set(.08,-.25,0);
+const s=item.kind==='container'?.52:.46;item.obj.scale.setScalar(s);
 handAnim.reach=performance.now();AudioSys.pick();refreshDash();}
 /* 把手持物放到指定位置（桌面/加熱板/天平…），模型出現在該處、手持清除 */
 function placeHeldAt(item,x,y,z,label){if(S.held===item)S.held=null;
@@ -1273,6 +1284,39 @@ const isGlass=item.kind==='reagent'||['beaker','testtube','flask','cylinder','ro
 if(y===0&&isGlass&&!S.player.crouch){breakGlass(item,fx,fz);return;}
 placeHeldAt(item,fx,y,fz,y>0?'桌面':'地面');
 if(y===0&&isGlass)showToast('輕輕放好了','','蹲下放玻璃器材到地板，安全不破。');}
+/* 試劑瓶打破：藥櫃原位置空缺＋倒數計時，五分鐘後補新瓶（Tai 2026-12-19） */
+const REAGENT_RESPAWN_MS=5*60*1000;
+const reagentRespawns={}; // subId -> {until,home,name,sprite,canvas,ctx,tex,lastSec}
+function fmtCountdown(ms){const t=Math.max(0,Math.ceil(ms/1000));
+return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
+function drawRespawnCard(r,ms){const g=r.ctx;g.clearRect(0,0,256,168);
+g.fillStyle='rgba(13,24,36,.92)';g.beginPath();g.roundRect(4,4,248,160,18);g.fill();
+g.strokeStyle='#f4761b';g.lineWidth=4;g.beginPath();g.roundRect(4,4,248,160,18);g.stroke();
+g.textAlign='center';g.fillStyle='#ffd9ae';g.font='800 27px "Noto Sans TC",Inter,Arial,sans-serif';
+g.fillText(r.name,128,46);
+g.fillStyle='#9fc6de';g.font='700 21px "Noto Sans TC",Inter,Arial,sans-serif';
+g.fillText('補貨中',128,80);
+g.fillStyle='#67d7f5';g.font='900 52px Outfit,Inter,Arial,sans-serif';
+g.fillText(fmtCountdown(ms),128,140);
+r.tex.needsUpdate=true;}
+function scheduleReagentRespawn(item){
+const sub=SUB[item.sub],home=item.home||{x:-8.05,y:1.4,z:-.6};
+const canvas=document.createElement('canvas');canvas.width=256;canvas.height=168;
+const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+sprite.scale.set(.3,.197,1);sprite.position.set(home.x+.16,home.y+.17,home.z);scene.add(sprite);
+const r={until:Date.now()+REAGENT_RESPAWN_MS,home,name:sub.name,sprite,canvas,ctx:canvas.getContext('2d'),tex,lastSec:-1};
+reagentRespawns[item.sub]=r;drawRespawnCard(r,REAGENT_RESPAWN_MS);}
+function updateReagentRespawns(){
+for(const[subId,r]of Object.entries(reagentRespawns)){
+const ms=r.until-Date.now();
+if(ms<=0){scene.remove(r.sprite);r.tex.dispose();delete reagentRespawns[subId];
+const sub=SUB[subId],bottle=makeBottle(sub);
+bottle.position.set(r.home.x,r.home.y,r.home.z);bottle.rotation.y=Math.PI/2;scene.add(bottle);
+reg(bottle,{kind:'reagent',sub:subId,name:sub.name+' '+sub.formula,home:r.home});
+showToast(sub.name+' 補貨完成','','藥櫃原位置已經放上新的'+sub.name+'了。');
+logRecord('試劑補貨',sub.name+' 打破五分鐘後補上新瓶');}
+else{const sec=Math.ceil(ms/1000);if(sec!==r.lastSec){r.lastSec=sec;drawRespawnCard(r,ms);}}}}
 function breakGlass(item,x,z){
 const entries=item.kind==='container'?contentsList(item).map(([id,v])=>[id,v]):
 [[item.sub,SUB[item.sub].state==='固體'?5:20]];
@@ -1298,7 +1342,10 @@ if(S.held===item)S.held=null;
 handAnim.release=performance.now();
 AudioSys.noise(.5,4200,.22);AudioSys.tone(1900,.28,'triangle',.1,-900);
 setTimeout(()=>AudioSys.noise(.3,5200,.12),90);
-showToast(icon('alert')+name+' 摔破了！','','站著把玻璃器材直接放到地板，摔碎了，內容物灑了一地。蹲下再放、或放到桌面／器材上就不會破。去抽屜或背包拿一個新的吧。','小心碎玻璃，不要用手撿！');
+if(item.kind==='reagent')scheduleReagentRespawn(item);
+showToast(icon('alert')+name+' 摔破了！','',item.kind==='reagent'?
+'站著把玻璃器材直接放到地板，摔碎了，內容物灑了一地。藥櫃原位置會倒數五分鐘，時間到才補上新的，倒數期間不能拿。':
+'站著把玻璃器材直接放到地板，摔碎了，內容物灑了一地。蹲下再放、或放到桌面／器材上就不會破。去抽屜或背包拿一個新的吧。','小心碎玻璃，不要用手撿！');
 logRecord('玻璃摔破',name+' 站著放下到地板摔破');
 refreshDash();save();}
 
@@ -1380,7 +1427,7 @@ const nail=new THREE.Mesh(new THREE.SphereGeometry(rad*.6,14,10),nailMat);
 nail.scale.set(.8,.22,1);nail.position.set(0,rad*.52,.002);parent.add(nail);
 fingers.push({joints});}
 // 拇指（內側，兩節＋指甲，朝前內伸）
-const tj=new THREE.Group();tj.position.set(-side*.033,-.008,-.02);tj.rotation.y=side*.18;tj.rotation.x=-.08;tj.rotation.z=-side*.22;g.add(tj);
+const tj=new THREE.Group();tj.position.set(-side*.033,-.008,-.02);tj.rotation.y=side*.3;tj.rotation.x=-.3;tj.rotation.z=-side*.1;g.add(tj);
 const thBase=new THREE.Mesh(new THREE.SphereGeometry(.015,18,14),skinD);
 thBase.scale.set(1,.85,1.25);tj.add(thBase);
 let thParent=tj;const thJoints=[tj];
@@ -1398,15 +1445,15 @@ g.userData={fingers,thJoints,side};return g;}
 const handL=makeHand(-1),handR=makeHand(1);
 camera.add(handL);camera.add(handR);
 function setCurl(hand,curl,spread){const sd=hand.userData.side;
-const restCurl=[.14,.09,.12,.2]; // 放鬆時每指微微彎曲，不直挺張開
+const restCurl=[.22,.17,.2,.3]; // 放鬆時手指朝前下方自然彎曲（手背朝上、掌心朝下）
 hand.userData.fingers.forEach((f,i)=>{const rc=restCurl[i];
 f.joints[0].rotation.y=sd*(i-1.5)*(.016+(spread||0)*.55);
 f.joints[0].rotation.x=-(rc+curl*.3);f.joints[1].rotation.x=-(rc*1.25+curl*.5);f.joints[2].rotation.x=-(rc+curl*.4);});
-hand.userData.thJoints[0].rotation.x=-.08-curl*.26;
-hand.userData.thJoints[1].rotation.x=-.06-curl*.48;hand.userData.thJoints[2].rotation.x=-.04-curl*.36;}
+hand.userData.thJoints[0].rotation.x=-.3-curl*.2;
+hand.userData.thJoints[1].rotation.x=-.22-curl*.42;hand.userData.thJoints[2].rotation.x=-.16-curl*.32;}
 function updateHands(now){
 const portrait=camera.aspect<1;
-const hs=portrait?1.09:.95; // 照 Tai 手繪：雙手大面積佔下半部左右
+const hs=portrait?1.0:.92; // 照 Tai 手繪：雙手大面積佔下半部左右
 handL.scale.setScalar(hs);handR.scale.setScalar(hs);
 const moving=(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||Math.hypot(joyVec.x,joyVec.y)>.15)&&S.started&&!S.paused;
 const bob=moving?Math.sin(now*.011)*.008:Math.sin(now*.0016)*.003;
@@ -1416,20 +1463,20 @@ let tilt=0;if(pp>=0&&pp<1)tilt=Math.sin(pp*Math.PI)*.95;
 const rp=(now-handAnim.reach)/380, rel=(now-handAnim.release)/420;
 const reaching=rp>=0&&rp<1, releasing=rel>=0&&rel<1;
 handL.visible=true;handR.visible=true; // 空手也顯示雙手
-const ex=portrait?.138:.24;
+const ex=portrait?.118:.22;
 // 左手：下左大手，手指朝上張開、自然微彎；倒出時抬起扶容器
-let lx=-ex+sway,ly=-.33+bob,lrx=.92,lry=.34,lrz=.12,lcurl=.48,lspread=.03;
-if(tilt>0){lx=-.075;ly=-.24+tilt*.03;lrx=.55;lry=-.3;lrz=.35;lcurl=.7;lspread=.04;}
-handL.position.set(lx,ly,-.55);handL.rotation.set(lrx,lry,lrz);setCurl(handL,lcurl,lspread);
+let lx=-ex+sway,ly=-.205+bob,lrx=-.16,lry=-.26,lrz=-.1,lcurl=.26,lspread=.015;
+if(tilt>0){lx=-.075;ly=-.22+tilt*.03;lrx=-.3;lry=.25;lrz=.3;lcurl=.72;lspread=.02;}
+handL.position.set(lx,ly,-.52);handL.rotation.set(lrx,lry,lrz);setCurl(handL,lcurl,lspread);
 // 右手：空手下右大手手指張開；持物時移到容器右下握住
-let rx=ex-sway,ry=-.33-bob,rrx=.92,rry=-.34,rrz=-.12,curl=.48,spread=.03;
-const cx=portrait?.02:.1, cy=-.19;
-if(S.held){rx=cx+.075;ry=cy-.03-bob;rrx=.45;rry=.55;rrz=-.3;curl=.88;spread=.03;
+let rx=ex-sway,ry=-.205-bob,rrx=-.16,rry=.26,rrz=.1,curl=.26,spread=.015;
+const cx=portrait?.085:.12, cy=-.27;
+if(S.held){rx=cx+.062;ry=cy-.015-bob;rrx=-.18;rry=.85;rrz=.18;curl=.95;spread=.015;
 handR.scale.setScalar(portrait?1.05:.9);}
-if(reaching){const k=Math.sin(rp*Math.PI);ry+=.09*k;rrx-= .45*k;curl=.3+.5*rp;spread=.1-.06*rp;}
+if(reaching){const k=Math.sin(rp*Math.PI);ry+=.07*k;rrx-=.3*k;curl=.25+.55*rp;spread=.05-.03*rp;}
 if(releasing&&!S.held){ry-=.04*rel;curl=.7-.4*rel;spread=.04+.06*rel;}
 if(tilt>0){rrz-=tilt*.6;ry+=.05*tilt;rrx+=tilt*.15;curl=.9;}
-handR.position.set(rx,ry,S.held?-.6:-.55);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl,spread);
+handR.position.set(rx,ry,S.held?-.6:-.52);handR.rotation.set(rrx,rry,rrz);setCurl(handR,curl,spread);
 if(S.held){S.held.obj.position.set(cx,cy-bob+tilt*.05,-.64);
 S.held.obj.rotation.set(0,heldRot,tilt*-.9+Math.sin(now*.0018)*.012);}}
 
@@ -1828,9 +1875,13 @@ function openBag(){openPanel('<h2>'+icon('bag')+'背包・材料與器材</h2>'+
 const render=()=>{const q=($('bagSearch').value||'').trim().toLowerCase();
 $('bagGrid').innerHTML=SUBS.filter(s=>(bagCat==='全部'||s.cat===bagCat)&&
 (!q||s.name.includes(q)||s.formula.toLowerCase().includes(q)||s.en.toLowerCase().includes(q)))
-.map(s=>'<button class="item" data-sub="'+s.id+'"><span class="dot" style="background:'+s.css+'"></span><b>'+s.name+'</b><br><span class="f">'+s.formula+'</span> '+s.cat+'・'+s.state+'<br><span style="color:#a8c4dc">'+s.danger+'</span></button>').join('')
+.map(s=>{const rr=reagentRespawns[s.id];
+return '<button class="item" data-sub="'+s.id+'"'+(rr?' style="opacity:.55"':'')+'><span class="dot" style="background:'+s.css+'"></span><b>'+s.name+'</b><br><span class="f">'+s.formula+'</span> '+s.cat+'・'+s.state+'<br><span style="color:'+(rr?'#ffb37a':'#a8c4dc')+'">'+(rr?'補貨中 '+fmtCountdown(rr.until-Date.now())+'，倒數期間不能拿':s.danger)+'</span></button>';}).join('')
 ||'<p>找不到符合的物質。</p>';
-document.querySelectorAll('#bagGrid .item').forEach(b=>b.onclick=()=>{const id=b.dataset.sub;safetyCheck(id);
+document.querySelectorAll('#bagGrid .item').forEach(b=>b.onclick=()=>{const id=b.dataset.sub;
+const rr=reagentRespawns[id];
+if(rr){showToast(SUB[id].name+' 補貨中','','還要 '+fmtCountdown(rr.until-Date.now())+' 才有新的，倒數期間不能拿。');return;}
+safetyCheck(id);
 if(S.held&&S.held.kind==='container'){addSubstance(S.held,id);closePanel();}
 else{showSubInfo(id);showToast('先拿一個容器','','拿起燒杯／試管／錐形瓶後，再從背包或試劑櫃加入物質。');}});};
 $('bagSearch').addEventListener('input',render);render();
@@ -1969,13 +2020,14 @@ const eyeH=S.player.crouch?1.05:1.62;
 camera.position.set(S.player.x,eyeH,S.player.z);
 camera.rotation.order='YXZ';const menuDrift=S.started?0:Math.sin(now/6500)*.2;camera.rotation.y=S.player.yaw+menuDrift;camera.rotation.x=S.player.pitch+(S.started?0:-.035+Math.sin(now/9000)*.02);
 updateHands(now); // 雙手擺動/握持/倒出傾斜
+updateReagentRespawns(); // 藥櫃補貨倒數
 updateFocus();updateFx(now);updateProps(now);updatePuddles(now);drawMinimap();
 renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
 window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
-ELECTRO,BURETTE,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
+ELECTRO,BURETTE,reagentRespawns,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
 if(__at&&__at.startsWith('hand')){
@@ -1984,6 +2036,15 @@ S.player.x=0;S.player.z=2.4;S.player.yaw=0;S.player.pitch=-.22;
 if(__at!=='handempty'){const bk=Object.values(S.containers).find(c=>c.type==='beaker');
 holdItem(bk);addSubstance(bk,'cuso4',110);
 if(__at==='handpour')setInterval(()=>{handAnim.pour=performance.now();},1400);}
+window.__autotestDone=true;},700);}
+else if(__at==='respawncd'||__at==='respawn'){
+setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
+const bottle=interactables.find(i=>i.kind==='reagent'&&i.sub==='acetic')||interactables.find(i=>i.kind==='reagent');
+S.player.x=-6.2;S.player.z=bottle.home.z;S.player.yaw=Math.PI/2;S.player.pitch=-.12;
+breakGlass(bottle,-6.2,bottle.home.z);
+console.log('RESPAWN_CD',fmtCountdown(reagentRespawns[bottle.sub].until-Date.now()));
+if(__at==='respawn'){setTimeout(()=>{reagentRespawns[bottle.sub].until=Date.now()+200;
+setTimeout(()=>console.log('RESPAWN_BACK',interactables.some(i=>i.kind==='reagent'&&i.sub===bottle.sub)),700);},900);}
 window.__autotestDone=true;},700);}
 else if(__at==='electrotank'||__at==='electrowater'){
 setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
