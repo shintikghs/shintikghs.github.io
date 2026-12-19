@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ATOM LAB｜化學實驗室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚛️</text></svg>">
+<meta name="atomlab-build" content="20261219-1445">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#eaf2f8;font-family:"Inter","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;letter-spacing:.01em}
+#game{position:fixed;inset:0}canvas{display:block;touch-action:none}
+button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#ff9a3c,#f4761b);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(244,118,27,.35)}
+.btn:active{transform:scale(.97)}
+.btn2{background:rgba(255,255,255,.1);color:#eaf2f8;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:11px 20px;font-size:15px}
+.overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;
+background:radial-gradient(ellipse 80% 55% at 80% 10%,rgba(56,189,248,.35),transparent 60%),radial-gradient(ellipse 60% 50% at 10% 90%,rgba(249,115,22,.28),transparent 60%),linear-gradient(180deg,rgba(8,15,30,.88),rgba(8,15,30,.78))}
+.card{background:rgba(13,25,45,.92);border:1px solid rgba(125,211,252,.35);border-radius:20px;padding:24px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.logo{font-family:"Outfit","Inter","Noto Sans TC",sans-serif;font-size:46px;font-weight:900;letter-spacing:4px;margin:0;background:linear-gradient(90deg,#7dd3fc,#fff 55%,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#a8c4dc;margin:6px 0 18px;font-size:14px}
+.menu{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+label{font-size:14px;color:#c7dcee}
+input[type=range]{width:150px;accent-color:#f4761b}
+select,input[type=text]{background:#0f1f38;color:#eaf2f8;border:1px solid rgba(125,211,252,.4);border-radius:9px;padding:8px 10px;font-size:14px}
+.hidden{display:none!important}
+/* HUD */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+#topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+ #brand{font-family:"Outfit","Inter",sans-serif;font-weight:900;letter-spacing:1px;font-size:14px;text-shadow:0 1px 6px #000;white-space:nowrap}
+#brand small{display:block;font-weight:400;letter-spacing:0;color:#bfe3ff;font-size:11px}
+.hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hbtn{pointer-events:auto;background:rgba(10,25,45,.82);color:#eaf2f8;border:1px solid rgba(125,211,252,.45);border-radius:10px;padding:7px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.hbtn.on{background:#f4761b;border-color:#ffb37a}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:18px;height:18px}
+#cross:before,#cross:after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 4px #000}
+#cross:before{left:8px;top:0;width:2px;height:18px}#cross:after{top:8px;left:0;height:2px;width:18px}
+#prompt{position:absolute;left:50%;top:56%;transform:translateX(-50%);background:rgba(8,20,38,.85);border:1px solid rgba(125,211,252,.5);padding:7px 14px;border-radius:999px;font-size:14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#dash{position:absolute;left:8px;bottom:calc(178px + env(safe-area-inset-bottom));background:rgba(8,20,38,.82);border:1px solid rgba(125,211,252,.4);border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.55;min-width:150px;max-width:56vw}
+#dash b{color:#7dd3fc}
+#held{position:absolute;right:10px;bottom:calc(178px + env(safe-area-inset-bottom));text-align:right;font-size:13px;text-shadow:0 1px 5px #000;max-width:44vw}
+#held b{color:#ffb37a;font-size:15px}
+#actions{position:absolute;left:118px;right:86px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.abtn{pointer-events:auto;background:rgba(13,35,60,.92);color:#eaf2f8;border:1px solid rgba(251,146,60,.65);border-radius:999px;padding:8px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.abtn:active{background:#f4761b}
+#toast{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(560px,94vw);background:rgba(8,22,40,.94);border:1px solid #38bdf8;border-radius:16px;padding:14px 16px;pointer-events:auto;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#toast h3{margin:0 0 6px;font-size:17px;color:#7dd3fc}
+#toast .eq{font-size:16px;font-weight:700;color:#ffd9ae;margin:6px 0;word-break:break-all}
+#toast p{margin:4px 0;font-size:14px;line-height:1.6;color:#dbeafe}
+#toast .warn{color:#fca5a5}
+/* touch */
+#joy{position:absolute;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:rgba(125,211,252,.75)}
+#touchBtns{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.tbtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;background:rgba(244,118,27,.9);color:#fff;border:2px solid rgba(255,255,255,.6);font-size:15px;font-weight:900}
+.tbtn.small{width:50px;height:50px;font-size:12px;background:rgba(13,35,60,.9)}
+@media(min-width:900px){#joy,#touchBtns{display:none}#dash{bottom:16px}#held{bottom:16px}#actions{bottom:16px;left:50%;right:auto;transform:translateX(-50%);width:96vw}}
+/* panels */
+.panel{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,10,20,.55)}
+.sheet{background:#0d1d36;border-top:2px solid #38bdf8;border-radius:20px 20px 0 0;width:min(760px,100vw);max-height:86vh;overflow:auto;padding:16px}
+.sheet h2{margin:0 0 10px;font-size:19px}
+.sheet .close{float:right}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:10px}
+.item{background:rgba(255,255,255,.06);border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:10px;text-align:left;color:#eaf2f8;font-size:13px;line-height:1.5}
+.item b{font-size:14.5px}.item .f{color:#ffb37a;font-weight:700}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.6);vertical-align:-1px;margin-right:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(125,211,252,.4);color:#eaf2f8;border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:#f4761b}
+.rec{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px;line-height:1.6}
+.rec button{float:right;background:none;border:0;color:#fca5a5;font-size:15px}
+#ptable{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin-top:10px}
+.el{aspect-ratio:1;border-radius:4px;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#081426;font-weight:800;cursor:pointer;border:0;padding:0}
+.el small{font-size:7px;font-weight:400}
+@media(max-width:560px){.el{font-size:7.5px}.el small{display:none}.logo{font-size:34px}}
+.kbd{background:#1e3a5f;border-radius:5px;padding:1px 7px;font-size:12.5px}
+.tut{text-align:left;font-size:14.5px;line-height:2}
+</style></head><body>
+<div id="game"></div>
+
+<div id="start" class="overlay"><div class="card">
+<div style="font-size:52px">⚛️</div>
+<h1 class="logo">ATOM LAB</h1>
+<p class="sub">3D 化學實驗室 ・ 自由拿取器材與物質，親手做實驗<br>所有反應皆為真實化學；無反應時會誠實告訴你</p>
+<div class="menu">
+<button class="btn" id="btnEnter">🧪 進入實驗室</button>
+<button class="btn2" id="btnTut">📖 操作教學</button>
+<div class="row"><label>音量 <input type="range" id="vol" min="0" max="100" value="70"></label>
+<label>視角靈敏度 <input type="range" id="sens" min="30" max="220" value="100"></label>
+<label>畫質 <select id="quality"><option value="high">高</option><option value="mid" selected>中</option><option value="low">低</option></select></label></div>
+<p class="sub" id="saveNote" style="margin:0"></p>
+</div></div></div>
+
+<div id="tut" class="overlay hidden"><div class="card tut">
+<h2 style="text-align:center;margin-top:0">操作教學</h2>
+<p>🖥️ 電腦：<span class="kbd">W A S D</span> 移動、滑鼠看方向（點畫面鎖定）、<span class="kbd">Shift</span> 奔跑、<span class="kbd">C</span> 蹲下、<span class="kbd">E</span> 拿取／加入／放下、<span class="kbd">Q</span> 放下手持物、<span class="kbd">F</span> 倒出／倒入、<span class="kbd">Esc</span> 暫停</p>
+<p>📱 手機：左下搖桿移動、右半邊滑動看方向、橘色大按鈕會依情境變成「拿取／加入／倒入／使用」，另有「倒出」「放下」鈕；手指左右上下滑動改變視角，可與搖桿同時多點觸控。</p>
+<p>🧪 玩法：先拿一個容器（燒杯／試管／錐形瓶），再對準試劑架上的瓶子按互動加入物質；或開「背包」搜尋物質直接加入。手持容器時下方會出現加熱、冷卻、攪拌、過濾、電解、滴定、測量等操作。</p>
+<p>🥽 安全：拿危險物質前記得按右上「護目鏡」戴上，遊戲會提醒你。</p>
+<div class="row"><button class="btn" id="btnTutBack">知道了</button></div>
+</div></div>
+
+<div id="pause" class="overlay hidden"><div class="card">
+<h2 style="margin-top:0">⏸️ 已暫停</h2>
+<div class="menu">
+<button class="btn" id="btnResume">繼續實驗</button>
+<button class="btn2" id="btnReset">🔄 重置實驗室</button>
+<div class="row"><label>音量 <input type="range" id="vol2" min="0" max="100" value="70"></label>
+<label>視角靈敏度 <input type="range" id="sens2" min="30" max="220" value="100"></label>
+<label>畫質 <select id="quality2"><option value="high">高</option><option value="mid">中</option><option value="low">低</option></select></label></div>
+<button class="btn2" id="btnQuit">離開（回開始畫面）</button>
+</div></div></div>
+
+<div id="hud" class="hidden">
+<div id="topbar"><div id="brand">ATOM LAB<small id="fps"></small></div>
+<div class="hbtns">
+<button class="hbtn" id="btnBag">🎒 背包</button>
+<button class="hbtn" id="btnCodex">📚 圖鑑</button>
+<button class="hbtn" id="btnRecords">📝 紀錄</button>
+<button class="hbtn" id="btnGoggles">🥽 護目鏡</button>
+<button class="hbtn" id="btnMute">🔊</button>
+<button class="hbtn" id="btnPause">⏸️</button>
+</div></div>
+<div id="cross"></div>
+<div id="prompt" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<div id="dash"></div>
+<div id="held"></div>
+<div id="actions"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="touchBtns">
+<button class="tbtn small" id="btnRun">奔跑</button>
+<button class="tbtn small" id="btnCrouch">蹲下</button>
+<button class="tbtn small" id="btnPour">倒出</button>
+<button class="tbtn small" id="btnDrop">放下</button>
+<button class="tbtn" id="btnInteract">互動</button>
+</div></div>
+
+<div id="panel" class="panel hidden"><div class="sheet">
+<button class="hbtn close" id="btnPanelClose">✕ 關閉</button>
+<div id="panelBody"></div>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+
+/* ===== 化學材料庫（真實物質）===== */
+const SUBS=[
+{id:'hcl',name:'鹽酸',en:'Hydrochloric acid',formula:'HCl',cat:'酸類',state:'溶液',color:0xe8f4ff,css:'#e8f4ff',ph:1,molar:36.5,danger:'腐蝕性，戴護目鏡與手套',desc:'強酸，與碳酸鹽反應產生二氧化碳，與活潑金屬產生氫氣。'},
+{id:'h2so4',name:'硫酸（稀）',en:'Sulfuric acid',formula:'H₂SO₄',cat:'酸類',state:'溶液',color:0xf5f0e0,css:'#f5f0e0',ph:1,molar:98.1,danger:'強腐蝕性，稀釋時酸入水',desc:'強酸，電解水時常作電解質。'},
+{id:'acetic',name:'醋酸',en:'Acetic acid',formula:'CH₃COOH',cat:'酸類',state:'溶液',color:0xfdf6e3,css:'#fdf6e3',ph:3,molar:60.1,danger:'刺激性',desc:'弱酸，食用醋的主要成分。'},
+{id:'naoh',name:'氫氧化鈉',en:'Sodium hydroxide',formula:'NaOH',cat:'鹼類',state:'溶液',color:0xeef7ff,css:'#eef7ff',ph:13,molar:40,danger:'強腐蝕性，戴護目鏡與手套',desc:'強鹼，俗稱燒鹼，與酸中和放熱。'},
+{id:'caoh2',name:'氫氧化鈣（石灰水）',en:'Calcium hydroxide',formula:'Ca(OH)₂',cat:'鹼類',state:'溶液',color:0xf2f7ee,css:'#f2f7ee',ph:12,molar:74.1,danger:'刺激性',desc:'石灰水，通入二氧化碳會變混濁。'},
+{id:'nh3',name:'氨水',en:'Ammonia solution',formula:'NH₃·H₂O',cat:'鹼類',state:'溶液',color:0xeef3ff,css:'#eef3ff',ph:11,molar:35,danger:'刺激性氣味，通風操作',desc:'弱鹼，有刺激性氨味。'},
+{id:'na2co3',name:'碳酸鈉',en:'Sodium carbonate',formula:'Na₂CO₃',cat:'鹽類',state:'溶液',color:0xeaf6ff,css:'#eaf6ff',ph:11,molar:106,danger:'刺激性',desc:'俗稱蘇打，與酸反應產生二氧化碳。'},
+{id:'nahco3',name:'碳酸氫鈉',en:'Sodium bicarbonate',formula:'NaHCO₃',cat:'鹽類',state:'固體',color:0xffffff,css:'#ffffff',ph:8,molar:84,danger:'低危害',desc:'小蘇打，加熱分解產生二氧化碳。'},
+{id:'caco3',name:'碳酸鈣',en:'Calcium carbonate',formula:'CaCO₃',cat:'鹽類',state:'固體',color:0xf7f3ea,css:'#f7f3ea',ph:9,molar:100.1,danger:'低危害',desc:'石灰石、大理石主成分，難溶於水。'},
+{id:'nacl',name:'氯化鈉',en:'Sodium chloride',formula:'NaCl',cat:'鹽類',state:'固體',color:0xffffff,css:'#ffffff',ph:7,molar:58.4,danger:'低危害',desc:'食鹽，易溶於水。'},
+{id:'cuso4',name:'硫酸銅溶液',en:'Copper(II) sulfate',formula:'CuSO₄',cat:'鹽類',state:'溶液',color:0x2f7fe0,css:'#2f7fe0',ph:4,molar:159.6,danger:'有害，勿吞食',desc:'藍色溶液，與鐵反應析出紅色銅。'},
+{id:'fecl3',name:'氯化鐵溶液',en:'Iron(III) chloride',formula:'FeCl₃',cat:'鹽類',state:'溶液',color:0xc47a1e,css:'#c47a1e',ph:3,molar:162.2,danger:'刺激性',desc:'黃褐色溶液，與鹼生成紅褐色沉澱。'},
+{id:'agno3',name:'硝酸銀溶液',en:'Silver nitrate',formula:'AgNO₃',cat:'鹽類',state:'溶液',color:0xf4f4f4,css:'#f4f4f4',ph:5,molar:169.9,danger:'腐蝕性，避光保存',desc:'檢驗氯離子生成白色沉澱。'},
+{id:'bacl2',name:'氯化鋇溶液',en:'Barium chloride',formula:'BaCl₂',cat:'鹽類',state:'溶液',color:0xf0f6f0,css:'#f0f6f0',ph:6,molar:208.2,danger:'有毒',desc:'檢驗硫酸根生成白色沉澱。'},
+{id:'na2so4',name:'硫酸鈉溶液',en:'Sodium sulfate',formula:'Na₂SO₄',cat:'鹽類',state:'溶液',color:0xeef6ff,css:'#eef6ff',ph:7,molar:142,danger:'低危害',desc:'中性鹽溶液，電解水常用電解質。'},
+{id:'ki',name:'碘化鉀溶液',en:'Potassium iodide',formula:'KI',cat:'鹽類',state:'溶液',color:0xf7f2df,css:'#f7f2df',ph:7,molar:166,danger:'低危害',desc:'與鉛離子生成鮮黃色沉澱。'},
+{id:'pbno3',name:'硝酸鉛溶液',en:'Lead(II) nitrate',formula:'Pb(NO₃)₂',cat:'鹽類',state:'溶液',color:0xf2f2ee,css:'#f2f2ee',ph:5,molar:331.2,danger:'有毒，戴手套',desc:'與碘離子生成黃色碘化鉛沉澱。'},
+{id:'cacl2',name:'氯化鈣溶液',en:'Calcium chloride',formula:'CaCl₂',cat:'鹽類',state:'溶液',color:0xeef5ee,css:'#eef5ee',ph:7,molar:111,danger:'刺激性',desc:'與碳酸根生成白色碳酸鈣沉澱。'},
+{id:'zn',name:'鋅粒',en:'Zinc',formula:'Zn',cat:'金屬',state:'固體',color:0xb9c4cc,css:'#b9c4cc',ph:null,molar:65.4,danger:'低危害',desc:'活潑金屬，與稀酸產生氫氣。'},
+{id:'mg',name:'鎂帶',en:'Magnesium',formula:'Mg',cat:'金屬',state:'固體',color:0xd7dde2,css:'#d7dde2',ph:null,molar:24.3,danger:'易燃，勿近火源大量',desc:'與稀酸劇烈產生氫氣。'},
+{id:'fe',name:'鐵粉',en:'Iron',formula:'Fe',cat:'金屬',state:'固體',color:0x6b6f75,css:'#6b6f75',ph:null,molar:55.8,danger:'低危害',desc:'能把銅從硫酸銅溶液中置換出來。'},
+{id:'cu',name:'銅片',en:'Copper',formula:'Cu',cat:'金屬',state:'固體',color:0xb87333,css:'#b87333',ph:null,molar:63.5,danger:'低危害',desc:'紅色金屬，活性小，不與稀鹽酸反應。'},
+{id:'water',name:'蒸餾水',en:'Distilled water',formula:'H₂O',cat:'溶液',state:'液體',color:0xd9efff,css:'#d9efff',ph:7,molar:18,danger:'無危害',desc:'最常見的溶劑。'},
+{id:'h2o2',name:'雙氧水',en:'Hydrogen peroxide',formula:'H₂O₂',cat:'溶液',state:'溶液',color:0xeaf6ff,css:'#eaf6ff',ph:5,molar:34,danger:'氧化劑，刺激性',desc:'遇二氧化錳催化分解出氧氣。'},
+{id:'mno2',name:'二氧化錳',en:'Manganese dioxide',formula:'MnO₂',cat:'無機物',state:'固體',color:0x2b2b2e,css:'#2b2b2e',ph:null,molar:86.9,danger:'有害粉塵',desc:'催化雙氧水分解的催化劑。'},
+{id:'phenol',name:'酚酞指示劑',en:'Phenolphthalein',formula:'C₂₀H₁₄O₄',cat:'指示劑',state:'溶液',color:0xf6f0ff,css:'#f6f0ff',ph:null,molar:318.3,danger:'易燃（酒精溶液）',desc:'酸性無色，鹼性變粉紅色。'},
+{id:'methyl',name:'甲基橙指示劑',en:'Methyl orange',formula:'C₁₄H₁₄N₃NaO₃S',cat:'指示劑',state:'溶液',color:0xff9d2e,css:'#ff9d2e',ph:null,molar:327.3,danger:'刺激性',desc:'酸性紅色，鹼性黃色。'},
+{id:'litmus',name:'石蕊指示劑',en:'Litmus',formula:'—',cat:'指示劑',state:'溶液',color:0x8b7fd4,css:'#8b7fd4',ph:null,molar:null,danger:'低危害',desc:'酸紅鹼藍。'},
+{id:'starch',name:'澱粉溶液',en:'Starch solution',formula:'(C₆H₁₀O₅)ₙ',cat:'有機物',state:'溶液',color:0xf3ead2,css:'#f3ead2',ph:7,molar:null,danger:'低危害',desc:'遇碘變藍黑色。'},
+{id:'iodine',name:'碘液',en:'Iodine solution',formula:'I₂',cat:'非金屬',state:'溶液',color:0x8a5a1d,css:'#8a5a1d',ph:5,molar:253.8,danger:'刺激性',desc:'棕色溶液，檢驗澱粉。'},
+{id:'ethanol',name:'乙醇',en:'Ethanol',formula:'C₂H₅OH',cat:'有機物',state:'液體',color:0xeef8ff,css:'#eef8ff',ph:7,molar:46.1,danger:'易燃，遠離火源',desc:'酒精，與水互溶。'},
+{id:'h2so4c',name:'濃硫酸',en:'Concentrated sulfuric acid',formula:'H₂SO₄(濃)',cat:'酸類',state:'溶液',color:0xf3ead0,css:'#f3ead0',ph:0,molar:98.1,danger:'強腐蝕性！稀釋必須酸入水，絕不可水入酸',desc:'濃硫酸遇水劇烈放熱，錯誤稀釋會噴濺。'},
+{id:'na',name:'金屬鈉',en:'Sodium metal',formula:'Na',cat:'金屬',state:'固體',color:0xd9dee3,css:'#d9dee3',ph:null,molar:23,danger:'遇水劇烈反應！保存在煤油中',desc:'活潑金屬，與水反應產生氫氣與氫氧化鈉，大量放熱。'},
+{id:'citric',name:'檸檬酸',en:'Citric acid',formula:'C₆H₈O₇',cat:'酸類',state:'固體',color:0xffffff,css:'#ffffff',ph:3,molar:192.1,danger:'刺激性',desc:'白色晶體，柑橘類水果中的有機酸，與小蘇打反應冒泡。'},
+{id:'cuso4s',name:'硫酸銅晶體',en:'Copper sulfate pentahydrate',formula:'CuSO₄·5H₂O',cat:'晶體',state:'固體',color:0x2f6fd0,css:'#2f6fd0',ph:4,molar:249.7,danger:'有害',desc:'藍色晶體，加熱失去結晶水變白色。'},
+];
+const SUB={};SUBS.forEach(s=>SUB[s.id]=s);
+const CATS=['全部','酸類','鹼類','鹽類','金屬','指示劑','溶液','有機物','無機物','非金屬','晶體'];
+
+/* ===== 反應引擎：真實反應規則 =====
+   a,b: 反應物 id（b 可為 null 表單一物質操作）
+   cond: mix 混合即反應 / heat 需加熱 / electrolysis 需電解
+   fx: bubbles 氣泡 / precip 沉澱 / color 變色 / temp 溫度變化 / steam 蒸氣 / crystals 結晶 */
+const REACTIONS=[
+{a:'hcl',b:'naoh',cond:'mix',name:'酸鹼中和',eq:'HCl + NaOH → NaCl + H₂O',obs:'溶液溫度上升，生成氯化鈉與水。',temp:+8,phTo:7},
+{a:'h2so4',b:'naoh',cond:'mix',name:'酸鹼中和',eq:'H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O',obs:'放熱明顯，生成硫酸鈉與水。',temp:+12,phTo:7},
+{a:'acetic',b:'naoh',cond:'mix',name:'酸鹼中和',eq:'CH₃COOH + NaOH → CH₃COONa + H₂O',obs:'醋酸被中和，醋味變淡。',temp:+4,phTo:8},
+{a:'hcl',b:'na2co3',cond:'mix',name:'碳酸鹽與酸反應',eq:'2HCl + Na₂CO₃ → 2NaCl + H₂O + CO₂↑',obs:'劇烈冒泡，產生二氧化碳氣體。',bubbles:1,gas:'CO₂'},
+{a:'hcl',b:'caco3',cond:'mix',name:'碳酸鈣與鹽酸反應',eq:'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑',obs:'固體表面冒泡並逐漸溶解，產生二氧化碳。',bubbles:1,gas:'CO₂'},
+{a:'acetic',b:'nahco3',cond:'mix',name:'醋酸與小蘇打反應',eq:'CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑',obs:'冒出大量氣泡（二氧化碳）。',bubbles:1,gas:'CO₂'},
+{a:'hcl',b:'zn',cond:'mix',name:'鋅與鹽酸反應',eq:'Zn + 2HCl → ZnCl₂ + H₂↑',obs:'鋅粒表面冒泡，產生氫氣（可燃，遠離火源）。',bubbles:1,gas:'H₂',warn:'氫氣易燃，實驗室不可靠近火源！'},
+{a:'hcl',b:'mg',cond:'mix',name:'鎂與鹽酸反應',eq:'Mg + 2HCl → MgCl₂ + H₂↑',obs:'反應劇烈，快速冒泡並放熱，產生氫氣。',bubbles:2,gas:'H₂',temp:+10,warn:'氫氣易燃，遠離火源！'},
+{a:'h2so4',b:'zn',cond:'mix',name:'鋅與稀硫酸反應',eq:'Zn + H₂SO₄ → ZnSO₄ + H₂↑',obs:'冒泡產生氫氣。',bubbles:1,gas:'H₂',warn:'氫氣易燃，遠離火源！'},
+{a:'cuso4',b:'fe',cond:'mix',name:'鐵置換銅',eq:'Fe + CuSO₄ → FeSO₄ + Cu',obs:'鐵表面析出紅色銅，藍色溶液逐漸變淺綠色。',color:0x9fc8a8,precip:0xb87333},
+{a:'cuso4',b:'zn',cond:'mix',name:'鋅置換銅',eq:'Zn + CuSO₄ → ZnSO₄ + Cu',obs:'鋅表面析出紅色銅，藍色逐漸褪去。',color:0xdfe9e4,precip:0xb87333},
+{a:'agno3',b:'nacl',cond:'mix',name:'氯化銀沉澱',eq:'AgNO₃ + NaCl → AgCl↓ + NaNO₃',obs:'生成白色氯化銀沉澱，溶液變混濁。',precip:0xffffff,color:0xf2f2f2},
+{a:'bacl2',b:'na2so4',cond:'mix',name:'硫酸鋇沉澱',eq:'BaCl₂ + Na₂SO₄ → BaSO₄↓ + 2NaCl',obs:'生成白色硫酸鋇沉澱（檢驗硫酸根）。',precip:0xffffff,color:0xf2f2f2},
+{a:'cuso4',b:'naoh',cond:'mix',name:'氫氧化銅沉澱',eq:'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄',obs:'生成藍色氫氧化銅沉澱。',precip:0x3a7bd5,color:0xbcd6f2},
+{a:'fecl3',b:'naoh',cond:'mix',name:'氫氧化鐵沉澱',eq:'FeCl₃ + 3NaOH → Fe(OH)₃↓ + 3NaCl',obs:'生成紅褐色氫氧化鐵沉澱。',precip:0x9c4a12,color:0xe8c9a8},
+{a:'ki',b:'pbno3',cond:'mix',name:'碘化鉛沉澱',eq:'2KI + Pb(NO₃)₂ → PbI₂↓ + 2KNO₃',obs:'生成鮮黃色碘化鉛沉澱。',precip:0xf5c518,color:0xf7e08a},
+{a:'cacl2',b:'na2co3',cond:'mix',name:'碳酸鈣沉澱',eq:'CaCl₂ + Na₂CO₃ → CaCO₃↓ + 2NaCl',obs:'生成白色碳酸鈣沉澱。',precip:0xffffff,color:0xf2f2f2},
+{a:'phenol',b:'naoh',cond:'mix',name:'酚酞遇鹼變色',eq:'酚酞（無色）—鹼→ 粉紅色',obs:'酚酞在鹼性溶液中變成粉紅色。',color:0xff7eb6},
+{a:'phenol',b:'caoh2',cond:'mix',name:'酚酞遇鹼變色',eq:'酚酞（無色）—鹼→ 粉紅色',obs:'石灰水使酚酞變粉紅色。',color:0xff9ec7},
+{a:'methyl',b:'hcl',cond:'mix',name:'甲基橙遇酸變色',eq:'甲基橙 —酸→ 紅色',obs:'甲基橙在酸性溶液中呈紅色。',color:0xe63b2e},
+{a:'methyl',b:'naoh',cond:'mix',name:'甲基橙遇鹼變色',eq:'甲基橙 —鹼→ 黃色',obs:'甲基橙在鹼性溶液中呈黃色。',color:0xf7c948},
+{a:'litmus',b:'hcl',cond:'mix',name:'石蕊遇酸變色',eq:'石蕊 —酸→ 紅色',obs:'石蕊在酸性溶液中變紅色。',color:0xe63b2e},
+{a:'litmus',b:'naoh',cond:'mix',name:'石蕊遇鹼變色',eq:'石蕊 —鹼→ 藍色',obs:'石蕊在鹼性溶液中變藍色。',color:0x3a6fd8},
+{a:'h2o2',b:'mno2',cond:'mix',name:'雙氧水催化分解',eq:'2H₂O₂ —MnO₂→ 2H₂O + O₂↑',obs:'二氧化錳催化雙氧水分解，冒出氧氣氣泡，催化劑本身不消耗。',bubbles:2,gas:'O₂'},
+{a:'starch',b:'iodine',cond:'mix',name:'澱粉遇碘變色',eq:'澱粉 + I₂ → 藍黑色複合物',obs:'澱粉遇碘立刻變藍黑色（檢驗澱粉）。',color:0x1e2a6e},
+{a:'nahco3',b:null,cond:'heat',name:'碳酸氫鈉受熱分解',eq:'2NaHCO₃ —加熱→ Na₂CO₃ + H₂O + CO₂↑',obs:'加熱後分解產生二氧化碳與水蒸氣。',bubbles:1,gas:'CO₂',steam:1},
+{a:'cuso4s',b:null,cond:'heat',name:'硫酸銅晶體失水',eq:'CuSO₄·5H₂O —加熱→ CuSO₄ + 5H₂O',obs:'藍色晶體加熱失去結晶水，變成白色粉末。',color:0xf0f0f0,steam:1},
+{a:'water',b:'na2so4',cond:'electrolysis',name:'電解水',eq:'2H₂O —電解→ 2H₂↑ + O₂↑',obs:'兩電極冒泡：負極氫氣、正極氧氣，體積比約 2:1。',bubbles:2,gas:'H₂ + O₂'},
+{a:'water',b:'h2so4',cond:'electrolysis',name:'電解水（稀硫酸為電解質）',eq:'2H₂O —電解→ 2H₂↑ + O₂↑',obs:'電極冒泡，負極氫氣約為正極氧氣的兩倍。',bubbles:2,gas:'H₂ + O₂'},
+{a:'h2so4c',b:'water',cond:'mix',danger:1,name:'濃硫酸稀釋放熱（危險）',eq:'H₂SO₄(濃) + H₂O → 稀硫酸 + 大量熱',obs:'劇烈放熱、冒蒸氣！正確做法：把濃硫酸沿器壁慢慢加入水中並攪拌，絕不可把水加入濃硫酸。',temp:+45,steam:1,bubbles:1,warn:'水入濃酸會沸騰噴濺，造成嚴重灼傷！'},
+{a:'na',b:'water',cond:'mix',danger:1,name:'鈉與水反應（危險）',eq:'2Na + 2H₂O → 2NaOH + H₂↑',obs:'鈉浮在水面快速移動、熔成小球，產生氫氣與氫氧化鈉，大量放熱，氫氣可能燃燒。',bubbles:2,gas:'H₂',temp:+35,phTo:13,warn:'反應劇烈，氫氣易燃！真實實驗只能用綠豆大小、戴護目鏡並加防護屏。'},
+{a:'citric',b:'nahco3',cond:'mix',name:'檸檬酸與小蘇打反應',eq:'C₆H₈O₇ + 3NaHCO₃ → C₆H₅Na₃O₇ + 3H₂O + 3CO₂↑',obs:'冒出大量二氧化碳氣泡（氣泡飲料的原理）。',bubbles:2,gas:'CO₂'},
+{a:'nh3',b:'hcl',cond:'mix',name:'氨與鹽酸中和',eq:'NH₃·H₂O + HCl → NH₄Cl + H₂O',obs:'氨味消失，生成氯化銨。',temp:+5,phTo:6},
+];
+const DISSOLVE={nacl:'氯化鈉溶於水，形成無色食鹽水。',nahco3:'碳酸氫鈉部分溶於水。',cuso4s:'硫酸銅晶體溶於水，形成藍色溶液。',ethanol:'乙醇與水互溶。'};
+
+/* ===== 音效（程序合成）===== */
+const AudioSys={ctx:null,master:null,vol:.7,muted:false,ambient:null,
+init(){if(this.ctx)return;try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();
+this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:this.vol*.6;this.master.connect(this.ctx.destination);
+const len=2*this.ctx.sampleRate,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);
+let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3;}
+const src=this.ctx.createBufferSource();src.buffer=buf;src.loop=true;
+const f=this.ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+const g=this.ctx.createGain();g.gain.value=.035;src.connect(f);f.connect(g);g.connect(this.master);src.start();
+const hum=this.ctx.createOscillator();hum.frequency.value=120;const hg=this.ctx.createGain();hg.gain.value=.006;
+hum.connect(hg);hg.connect(this.master);hum.start();}catch(e){}},
+setVol(v){this.vol=v;if(this.master)this.master.gain.value=this.muted?0:v*.6;},
+tone(f,t=.15,type='sine',g=.15,slide=0){if(!this.ctx)return;const o=this.ctx.createOscillator(),gn=this.ctx.createGain();
+o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),this.ctx.currentTime+t);
+gn.gain.setValueAtTime(g,this.ctx.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+t);
+o.connect(gn);gn.connect(this.master);o.start();o.stop(this.ctx.currentTime+t);},
+noise(t=.4,freq=1200,g=.12){if(!this.ctx)return;const len=t*this.ctx.sampleRate,buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+const s=this.ctx.createBufferSource();s.buffer=buf;const f=this.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;
+const gn=this.ctx.createGain();gn.gain.value=g;s.connect(f);f.connect(gn);gn.connect(this.master);s.start();},
+pick(){this.tone(620,.09,'sine',.12,240);},drop(){this.tone(320,.12,'sine',.12,-120);},
+pour(){this.noise(.7,900,.16);},bubbles(big){for(let i=0;i<(big?16:9);i++)setTimeout(()=>this.tone(500+Math.random()*700,.07,'sine',.05,300),i*70);},
+sizzle(){this.noise(1.2,3200,.07);},chime(){[660,880,1320].forEach((f,i)=>setTimeout(()=>this.tone(f,.35,'sine',.1),i*110));},
+warn(){this.tone(220,.25,'square',.06);setTimeout(()=>this.tone(220,.25,'square',.06),280);},
+click(){this.tone(900,.05,'sine',.06);}
+};
+
+/* ===== 狀態 ===== */
+const S={started:false,paused:false,goggles:false,held:null,records:[],discovered:{},
+settings:{vol:.7,quality:'mid',sens:1},player:{x:0,z:4.6,yaw:0,pitch:0,crouch:false,run:false},
+containers:{},seq:0};
+try{const saved=JSON.parse(localStorage.getItem('atomlab-v1')||'null');
+if(saved){S.records=saved.records||[];S.discovered=saved.discovered||{};Object.assign(S.settings,saved.settings||{});
+if(saved.player)Object.assign(S.player,saved.player);S._savedContainers=saved.containers||null;
+$('saveNote').textContent='已找到自動存檔（實驗紀錄 '+S.records.length+' 筆），進入後接續。';}}catch(e){}
+function save(){try{const cs={};Object.values(S.containers).forEach(c=>{cs[c.id]={type:c.type,contents:c.contents,temp:c.temp,color:c.colorHex,precip:c.precipColor,ph:c.phOverride};});
+localStorage.setItem('atomlab-v1',JSON.stringify({records:S.records.slice(0,200),discovered:S.discovered,settings:S.settings,
+player:{x:S.player.x,z:S.player.z,yaw:S.player.yaw},containers:cs}));}catch(e){}}
+setInterval(()=>{if(S.started)save();},8000);
+function logRecord(title,detail){S.records.unshift({t:new Date().toLocaleString('zh-TW'),title,detail});S.records=S.records.slice(0,200);save();}
+
+/* ===== 3D 場景（精緻程序建模）===== */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+$('game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe9f2);
+scene.fog=new THREE.Fog(0xdfe9f2,18,40);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+const camera=new THREE.PerspectiveCamera(68,1,.05,80);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+function applyQuality(q){S.settings.quality=q;
+renderer.setPixelRatio(q==='high'?Math.min(devicePixelRatio,2):q==='mid'?Math.min(devicePixelRatio,1.5):1);
+renderer.shadowMap.enabled=q!=='low';scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});resize();}
+
+const M={
+white:new THREE.MeshStandardMaterial({color:0xdfe7ee,roughness:.5,metalness:.08}),
+wall:new THREE.MeshStandardMaterial({color:0xe8edf1,roughness:.9}),
+wallLow:new THREE.MeshStandardMaterial({color:0xd4dde5,roughness:.85}),
+orange:new THREE.MeshStandardMaterial({color:0xf4761b,roughness:.38,metalness:.15}),
+orangeGlow:new THREE.MeshStandardMaterial({color:0xff8c2e,roughness:.3,emissive:0xcc5500,emissiveIntensity:.55}),
+dark:new THREE.MeshStandardMaterial({color:0x2b3542,roughness:.5,metalness:.45}),
+steel:new THREE.MeshStandardMaterial({color:0xb9c6d2,roughness:.28,metalness:.85}),
+counter:new THREE.MeshStandardMaterial({color:0x46586b,roughness:.25,metalness:.25}),
+floor:new THREE.MeshStandardMaterial({color:0x93a7ba,roughness:.14,metalness:.3}),
+glass:new THREE.MeshPhysicalMaterial({color:0xcfeaf5,roughness:.06,metalness:0,transparent:true,opacity:.22,side:THREE.DoubleSide}),
+labGlass:new THREE.MeshPhysicalMaterial({color:0xd6f0ff,roughness:.05,metalness:0,transparent:true,opacity:.38,side:THREE.DoubleSide,envMapIntensity:1.6}),
+cyanGlow:new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:1.4,roughness:.3}),
+warmLight:new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2dd,emissiveIntensity:2.2}),
+black:new THREE.MeshStandardMaterial({color:0x141a22,roughness:.6,metalness:.3}),
+};
+function RB(w,h,d,mat,r=.03){const m=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r),mat);m.castShadow=true;m.receiveShadow=true;return m;}
+function box(w,h,d,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.castShadow=true;m.receiveShadow=true;return m;}
+function cyl(rt,rb,h,mat,seg=28){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.castShadow=true;m.receiveShadow=true;return m;}
+function put(parent,mesh,x,y,z,ry=0){mesh.position.set(x,y,z);mesh.rotation.y=ry;parent.add(mesh);return mesh;}
+
+const colliders=[]; // {x1,x2,z1,z2}
+function collide(x,z,w,d){colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2});}
+
+const ROOM={w:17,d:12,h:3.6};
+(function buildRoom(){
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w,ROOM.d),M.floor);
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// 地板磁磚線
+const grid=new THREE.GridHelper(ROOM.w,34,0x9fb2c2,0xb6c5d2);grid.position.y=.002;
+grid.material.transparent=true;grid.material.opacity=.35;grid.scale.z=ROOM.d/ROOM.w;scene.add(grid);
+const ceil=box(ROOM.w,.12,ROOM.d,M.white);put(scene,ceil,0,ROOM.h+.06,0);
+function wall(w,x,z,ry){const g=new THREE.Group();
+const upper=box(w,ROOM.h-1.1,.15,M.wall);put(g,upper,0,1.1+(ROOM.h-1.1)/2,0);
+const lower=box(w,1.1,.16,M.wallLow);put(g,lower,0,.55,0);
+const stripe=box(w,.05,.17,M.orangeGlow);put(g,stripe,0,1.12,0);
+g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);}
+wall(ROOM.w,0,-ROOM.d/2,0);wall(ROOM.w,0,ROOM.d/2,Math.PI);
+wall(ROOM.d,-ROOM.w/2,0,Math.PI/2);wall(ROOM.d,ROOM.w/2,0,-Math.PI/2);
+// 窗（後牆）青藍玻璃＋框
+for(let i=-1;i<=1;i++){const win=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.7),new THREE.MeshStandardMaterial({color:0x9fd8ef,emissive:0x5fb6d9,emissiveIntensity:.55,roughness:.1}));
+put(scene,win,i*4.4,2.35,-ROOM.d/2+.09);
+const fr=box(3.55,.08,.06,M.dark);put(scene,fr,i*4.4,3.24,-ROOM.d/2+.1);
+const fr2=box(3.55,.08,.06,M.dark);put(scene,fr2,i*4.4,1.46,-ROOM.d/2+.1);
+const mv=box(.06,1.78,.06,M.dark);put(scene,mv,i*4.4,2.35,-ROOM.d/2+.1);}
+// 門（前牆右側）
+const door=RB(1.05,2.25,.08,new THREE.MeshStandardMaterial({color:0x3d5a74,roughness:.35,metalness:.4}),.02);
+put(scene,door,6.4,1.13,ROOM.d/2-.1);
+const dwin=new THREE.Mesh(new THREE.PlaneGeometry(.5,.9),M.glass);put(scene,dwin,6.4,1.55,ROOM.d/2-.15);dwin.rotation.y=Math.PI;
+const handle=cyl(.018,.018,.3,M.steel);handle.rotation.z=Math.PI/2;put(scene,handle,6.05,1.05,ROOM.d/2-.18);
+// 玻璃隔間（右側，青藍燈帶）— 參考圖
+const glassWall=new THREE.Mesh(new THREE.PlaneGeometry(7.5,2.7),M.glass);
+put(scene,glassWall,5.6,1.55,-1.2);glassWall.rotation.y=Math.PI/2;
+for(let i=0;i<4;i++){const post=box(.07,2.9,.07,M.dark);put(scene,post,5.6,1.45,-4.7+i*2.35);}
+const led=box(.06,.07,7.5,M.cyanGlow);put(scene,led,5.6,2.95,-1.2);
+const led2=box(.06,.05,7.5,M.cyanGlow);put(scene,led2,5.6,.12,-1.2);
+// 天花板燈具
+for(const x of[-5.5,-1.8,1.8,5.5])for(const z of[-3,0.6]){
+const rod=cyl(.015,.015,.5,M.dark);put(scene,rod,x,ROOM.h-.25,z);
+const shade=RB(1.5,.07,.42,M.dark,.03);put(scene,shade,x,ROOM.h-.52,z);
+const tube=RB(1.38,.035,.32,M.warmLight,.015);put(scene,tube,x,ROOM.h-.57,z);}
+// 燈光
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x8a97a5,.75));
+const sun=new THREE.DirectionalLight(0xfff1dd,1.5);sun.position.set(-4,7,-6);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-10;sun.shadow.camera.right=10;sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;
+sun.shadow.bias=-.0004;scene.add(sun);
+for(const[x,z,c]of[[-4,-2,0xffffff],[2,1,0xffffff],[6.8,-2,0x9fe8ff]]){
+const p=new THREE.PointLight(c,14,11,1.8);p.position.set(x,3,z);scene.add(p);}
+})();
+
+function bench(x,z,w,d,ry=0,opts={}){const g=new THREE.Group();
+const body=RB(w,.86,d,M.white,.04);put(g,body,0,.45,0);
+const top=RB(w+.08,.07,d+.08,M.counter,.025);put(g,top,0,.915,0);
+const trim=box(w+.09,.05,d+.09,M.orangeGlow);put(g,trim,0,.86,0);
+const kick=box(w-.1,.1,d-.1,M.dark);put(g,kick,0,.05,0);
+const n=Math.max(1,Math.round(w/1.1));
+for(let i=0;i<n;i++){const cx=-w/2+(i+.5)*(w/n);
+const drawer=RB(w/n-.09,.34,.03,new THREE.MeshStandardMaterial({color:0xe2e9ef,roughness:.5}),.015);
+put(g,drawer,cx,.66,d/2+.005);
+const cab=RB(w/n-.09,.36,.03,new THREE.MeshStandardMaterial({color:0xdbe4ec,roughness:.5}),.015);
+put(g,cab,cx,.28,d/2+.005);
+const hd=cyl(.012,.012,.3,M.steel);hd.rotation.z=Math.PI/2;put(g,hd,cx,.8,d/2+.035);}
+if(opts.orangeLegs){for(const sx of[-1,1]){const leg=RB(.14,.95,d+.02,M.orange,.03);put(g,leg,sx*(w/2-.02),.47,0);}}
+g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+const cw=Math.abs(Math.cos(ry))*w+Math.abs(Math.sin(ry))*d, cd=Math.abs(Math.sin(ry))*w+Math.abs(Math.cos(ry))*d;
+collide(x,z,cw+.1,cd+.1);return g;}
+function stool(x,z){const g=new THREE.Group();
+const seat=cyl(.21,.21,.07,new THREE.MeshStandardMaterial({color:0x33465c,roughness:.45}),30);put(g,seat,0,.62,0);
+const post=cyl(.03,.03,.55,M.steel);put(g,post,0,.32,0);
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const leg=box(.3,.035,.05,M.dark);
+put(g,leg,Math.cos(a)*.15,.05,Math.sin(a)*.15,-a);
+const wheel=new THREE.Mesh(new THREE.SphereGeometry(.04,14,12),M.black);put(g,wheel,Math.cos(a)*.3,.04,Math.sin(a)*.3);}
+g.position.set(x,0,z);scene.add(g);return g;}
+
+function labelTexture(title,sub,accent='#f4761b',extra){const c=document.createElement('canvas');c.width=340;c.height=220;
+const g=c.getContext('2d');g.fillStyle='#fdfefe';g.fillRect(0,0,340,220);
+g.fillStyle=accent;g.fillRect(0,0,340,42);g.fillStyle='#fff';g.font='700 23px Outfit,Inter,Arial,sans-serif';g.textAlign='center';
+g.fillText('ATOM LAB',170,30);g.fillStyle='#17324d';g.font='800 40px Outfit,Inter,Arial,sans-serif';
+g.fillText(title,170,102);g.fillStyle='#33536e';g.font='700 27px Inter,Arial,sans-serif';g.fillText(sub,170,142);
+g.fillStyle='#5b7a94';g.font='500 22px Inter,"Noto Sans TC",Arial,sans-serif';g.fillText(extra?extra.line:'500 mL',170,176);
+if(extra&&extra.hazard){const x=292,y=168;g.save();g.translate(x,y);g.rotate(Math.PI/4);
+g.fillStyle=extra.hazard==='flame'?'#e63b2e':'#f7c948';g.fillRect(-21,-21,42,42);
+g.strokeStyle='#141a22';g.lineWidth=3;g.strokeRect(-21,-21,42,42);g.restore();
+g.fillStyle='#141a22';g.font='bold 24px Arial';g.fillText(extra.hazard==='flame'?'🔥':'☠',x,y+8);}
+g.strokeStyle='#c8d6e2';g.lineWidth=3;g.strokeRect(3,3,334,214);
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function gradTexture(){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');
+g.clearRect(0,0,128,256);g.fillStyle='rgba(30,70,110,.85)';g.font='bold 17px sans-serif';
+for(let i=0;i<5;i++){const y=36+i*46;g.fillRect(8,y,i%2?34:52,3);g.fillText(String(250-i*50),66,y+6);}
+const t=new THREE.CanvasTexture(c);return t;}
+const GRAD=gradTexture();
+
+const interactables=[]; // {obj3d, kind, ...}
+function reg(obj,data){obj.traverse(o=>{o.userData.ref=data;});data.obj=obj;interactables.push(data);return data;}
+
+/* 容器（可裝物質）*/
+const CONTAINER_TYPES={
+beaker:{name:'燒杯',cap:250,r:.085,h:.17},
+testtube:{name:'試管',cap:30,r:.032,h:.17},
+flask:{name:'錐形瓶',cap:200,r:.09,h:.18},
+cylinder:{name:'量筒',cap:100,r:.045,h:.24},
+roundflask:{name:'圓底燒瓶',cap:250,r:.095,h:.2},
+evapdish:{name:'蒸發皿',cap:60,r:.085,h:.045},
+};
+function makeContainerMesh(type){const t=CONTAINER_TYPES[type],g=new THREE.Group();
+let liquid;
+if(type==='testtube'){const tube=cyl(t.r,t.r*.92,t.h,M.labGlass,26);put(g,tube,0,t.h/2,0);
+const bot=new THREE.Mesh(new THREE.SphereGeometry(t.r,26,14,0,Math.PI*2,Math.PI/2,Math.PI/2),M.labGlass);put(g,bot,0,.012,0);
+liquid=cyl(t.r*.86,t.r*.8,.001,new THREE.MeshStandardMaterial({color:0xd9efff,transparent:true,opacity:.92,roughness:.12}),22);}
+else if(type==='flask'){const body=cyl(t.r*.42,t.r,t.h*.78,M.labGlass,30);put(g,body,0,t.h*.39,0);
+const neck=cyl(t.r*.42,t.r*.42,t.h*.3,M.labGlass,24);put(g,neck,0,t.h*.9,0);
+liquid=cyl(t.r*.6,t.r*.9,.001,new THREE.MeshStandardMaterial({color:0xd9efff,transparent:true,opacity:.92,roughness:.12}),26);}
+else if(type==='roundflask'){const body=new THREE.Mesh(new THREE.SphereGeometry(t.r,30,22),M.labGlass);body.castShadow=true;put(g,body,0,t.r,0);
+const neck=cyl(.032,.036,.11,M.labGlass,22);put(g,neck,0,t.r*2+.03,0);
+liquid=new THREE.Mesh(new THREE.SphereGeometry(t.r*.9,26,18),new THREE.MeshStandardMaterial({color:0xd9efff,transparent:true,opacity:.92,roughness:.12}));
+liquid.scale.y=.001;liquid.position.y=t.r*.55;}
+else if(type==='evapdish'){const dish=cyl(t.r,t.r*.55,t.h,M.white,30);put(g,dish,0,t.h/2,0);
+liquid=cyl(t.r*.85,t.r*.6,.001,new THREE.MeshStandardMaterial({color:0xd9efff,transparent:true,opacity:.9,roughness:.15}),26);}
+else{const body=cyl(t.r,t.r*.94,t.h,M.labGlass,34);put(g,body,0,t.h/2,0);
+const base=cyl(t.r*1.01,t.r*1.01,.012,M.labGlass,34);put(g,base,0,.006,0);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(t.r,.006,10,40),M.labGlass);rim.rotation.x=Math.PI/2;put(g,rim,0,t.h,0);
+const grad=new THREE.Mesh(new THREE.CylinderGeometry(t.r+.002,t.r+.002,t.h*.82,34,1,true),
+new THREE.MeshBasicMaterial({map:GRAD,transparent:true,opacity:.9}));
+put(g,grad,0,t.h*.48,0);
+liquid=cyl(t.r*.9,t.r*.86,.001,new THREE.MeshStandardMaterial({color:0xd9efff,transparent:true,opacity:.92,roughness:.1}),30);}
+liquid.castShadow=false;g.add(liquid);g.userData.liquid=liquid;
+const precip=cyl(t.r*.88,t.r*.84,.001,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),26);
+precip.position.y=.008;precip.visible=false;g.add(precip);g.userData.precip=precip;
+return g;}
+function newContainer(type,x,y,z,ry=0){const id='c'+(++S.seq);
+const mesh=makeContainerMesh(type);mesh.position.set(x,y,z);mesh.rotation.y=ry;scene.add(mesh);
+const c={id,kind:'container',type,name:CONTAINER_TYPES[type].name,contents:{},temp:25,colorHex:null,precipColor:null,phOverride:null,home:{x,y,z}};
+S.containers[id]=c;reg(mesh,c);updateContainerVisual(c);return c;}
+function contentsList(c){return Object.entries(c.contents).filter(([,v])=>v>0.01);}
+function totalVol(c){return contentsList(c).reduce((s,[,v])=>s+v,0);}
+function containerPH(c){if(c.phOverride!=null)return c.phOverride;
+const l=contentsList(c);if(!l.length)return null;let w=0,sum=0;
+for(const[id,v]of l){const s=SUB[id];if(s&&s.ph!=null){sum+=s.ph*v;w+=v;}}
+return w?Math.round(sum/w*10)/10:null;}
+function containerColor(c){if(c.colorHex!=null)return c.colorHex;
+const l=contentsList(c);if(!l.length)return 0xd9efff;
+let r=0,g=0,b=0,w=0;for(const[id,v]of l){const col=new THREE.Color(SUB[id]?SUB[id].color:0xffffff);
+r+=col.r*v;g+=col.g*v;b+=col.b*v;w+=v;}
+return new THREE.Color(r/w,g/w,b/w).getHex();}
+function updateContainerVisual(c){const t=CONTAINER_TYPES[c.type],vol=totalVol(c);
+const frac=clamp(vol/t.cap,0,1),liq=c.obj.userData.liquid;
+const target=new THREE.Color(containerColor(c));
+liq.material.color.lerp(target,.65);
+if(c.type==='roundflask'){liq.scale.y=Math.max(.001,frac*.95);liq.visible=vol>0;}
+else{const h=Math.max(.001,frac*(t.h*.85));liq.scale.y=h;liq.position.y=.012+h/2;liq.visible=vol>0;}
+const pr=c.obj.userData.precip;
+if(c.precipColor!=null&&vol>0){pr.visible=true;pr.material.color.setHex(c.precipColor);pr.scale.y=.016;}
+else pr.visible=false;}
+
+/* 試劑瓶 */
+const BOTTLE_STYLE={
+hcl:{glass:0x7a3b12,cap:0x2563eb,line:'1 mol/L · 500 mL',hazard:'corrosive'},
+h2so4:{glass:0x7a3b12,cap:0xe63b2e,line:'1 mol/L · 500 mL',hazard:'corrosive'},
+h2so4c:{glass:0x6b2f0d,cap:0xe63b2e,line:'98% · 500 mL',hazard:'corrosive'},
+naoh:{glass:0xf4f7fa,cap:0x2563eb,line:'1 mol/L · 500 mL',hazard:'corrosive'},
+nacl:{glass:0xffffff,cap:0xe8edf1,line:'500 g',jar:1},
+water:{glass:0xd9efff,cap:0x38bdf8,line:'Distilled · 1000 mL'},
+ethanol:{glass:0xeaf6ff,cap:0x141a22,line:'95% · 500 mL',hazard:'flame'},
+cuso4s:{glass:0x2f6fd0,cap:0x141a22,line:'晶體 · 250 g',jar:1},
+fecl3:{glass:0xc47a1e,cap:0x141a22,line:'0.5 mol/L · 250 mL'},
+phenol:{glass:0xffc7dd,cap:0x141a22,line:'指示劑 · 100 mL',hazard:'flame'},
+litmus:{glass:0x2b3a8f,cap:0x141a22,line:'指示劑 · 100 mL'},
+citric:{glass:0xffffff,cap:0xe8edf1,line:'晶體 · 250 g',jar:1},
+agno3:{glass:0x5b3a1a,cap:0x141a22,line:'0.1 mol/L · 250 mL',hazard:'corrosive'},
+pbno3:{glass:0xf4f4f4,cap:0xe63b2e,line:'0.5 mol/L · 250 mL',hazard:'corrosive'},
+bacl2:{glass:0xf4f4f4,cap:0xe63b2e,line:'0.5 mol/L · 250 mL',hazard:'corrosive'},
+};
+function makeBottle(sub){const g=new THREE.Group();const st=BOTTLE_STYLE[sub.id]||{};
+const jar=st.jar||sub.state==='固體';
+const glassColor=st.glass!=null?st.glass:
+sub.cat==='酸類'?0x7a3b12:sub.cat==='鹼類'?0xf4f7fa:sub.cat==='指示劑'?sub.color:
+sub.state==='固體'?0xffffff:sub.color;
+const glassMat=new THREE.MeshPhysicalMaterial({color:glassColor,roughness:.1,transparent:true,
+opacity:jar?.96:.82,envMapIntensity:1.4});
+const R=jar?.062:.052,H=jar?.13:.17;
+const body=cyl(R,R*1.05,H,glassMat,28);put(g,body,0,H/2,0);
+if(!jar){const shoulder=cyl(.026,R,.045,glassMat,28);put(g,shoulder,0,H+.022,0);}
+const capColor=st.cap!=null?st.cap:(sub.danger.includes('腐蝕')||sub.danger.includes('有毒')?0xe63b2e:sub.cat==='鹼類'?0x2563eb:0x2b3542);
+const cap=cyl(jar?R*.92:.03,jar?R*.92:.03,jar?.035:.045,new THREE.MeshStandardMaterial({color:capColor,roughness:.4}),24);
+put(g,cap,0,H+(jar?.035:.065),0);
+const accent=sub.cat==='酸類'?'#d63b2e':sub.cat==='鹼類'?'#2563eb':sub.cat==='指示劑'?'#9333ea':'#f4761b';
+const label=new THREE.Mesh(new THREE.CylinderGeometry(R+.003,R+.003,jar?.085:.105,28,1,true,-.95,1.9),
+new THREE.MeshStandardMaterial({map:labelTexture(sub.formula,sub.en,accent,
+{line:(st.line||(sub.state==='固體'?'250 g':'500 mL'))+' · '+sub.name,
+hazard:st.hazard||(sub.danger.includes('易燃')?'flame':(sub.danger.includes('腐蝕')||sub.danger.includes('有毒'))?'corrosive':null)}),roughness:.55}));
+put(g,label,0,H*.52,0);label.rotation.y=0;
+return g;}
+/* 器材 */
+function equipMesh(kind){const g=new THREE.Group();
+if(kind==='dropper'){const tube=cyl(.008,.004,.16,M.labGlass,14);put(g,tube,0,.09,0);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.022,18,14),new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.5}));
+bulb.scale.y=1.25;put(g,bulb,0,.19,0);}
+else if(kind==='thermometer'){const tube=cyl(.009,.009,.24,M.labGlass,14);put(g,tube,0,.12,0);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.02,16,12),new THREE.MeshStandardMaterial({color:0xe63b2e,roughness:.3}));
+put(g,bulb,0,.015,0);const line=cyl(.003,.003,.16,new THREE.MeshBasicMaterial({color:0xe63b2e}),8);put(g,line,0,.1,0);}
+else if(kind==='glassrod'){const rod=cyl(.007,.007,.26,M.labGlass,12);rod.rotation.z=1.2;put(g,rod,0,.05,0);}
+else if(kind==='funnel'){const cone=cyl(.085,.016,.1,M.labGlass,28);put(g,cone,0,.17,0);
+const stem=cyl(.012,.012,.12,M.labGlass,14);put(g,stem,0,.06,0);
+const paper=cyl(.07,.02,.07,M.white,28);put(g,paper,0,.185,0);}
+else if(kind==='balance'){const base=RB(.3,.07,.24,M.white,.02);put(g,base,0,.035,0);
+const pan=cyl(.1,.1,.015,M.steel,30);put(g,pan,0,.1,0);
+const screen=RB(.17,.06,.012,new THREE.MeshStandardMaterial({color:0x0a2a3a,emissive:0x0e5a74,emissiveIntensity:.9}),.008);
+put(g,screen,0,.045,.125);screen.rotation.x=-.25;
+const glassCover=new THREE.Mesh(new THREE.BoxGeometry(.26,.24,.22),M.glass);put(g,glassCover,0,.19,-.01);
+const coverFrame=RB(.27,.02,.23,M.steel,.008);put(g,coverFrame,0,.315,-.01);
+const disp=new THREE.Mesh(new THREE.PlaneGeometry(.15,.045),
+new THREE.MeshBasicMaterial({map:labelTexture('0.000 g','精密電子天平','#0e5a74')}));
+put(g,disp,0,.052,.133);disp.rotation.x=-.25;}
+else if(kind==='phmeter'){const body=RB(.11,.2,.045,M.dark,.02);put(g,body,0,.1,0);
+const screen=RB(.085,.07,.008,new THREE.MeshStandardMaterial({color:0x0a2a3a,emissive:0x16a34a,emissiveIntensity:.8}),.005);
+put(g,screen,0,.15,.026);
+const probe=cyl(.009,.009,.16,M.black,12);probe.rotation.z=.5;put(g,probe,.09,.05,0);}
+else if(kind==='hotplate'){const base=RB(.34,.09,.3,M.dark,.025);put(g,base,0,.045,0);
+const plate=cyl(.13,.13,.02,new THREE.MeshStandardMaterial({color:0x3a3f46,roughness:.35,metalness:.6,emissive:0x000000}),34);
+put(g,plate,0,.1,0);g.userData.plate=plate;
+const knob=cyl(.028,.028,.03,M.orange,20);knob.rotation.x=Math.PI/2;put(g,knob,-.1,.045,.16);
+const led=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),M.cyanGlow);put(g,led,.1,.06,.155);
+const disp=new THREE.Mesh(new THREE.PlaneGeometry(.13,.05),
+new THREE.MeshBasicMaterial({map:labelTexture('25.0 ℃','電子加熱板','#d63b2e')}));
+put(g,disp,.07,.045,.152);}
+else if(kind==='stirrer'){const base=RB(.3,.1,.28,M.white,.025);put(g,base,0,.05,0);
+const top=cyl(.12,.12,.018,M.steel,32);put(g,top,0,.11,0);
+const dial=cyl(.032,.032,.025,M.orange,20);dial.rotation.x=Math.PI/2;put(g,dial,0,.05,.15);}
+else if(kind==='electrolysis'){const tank=RB(.36,.24,.2,M.labGlass,.02);put(g,tank,0,.12,0);
+const water=RB(.33,.16,.17,new THREE.MeshStandardMaterial({color:0x9fd4f2,transparent:true,opacity:.55,roughness:.1}),.015);
+put(g,water,0,.09,0);
+for(const sx of[-.09,.09]){const rod=cyl(.014,.014,.3,sx<0?M.dark:M.steel,14);put(g,rod,sx,.24,0);
+const tube=cyl(.035,.035,.2,M.labGlass,18);put(g,tube,sx,.2,0);}
+const psu=RB(.24,.14,.18,M.dark,.02);put(g,psu,.36,.07,0);
+const scr=RB(.13,.055,.01,new THREE.MeshStandardMaterial({color:0x0a2a3a,emissive:0xf59e0b,emissiveIntensity:.9}),.005);
+put(g,scr,.36,.09,.095);}
+else if(kind==='burette'){const stand=cyl(.012,.012,.62,M.steel,12);put(g,stand,-.14,.31,0);
+const foot=RB(.24,.03,.16,M.dark,.01);put(g,foot,-.06,.015,0);
+const tube=cyl(.02,.02,.52,M.labGlass,18);put(g,tube,.02,.36,0);
+const liq=cyl(.016,.016,.4,new THREE.MeshStandardMaterial({color:0xff7eb6,transparent:true,opacity:.8}),14);put(g,liq,.02,.4,0);
+const tip=cyl(.004,.01,.09,M.labGlass,12);put(g,tip,.02,.06,0);
+const clampArm=box(.18,.025,.025,M.steel);put(g,clampArm,-.06,.55,0);}
+else if(kind==='microscope'){const foot=RB(.2,.04,.28,M.dark,.015);put(g,foot,0,.02,0);
+const stage=RB(.2,.025,.2,M.black,.01);put(g,stage,0,.16,.02);
+const arm=RB(.05,.34,.06,M.dark,.02);put(g,arm,0,.24,-.1);arm.rotation.x=.18;
+const tube=cyl(.035,.04,.3,M.black,20);tube.rotation.x=.5;put(g,tube,0,.36,-.02);
+const eye=cyl(.028,.028,.06,M.steel,18);eye.rotation.x=.5;put(g,eye,0,.5,-.1);}
+else if(kind==='pipette'){const body=cyl(.016,.02,.2,M.white,16);put(g,body,0,.14,0);
+const tip=cyl(.002,.008,.09,M.labGlass,12);put(g,tip,0,.0,0);
+const btn=cyl(.012,.012,.035,M.orange,14);put(g,btn,0,.26,0);
+const win=RB(.02,.07,.008,M.cyanGlow,.004);put(g,win,0,.16,.018);}
+else if(kind==='ironstand'){const foot=RB(.26,.025,.17,M.dark,.01);put(g,foot,0,.013,0);
+const rod=cyl(.011,.011,.52,M.steel,12);put(g,rod,-.09,.28,0);
+const arm=box(.24,.025,.025,M.steel);put(g,arm,.02,.42,0);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.075,.009,10,32),M.steel);
+ring.rotation.x=Math.PI/2;put(g,ring,.1,.42,0);}
+else if(kind==='goggles'){const lens=RB(.2,.07,.03,new THREE.MeshPhysicalMaterial({color:0xbfe8ff,transparent:true,opacity:.45,roughness:.08}),.03);
+put(g,lens,0,.05,0);const strap=box(.24,.025,.02,M.orange);put(g,strap,0,.06,-.03);}
+return g;}
+const EQUIP={dropper:'滴管',thermometer:'溫度計',glassrod:'玻璃棒',funnel:'漏斗＋濾紙',balance:'電子天平',phmeter:'pH 計',
+hotplate:'加熱板',stirrer:'磁力攪拌器',electrolysis:'電解槽',burette:'滴定管',microscope:'顯微鏡',goggles:'護目鏡',pipette:'移液器',ironstand:'鐵架台',drawer:'抽屜'};
+function placeEquip(kind,x,y,z,ry=0){const mesh=equipMesh(kind);mesh.position.set(x,y,z);mesh.rotation.y=ry;scene.add(mesh);
+const e={kind:'equip',equip:kind,name:EQUIP[kind],home:{x,y,z}};reg(mesh,e);return e;}
+
+/* 場景佈置 */
+const stations={};const zoneSignPending=[];
+(function layout(){
+// 中央島型實驗桌（參考圖：橘色桌腳）
+bench(0,-.4,4.6,1.5,0,{orangeLegs:true});
+stool(-1.5,.75);stool(.2,.75);stool(1.7,.75);stool(-.7,-1.6);stool(1.1,-1.6);
+// 島桌水槽＋水龍頭
+const sink=RB(.85,.06,.55,M.steel,.02);put(scene,sink,-1.55,.94,-.4);
+const basin=RB(.72,.16,.44,new THREE.MeshStandardMaterial({color:0x8fa5b5,roughness:.3,metalness:.7}),.02);put(scene,basin,-1.55,.87,-.4);
+const faucet=cyl(.022,.022,.34,M.steel,16);put(scene,faucet,-1.55,1.12,-.72);
+const spout=cyl(.018,.018,.34,M.steel,14);spout.rotation.x=Math.PI/2;put(scene,spout,-1.55,1.28,-.56);
+const nozzle=cyl(.016,.02,.09,M.steel,14);put(scene,nozzle,-1.55,1.24,-.4);
+// 後牆長桌（加熱區＋觀察區）
+bench(-3.4,-5.35,6.4,1.05);bench(3.6,-5.35,4.6,1.05);
+// 左牆試劑架桌
+bench(-7.85,-.6,5.6,1.0,Math.PI/2);
+// 右側玻璃隔間內：電解區＋冷卻區
+bench(7.1,-3.4,3.6,1.0,Math.PI/2);
+// 前牆電腦工作區
+bench(-4.6,5.35,4.2,1.0,Math.PI);
+for(let i=0;i<2;i++){const x=-5.6+i*2;
+const mon=RB(.86,.54,.045,M.black,.02);put(scene,mon,x,1.32,5.62);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(.78,.46),new THREE.MeshStandardMaterial({color:0x0b2f47,emissive:0x155e86,emissiveIntensity:.85}));
+put(scene,scr,x,1.32,5.59);scr.rotation.y=Math.PI;
+const stand=box(.07,.3,.07,M.dark);put(scene,stand,x,1.02,5.62);
+const kb=RB(.62,.03,.22,M.dark,.01);put(scene,kb,x,.97,5.25);
+stool(x,4.55);}
+// 儲存櫃（前牆右）
+for(let i=0;i<3;i++){const cab=RB(1.05,2.25,.55,M.white,.04);put(scene,cab,2.6+i*1.12,1.13,5.62);collide(2.6+i*1.12,5.62,1.1,.65);
+const win=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.5),M.glass);put(scene,win,2.6+i*1.12,1.45,5.33);win.rotation.y=Math.PI;
+for(let s=0;s<3;s++){const shelf=box(.9,.03,.42,M.steel);put(scene,shelf,2.6+i*1.12,.75+s*.55,5.6);
+for(let b=0;b<4;b++){const bt=cyl(.05,.05,.2,new THREE.MeshStandardMaterial({color:[0x7dd3fc,0xfbbf24,0x86efac,0xf9a8d4][(i+b+s)%4],roughness:.3,transparent:true,opacity:.85}),16);
+put(scene,bt,2.32+i*1.12+b*.19,.87+s*.55,5.6);}}
+const hd=cyl(.014,.014,.4,M.steel);put(scene,hd,3.05+i*1.12,1.1,5.3);}
+// 冷卻區冰箱（右後）
+const fridge=RB(1.0,2.05,.8,new THREE.MeshStandardMaterial({color:0xe8eef3,roughness:.3,metalness:.35}),.05);
+put(scene,fridge,7.9,1.03,-5.35);collide(7.9,-5.35,1.05,.9);
+const fwin=new THREE.Mesh(new THREE.PlaneGeometry(.66,1.3),new THREE.MeshStandardMaterial({color:0x9fd8ef,emissive:0x38bdf8,emissiveIntensity:.35,transparent:true,opacity:.8}));
+put(scene,fwin,7.9,1.25,-4.94);
+const ftrim=box(1.02,.06,.82,M.orangeGlow);put(scene,ftrim,7.9,2.02,-5.35);
+stations.fridge={x:7.9,z:-4.9,name:'冷卻區冰箱'};
+// 抽風櫃（後牆左，參考圖橘框設備）
+const hood=new THREE.Group();
+const hbody=RB(1.7,1.5,.95,M.white,.05);put(hood,hbody,0,1.7,0);
+const hglass=new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.05),M.glass);put(hood,hglass,0,1.62,.49);
+const htrim=box(1.74,.09,.99,M.orangeGlow);put(hood,htrim,0,2.48,0);
+const hbase=RB(1.7,.95,.95,M.white,.04);put(hood,hbase,0,.48,0);
+const hscreen=RB(.5,.32,.03,new THREE.MeshStandardMaterial({color:0x0a2a3a,emissive:0x0891b2,emissiveIntensity:.8}),.01);
+put(hood,hscreen,0,2.15,.49);
+hood.position.set(-6.9,0,-5.3);scene.add(hood);collide(-6.9,-5.3,1.8,1.05);
+// 試劑架（左牆三層）
+const shelfG=new THREE.Group();
+for(let i=0;i<3;i++){const sh=RB(.5,.045,5.2,M.white,.015);put(shelfG,sh,0,1.25+i*.52,0);
+const edge=box(.52,.03,5.2,M.orangeGlow);put(shelfG,edge,0,1.225+i*.52,0);}
+for(const z of[-2.55,2.55]){const post=RB(.48,1.85,.06,M.dark,.02);put(shelfG,post,0,1.55,z);}
+shelfG.position.set(-8.05,0,-.6);scene.add(shelfG);
+SUBS.forEach((s,i)=>{const shelfIdx=Math.floor(i/12),slot=i%12;
+const bottle=makeBottle(s);
+bottle.position.set(-8.05,1.275+shelfIdx*.52,-3.02+slot*.44);
+bottle.rotation.y=Math.PI/2;scene.add(bottle);
+reg(bottle,{kind:'reagent',sub:s.id,name:s.name+' '+s.formula,home:{x:-8.05,y:1.275+shelfIdx*.52,z:-3.02+slot*.44}});});
+// 島桌器材與容器
+newContainer('beaker',-.35,.985,-.35);newContainer('flask',.55,.985,-.6);
+newContainer('testtube',1.15,.985,-.3);newContainer('cylinder',1.6,.985,-.65);
+newContainer('roundflask',-.9,.985,-.75);newContainer('evapdish',.05,.985,-.05);
+// 試管架
+const rack=RB(.55,.09,.16,new THREE.MeshStandardMaterial({color:0x8a5a33,roughness:.6}),.015);put(scene,rack,1.15,1.03,-.62);
+for(let i=0;i<4;i++){const tt=cyl(.026,.024,.15,M.labGlass,18);put(scene,tt,.95+i*.13,1.115,-.62);
+const liq=cyl(.021,.02,.07,new THREE.MeshStandardMaterial({color:[0x2f7fe0,0xff7eb6,0xf7c948,0x86efac][i],transparent:true,opacity:.85}),14);
+put(scene,liq,.95+i*.13,1.085,-.62);}
+placeEquip('dropper',-.05,.985,-.85);placeEquip('glassrod',.3,.985,-.15);
+placeEquip('thermometer',-.65,.985,-.15);placeEquip('goggles',2.0,.985,-.25,.4);
+// 後牆：加熱區
+stations.hotplate=placeEquip('hotplate',-3.6,.95,-5.35);
+stations.stirrer=placeEquip('stirrer',-2.5,.95,-5.35);
+newContainer('beaker',-4.6,.95,-5.3);newContainer('flask',-1.5,.95,-5.35);
+placeEquip('microscope',2.6,.95,-5.4);placeEquip('balance',3.9,.95,-5.35);
+placeEquip('phmeter',4.7,.95,-5.3);placeEquip('funnel',5.4,.95,-5.35);
+newContainer('beaker',5.4,.95,-5.05);
+// 右側電解區＋滴定
+stations.electrolysis=placeEquip('electrolysis',7.1,.95,-4.1,-Math.PI/2);
+placeEquip('burette',7.1,.95,-2.6,-Math.PI/2);
+newContainer('flask',6.75,.95,-2.6);
+// 左桌備用容器
+newContainer('beaker',-7.85,.95,1.6);newContainer('testtube',-7.85,.95,1.15);
+placeEquip('balance',-7.85,.95,-3.3,Math.PI/2);
+})();
+
+/* MAIN EXPERIMENT BENCH 中央主實驗桌配件 */
+const drawers=[];
+function toggleDrawer(f){f.open=!f.open;AudioSys.noise(.35,500,.1);
+showToast(f.open?'抽屜已拉開':'抽屜已關上','',f.open?('裡面有：'+f.contentsName+'。'):'' );
+if(f.open&&!S.held&&f.give){const c=newContainer(f.give,S.player.x,0,S.player.z);holdItem(c);
+showToast('從抽屜拿出 '+c.name,'','抽屜裡備用器材，拿去做實驗吧。');}}
+(function mainBench(){
+zoneSignPending.push(['MAIN EXPERIMENT BENCH','中央主實驗桌',0,3.0,-.4,0,3.4]);
+// 不鏽鋼桌面覆層＋照明燈條＋電源插座
+const steelTop=RB(4.68,.035,1.58,new THREE.MeshStandardMaterial({color:0xaebfcc,roughness:.18,metalness:.85}),.015);
+put(scene,steelTop,0,.965,-.4);
+for(const sz of[-1,1]){const strip=box(4.5,.025,.025,M.cyanGlow);put(scene,strip,0,.88,-.4+sz*.78);}
+for(let i=0;i<4;i++){const sock=RB(.16,.1,.03,M.white,.01);put(scene,sock,-1.8+i*1.2,.72,.37);
+for(const dx of[-.035,.035]){const hole=box(.018,.04,.012,M.black);put(scene,hole,-1.8+i*1.2+dx,.72,.39);}}
+// 可拉開抽屜（前側三格）
+const gives=[['beaker','備用燒杯'],['testtube','備用試管'],['flask','備用錐形瓶']];
+gives.forEach(([give,name],i)=>{const g=new THREE.Group();
+const front=RB(1.32,.34,.04,new THREE.MeshStandardMaterial({color:0xeef3f7,roughness:.4}),.02);put(g,front,0,0,0);
+const trim=box(1.34,.035,.045,M.orangeGlow);put(g,trim,0,.16,0);
+const hd=cyl(.014,.014,.5,M.steel);hd.rotation.z=Math.PI/2;put(g,hd,0,.05,.05);
+const tray=RB(1.24,.05,.62,M.steel,.01);put(g,tray,0,-.14,-.32);
+for(const sx of[-.6,.6]){const side=box(.03,.26,.62,M.white);put(g,side,sx,-.02,-.32);}
+g.position.set(-1.5+i*1.5,.66,.36);scene.add(g);
+const d={kind:'equip',equip:'drawer',name:'抽屜（'+name+'）',open:false,give,contentsName:name,home:{x:g.position.x,y:.66,z:.36}};
+reg(g,d);drawers.push(d);});
+// 桌面器材：加熱板、天平、移液器、鐵架台
+placeEquip('hotplate',-2.0,.985,-.75);placeEquip('balance',2.0,.985,-.7);
+placeEquip('pipette',.85,.985,-.05);placeEquip('ironstand',-1.15,.985,-.8);
+})();
+function updateDrawers(dt){for(const d of drawers){const target=d.open?.78:.36;
+d.obj.position.z+=(target-d.obj.position.z)*Math.min(1,dt*6);}}
+/* 分區招牌與氛圍（依六格參考圖）*/
+function signTexture(text,sub){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d');
+const grad=g.createLinearGradient(0,0,1024,0);grad.addColorStop(0,'#12283f');grad.addColorStop(.5,'#1b3a5c');grad.addColorStop(1,'#12283f');
+g.fillStyle=grad;g.fillRect(0,0,1024,192);g.fillStyle='#f4761b';g.fillRect(0,178,1024,14);
+g.fillStyle='#7dd3fc';g.fillRect(0,0,1024,6);
+g.textAlign='center';g.fillStyle='#ffffff';g.font='900 74px Outfit,Inter,Arial,sans-serif';
+g.shadowColor='#38bdf8';g.shadowBlur=18;g.fillText(text,512,96);
+g.shadowBlur=0;g.fillStyle='#a8c4dc';g.font='500 34px Inter,"Noto Sans TC",Arial,sans-serif';g.fillText(sub,512,150);
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function zoneSign(text,sub,x,y,z,ry,w=2.6){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.1875),
+new THREE.MeshStandardMaterial({map:signTexture(text,sub),emissive:0xffffff,emissiveMap:signTexture(text,sub),emissiveIntensity:.55,roughness:.4}));
+m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
+const back=RB(w+.06,w*.1875+.06,.04,M.dark,.02);back.position.set(x,y,z);back.rotation.y=ry;
+back.translateZ(-.03);scene.add(back);return m;}
+zoneSignPending.forEach(a=>zoneSign(...a));
+zoneSign('MATERIAL STORAGE','材料儲存區',-8.38,3.0,-.6,Math.PI/2,3.2);
+zoneSign('HEATING STATION','加熱區',-3.4,3.05,-5.9,0,3.0);
+zoneSign('OBSERVATION STATION','觀察區',3.9,3.05,-5.9,0,3.2);
+zoneSign('ELECTROLYSIS STATION','電解區',8.38,3.0,-3.4,-Math.PI/2,3.2);
+zoneSign('COOLING STATION','冷卻區',8.38,3.0,-5.35,-Math.PI/2,2.4);
+zoneSign('ATOM LAB','化學實驗室',0,3.05,5.9,Math.PI,3.0);
+/* 分子結構大螢幕（主實驗室牆面）*/
+(function moleculeScreen(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');
+const grad=g.createRadialGradient(512,256,60,512,256,620);grad.addColorStop(0,'#0e3a5c');grad.addColorStop(1,'#06182c');
+g.fillStyle=grad;g.fillRect(0,0,1024,512);
+g.strokeStyle='rgba(56,189,248,.25)';for(let i=0;i<1024;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.stroke();}
+for(let i=0;i<512;i+=64){g.beginPath();g.moveTo(0,i);g.lineTo(1024,i);g.stroke();}
+const atoms=[[512,256,54,'#e63b2e','O'],[392,166,38,'#f8fafc','H'],[632,166,38,'#f8fafc','H'],
+[210,360,34,'#38bdf8','C'],[300,300,26,'#f8fafc','H'],[150,290,26,'#f8fafc','H'],[820,350,40,'#f4761b','Na'],[905,270,30,'#86efac','Cl']];
+g.lineWidth=13;g.strokeStyle='rgba(191,227,255,.9)';
+for(const[a,b]of[[0,1],[0,2],[3,4],[3,5],[6,7]]){g.beginPath();g.moveTo(atoms[a][0],atoms[a][1]);g.lineTo(atoms[b][0],atoms[b][1]);g.stroke();}
+for(const[x,y,r,col,sym]of atoms){const rg=g.createRadialGradient(x-r*.35,y-r*.35,4,x,y,r);
+rg.addColorStop(0,'#ffffff');rg.addColorStop(.35,col);rg.addColorStop(1,'#0b2239');
+g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+g.fillStyle='#fff';g.font='900 '+(r*.85)+'px Arial';g.textAlign='center';g.fillText(sym,x,y+r*.32);}
+g.fillStyle='#7dd3fc';g.font='700 34px Arial';g.textAlign='left';g.fillText('MOLECULAR STRUCTURE',36,58);
+g.fillStyle='#a8c4dc';g.font='26px Arial';g.fillText('H₂O · CH₄ · NaCl',36,98);
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(4.6,2.3),
+new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.75,roughness:.25}));
+scr.position.set(0,2.15,-5.9);scene.add(scr);
+const frame=RB(4.74,2.44,.07,M.dark,.03);frame.position.set(0,2.15,-5.95);scene.add(frame);})();
+/* 發光試劑架背光＋黃黑警戒線 */
+(function glowAndHazard(){
+for(let i=0;i<3;i++){const strip=box(.04,.03,5.2,M.cyanGlow);put(scene,strip,-8.32,1.42+i*.52,-.6);}
+const c=document.createElement('canvas');c.width=256;c.height=32;const g=c.getContext('2d');
+g.fillStyle='#f7c948';g.fillRect(0,0,256,32);g.fillStyle='#141a22';
+for(let x=-32;x<280;x+=44){g.beginPath();g.moveTo(x,32);g.lineTo(x+22,0);g.lineTo(x+44,0);g.lineTo(x+22,32);g.fill();}
+const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(6,1);t.colorSpace=THREE.SRGBColorSpace;
+function hazard(x,z,w,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,.14),
+new THREE.MeshStandardMaterial({map:t,roughness:.6}));
+m.rotation.x=-Math.PI/2;m.rotation.z=ry;m.position.set(x,.006,z);m.receiveShadow=true;scene.add(m);}
+hazard(0,.85,5.4,0);hazard(0,-1.65,5.4,0);hazard(-3.4,-4.55,6.8,0);hazard(6.35,-3.4,4.2,Math.PI/2);
+})();
+
+/* 反應特效粒子 */
+const fxSystems=[];
+function spawnFx(container,type,intensity=1,dur=2600){const n=type==='bubbles'?Math.round(90*intensity):50;
+const geo=new THREE.BufferGeometry();const pos=new Float32Array(n*3);const vel=[];
+const t=CONTAINER_TYPES[container.type];
+for(let i=0;i<n;i++){const a=Math.random()*7,r=Math.random()*t.r*.75;
+pos[i*3]=Math.cos(a)*r;pos[i*3+1]=Math.random()*(type==='bubbles'?.12:.3);pos[i*3+2]=Math.sin(a)*r;
+vel.push(.08+Math.random()*.22);}
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+const mat=new THREE.PointsMaterial({color:type==='bubbles'?0xeaf7ff:0xffffff,size:type==='bubbles'?.014:.03,
+transparent:true,opacity:type==='bubbles'?.85:.4,depthWrite:false});
+const pts=new THREE.Points(geo,mat);pts.position.y=type==='bubbles'?.02:t.h;
+container.obj.add(pts);
+fxSystems.push({pts,vel,t0:performance.now(),dur,type,h:t.h});}
+function updateFx(now){for(let i=fxSystems.length-1;i>=0;i--){const f=fxSystems[i];
+const age=now-f.t0;if(age>f.dur){f.pts.parent&&f.pts.parent.remove(f.pts);fxSystems.splice(i,1);continue;}
+const pos=f.pts.geometry.attributes.position;
+for(let j=0;j<f.vel.length;j++){let y=pos.getY(j)+f.vel[j]*.016;
+if(f.type==='bubbles'&&y>.16)y=.01;pos.setY(j,y);}
+pos.needsUpdate=true;f.pts.material.opacity=(f.type==='bubbles'?.85:.4)*(1-age/f.dur);}}
+
+/* ===== 化學邏輯 ===== */
+let toastTimer=null;
+function showToast(title,eq,obs,warn){const el=$('toast');
+el.innerHTML='<h3>'+title+'</h3>'+(eq?'<div class="eq">'+eq+'</div>':'')+'<p>'+obs+'</p>'+(warn?'<p class="warn">⚠️ '+warn+'</p>':'');
+el.classList.remove('hidden');clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>el.classList.add('hidden'),6500);}
+$('toast').addEventListener('click',()=>$('toast').classList.add('hidden'));
+
+function checkReaction(c,cond='mix'){const ids=contentsList(c).map(([id])=>id);
+for(const r of REACTIONS){if(r.cond!==cond)continue;
+const hit=r.b?ids.includes(r.a)&&ids.includes(r.b):ids.includes(r.a);
+if(!hit)continue;
+if(c._done&&c._done.has(r.name+cond))continue;
+(c._done=c._done||new Set()).add(r.name+cond);
+applyReaction(c,r);return r;}
+return null;}
+function applyReaction(c,r){
+if(r.color!=null)c.colorHex=r.color;
+if(r.precip!=null)c.precipColor=r.precip;
+if(r.temp)c.temp=clamp(c.temp+r.temp,0,100);
+if(r.phTo!=null)c.phOverride=r.phTo;
+if(r.bubbles){spawnFx(c,'bubbles',r.bubbles);AudioSys.bubbles(r.bubbles>1);}
+if(r.steam)spawnFx(c,'steam',1,3200);
+AudioSys.chime();updateContainerVisual(c);
+showToast('🧪 '+r.name,r.eq,r.obs+(r.gas?'（氣體：'+r.gas+'）':''),r.warn);
+logRecord(r.name,r.eq+'｜'+r.obs);S.discovered[r.a]=1;if(r.b)S.discovered[r.b]=1;save();refreshDash();}
+function addSubstance(c,subId,amount){const s=SUB[subId];const cap=CONTAINER_TYPES[c.type].cap;
+const amt=amount||(s.state==='固體'?5:20);
+if(totalVol(c)+amt>cap+30){showToast('容器快滿了','','先倒出或清空一些再加入，避免溢出。','溢出會造成危險！');AudioSys.warn();return false;}
+const dangerPair=REACTIONS.find(r=>r.danger&&((r.a===subId&&contentsList(c).some(([id])=>id===r.b))||(r.b===subId&&contentsList(c).some(([id])=>id===r.a))));
+if(dangerPair&&!S.goggles){showToast('⛔ 安全限制：先戴護目鏡','', '「'+dangerPair.name+'」是危險反應。按右上「護目鏡」戴上後才能進行，遊戲會限制未防護的操作。',dangerPair.warn);AudioSys.warn();return false;}
+c.contents[subId]=(c.contents[subId]||0)+amt;
+c._done=new Set([...(c._done||[])].filter(k=>false)); // 新物質加入後允許重新判定
+AudioSys.pour();S.discovered[subId]=1;
+const r=checkReaction(c,'mix');
+if(!r){const ids=contentsList(c).map(([id])=>id);
+if(ids.includes('water')&&DISSOLVE[subId]&&ids.length<=2)
+showToast('溶解','',DISSOLVE[subId]);
+else if(ids.length>1)showToast('已加入 '+s.name+' '+s.formula,'','目前無明顯反應。試著加熱、攪拌，或加入其他物質看看。');
+else showToast('已加入 '+s.name+' '+s.formula,'',s.desc+'（'+s.danger+'）');
+logRecord('加入物質',c.name+' 加入 '+s.name+'（'+s.formula+'）'+amt+(s.state==='固體'?' g':' mL'));}
+updateContainerVisual(c);refreshDash();save();return true;}
+function emptyContainer(c){c.contents={};c.temp=25;c.colorHex=null;c.precipColor=null;c.phOverride=null;c._done=new Set();
+updateContainerVisual(c);AudioSys.pour();showToast('已清空 '+c.name,'','廢液請依分類回收（虛擬廢液桶）。');refreshDash();save();}
+
+/* 操作（手持容器時）*/
+const ACTIONS=[
+{id:'heat',label:'🔥 加熱',fn(c){c.temp=clamp(c.temp+25,0,100);AudioSys.sizzle();spawnFx(c,'steam',1,2000);
+const r=checkReaction(c,'heat');
+if(!r){if(c.temp>=95&&totalVol(c)>0){showToast('沸騰／蒸發','','溶液接近沸騰，水蒸氣冒出；持續加熱可蒸發結晶。','小心燙傷與噴濺！');
+if(contentsList(c).some(([id])=>id==='nacl')){c.precipColor=0xffffff;showToast('蒸發結晶','NaCl(aq) —蒸發→ NaCl(s)','水分蒸發，白色氯化鈉晶體析出。');logRecord('蒸發結晶','氯化鈉溶液蒸發析出晶體');}}
+else showToast('加熱中','','溫度升到 '+Math.round(c.temp)+'°C。');logRecord('加熱',c.name+' 加熱至 '+Math.round(c.temp)+'°C');}
+updateContainerVisual(c);refreshDash();}},
+{id:'cool',label:'❄️ 冷卻',fn(c){c.temp=clamp(c.temp-20,0,100);AudioSys.tone(500,.3,'sine',.08,-200);
+showToast('冷卻','','溫度降到 '+Math.round(c.temp)+'°C'+(c.temp<=5?'，接近結冰，容器外壁出現水珠。':'。'));
+logRecord('冷卻',c.name+' 冷卻至 '+Math.round(c.temp)+'°C');refreshDash();}},
+{id:'stir',label:'🥄 攪拌',fn(c){AudioSys.noise(.5,600,.08);spawnFx(c,'bubbles',.5,900);
+const r=checkReaction(c,'mix');
+if(!r)showToast('攪拌','','混合均勻，無明顯反應。');updateContainerVisual(c);refreshDash();}},
+{id:'filter',label:'🧻 過濾',fn(c){AudioSys.pour();
+if(c.precipColor!=null){c.precipColor=null;showToast('過濾','固液分離','沉澱留在濾紙上，濾液變澄清。');logRecord('過濾',c.name+' 過濾去除沉澱');}
+else showToast('過濾','','目前沒有沉澱可分離，液體直接通過濾紙。');
+updateContainerVisual(c);refreshDash();}},
+{id:'electro',label:'⚡ 電解',fn(c){AudioSys.tone(120,.8,'sawtooth',.05);
+const r=checkReaction(c,'electrolysis');
+if(!r){spawnFx(c,'bubbles',.7,1800);showToast('電解','','電極附近有少量氣泡。此溶液導電性不佳，試試加硫酸鈉或稀硫酸的水溶液。','電解產生氫氣，遠離火源！');}
+refreshDash();}},
+{id:'titrate',label:'💧 滴定',fn(c){const ids=contentsList(c).map(([id])=>id);
+const hasInd=ids.some(id=>['phenol','methyl','litmus'].includes(id));
+if(!hasInd){addSubstance(c,'phenol',3);showToast('滴定準備','','已滴入酚酞指示劑。再按一次「滴定」逐滴加入酸／鹼觀察變色。');return;}
+const ph=containerPH(c);
+if(ph!=null&&ph>7){AudioSys.pour();c.phOverride=7;c.colorHex=null;
+showToast('滴定終點','酸鹼中和','逐滴加入鹽酸，粉紅色剛好褪去——到達滴定終點！');AudioSys.chime();
+logRecord('滴定','酚酞粉紅褪去，到達終點');}
+else if(ph!=null&&ph<7){AudioSys.pour();c.phOverride=8;c.colorHex=0xff7eb6;
+showToast('滴定終點','酸鹼中和','逐滴加入氫氧化鈉，溶液變粉紅色——到達滴定終點！');AudioSys.chime();
+logRecord('滴定','酚酞變粉紅，到達終點');}
+else showToast('滴定','','溶液已接近中性。');
+updateContainerVisual(c);refreshDash();}},
+{id:'measure',label:'📏 測量',fn(c){AudioSys.click();const ph=containerPH(c);
+showToast('測量結果','',
+'溫度 '+Math.round(c.temp)+'°C｜體積 '+Math.round(totalVol(c))+' mL｜質量約 '+(totalVol(c)*1.02).toFixed(1)+' g'+
+(ph!=null?'｜pH '+ph+'（'+(ph<7?'酸性':ph>7?'鹼性':'中性')+'）':'｜pH —'));
+logRecord('測量',c.name+'：'+Math.round(c.temp)+'°C，'+Math.round(totalVol(c))+' mL'+(ph!=null?'，pH '+ph:''));}},
+{id:'empty',label:'🗑️ 清空',fn(c){emptyContainer(c);}},
+];
+function refreshActions(){const el=$('actions');el.innerHTML='';
+if(S.held&&S.held.kind==='container'){for(const a of ACTIONS){const b=document.createElement('button');
+b.className='abtn';b.textContent=a.label;b.onclick=()=>a.fn(S.held);el.appendChild(b);}}
+else if(S.held&&S.held.kind==='reagent'){const b=document.createElement('button');b.className='abtn';
+b.textContent='ℹ️ 物質資訊';b.onclick=()=>showSubInfo(S.held.sub);el.appendChild(b);}}
+function refreshDash(){const c=(S.held&&S.held.kind==='container')?S.held:null;const el=$('dash');
+if(!c){el.innerHTML='<b>儀表板</b><br>拿起容器後顯示<br>溫度／pH／體積／質量';}
+else{const ph=containerPH(c);const list=contentsList(c).map(([id,v])=>SUB[id].name+' '+Math.round(v)).join('、')||'（空）';
+el.innerHTML='<b>'+c.name+'</b> '+list+'<br>🌡️ '+Math.round(c.temp)+'°C　pH '+(ph!=null?ph:'—')+
+'<br>體積 '+Math.round(totalVol(c))+' mL　質量 '+(totalVol(c)*1.02).toFixed(1)+' g';}
+$('held').innerHTML=S.held?('手持<br><b>'+S.held.name+'</b>'):'';
+refreshActions();}
+function showSubInfo(id){const s=SUB[id];
+showToast(s.name+' '+s.formula,s.en+'｜'+s.cat+'｜'+s.state,
+s.desc+'<br>酸鹼性：'+(s.ph!=null?'pH 約 '+s.ph:'—')+(s.molar?'｜分子量 '+s.molar:''),
+'安全：'+s.danger);}
+
+/* ===== 玩家移動與互動 ===== */
+const keys={};let joyVec={x:0,y:0};
+addEventListener('keydown',e=>{keys[e.code]=true;
+if(!S.started)return;
+if(e.code==='KeyE')interact();
+if(e.code==='KeyQ')dropHeld();
+if(e.code==='KeyF')pourHeld();
+if(e.code==='KeyC')S.player.crouch=!S.player.crouch;
+if(e.code==='Escape'&&S.started)togglePause(true);});
+addEventListener('keyup',e=>keys[e.code]=false);
+let pointerLocked=false;
+renderer.domElement.addEventListener('click',()=>{if(S.started&&!S.paused&&matchMedia('(pointer:fine)').matches)
+renderer.domElement.requestPointerLock&&renderer.domElement.requestPointerLock();});
+document.addEventListener('pointerlockchange',()=>pointerLocked=document.pointerLockElement===renderer.domElement);
+addEventListener('mousemove',e=>{if(!pointerLocked||S.paused)return;
+S.player.yaw-=e.movementX*.0022*S.settings.sens;S.player.pitch=clamp(S.player.pitch-e.movementY*.0022*S.settings.sens,-1.35,1.35);});
+/* 觸控：搖桿＋拖曳視角 */
+(function touch(){const joy=$('joy'),knob=$('knob');let joyId=null,lookId=null,lx=0,ly=0;
+joy.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;},{passive:false});
+addEventListener('touchmove',e=>{for(const t of e.changedTouches){
+if(t.identifier===joyId){const r=joy.getBoundingClientRect();
+let dx=(t.clientX-(r.left+r.width/2))/(r.width/2),dy=(t.clientY-(r.top+r.height/2))/(r.height/2);
+const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}joyVec={x:dx,y:dy};
+knob.style.left=(28+dx*28)+'px';knob.style.top=(28+dy*28)+'px';}
+else if(t.identifier===lookId&&S.started&&!S.paused){
+S.player.yaw-=(t.clientX-lx)*.005*S.settings.sens;S.player.pitch=clamp(S.player.pitch-(t.clientY-ly)*.005*S.settings.sens,-1.35,1.35);lx=t.clientX;ly=t.clientY;}}},{passive:true});
+addEventListener('touchend',e=>{for(const t of e.changedTouches){
+if(t.identifier===joyId){joyId=null;joyVec={x:0,y:0};knob.style.left='28px';knob.style.top='28px';}
+if(t.identifier===lookId)lookId=null;}});
+renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];
+if(t.clientX>innerWidth*.35){lookId=t.identifier;lx=t.clientX;ly=t.clientY;}},{passive:true});
+$('btnInteract').addEventListener('click',()=>interact());
+$('btnDrop').addEventListener('click',()=>dropHeld());
+$('btnPour').addEventListener('click',()=>pourHeld());
+$('btnRun').addEventListener('click',e=>{S.player.run=!S.player.run;e.target.classList.toggle('on',S.player.run);});
+$('btnCrouch').addEventListener('click',e=>{S.player.crouch=!S.player.crouch;e.target.classList.toggle('on',S.player.crouch);});
+})();
+
+const raycaster=new THREE.Raycaster();raycaster.far=3.2;
+let focused=null;
+function updateFocus(){if(!S.started||S.paused){focused=null;$('prompt').classList.add('hidden');return;}
+raycaster.setFromCamera({x:0,y:0},camera);
+const objs=interactables.filter(i=>i!==S.held).map(i=>i.obj);
+const hits=raycaster.intersectObjects(objs,true);
+focused=hits.length?hits[0].object.userData.ref:null;
+const p=$('prompt');
+if(focused){p.textContent=promptText(focused);p.classList.remove('hidden');}
+else p.classList.add('hidden');
+const bi=$('btnInteract');
+bi.textContent=!focused?(S.held?'放下':'互動'):
+(S.held&&S.held.kind==='container'&&focused.kind==='reagent')?'加入':
+(S.held&&S.held.kind==='reagent'&&focused.kind==='container')?'倒入':
+focused.kind==='equip'?'使用':'拿取';}
+function promptText(f){
+if(S.held&&S.held.kind==='container'&&f.kind==='reagent')return '互動：加入 '+f.name;
+if(S.held&&S.held.kind==='reagent'&&f.kind==='container')return '互動：把 '+S.held.name+' 倒入 '+f.name;
+if(S.held&&f.kind==='container')return '互動：查看 '+f.name;
+if(f.kind==='equip'&&f.equip==='goggles')return '互動：戴上護目鏡';
+if(f.kind==='equip')return '互動：使用 '+f.name;
+return '互動：拿起 '+f.name;}
+function holdItem(item){S.held=item;scene.attach(item.obj);
+camera.add(item.obj);item.obj.position.set(.15,-.25,-.52);item.obj.rotation.set(.08,-.25,0);
+const s=item.kind==='container'?1.05:1;item.obj.scale.setScalar(s);
+AudioSys.pick();refreshDash();}
+function dropHeld(){if(!S.held)return;const item=S.held;S.held=null;
+scene.attach(item.obj);item.obj.scale.setScalar(1);item.obj.rotation.set(0,S.player.yaw,0);
+// 放到前方桌面高度或地面
+const fx=S.player.x-Math.sin(S.player.yaw)*.75,fz=S.player.z-Math.cos(S.player.yaw)*.75;
+let y=0;for(const c of colliders){if(fx>c.x1&&fx<c.x2&&fz>c.z1&&fz<c.z2)y=.95;}
+item.obj.position.set(clamp(fx,-8,8),y,clamp(fz,-5.5,5.5));
+AudioSys.drop();refreshDash();save();}
+function pourHeld(){if(!S.started||S.paused||!S.held)return;AudioSys.init();
+const f=focused;
+if(S.held.kind==='reagent'&&f&&f.kind==='container'){safetyCheck(S.held.sub);addSubstance(f,S.held.sub);return;}
+if(S.held.kind==='container'&&f&&f.kind==='container'&&f!==S.held){
+const src=S.held;let moved=0;
+for(const[id,v]of contentsList(src)){const amt=v;delete src.contents[id];
+f.contents[id]=(f.contents[id]||0)+amt;moved+=amt;}
+src.colorHex=null;src.precipColor=null;src.phOverride=null;src.temp=25;src._done=new Set();
+f._done=new Set();AudioSys.pour();updateContainerVisual(src);
+const r=checkReaction(f,'mix');updateContainerVisual(f);
+if(!r)showToast('已倒入 '+f.name,'',moved?'內容物已全部倒入。':'容器是空的，沒東西可倒。');
+logRecord('倒出',src.name+' 倒入 '+f.name);refreshDash();save();return;}
+if(S.held.kind==='container'){if(totalVol(S.held)>0){emptyContainer(S.held);} 
+else showToast('容器是空的','','先加入物質再倒出。');return;}
+showToast('倒出','','拿著試劑對準容器，或拿著容器對準另一個容器，再按倒出。');}
+function safetyCheck(subId){const s=SUB[subId];
+if((s.danger.includes('腐蝕')||s.danger.includes('有毒'))&&!S.goggles){
+showToast('🥽 安全提醒','','「'+s.name+'」'+s.danger+'。建議先按右上「護目鏡」戴上再操作。');AudioSys.warn();}}
+function interact(){if(!S.started||S.paused)return;AudioSys.init();
+const f=focused;if(!f){if(S.held)dropHeld();return;}
+if(S.held&&S.held.kind==='container'&&f.kind==='reagent'){safetyCheck(f.sub);addSubstance(S.held,f.sub);return;}
+if(S.held&&S.held.kind==='reagent'&&f.kind==='container'){safetyCheck(S.held.sub);addSubstance(f,S.held.sub);return;}
+if(f.kind==='equip'){useEquip(f);return;}
+if(S.held){showToast('手上已經拿著 '+S.held.name,'','先按「放下」（Q）再拿其他東西。');return;}
+if(f.kind==='reagent'){safetyCheck(f.sub);holdItem(f);showSubInfo(f.sub);return;}
+holdItem(f);}
+function useEquip(f){AudioSys.click();
+if(f.equip==='goggles'){S.goggles=true;$('btnGoggles').classList.add('on');
+showToast('🥽 已戴上護目鏡','','安全第一！操作酸鹼與有毒物質時都要戴。');return;}
+const c=S.held&&S.held.kind==='container'?S.held:null;
+if(f.equip==='hotplate'){if(c)ACTIONS[0].fn(c);else showToast('加熱板','','先拿起一個容器，再對加熱板按互動加熱。');}
+else if(f.equip==='stirrer'){if(c)ACTIONS[2].fn(c);else showToast('磁力攪拌器','','拿起容器後可攪拌混合。');}
+else if(f.equip==='electrolysis'){if(c)ACTIONS[4].fn(c);
+else{const demo=Object.values(S.containers)[0];
+showToast('電解槽','2H₂O —電解→ 2H₂↑ + O₂↑','拿一杯加了硫酸鈉或稀硫酸的水，對電解槽按互動即可電解。');}}
+else if(f.equip==='burette'){if(c)ACTIONS[5].fn(c);else showToast('滴定管','','拿起含指示劑的容器，對滴定管按互動進行滴定。');}
+else if(f.equip==='balance'){if(c)showToast('電子天平','','容器＋內容物約 '+(totalVol(c)*1.02+85).toFixed(1)+' g（含容器約 85 g）。');
+else showToast('電子天平','','拿起容器後可秤量。');}
+else if(f.equip==='phmeter'){if(c){const ph=containerPH(c);
+showToast('pH 計','','pH '+(ph!=null?ph:'—')+(ph!=null?'（'+(ph<7?'酸性':ph>7?'鹼性':'中性')+'）':'，容器是空的。'));}
+else showToast('pH 計','','拿起容器後可測 pH。');}
+else if(f.equip==='thermometer'){if(c)showToast('溫度計','','目前 '+Math.round(c.temp)+'°C。');
+else showToast('溫度計','','拿起容器後可測溫度。');}
+else if(f.equip==='funnel'){if(c)ACTIONS[3].fn(c);else showToast('漏斗＋濾紙','','拿起有沉澱的容器可過濾。');}
+else if(f.equip==='microscope'){showToast('顯微鏡','','觀察區：可放大觀察晶體與沉澱形態。（第一版為展示，之後可放載玻片觀察）');}
+else if(f.equip==='dropper'){showToast('滴管','','精確滴加少量液體。滴定時配合指示劑觀察變色。');}
+else if(f.equip==='pipette'){showToast('移液器','','精確量取液體（1 mL）。滴定與定量實驗常用。');}
+else if(f.equip==='ironstand'){showToast('鐵架台','','固定燒瓶加熱、過濾時支撐漏斗。');}
+else if(f.equip==='drawer'){toggleDrawer(f);}
+else if(f.equip==='glassrod'){if(c)ACTIONS[2].fn(c);else showToast('玻璃棒','','攪拌與引流用。');}
+refreshDash();}
+
+/* REAGENT STORAGE R-01 試劑櫃（依參考圖）*/
+const cabinetDoors=[];
+(function reagentCabinet(){
+const g=new THREE.Group();
+// 櫃體框架（銀灰金屬＋橘邊角）
+const frameMat=new THREE.MeshStandardMaterial({color:0x9fb2c2,roughness:.3,metalness:.75});
+const back=RB(.08,2.5,5.6,new THREE.MeshStandardMaterial({color:0xdfe9f2,roughness:.5}),.02);put(g,back,-.28,1.55,0);
+const top=RB(.62,.1,5.7,frameMat,.03);put(g,top,0,2.85,0);
+const topTrim=box(.64,.05,5.72,M.orangeGlow);put(g,topTrim,0,2.78,0);
+for(const z of[-2.82,2.82]){const side=RB(.62,2.5,.09,frameMat,.03);put(g,side,0,1.55,z);
+const corner=box(.66,.5,.12,M.orange);put(g,corner,0,.35,z);}
+// 下方抽屜櫃
+const drawerBase=RB(.58,.78,5.6,M.white,.03);put(g,drawerBase,0,.4,0);
+for(let i=0;i<5;i++){const dr=RB(.03,.6,.98,new THREE.MeshStandardMaterial({color:0xe2e9ef,roughness:.45}),.015);
+put(g,dr,.3,.42,-2.24+i*1.12);
+const hd=cyl(.013,.013,.42,M.steel);hd.rotation.x=Math.PI/2;put(g,hd,.33,.62,-2.24+i*1.12);}
+// 層架藍白燈條
+for(let i=0;i<3;i++){const strip=box(.05,.025,5.3,new THREE.MeshStandardMaterial({color:0xe0f2fe,emissive:0x7dd3fc,emissiveIntensity:2}));
+put(g,strip,.18,1.68+i*.52,0);}
+// 玻璃門（兩扇，走近滑開）
+for(const side of[-1,1]){const door=new THREE.Group();
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(2.72,1.92),M.glass);
+glass.rotation.y=Math.PI/2;door.add(glass);
+const frT=box(.05,.07,2.78,frameMat);put(door,frT,0,.99,0);
+const frB=box(.05,.07,2.78,frameMat);put(door,frB,0,-.99,0);
+const frS=box(.05,2.0,.07,frameMat);put(door,frS,0,0,side*1.38);
+const handle=cyl(.016,.016,.55,M.steel);put(door,handle,.07,0,-side*1.22);
+door.position.set(.34,1.82,side*1.4);g.add(door);
+cabinetDoors.push({door,side,closedZ:side*1.4,openZ:side*2.55});}
+// 招牌
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.64),
+new THREE.MeshStandardMaterial({map:signTexture('REAGENT STORAGE R-01','試劑儲存櫃'),emissive:0xffffff,emissiveMap:signTexture('REAGENT STORAGE R-01','試劑儲存櫃'),emissiveIntensity:.6}));
+sign.rotation.y=Math.PI/2;sign.position.set(.36,3.18,0);g.add(sign);
+// CAUTION 警示牌
+const c=document.createElement('canvas');c.width=256;c.height=320;const ctx=c.getContext('2d');
+ctx.fillStyle='#f7c948';ctx.fillRect(0,0,256,320);ctx.fillStyle='#141a22';ctx.fillRect(0,0,256,74);
+ctx.fillStyle='#f7c948';ctx.font='900 44px Arial';ctx.textAlign='center';ctx.fillText('⚠ CAUTION',128,52);
+ctx.fillStyle='#141a22';ctx.font='900 33px Arial';
+ctx.fillText('CHEMICAL',128,140);ctx.fillText('STORAGE',128,182);ctx.fillText('AREA',128,224);
+ctx.font='24px Arial';ctx.fillText('化學品儲存區',128,272);ctx.fillText('戴護目鏡操作',128,304);
+const ct=new THREE.CanvasTexture(c);ct.colorSpace=THREE.SRGBColorSpace;
+const caution=new THREE.Mesh(new THREE.PlaneGeometry(.52,.65),new THREE.MeshStandardMaterial({map:ct,roughness:.5}));
+caution.rotation.y=Math.PI/2;caution.position.set(.36,1.7,3.25);g.add(caution);
+// 控制面板
+const panel=RB(.06,.62,.44,M.dark,.02);put(g,panel,.34,1.55,-3.25);
+const pscr=new THREE.Mesh(new THREE.PlaneGeometry(.34,.4),
+new THREE.MeshStandardMaterial({color:0x0a2a3a,emissive:0x0891b2,emissiveIntensity:1}));
+pscr.rotation.y=Math.PI/2;pscr.position.set(.375,1.62,-3.25);g.add(pscr);
+for(let i=0;i<3;i++){const led=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),
+new THREE.MeshStandardMaterial({color:[0x22c55e,0xf59e0b,0x38bdf8][i],emissive:[0x22c55e,0xf59e0b,0x38bdf8][i],emissiveIntensity:1.6}));
+put(g,led,.38,1.3,-3.38+i*.13);}
+g.position.set(-8.05,0,-.6);scene.add(g);
+})();
+['酸類 ACIDS','鹼類 BASES','鹽類 SALTS','指示劑 INDICATORS'].forEach((t,i)=>{
+const m=new THREE.Mesh(new THREE.PlaneGeometry(.85,.17),
+new THREE.MeshStandardMaterial({map:signTexture(t,''),emissive:0xffffff,emissiveMap:signTexture(t,''),emissiveIntensity:.45}));
+m.rotation.y=Math.PI/2;m.position.set(-7.68,2.62,-2.6+i*1.35);scene.add(m);});
+function updateCabinet(dt){const near=S.player.x<-5.6&&Math.abs(S.player.z+.6)<3.4;
+for(const d of cabinetDoors){const target=near?d.openZ:d.closedZ;
+d.door.position.z+=(target-d.door.position.z)*Math.min(1,dt*4);}}
+
+/* ===== UI 面板 ===== */
+function openPanel(html){$('panelBody').innerHTML=html;$('panel').classList.remove('hidden');
+if(document.exitPointerLock)document.exitPointerLock();}
+function closePanel(){$('panel').classList.add('hidden');}
+$('btnPanelClose').onclick=closePanel;
+$('panel').addEventListener('click',e=>{if(e.target===$('panel'))closePanel();});
+
+let bagCat='全部';
+function openBag(){openPanel('<h2>🎒 背包・材料與器材</h2>'+
+'<p style="color:#a8c4dc;font-size:13.5px;margin:0">手持容器時點物質即可加入；點器材會拿起一個新的。也可以走到試劑櫃 R-01 前親手拿瓶子。</p>'+
+'<div class="row" style="justify-content:flex-start;margin-top:10px"><input type="text" id="bagSearch" placeholder="搜尋物質名稱／化學式" style="flex:1;min-width:180px"></div>'+
+'<div class="chips" id="bagCats">'+CATS.map(c=>'<button class="chip'+(c===bagCat?' on':'')+'" data-cat="'+c+'">'+c+'</button>').join('')+'</div>'+
+'<div class="grid" id="bagGrid"></div><h2 style="margin-top:18px">器材</h2><div class="grid" id="equipGrid"></div>');
+const render=()=>{const q=($('bagSearch').value||'').trim().toLowerCase();
+$('bagGrid').innerHTML=SUBS.filter(s=>(bagCat==='全部'||s.cat===bagCat)&&
+(!q||s.name.includes(q)||s.formula.toLowerCase().includes(q)||s.en.toLowerCase().includes(q)))
+.map(s=>'<button class="item" data-sub="'+s.id+'"><span class="dot" style="background:'+s.css+'"></span><b>'+s.name+'</b><br><span class="f">'+s.formula+'</span> '+s.cat+'・'+s.state+'<br><span style="color:#a8c4dc">'+s.danger+'</span></button>').join('')
+||'<p>找不到符合的物質。</p>';
+document.querySelectorAll('#bagGrid .item').forEach(b=>b.onclick=()=>{const id=b.dataset.sub;safetyCheck(id);
+if(S.held&&S.held.kind==='container'){addSubstance(S.held,id);closePanel();}
+else{showSubInfo(id);showToast('先拿一個容器','','拿起燒杯／試管／錐形瓶後，再從背包或試劑櫃加入物質。');}});};
+$('bagSearch').addEventListener('input',render);render();
+document.querySelectorAll('#bagCats .chip').forEach(ch=>ch.onclick=()=>{bagCat=ch.dataset.cat;openBag();});
+$('equipGrid').innerHTML=[...Object.keys(CONTAINER_TYPES).map(t=>'<button class="item" data-cont="'+t+'"><b>'+CONTAINER_TYPES[t].name+'</b><br><span style="color:#a8c4dc">容量 '+CONTAINER_TYPES[t].cap+' mL</span></button>'),
+...Object.entries(EQUIP).map(([k,v])=>'<button class="item" data-eq="'+k+'"><b>'+v+'</b></button>')].join('');
+document.querySelectorAll('#equipGrid .item').forEach(b=>b.onclick=()=>{closePanel();
+if(S.held){showToast('手上已經拿著 '+S.held.name,'','先放下再拿新的。');return;}
+if(b.dataset.cont){const c=newContainer(b.dataset.cont,S.player.x,0,S.player.z);holdItem(c);}
+else{const e=placeEquip(b.dataset.eq,S.player.x,0,S.player.z);useEquip(e);
+if(b.dataset.eq!=='goggles')showToast(EQUIP[b.dataset.eq],'','已放到你面前，瞄準它按互動使用。');}});}
+$('btnBag').onclick=()=>{AudioSys.init();openBag();};
+
+const ELEMENTS=[[1,'H','氫',1,1],[2,'He','氦',18,1],[3,'Li','鋰',1,2],[4,'Be','鈹',2,2],[5,'B','硼',13,2],[6,'C','碳',14,2],[7,'N','氮',15,2],[8,'O','氧',16,2],[9,'F','氟',17,2],[10,'Ne','氖',18,2],
+[11,'Na','鈉',1,3],[12,'Mg','鎂',2,3],[13,'Al','鋁',13,3],[14,'Si','矽',14,3],[15,'P','磷',15,3],[16,'S','硫',16,3],[17,'Cl','氯',17,3],[18,'Ar','氬',18,3],
+[19,'K','鉀',1,4],[20,'Ca','鈣',2,4],[26,'Fe','鐵',8,4],[29,'Cu','銅',11,4],[30,'Zn','鋅',12,4],[35,'Br','溴',17,4],
+[47,'Ag','銀',11,5],[53,'I','碘',17,5],[56,'Ba','鋇',2,6],[78,'Pt','鉑',10,6],[79,'Au','金',11,6],[80,'Hg','汞',12,6],[82,'Pb','鉛',14,6]];
+function openCodex(){const found=Object.keys(S.discovered).length;
+openPanel('<h2>📚 物質圖鑑</h2><p style="color:#a8c4dc;font-size:13.5px;margin:0">已發現 '+found+' / '+SUBS.length+' 種物質。點物質看性質與安全資訊。</p>'+
+'<div class="grid">'+SUBS.map(s=>'<button class="item" data-sub="'+s.id+'"><span class="dot" style="background:'+s.css+'"></span><b>'+s.name+'</b>'+(S.discovered[s.id]?' ✓':'')+
+'<br><span class="f">'+s.formula+'</span> '+s.cat+'<br><span style="color:#a8c4dc">'+s.desc+'</span></button>').join('')+'</div>'+
+'<h2 style="margin-top:20px">元素週期表（簡版）</h2><div id="ptable">'+
+ELEMENTS.map(([n,sym,name,col,row])=>'<button class="el" data-el="'+n+'|'+sym+'|'+name+'" style="grid-column:'+col+';grid-row:'+row+
+';background:'+(['H','He','Ne','Ar'].includes(sym)?'#bae6fd':['Na','K','Li'].includes(sym)?'#fca5a5':['Mg','Ca','Ba'].includes(sym)?'#fdba74':['Fe','Cu','Zn','Ag','Au','Pt','Hg','Pb'].includes(sym)?'#fde68a':'#bbf7d0')+
+'"><small>'+n+'</small>'+sym+'</button>').join('')+'</div><p id="elInfo" style="color:#a8c4dc;font-size:13.5px">點元素看資訊。</p>');
+document.querySelectorAll('#panelBody .item').forEach(b=>b.onclick=()=>showSubInfo(b.dataset.sub));
+document.querySelectorAll('.el').forEach(b=>b.onclick=()=>{const[n,sym,name]=b.dataset.el.split('|');
+$('elInfo').textContent='原子序 '+n+'：'+name+'（'+sym+'）';AudioSys.click();});}
+$('btnCodex').onclick=()=>{AudioSys.init();openCodex();};
+
+function openRecords(){openPanel('<h2>📝 實驗紀錄</h2>'+
+'<div class="row" style="justify-content:flex-start"><button class="btn2" id="btnExport">⬇️ 匯出實驗報告</button>'+
+'<button class="btn2" id="btnClearRec">🗑️ 全部刪除</button></div>'+
+(S.records.length?S.records.map((r,i)=>'<div class="rec"><button data-del="'+i+'">✕</button><b>'+r.title+'</b> <span style="color:#a8c4dc">'+r.t+'</span><br>'+r.detail+'</div>').join('')
+:'<p style="color:#a8c4dc">還沒有紀錄。去做第一個實驗吧：鹽酸＋碳酸鈉會冒泡喔。</p>'));
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.records.splice(+b.dataset.del,1);save();openRecords();});
+const ex=$('btnExport');if(ex)ex.onclick=()=>{const txt='ATOM LAB 實驗報告\n'+new Date().toLocaleString('zh-TW')+'\n\n'+
+S.records.map(r=>r.t+'｜'+r.title+'\n'+r.detail).join('\n\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+a.download='atom-lab-report.txt';a.click();};
+const cl=$('btnClearRec');if(cl)cl.onclick=()=>{S.records=[];save();openRecords();};}
+$('btnRecords').onclick=()=>{AudioSys.init();openRecords();};
+$('btnGoggles').onclick=e=>{S.goggles=!S.goggles;e.currentTarget.classList.toggle('on',S.goggles);
+showToast(S.goggles?'🥽 已戴上護目鏡':'已脫下護目鏡','',S.goggles?'安全第一！':'操作化學品時記得戴上。');AudioSys.click();};
+$('btnMute').onclick=e=>{AudioSys.init();AudioSys.muted=!AudioSys.muted;AudioSys.setVol(AudioSys.vol);
+e.currentTarget.textContent=AudioSys.muted?'🔇':'🔊';};
+
+/* ===== 開始／暫停／設定 ===== */
+function syncSettingsUI(){$('vol').value=S.settings.vol*100;$('vol2').value=S.settings.vol*100;$('sens').value=(S.settings.sens||1)*100;$('sens2').value=(S.settings.sens||1)*100;
+$('quality').value=S.settings.quality;$('quality2').value=S.settings.quality;
+AudioSys.setVol(S.settings.vol);}
+for(const id of['vol','vol2'])$(id).addEventListener('input',e=>{S.settings.vol=e.target.value/100;AudioSys.init();syncSettingsUI();save();});
+for(const id of['sens','sens2'])$(id).addEventListener('input',e=>{S.settings.sens=e.target.value/100;syncSettingsUI();save();});
+for(const id of['quality','quality2'])$(id).addEventListener('change',e=>{applyQuality(e.target.value);syncSettingsUI();save();});
+$('btnTut').onclick=()=>{$('start').classList.add('hidden');$('tut').classList.remove('hidden');};
+$('btnTutBack').onclick=()=>{$('tut').classList.add('hidden');if(!S.started)$('start').classList.remove('hidden');};
+function togglePause(on){S.paused=on;$('pause').classList.toggle('hidden',!on);
+if(on&&document.exitPointerLock)document.exitPointerLock();}
+$('btnPause').onclick=()=>togglePause(true);
+$('btnResume').onclick=()=>togglePause(false);
+$('btnQuit').onclick=()=>{save();togglePause(false);S.started=false;$('hud').classList.add('hidden');$('start').classList.remove('hidden');};
+$('btnReset').onclick=()=>{Object.values(S.containers).forEach(c=>{c.contents={};c.temp=25;c.colorHex=null;c.precipColor=null;c.phOverride=null;c._done=new Set();updateContainerVisual(c);});
+if(S.held)dropHeld();S.player.x=0;S.player.z=4.6;S.player.yaw=0;S.player.pitch=0;
+togglePause(false);showToast('實驗室已重置','','所有容器已清空，回到入口。');logRecord('重置實驗室','場景重置');};
+$('btnEnter').onclick=()=>{AudioSys.init();AudioSys.chime();
+S.started=true;$('start').classList.add('hidden');$('hud').classList.remove('hidden');
+refreshDash();showToast('歡迎來到 ATOM LAB 🧪','',
+'先拿島桌上的燒杯，再去左邊試劑櫃 R-01 加入鹽酸與碳酸鈉，看它冒泡！手機用搖桿移動、右半邊滑動看方向。');};
+
+/* 還原存檔容器內容 */
+if(S._savedContainers){const list=Object.values(S.containers);const saved=Object.values(S._savedContainers);
+saved.forEach((sv,i)=>{const c=list[i];if(!c)return;c.contents=sv.contents||{};c.temp=sv.temp||25;
+c.colorHex=sv.color;c.precipColor=sv.precip;c.phOverride=sv.ph;updateContainerVisual(c);});}
+applyQuality(S.settings.quality);syncSettingsUI();refreshDash();
+
+/* ===== 主迴圈 ===== */
+let lastT=performance.now(),fpsN=0,fpsT=0;
+function animate(now){requestAnimationFrame(animate);
+const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+fpsN++;fpsT+=dt;if(fpsT>=1){$('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0;}
+if(S.started&&!S.paused){
+let mx=0,mz=0;
+if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
+if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
+mx+=joyVec.x;mz+=joyVec.y;
+const mag=Math.hypot(mx,mz);if(mag>1){mx/=mag;mz/=mag;}
+const run=keys.ShiftLeft||keys.ShiftRight||S.player.run;
+const speed=(run?4.6:2.5)*(S.player.crouch?.55:1);
+const sin=Math.sin(S.player.yaw),cos=Math.cos(S.player.yaw);
+let nx=S.player.x+(mx*cos-mz*sin)*speed*dt;
+let nz=S.player.z+(-mx*sin-mz*cos)*speed*dt;
+// 簡化碰撞（AABB 推擠）
+for(const c of colliders){const r=.34;
+if(nx>c.x1-r&&nx<c.x2+r&&nz>c.z1-r&&nz<c.z2+r){
+const dxl=Math.abs(nx-(c.x1-r)),dxr=Math.abs(nx-(c.x2+r)),dzl=Math.abs(nz-(c.z1-r)),dzr=Math.abs(nz-(c.z2+r));
+const m=Math.min(dxl,dxr,dzl,dzr);
+if(m===dxl)nx=c.x1-r;else if(m===dxr)nx=c.x2+r;else if(m===dzl)nz=c.z1-r;else nz=c.z2+r;}}
+S.player.x=clamp(nx,-8.05,8.05);S.player.z=clamp(nz,-5.55,5.55);
+updateCabinet(dt);updateDrawers(dt);}
+const eyeH=S.player.crouch?1.05:1.62;
+camera.position.set(S.player.x,eyeH,S.player.z);
+camera.rotation.order='YXZ';camera.rotation.y=S.player.yaw;camera.rotation.x=S.player.pitch;
+// 手持物輕微晃動
+if(S.held){S.held.obj.position.y=-.25+Math.sin(now*.0022)*.008;
+S.held.obj.rotation.z=Math.sin(now*.0018)*.03;}
+updateFocus();updateFx(now);
+renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+
+/* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
+window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,
+enter:()=>$('btnEnter').click()};
+if(new URLSearchParams(location.search).has('autotest')){
+setTimeout(()=>{window.__atomlab.enter();
+S.player.x=-2.7;S.player.z=2.7;S.player.yaw=-.32;S.player.pitch=-.16;
+const beaker=Object.values(S.containers).find(c=>c.type==='beaker');
+holdItem(beaker);addSubstance(beaker,'na2co3',40);
+setTimeout(()=>addSubstance(beaker,'hcl',40),500);
+window.__autotestDone=true;},700);}
+</script>
+</body></html>
