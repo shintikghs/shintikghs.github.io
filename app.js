@@ -633,15 +633,24 @@ function consensus(name){const starts=[1,2,3].map(v=>window.FORECAST[v].find(e=>
 // 紀錄跟著 state 存進 forecast_settings.wants（雲端、綁帳號），不需新資料表。
 let probeGalaxy="銀砂",probeFilter="全部",probeStar=5,probeLeft=24,probeRight=4;
 const probeList=()=>Array.isArray(state.probes)?state.probes:(state.probes=[]);
-const pad2=n=>String(Math.max(0,Math.min(99,+n||0))).padStart(2,"0");
+const pad2=n=>String(Math.max(0,Math.min(100,+n||0))).padStart(2,"0");
+const clampLeft=v=>Math.max(0,Math.min(100,Math.round((parseInt(v,10)||0)/2)*2));
+const clampRight=v=>Math.max(0,Math.min(20,parseInt(v,10)||0));
 const probeCoordText=r=>r.coordLeft!=null?`左${pad2(r.coordLeft)} 右${pad2(r.coordRight)}`:(r.coord||"未記錄");
 function probeStats(list){return{total:list.length,five:list.filter(r=>+r.star===5).length,four:list.filter(r=>+r.star===4).length}}
 window.setProbeGalaxy=g=>{probeGalaxy=g;if(g==="銀砂"){probeLeft=24;probeRight=4}else{probeLeft=20;probeRight=5}render()};
-window.setProbeCoord=(side,v)=>{const n=Math.max(0,Math.min(99,parseInt(v,10)||0));
+window.setProbeCoord=(side,v)=>{const n=side==="left"?clampLeft(v):clampRight(v);
  if(side==="left")probeLeft=n;else probeRight=n;
- const num=$("probeNum-"+side),rng=$("probeRange-"+side),mark=$("probeMark-"+side);
- if(num)num.value=pad2(n);if(rng)rng.value=n;
- if(mark)mark.setAttribute("transform",`rotate(${n/100*360} 160 160)`)};
+ const num=$("probeNum-"+side),rng=$("probeRange-"+side),mark=$("probeMark-"+side),dial=$("probeDial"+(side==="left"?"Left":"Right"));
+ if(num)num.value=pad2(n);if(rng)rng.value=n;if(dial)dial.textContent=pad2(n);
+ if(mark)mark.setAttribute("transform",`rotate(${side==="left"?n/100*360:n/20*360} 160 160)`)};
+// 拖星盤外圈指針調座標：按住指針沿圓拖，角度換算座標（左 0–100 偶數、右 0–20）
+window.dragProbe=(ev,side)=>{ev.preventDefault();const svg=ev.currentTarget.ownerSVGElement||ev.currentTarget.closest("svg");if(!svg)return;
+ const move=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320-160,y=(e.clientY-r.top)/r.height*320-160;
+  let deg=Math.atan2(x,-y)*180/Math.PI;if(deg<0)deg+=360;
+  setProbeCoord(side,side==="left"?deg/360*100:deg/360*20)};
+ const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up)};
+ addEventListener("pointermove",move);addEventListener("pointerup",up);move(ev)};
 function probeDialHtml(){const gold=probeGalaxy==="輝曜";
  const ticks=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=i%5?138:130;
   return `<line x1="${160+r1*Math.sin(a)}" y1="${160-r1*Math.cos(a)}" x2="${160+144*Math.sin(a)}" y2="${160-144*Math.cos(a)}" stroke="rgba(220,228,255,${i%5?.35:.7})" stroke-width="${i%5?1:2}"/>`}).join("");
@@ -657,45 +666,79 @@ function probeDialHtml(){const gold=probeGalaxy==="輝曜";
   <ellipse cx="160" cy="160" rx="118" ry="44" fill="none" stroke="rgba(230,238,255,.5)" stroke-width="1.5" transform="rotate(-14 160 160)"/>
   <ellipse cx="160" cy="160" rx="92" ry="118" fill="none" stroke="rgba(230,238,255,.3)" stroke-width="1.2" transform="rotate(24 160 160)"/>
   ${ticks}${stars}
-  <g id="probeMark-left" transform="rotate(${probeLeft/100*360} 160 160)"><path d="M160 6 l9 16 h-18 Z" fill="#7fd4e8"/></g>
-  <g id="probeMark-right" transform="rotate(${probeRight/100*360} 160 160)"><path d="M160 314 l9 -16 h-18 Z" fill="${gold?"#f2c14e":"#b9c8ff"}"/></g>
+  <g id="probeMark-left" transform="rotate(${probeLeft/100*360} 160 160)" style="cursor:grab;touch-action:none" onpointerdown="dragProbe(event,'left')"><circle cx="160" cy="14" r="22" fill="transparent"/><path d="M160 2 l11 20 h-22 Z" fill="#7fd4e8"/></g>
+  <g id="probeMark-right" transform="rotate(${probeRight/20*360} 160 160)" style="cursor:grab;touch-action:none" onpointerdown="dragProbe(event,'right')"><circle cx="160" cy="306" r="22" fill="transparent"/><path d="M160 318 l11 -20 h-22 Z" fill="${gold?"#f2c14e":"#b9c8ff"}"/></g>
   <text x="216" y="104" class="probeDialNum" id="probeDialRight">${pad2(probeRight)}</text>
   <text x="78" y="238" class="probeDialNum" id="probeDialLeft">${pad2(probeLeft)}</text>
   <text x="160" y="166" text-anchor="middle" fill="rgba(234,240,255,.75)" font-size="17">＋</text>
  </svg>
  <div class="probeCoords">
-  ${[["left","左座標",probeLeft],["right","右座標",probeRight]].map(([side,label,v])=>`<label>${label}
-   <span class="probeCoordRow"><input type="range" id="probeRange-${side}" min="0" max="99" step="1" value="${v}" aria-label="${label}滑桿" oninput="setProbeCoord('${side}',this.value);document.getElementById('probeDial${side==="left"?"Left":"Right"}').textContent=String(this.value).padStart(2,'0')">
-   <input type="number" id="probeNum-${side}" min="0" max="99" step="1" value="${pad2(v)}" aria-label="${label}數字" onchange="setProbeCoord('${side}',this.value);render()"></span></label>`).join("")}
+  ${[["left","左座標（0–100 偶數）",probeLeft,100,2],["right","右座標（0–20）",probeRight,20,1]].map(([side,label,v,max,step])=>`<label>${label}
+   <span class="probeCoordRow"><input type="range" id="probeRange-${side}" min="0" max="${max}" step="${step}" value="${v}" aria-label="${label}滑桿" oninput="setProbeCoord('${side}',this.value)">
+   <input type="number" id="probeNum-${side}" min="0" max="${max}" step="${step}" value="${pad2(v)}" aria-label="${label}數字" onchange="setProbeCoord('${side}',this.value);render()"></span></label>`).join("")}
  </div>
  <div class="probeActions">
-  <button class="probeQuick" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">快速<br>探測</button>
-  <button class="probeStart" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">開始<br>探測${gold?'<span class="probeSurprise">驚喜掉落</span>':""}</button>
-  <button class="probeSwitch" onclick="setProbeGalaxy('${gold?"銀砂":"輝曜"}')">前往${gold?"銀砂":"輝曜"}星系 ${gold?"‹":"›"}</button>
+  <button class="probeSwitch" onclick="setProbeGalaxy('${gold?"銀砂":"輝曜"}')">${gold?"‹":""} 前往${gold?"銀砂":"輝曜"}星系 ${gold?"":"›"}</button>
+  <div class="probeBtnCol">
+   <button class="probeQuick" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">快速<br>探測</button>
+   <button class="probeStart" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">開始<br>探測${gold?'<span class="probeSurprise">驚喜掉落</span>':""}</button>
+  </div>
  </div></section>`}
+// 探測限定卡下拉：圖鑑沒有這批卡名，清單先放使用者記過的探測卡（去重），找不到就用搜尋文字手填，不編造卡名。
+function probeCardPicker(prefix,sel){const seen=new Map();
+ for(const r of probeList())if(r.card&&!seen.has(r.card))seen.set(r.card,+r.star===5?5:4);
+ const opts=[...seen.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ return `<span class="pickerLabel">得到的卡（探測限定四星／五星）</span><div class="picker">
+ <button type="button" class="pickerBtn" aria-haspopup="listbox" aria-expanded="false" onclick="togglePicker('${prefix}CardPicker',this)"><span class="pickerMain"><b id="${prefix}CardLabel">${sel?esc(sel):"選卡片…"}</b><small>可搜尋，點了跳清單；清單沒有就手填</small></span><span class="pickerArrow">▾</span></button>
+ <div class="pickerPanel" id="${prefix}CardPicker" hidden>
+ <input type="search" id="${prefix}CardSearch" placeholder="搜尋卡名…" aria-label="搜尋卡名" oninput="filterPicker(this,'${prefix}CardList')" onsearch="filterPicker(this,'${prefix}CardList')">
+ <div class="pickerList" id="${prefix}CardList" role="listbox" aria-label="探測限定卡清單">
+ ${opts.map(([name,star])=>`<button type="button" role="option" class="pickerItem" data-search="${esc(name)}" onclick="pickProbeCard('${prefix}','${esc(name)}',${star})"><b>${esc(name)}</b><small>${star} 星・探測限定</small></button>`).join("")}
+ </div><p class="pickerEmpty muted" ${opts.length?"hidden":""}>${opts.length?"找不到符合的卡。":"清單還沒有卡（圖鑑未收探測限定卡名）。"}<button type="button" onclick="pickCustomProbeCard('${prefix}')">用搜尋文字當卡名（手填）</button></p></div></div>
+ <input type="hidden" id="${prefix}Card" value="${esc(sel||"")}">`}
+window.pickProbeCard=(prefix,name,star)=>{$(prefix+"Card").value=name;$(prefix+"CardLabel").textContent=name;
+ if(star){$(prefix+"Star").value=star;if(prefix==="pr")probeStar=star;
+  document.querySelectorAll(".probeStarBtn").forEach(b=>b.classList.toggle("active",b.textContent.startsWith(star+"")))}
+ document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true)};
+window.pickCustomProbeCard=prefix=>{const q=$(prefix+"CardSearch")?.value.trim();
+ if(!q){$(prefix+"CardSearch")?.focus();return}pickProbeCard(prefix,q)};
 function probeFormHtml(r){const prefix=r?"xp-"+r.id:"pr";const star=r?+r.star:probeStar;
  const galaxy=r?r.galaxy:probeGalaxy,left=r?(r.coordLeft??probeLeft):probeLeft,right=r?(r.coordRight??probeRight):probeRight;
  return `<section class="card" ${r?'style="outline:2px solid var(--accent)"':""}><h3 style="font-size:16px">${r?"編輯探測紀錄":"這次探測得到什麼？"}</h3>
  <p class="muted">${esc(galaxy)}星系・座標 左${pad2(left)} 右${pad2(right)}</p>
  <input type="hidden" id="${prefix}Galaxy" value="${esc(galaxy)}">
- ${r?`<div class="grid2"><label>左座標<input id="${prefix}Left" type="number" min="0" max="99" value="${pad2(left)}"></label>
- <label>右座標<input id="${prefix}Right" type="number" min="0" max="99" value="${pad2(right)}"></label></div>`
+ ${r?`<div class="grid2"><label>左座標（0–100 偶數）<input id="${prefix}Left" type="number" min="0" max="100" step="2" value="${pad2(left)}"></label>
+ <label>右座標（0–20）<input id="${prefix}Right" type="number" min="0" max="20" step="1" value="${pad2(right)}"></label></div>`
  :`<input type="hidden" id="${prefix}Left" value="${left}"><input type="hidden" id="${prefix}Right" value="${right}">`}
- <div class="grid2">
- <label>得到的卡（探測限定四星／五星）<input id="${prefix}Card" placeholder="手填卡名" value="${r?esc(r.card||""):""}"></label>
- <label>日期<input id="${prefix}Date" type="date" value="${r?(r.date||""):today()}"></label></div>
- <div class="flex">${[5,4].map(n=>`<button class="pill ${r?'probeStar-'+r.id:''} ${star===n?'active':''}" onclick="${r?`$('${prefix}Star').value='${n}';document.querySelectorAll('.probeStar-${r.id}').forEach(b=>b.classList.toggle('active',b.textContent.startsWith('${n}')))`:`probeStar=${n};render()`}">${n} 星</button>`).join("")}</div>
+ ${probeCardPicker(prefix,r?r.card:"")}
+ <label>日期<input id="${prefix}Date" type="date" value="${r?(r.date||""):today()}"></label>
+ <div class="flex">${[5,4].map(n=>`<button class="pill probeStarBtn ${r?'probeStar-'+r.id:''} ${star===n?'active':''}" onclick="${r?`$('${prefix}Star').value='${n}';document.querySelectorAll('.probeStar-${r.id}').forEach(b=>b.classList.toggle('active',b.textContent.startsWith('${n}')))`:`probeStar=${n};render()`}">${n} 星</button>`).join("")}</div>
  <input type="hidden" id="${prefix}Star" value="${star}">
  <p style="margin-top:14px"><button class="primary" onclick="saveProbe('${r?r.id:""}')">${r?"儲存修改":"記錄這張卡"}</button>
  <button onclick="${r?`expanded['probeEdit-${r.id}']=false`:"expanded.probeForm=false"};render()">取消</button></p><p id="${prefix}Msg" class="red"></p></section>`}
 window.saveProbe=async id=>{const prefix=id?"xp-"+id:"pr";const card=$(prefix+"Card").value.trim(),msg=$(prefix+"Msg");
- if(!card){msg.textContent="請填得到的卡名（只記探測限定的四星／五星）";return}
- const left=Math.max(0,Math.min(99,parseInt($(prefix+"Left").value,10)||0)),right=Math.max(0,Math.min(99,parseInt($(prefix+"Right").value,10)||0));
+ if(!card){msg.textContent="請選得到的卡（清單沒有就搜尋後手填，只記探測限定的四星／五星）";return}
+ const left=clampLeft($(prefix+"Left").value),right=clampRight($(prefix+"Right").value);
  const rec={id:id||("probe-"+Date.now()),galaxy:$(prefix+"Galaxy").value==="輝曜"?"輝曜":"銀砂",coordLeft:left,coordRight:right,coord:`左${pad2(left)} 右${pad2(right)}`,card,star:+$(prefix+"Star").value===4?4:5,date:$(prefix+"Date").value||today()};
  if(id){const i=probeList().findIndex(r=>r.id===id);if(i>-1)state.probes[i]=rec;expanded["probeEdit-"+id]=false}
  else{probeList().push(rec);expanded.probeForm=false}
  await saveState();render()};
 window.delProbe=async id=>{if(!confirm("確定要刪除這筆探測紀錄嗎？這個動作無法復原。"))return;state.probes=probeList().filter(r=>r.id!==id);await saveState();render()};
+// 每張卡最常出的座標：只用使用者自己的紀錄算，同次數並列，明細可展開。
+function probeCardStatsHtml(all){if(!all.length)return"";
+ const byCard=new Map();
+ for(const r of all){if(!r.card)continue;const key=probeCoordText(r);
+  if(!byCard.has(r.card))byCard.set(r.card,{card:r.card,star:+r.star===5?5:4,total:0,coords:new Map()});
+  const c=byCard.get(r.card);c.total++;c.coords.set(key,(c.coords.get(key)||0)+1)}
+ const cards=[...byCard.values()].sort((a,b)=>b.total-a.total||b.star-a.star||a.card.localeCompare(b.card));
+ return `<section class="card"><h3 style="font-size:16px">每張卡最常出的座標 ${dots("座標統計說明","<p>只用你自己的探測紀錄算：每張卡出現次數、出現最多次的座標組合（同次數並列），點開可看各座標次數明細。不是外部攻略座標。</p>")}</h3>
+ ${cards.map((c,i)=>{const coords=[...c.coords.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const top=coords[0][1],best=coords.filter(([,n])=>n===top).map(([k])=>k);
+  return `<div class="row"><span><b>${esc(c.card)}</b> <span class="badge ${c.star===5?"b-gold":"b-pink"}">${c.star===5?"五星":"四星"}</span><br>
+  <span class="muted">最常出：${best.map(esc).join("、")}（${top} 次）</span></span>
+  <span class="flex"><b class="font-num" style="font-size:18px">${c.total} 次</b>
+  <button onclick="expanded['probeCardStat-${i}']=!expanded['probeCardStat-${i}'];render()">${expanded["probeCardStat-"+i]?"收起明細 ▴":"各座標明細 ▾"}</button></span></div>
+  ${expanded["probeCardStat-"+i]?coords.map(([k,n])=>`<div class="row" style="padding-left:16px"><span class="muted">座標 ${esc(k)}</span><span class="font-num">${n} 次</span></div>`).join(""):""}`}).join("")}</section>`}
 function renderProbes(){const all=probeList();const list=all.filter(r=>probeFilter==="全部"||r.galaxy===probeFilter)
   .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||String(b.id).localeCompare(String(a.id)));
  const statCard=(label,st,cls)=>`<div class="stat"><b class="font-num ${cls}" style="font-size:24px">五星 ${st.five}・四星 ${st.four}</b><div class="small">${label}・共 ${st.total} 筆</div></div>`;
@@ -704,6 +747,7 @@ function renderProbes(){const all=probeList();const list=all.filter(r=>probeFilt
  ${probeDialHtml()}
  <div id="probeForm">${expanded.probeForm?probeFormHtml(null):""}</div>
  <div class="grid4" style="margin-top:16px">${statCard("全部星系",probeStats(all),"pink")}${statCard("銀砂星系",probeStats(all.filter(r=>r.galaxy==="銀砂")),"blue")}${statCard("輝曜星系",probeStats(all.filter(r=>r.galaxy==="輝曜")),"gold")}<div class="stat"><b class="font-num" style="font-size:24px">${all.length} 筆</b><div class="small">探測限定卡紀錄</div></div></div>
+ ${probeCardStatsHtml(all)}
  <div class="flex" style="margin-top:24px">${["全部","銀砂","輝曜"].map(f=>`<button class="pill ${probeFilter===f?'active':''}" onclick="probeFilter='${f}';render()">${f==="全部"?"全部":f+"星系"}</button>`).join("")}</div>
  ${list.length?list.map(r=>`<div class="card flex has-edit" style="padding:12px 40px 28px 16px"><span><b>${esc(r.card)}</b> <span class="badge ${+r.star===5?"b-gold":"b-pink"}">${+r.star===5?"五星":"四星"}</span> <span class="badge ${r.galaxy==="輝曜"?"b-gold":"b-blue"}">${esc(r.galaxy)}星系</span><br><span class="muted">座標 ${esc(probeCoordText(r))} · ${r.date?fmtD(r.date):"日期未記錄"}</span></span>
  ${dots("探測紀錄詳情",`<p>${esc(r.galaxy)}星系・座標 ${esc(probeCoordText(r))}・${r.date||"日期未記錄"}</p><p>${+r.star===5?"五星":"四星"}：${esc(r.card)}</p>`)}
