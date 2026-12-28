@@ -7,7 +7,7 @@ h2{font-size:20px;font-weight:900}h3{font-size:18px;font-weight:900}h4{font-size
 button{border:0;border-radius:999px;padding:8px 16px;background:var(--surface-alt);color:var(--text);cursor:pointer;font:inherit;font-weight:700;min-height:2rem}button:active{transform:scale(.97)}
 button.primary,.tab.active,.ver.active,.pill.active{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(242,118,46,.35)}
 button:disabled{opacity:.45}.tab{flex:1;white-space:nowrap;padding:10px 8px;font-size:14px;background:#fff;color:var(--dim);box-shadow:0 2px 8px #8b7bb822}
-nav{display:flex;gap:8px;margin-top:20px}.muted{color:var(--dim);font-size:14px}.small{font-size:12px;color:var(--dim)}
+nav{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}.tab{flex:1 1 28%}.muted{color:var(--dim);font-size:14px}.small{font-size:12px;color:var(--dim)}
 label{display:block;margin:10px 0;font-size:14px}input,select,textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:16px;margin-top:4px;background:var(--surface-alt);font:inherit;min-height:2rem}
 input[type=checkbox],input[type=radio]{width:auto;accent-color:#e7549c}:focus{outline:2px solid #2fb3a3}::selection{background:#ffd6e8}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:640px){.grid4{grid-template-columns:repeat(4,1fr)}.grid2{grid-template-columns:1fr 1fr}}
@@ -55,3 +55,26 @@ details summary{cursor:pointer;font-weight:700}.switch{width:56px;height:32px;bo
 .edit-pencil i svg,.delete-icon i svg{width:11px;height:11px;fill:none;stroke:var(--dim);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .edit-pencil:hover i,.delete-icon:hover i{border-color:var(--accent)}
 .edit-pencil:hover i svg,.delete-icon:hover i svg{stroke:var(--accent)}
+
+/* 星間探測星盤：仿遊戲深藍星空介面 */
+.probeStage{position:relative;margin-top:16px;border-radius:28px;padding:22px 18px 20px;color:#eaf0ff;overflow:hidden;background:radial-gradient(circle at 78% 12%,#5a6db8aa 0 60px,transparent 130px),radial-gradient(circle at 12% 88%,#3a4a8aaa 0 70px,transparent 140px),linear-gradient(165deg,#101736,#1a2450 55%,#0d1330);box-shadow:0 14px 34px rgba(20,27,61,.4)}
+.probeStage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 1px,transparent 1.6px),radial-gradient(circle,#cdd9ff 1px,transparent 1.6px);background-size:90px 90px,140px 140px;background-position:10px 20px,60px 70px;opacity:.5;pointer-events:none}
+.probeStage>*{position:relative}
+.probeGalaxyName{position:absolute;top:20px;left:20px;display:flex;gap:6px;font-weight:900;font-size:26px;letter-spacing:.18em;text-shadow:0 2px 14px #8fb7ff}
+.probeGalaxyName span{writing-mode:vertical-rl}
+.probeGalaxyName span:last-child{margin-top:34px;font-size:21px;opacity:.92}
+.probeDial{display:block;width:min(88vw,380px);margin:6px auto 0}
+.probeDialNum{fill:#eaf0ff;font-family:Rajdhani,"Noto Sans TC",sans-serif;font-size:25px;font-weight:700}
+.probeCoords{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.probeCoords label{color:#cdd9ff;margin:0}
+.probeCoordRow{display:flex;align-items:center;gap:8px;margin-top:4px}
+.probeCoordRow input[type=range]{flex:1;accent-color:#7fd4e8;margin:0;padding:0;background:transparent;border:0}
+.probeStage.gold .probeCoordRow input[type=range]{accent-color:#f2c14e}
+.probeCoordRow input[type=number]{width:64px;margin:0;background:rgba(234,240,255,.12);border:1px solid rgba(205,217,255,.45);color:#fff;text-align:center;font-family:Rajdhani,sans-serif;font-size:19px;font-weight:700}
+.probeActions{display:flex;align-items:flex-end;gap:14px;margin-top:18px}
+.probeQuick{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6f83c9,#2c3a6e);color:#eaf0ff;font-size:15px;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(205,217,255,.5)}
+.probeStart{position:relative;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#93a7e8,#43579e 60%,#2a386e);color:#fff;font-size:23px;font-weight:900;letter-spacing:.14em;box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 2px rgba(220,228,255,.65)}
+.probeStage.gold .probeStart{background:radial-gradient(circle at 35% 28%,#c9a8e8,#6a4a9e 60%,#3d2a6e)}
+.probeSurprise{position:absolute;top:-8px;right:-16px;background:linear-gradient(90deg,#f2762e,#e7549c);border-radius:999px;padding:3px 10px;font-size:12px;letter-spacing:.05em;transform:rotate(8deg)}
+.probeSwitch{margin-left:auto;background:rgba(13,19,48,.55);color:#cdd9ff;border:1px solid rgba(205,217,255,.35);font-size:14px}
+@media(max-width:420px){.probeStart{width:108px;height:108px;font-size:20px}.probeQuick{width:68px;height:68px;font-size:13px}.probeSwitch{font-size:12px;padding:8px 10px}}

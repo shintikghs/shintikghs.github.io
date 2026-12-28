@@ -6,7 +6,7 @@ const CHARS=[["沈星回","⭐️"],["祁煜","🐟"],["黎深","🍐"],["秦徹
 const EMOJI=Object.fromEntries([...CHARS,["混池","✨"]]);
 let user=null,pulls=[],expenses=[],favorites=[],view="抽卡紀錄",selPool=null,selUnit=null,showCreate=false,createStep=0,createCard="",expanded={},advice=false,version=+(localStorage.getItem("forecast-version")||1),filter="全部排期",expFilter="全部",analysisTab="全部",showImport=false,importDraft="";
 const EMPTY_SETTINGS=()=>({diamonds:"",tickets:"",start:"",monthly:false,monthlyDays:"",annual:[false,false,false],annualDays:"",secret:false,packs:{},packScope:""});
-let state={units:[],guarantee:{},plans:{},settings:EMPTY_SETTINGS()};
+let state={units:[],guarantee:{},plans:{},doubleGoldIds:[],probes:[],settings:EMPTY_SETTINGS()};
 const isEmptyVal=v=>v===""||v===null||v===undefined;
 function settingsMissing(st=state.settings){const m=[];
  if(isEmptyVal(st.diamonds))m.push("目前鑽石");
@@ -61,6 +61,9 @@ function pullCardInvalid(p){const n=normCardName(p?.card_name);if(!n)return true
 const cap70=n=>Math.min(70,Math.max(0,+n||0));
 const capPad=n=>Math.min(69,Math.max(0,+n||0));
 const pullCountOver=p=>(+p?.pull_count||0)>70;
+// 雙金標記：存在 state.doubleGoldIds（雲端同步），不改抽數與統計；匯入資料若帶 double_gold 也認。
+const isDoubleGold=p=>!!p?.double_gold||(state.doubleGoldIds||[]).includes(p?.id);
+const doubleGoldBadge=p=>isDoubleGold(p)?'<span class="badge" style="background:#f6c453;color:#5b4300">雙金</span>':"";
 const pullInvalid=p=>pullCardInvalid(p)||pullCountOver(p);
 function pullInvalidText(p){const a=[];if(pullCardInvalid(p))a.push("卡名有誤，請重新選卡");if(pullCountOver(p))a.push(`抽數 ${p.pull_count} 超過 70，每張五星最多 70 抽，請重新記錄`);return a.join("；")}
 function invalidPulls(){return pulls.filter(pullInvalid)}
@@ -84,6 +87,7 @@ function fixPullFormHtml(p){const pool=poolForPull(p);const prefix="fix-"+p.id;c
  <button class="pill ${p.wanted?"active":""}" id="${prefix}Want1" onclick="setWant(1,'${prefix}')">想要的卡</button><button class="pill ${p.wanted?"":"active"}" id="${prefix}Want0" onclick="setWant(0,'${prefix}')">不是想要的卡（歪）</button></div>
  <input type="hidden" id="${prefix}WantVal" value="${p.wanted?1:0}">
  <p id="${prefix}WantNote" class="small" role="status">重新選卡後會依自推（${favorites.join("、")}）自動判定歪不歪，也可以自己改；只改抽數／日期不會動到原判定。</p></fieldset>
+ <label><input id="${prefix}Double" type="checkbox" ${isDoubleGold(p)?"checked":""}> 雙金（同一個十連出兩張五星）</label>
  <button class="primary" onclick="saveFixPull('${p.id}')">儲存修改</button> <button onclick="toggleFixPull('${p.id}')">取消</button><p id="${prefix}Msg" class="red"></p></div>`}
 window.toggleFixPull=id=>{expanded['fixPull-'+id]=!expanded['fixPull-'+id];render();if(expanded['fixPull-'+id])document.getElementById('fixPull-'+id)?.scrollIntoView({behavior:'smooth',block:'center'})};
 window.gotoFixPull=(unitId,pullId)=>{const u=state.units.find(x=>x.id===unitId);if(u){selPool=u.pool;selUnit=u.id}showCreate=false;createStep=0;view="抽卡紀錄";expanded['fixPull-'+pullId]=true;render();document.getElementById('fixPull-'+pullId)?.scrollIntoView({behavior:'smooth',block:'center'})};
@@ -96,7 +100,10 @@ window.saveFixPull=async id=>{const p=pulls.find(x=>x.id===id);const prefix="fix
  const{error}=await sb.from("pulls").update({card_name:card,character:char,pull_count:count,pull_date:date||null,wanted:$(prefix+"WantVal").value==="1"}).eq("id",id);
  if(error){msg.textContent="儲存失敗，請再試一次。";return}
  const u=state.units.find(x=>x.label===p.pool_name);
- if(u&&u.totalPulls!=null&&count!==(p.pull_count||0)){u.totalPulls+=(count-(p.pull_count||0));await saveState()}
+ state.doubleGoldIds=[...new Set(state.doubleGoldIds||[])].filter(x=>x!==id);
+ if($(prefix+"Double")?.checked)state.doubleGoldIds.push(id);
+ if(u&&u.totalPulls!=null&&count!==(p.pull_count||0)){u.totalPulls+=(count-(p.pull_count||0))}
+ await saveState();
  expanded['fixPull-'+id]=false;await load()};
 
 const formatPermanentCard=c=>formatCard(c.name,{character:c.character,permanent:true,kind:c.kind});
@@ -144,6 +151,7 @@ async function load(){$("login").hidden=true;$("app").hidden=false;$("root").inn
  state.settings={...EMPTY_SETTINGS(),...(state.settings||{})};
  state.settings.annual=Array.isArray(state.settings.annual)?state.settings.annual:[false,false,false];
  state.settings.packs=state.settings.packs||{};
+ state.probes=Array.isArray(state.probes)?state.probes:[];
  // 舊版未填就自動帶入的預設值（從未自己填過）清成空白，避免新使用者看到別人的數字
  const _st=state.settings;
  if(+_st.diamonds===56071&&+_st.tickets===12&&_st.start==="2026-12-12"&&_st.monthly===true&&+_st.monthlyDays===30&&_st.annual.every(Boolean)&&+_st.annualDays===350&&!_st.secret&&!Object.values(_st.packs).some(v=>+v>0))
@@ -204,9 +212,9 @@ function render(){updateFavEmoji();
  <button onclick="tempFavs=[...favorites];favorites=[];render()">更改</button>
  ${dots("自推與歪卡自動判定說明","<p>抽限定／復刻池時，抽到自推的限定卡自動記成想要的卡（不是歪卡）；抽到常駐卡或非自推的卡自動記成不是想要的卡（歪卡）。記錄表單裡判定會先自動選好，想偷吃其他人可以直接改，改過的判定不會再被自動蓋掉。</p><p>更改自推只影響之後新記錄的自動判定與卡池預測的禮包範圍，已經記錄好的判定不會被改寫。</p>")}
  <button class="right" onclick="sb.auth.signOut().then(()=>location.reload())">登出</button></div>
- <nav>${["抽卡紀錄","消費紀錄","卡池預測","統計圖表"].map(t=>`<button class="tab ${view===t?'active':''}" onclick="view='${t}';render()">${t}${tabMissing(t)?`<span class="req-dot" id="tabDot-${t}" title="有必填還沒填" aria-label="有必填還沒填"></span>`:""}${t==="消費紀錄"?` <span class="font-num">NT$${totalExp.toLocaleString()}</span>`:""}</button>`).join("")}</nav>
+ <nav>${["抽卡紀錄","星間探測","消費紀錄","卡池預測","統計圖表"].map(t=>`<button class="tab ${view===t?'active':''}" onclick="view='${t}';render()">${t}${tabMissing(t)?`<span class="req-dot" id="tabDot-${t}" title="有必填還沒填" aria-label="有必填還沒填"></span>`:""}${t==="消費紀錄"?` <span class="font-num">NT$${totalExp.toLocaleString()}</span>`:""}</button>`).join("")}</nav>
  <div id="page"></div>`;
- ({ "抽卡紀錄":renderPulls,"消費紀錄":renderExpenses,"卡池預測":renderForecast,"統計圖表":renderStatsPage })[view]()}
+ ({ "抽卡紀錄":renderPulls,"星間探測":renderProbes,"消費紀錄":renderExpenses,"卡池預測":renderForecast,"統計圖表":renderStatsPage })[view]()}
 let tempFavs=[];
 window.toggleFav=n=>{tempFavs=tempFavs.includes(n)?tempFavs.filter(x=>x!==n):[...tempFavs,n];render()};
 window.confirmFavs=async()=>{favorites=tempFavs;await saveFavs();render()};
@@ -299,6 +307,7 @@ function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!wi
  <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
  <button class="pill" id="cWant1" onclick="setCreateWant(1)">想要的卡</button><button class="pill" id="cWant0" onclick="setCreateWant(0)">不是想要的卡（歪）</button></div>
  <p id="cWantNote" class="small" role="status">選好卡片後會依自推（${favorites.join("、")}）自動判定歪不歪，也可以自己改。</p></fieldset>
+ <label><input id="cDouble" type="checkbox"> 雙金（同一個十連出兩張五星）</label>
  <label><input id="cExclude" type="checkbox"> 抽數不明・不計入統計（只記備註）</label>
  <button class="primary" onclick="saveCreateRecord()">儲存這筆記錄</button> <button onclick="showCreate=false;createStep=0;createCard='';render()">取消</button><p id="cMsg" class="red"></p></section>`:`<p class="muted">先選卡池，選好就在這裡填「幾抽抽到哪張卡」。</p>`}
  </div>`:selUnit?`<div id="unitArea"></div>`:""}
@@ -313,7 +322,7 @@ function renderPulls(){const s=allStats();const[main,sub,luckLine]=luck();if(!wi
  <br><span id="importMsg" class="small" role="status"></span></div>`;
  renderUnitArea()}
 // 匯出備份（搬家用）：抽卡、消費、紀錄單位、保底、我推與預測設定一次匯出成 JSON 檔。
-window.exportData=()=>{const data={app:"星海紀錄",exportedAt:new Date().toISOString(),email:user?.email||"",favorites,pulls,expenses,units:state.units,guarantee:state.guarantee,plans:state.plans,settings:state.settings,forecastVersion:version};
+window.exportData=()=>{const data={app:"星海紀錄",exportedAt:new Date().toISOString(),email:user?.email||"",favorites,pulls:pulls.map(p=>({...p,double_gold:isDoubleGold(p)})),doubleGoldIds:state.doubleGoldIds||[],expenses,units:state.units,probes:state.probes||[],guarantee:state.guarantee,plans:state.plans,settings:state.settings,forecastVersion:version};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="星海紀錄-匯出-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 // 匯入備份（搬家用）：貼上匯出 JSON 文字或上傳檔案，覆寫目前登入帳號自己的抽卡、消費、單位、保底、我推與預測設定。
@@ -336,7 +345,7 @@ async function importFromText(rawText){if(!user)return;
  for(const p of data.pulls){if(!isObj(p)||!str(p.pool_name)||!str(p.card_name)||!dateOk(p.pull_date)||![null,"limited","rerun","none"].includes(p.chain??null)){fail("匯入失敗：抽卡紀錄格式不對，已取消（原資料未更動）。");return}
   const count=p.pull_count==null?null:+p.pull_count;
   if(count!==null&&(!Number.isFinite(count)||count<0||count>10000)){fail("匯入失敗：抽數格式不對，已取消（原資料未更動）。");return}
-  newPulls.push({user_id:user.id,pool_name:p.pool_name,card_name:p.card_name,character:str(p.character,20)||"",chain:p.chain||null,pull_count:count,pull_date:p.pull_date||null,wanted:!!p.wanted})}
+  newPulls.push({user_id:user.id,pool_name:p.pool_name,card_name:p.card_name,character:str(p.character,20)||"",chain:p.chain||null,pull_count:count,pull_date:p.pull_date||null,wanted:!!p.wanted,_dg:!!p.double_gold})}
  const newExpenses=[];
  for(const e of data.expenses){const amount=+e?.amount;
   if(!isObj(e)||!str(e.name)||!Number.isFinite(amount)||amount<0||amount>10000000||!dateOk(e.exp_date)||(e.pool_name!=null&&!str(e.pool_name))){fail("匯入失敗：消費紀錄格式不對，已取消（原資料未更動）。");return}
@@ -345,26 +354,27 @@ async function importFromText(rawText){if(!user)return;
  for(const u of data.units){if(!isObj(u)||!str(u.pool)||!str(u.label)){fail("匯入失敗：紀錄單位格式不對，已取消（原資料未更動）。");return}
   const copy={...u};copy.id=String(copy.id||("import-"+Date.now()+"-"+newUnits.length));if(seenIds.has(copy.id))copy.id+="-"+newUnits.length;seenIds.add(copy.id);newUnits.push(copy)}
  const newFavorites=[...new Set(data.favorites.filter(n=>CHARS.some(([c])=>c===n)))];
- const newState={units:newUnits,guarantee:isObj(data.guarantee)?data.guarantee:{},plans:isObj(data.plans)?data.plans:{},settings:{...EMPTY_SETTINGS(),...data.settings}};
+ const newState={units:newUnits,probes:Array.isArray(data.probes)?data.probes:(state.probes||[]),guarantee:isObj(data.guarantee)?data.guarantee:{},plans:isObj(data.plans)?data.plans:{},settings:{...EMPTY_SETTINGS(),...data.settings}};
  newState.settings.annual=Array.isArray(newState.settings.annual)?newState.settings.annual.slice(0,3):[false,false,false];
  while(newState.settings.annual.length<3)newState.settings.annual.push(false);
  newState.settings.packs=isObj(newState.settings.packs)?newState.settings.packs:{};
  const newVersion=[1,2,3].includes(+data.forecastVersion)?+data.forecastVersion:version;
  if(!confirm(`匯入會覆寫你目前帳號的全部資料（抽卡 ${pulls.length} 筆、消費 ${expenses.length} 筆），改成匯入資料裡的抽卡 ${newPulls.length} 筆、消費 ${newExpenses.length} 筆。確定匯入？`))return;
  if(msg)msg.textContent="匯入中…";
- const oldPulls=pulls.map(({pool_name,card_name,character,chain,pull_count,pull_date,wanted})=>({user_id:user.id,pool_name,card_name,character,chain,pull_count,pull_date,wanted}));
+ const oldPulls=pulls.map(p=>({user_id:user.id,pool_name:p.pool_name,card_name:p.card_name,character:p.character,chain:p.chain,pull_count:p.pull_count,pull_date:p.pull_date,wanted:p.wanted,_dg:isDoubleGold(p)}));
  const oldExpenses=expenses.map(({name,amount,exp_date,pool_name})=>({user_id:user.id,name,amount,exp_date,pool_name}));
  const oldFavorites=[...favorites],oldState=JSON.parse(JSON.stringify(state)),oldVersion=version;
  const insertAll=async(table,rows)=>{for(let i=0;i<rows.length;i+=200){const{error}=await sb.from(table).insert(rows.slice(i,i+200));if(error)throw error}};
+ const insertPulls=async rows=>{const ids=[];for(let i=0;i<rows.length;i+=200){const batch=rows.slice(i,i+200).map(({_dg,...r})=>r);const{data,error}=await sb.from("pulls").insert(batch).select("id");if(error)throw error;(data||[]).forEach(r=>ids.push(r.id))}return rows.map((r,i)=>r._dg?ids[i]:null).filter(Boolean)};
  try{
   let r=await sb.from("pulls").delete().eq("user_id",user.id);if(r.error)throw r.error;
   r=await sb.from("expenses").delete().eq("user_id",user.id);if(r.error)throw r.error;
-  await insertAll("pulls",newPulls);await insertAll("expenses",newExpenses);
+  newState.doubleGoldIds=await insertPulls(newPulls);await insertAll("expenses",newExpenses);
   favorites=newFavorites;state=newState;version=newVersion;localStorage.setItem("forecast-version",String(version));
   await saveFavs();await saveState();
  }catch(err){
   try{await sb.from("pulls").delete().eq("user_id",user.id);await sb.from("expenses").delete().eq("user_id",user.id);
-   await insertAll("pulls",oldPulls);await insertAll("expenses",oldExpenses);
+   oldState.doubleGoldIds=await insertPulls(oldPulls);await insertAll("expenses",oldExpenses);
    favorites=oldFavorites;state=oldState;version=oldVersion;localStorage.setItem("forecast-version",String(version));await saveFavs();await saveState();
    fail("匯入失敗，已回復原本資料。請確認貼上／上傳的資料後再試一次。");
   }catch{fail("匯入失敗，回復也未完成，請先不要再匯入，並截圖聯絡協助。")}
@@ -389,8 +399,9 @@ window.saveCreateRecord=async()=>{const pool=window.CATALOG.find(p=>p.name===sel
   u={id:Date.now()+"",pool:selPool,label,note:exclude&&card?formatCardByName(card)+" 抽數不明":"",chain,openingPad:chainPad(chain),date,exclude,pad:0,totalPulls:0,year:pool.year};state.units.push(u)}
  const prevTotal=unitStats(u).total;
  if(card&&!exclude){const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
-  const{error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain,pull_count:count,pull_date:date||null,wanted:!!(createWantVal??(!isPermanentCard(card)&&favorites.includes(char)))});
+  const{data:ins,error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain,pull_count:count,pull_date:date||null,wanted:!!(createWantVal??(!isPermanentCard(card)&&favorites.includes(char)))}).select("id").single();
   if(error){if(isNew)state.units=state.units.filter(x=>x.id!==u.id);msg.textContent="儲存失敗，請再試一次。";return}
+  if($("cDouble")?.checked&&ins?.id)state.doubleGoldIds=[...new Set([...(state.doubleGoldIds||[]),ins.id])];
   u.totalPulls=prevTotal+count;u.pad=0;delete u.reportedPad}
  else if(!exclude){u.totalPulls=prevTotal+count;u.pad=(u.pad||0)+count;if(u.reportedPad!=null)u.reportedPad+=count}
  if(date&&(!u.date||date>u.date))u.date=date;
@@ -426,8 +437,8 @@ function renderUnitArea(){if(!$("unitArea"))return;const pool=window.CATALOG.fin
  <div id="pullForm">${expanded.pullForm?pullFormHtml(u):""}</div>
  <h4 class="muted">五星紀錄（新到舊）</h4>
  ${st.ps.length?st.ps.map(p=>{const bad=pullInvalid(p);return `<div class="row has-edit" style="background:var(--gold-soft);border-radius:16px;padding:8px 12px 28px;${bad?"outline:2px solid var(--danger)":""}"><span>${bad?invalidDot(pullInvalidText(p)):""}<b class="font-num gold">${cap70(p.pull_count)} 抽</b> ${esc(formatCardByName(p.card_name))} <span class="gold">♥♥♥♥♥</span>
- <span class="badge ${p.wanted?"b-pink":""}" style="${p.wanted?"":"background:#fff;color:var(--danger)"}">${p.wanted?"想要的卡":"不是想要的卡"}</span>${bad?` <span class="badge" style="background:#fff;color:var(--danger)">${esc(pullInvalidText(p))}</span>`:""}</span>
- <span>${dots(formatCardByName(p.card_name)+"詳情",`<p>實際 ${cap70(p.pull_count)} 抽出卡。</p><p>${p.pull_date||"日期未記錄"}</p>${bad?`<p>${esc(pullInvalidText(p))}。統計先以 70 抽封頂，點鉛筆重新記錄。</p>`:""}`)}
+ <span class="badge ${p.wanted?"b-pink":""}" style="${p.wanted?"":"background:#fff;color:var(--danger)"}">${p.wanted?"想要的卡":"不是想要的卡"}</span>${doubleGoldBadge(p)}${bad?` <span class="badge" style="background:#fff;color:var(--danger)">${esc(pullInvalidText(p))}</span>`:""}</span>
+ <span>${dots(formatCardByName(p.card_name)+"詳情",`<p>實際 ${cap70(p.pull_count)} 抽出卡。${isDoubleGold(p)?"雙金：同一個十連出兩張五星。":""}</p><p>${p.pull_date||"日期未記錄"}</p>${bad?`<p>${esc(pullInvalidText(p))}。統計先以 70 抽封頂，點鉛筆重新記錄。</p>`:""}`)}
 </span>${trash("刪除這張五星",`delPull('${p.id}')`)}${pencil(bad?"重新記錄":"編輯這張五星",`toggleFixPull('${p.id}')`)}</div>${expanded['fixPull-'+p.id]?fixPullFormHtml(p):""}`}).join("")
  :`<p class="muted">${u.exclude?"沒有計入統計的五星紀錄。":"還沒有五星紀錄。"}</p>`}${trash("刪除紀錄單位",`delUnit('${u.id}')`)}${pencil("編輯紀錄單位",`editUnit('${u.id}')`)}</section>`}
 window.createUnit=async()=>{const label=$("uLabel").value.trim();if(!label){$("uMsg").textContent="請輸入紀錄單位名稱";return}
@@ -471,6 +482,7 @@ function pullFormHtml(u,prefix="p"){const pool=window.CATALOG.find(p=>p.name===u
  <fieldset style="border:0"><legend>是否為想要的卡（歪不歪）</legend><div class="flex">
  <button class="pill" id="${prefix}Want1" onclick="setWant(1,'${prefix}')">想要的卡</button><button class="pill" id="${prefix}Want0" onclick="setWant(0,'${prefix}')">不是想要的卡（歪）</button><button class="pill">待確認</button></div>
  <p id="${prefix}WantNote" class="small" role="status">選好卡片後會依自推（${favorites.join("、")}）自動判定歪不歪，也可以自己改。</p></fieldset>
+ <label><input id="${prefix}Double" type="checkbox"> 雙金（同一個十連出兩張五星）</label>
  <label>備註（可不填）<input id="${prefix}Note" placeholder="例如：單抽出奇蹟！"></label>
  <button class="primary" onclick="addPull('${u.id}','${prefix}')">記錄這張五星</button> <button onclick="expanded.pullForm=false;expanded['pullForm-${u.id}']=false;render()">取消</button><p id="${prefix}Msg" class="red"></p></div>`}
 let wantVal=null;
@@ -484,9 +496,10 @@ window.addPull=async(id,prefix="p")=>{const u=state.units.find(x=>x.id===id);con
  if(count>70){$(prefix+"Msg").textContent="每張五星最多 70 抽（70 抽保底），請填距離上一張五星的抽數，不要填累計抽數。";$(prefix+"Count").focus();return}
  const pool=window.CATALOG.find(p=>p.name===u.pool);if($(prefix+"Date").value&&!dateInPool(pool,$(prefix+"Date").value)){$(prefix+"Msg").textContent="日期不在開池時間內（"+poolWindowText(pool)+"），請改選開池期間內的日期。";return}
  const char=(CHARS.find(([n])=>card.startsWith(n))||[])[0]||"";
- const{error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain:u.chain,pull_count:count,pull_date:$(prefix+"Date").value||null,wanted:!!wantVal});
- if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}u.totalPulls=unitStats(u).total+count;u.pad=0;delete u.reportedPad;const pd=$(prefix+"Date").value;if(pd&&(!u.date||pd>u.date))u.date=pd;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
-window.delPull=async id=>{if(!confirm("確定要刪除這張五星紀錄嗎？這個動作無法復原。"))return;const p=pulls.find(x=>x.id===id);const{error}=await sb.from("pulls").delete().eq("id",id);if(error){alert("刪除失敗，請再試一次。");return}const u=p&&state.units.find(x=>x.label===p.pool_name);if(u&&u.totalPulls!=null){u.totalPulls-=(p.pull_count||0);await saveState()}await load()};
+ const{data:ins,error}=await sb.from("pulls").insert({user_id:user.id,pool_name:u.label,card_name:card,character:char,chain:u.chain,pull_count:count,pull_date:$(prefix+"Date").value||null,wanted:!!wantVal}).select("id").single();
+ if(error){$(prefix+"Msg").textContent="儲存失敗，請再試一次。";return}
+ if($(prefix+"Double")?.checked&&ins?.id)state.doubleGoldIds=[...new Set([...(state.doubleGoldIds||[]),ins.id])];u.totalPulls=unitStats(u).total+count;u.pad=0;delete u.reportedPad;const pd=$(prefix+"Date").value;if(pd&&(!u.date||pd>u.date))u.date=pd;expanded.pullForm=false;expanded['pullForm-'+u.id]=false;await saveState();await load()};
+window.delPull=async id=>{if(!confirm("確定要刪除這張五星紀錄嗎？這個動作無法復原。"))return;const p=pulls.find(x=>x.id===id);const{error}=await sb.from("pulls").delete().eq("id",id);if(error){alert("刪除失敗，請再試一次。");return}const u=p&&state.units.find(x=>x.label===p.pool_name);if(u&&u.totalPulls!=null)u.totalPulls-=(p.pull_count||0);state.doubleGoldIds=(state.doubleGoldIds||[]).filter(x=>x!==id);await saveState();await load()};
 function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
  const byMonth={};expenses.forEach(e=>{const k=e.exp_date?e.exp_date.slice(0,7):"未記錄";byMonth[k]=(byMonth[k]||0)+e.amount});
  const max=Math.max(1,...Object.values(byMonth));
@@ -615,6 +628,88 @@ function forecastRows(){let spent=0,spentTix=0;return window.FORECAST[version].m
  if(p.want&&e[2]!=="免五")spent+=Math.max(0,row.planned-gift-pack);return row})}
 function consensus(name){const starts=[1,2,3].map(v=>window.FORECAST[v].find(e=>e[0]===name)?.[3]).filter(Boolean);
  if(starts.length<2)return"單一來源";const ds=starts.map(s=>new Date(s));return(Math.max(...ds)-Math.min(...ds))/86400000>14?"日期分歧":"多方一致"}
+// 星間探測：版面仿遊戲星盤（深藍星空、左上直式星系名、中央圓盤刻度、開始／快速探測、前往另一星系）。
+// 跟抽卡完全分開記，不進抽卡統計／保底／稱號。只記探測限定的四星／五星，卡名手填＋選星級，不編造卡名。
+// 紀錄跟著 state 存進 forecast_settings.wants（雲端、綁帳號），不需新資料表。
+let probeGalaxy="銀砂",probeFilter="全部",probeStar=5,probeLeft=24,probeRight=4;
+const probeList=()=>Array.isArray(state.probes)?state.probes:(state.probes=[]);
+const pad2=n=>String(Math.max(0,Math.min(99,+n||0))).padStart(2,"0");
+const probeCoordText=r=>r.coordLeft!=null?`左${pad2(r.coordLeft)} 右${pad2(r.coordRight)}`:(r.coord||"未記錄");
+function probeStats(list){return{total:list.length,five:list.filter(r=>+r.star===5).length,four:list.filter(r=>+r.star===4).length}}
+window.setProbeGalaxy=g=>{probeGalaxy=g;if(g==="銀砂"){probeLeft=24;probeRight=4}else{probeLeft=20;probeRight=5}render()};
+window.setProbeCoord=(side,v)=>{const n=Math.max(0,Math.min(99,parseInt(v,10)||0));
+ if(side==="left")probeLeft=n;else probeRight=n;
+ const num=$("probeNum-"+side),rng=$("probeRange-"+side),mark=$("probeMark-"+side);
+ if(num)num.value=pad2(n);if(rng)rng.value=n;
+ if(mark)mark.setAttribute("transform",`rotate(${n/100*360} 160 160)`)};
+function probeDialHtml(){const gold=probeGalaxy==="輝曜";
+ const ticks=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,r1=i%5?138:130;
+  return `<line x1="${160+r1*Math.sin(a)}" y1="${160-r1*Math.cos(a)}" x2="${160+144*Math.sin(a)}" y2="${160-144*Math.cos(a)}" stroke="rgba(220,228,255,${i%5?.35:.7})" stroke-width="${i%5?1:2}"/>`}).join("");
+ const stars=[[70,60,2],[250,48,1.6],[286,150,2.2],[52,210,1.5],[120,282,1.8],[238,268,1.4],[160,36,1.3],[36,120,1.2]]
+  .map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#eaf0ff" opacity=".85"/>`).join("");
+ return `<section class="probeStage ${gold?"gold":""}" aria-label="${probeGalaxy}星系星盤">
+ <div class="probeGalaxyName"><span>${probeGalaxy.slice(0,1)}</span><span>${probeGalaxy.slice(1)}星系</span></div>
+ <svg class="probeDial" viewBox="0 0 320 320" role="img" aria-label="座標星盤，左${pad2(probeLeft)}，右${pad2(probeRight)}">
+  <defs><radialGradient id="probeCore" cx="50%" cy="46%"><stop offset="0%" stop-color="${gold?"#8a6fd6":"#4a5fa5"}" stop-opacity=".85"/><stop offset="55%" stop-color="${gold?"#4b3a7d":"#2c3a6e"}" stop-opacity=".55"/><stop offset="100%" stop-color="#141b3d" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="160" cy="160" r="150" fill="url(#probeCore)"/>
+  <circle cx="160" cy="160" r="144" fill="none" stroke="rgba(200,212,255,.35)" stroke-width="10"/>
+  <circle cx="160" cy="160" r="118" fill="none" stroke="rgba(200,212,255,.28)" stroke-width="1.5" stroke-dasharray="3 6"/>
+  <ellipse cx="160" cy="160" rx="118" ry="44" fill="none" stroke="rgba(230,238,255,.5)" stroke-width="1.5" transform="rotate(-14 160 160)"/>
+  <ellipse cx="160" cy="160" rx="92" ry="118" fill="none" stroke="rgba(230,238,255,.3)" stroke-width="1.2" transform="rotate(24 160 160)"/>
+  ${ticks}${stars}
+  <g id="probeMark-left" transform="rotate(${probeLeft/100*360} 160 160)"><path d="M160 6 l9 16 h-18 Z" fill="#7fd4e8"/></g>
+  <g id="probeMark-right" transform="rotate(${probeRight/100*360} 160 160)"><path d="M160 314 l9 -16 h-18 Z" fill="${gold?"#f2c14e":"#b9c8ff"}"/></g>
+  <text x="216" y="104" class="probeDialNum" id="probeDialRight">${pad2(probeRight)}</text>
+  <text x="78" y="238" class="probeDialNum" id="probeDialLeft">${pad2(probeLeft)}</text>
+  <text x="160" y="166" text-anchor="middle" fill="rgba(234,240,255,.75)" font-size="17">＋</text>
+ </svg>
+ <div class="probeCoords">
+  ${[["left","左座標",probeLeft],["right","右座標",probeRight]].map(([side,label,v])=>`<label>${label}
+   <span class="probeCoordRow"><input type="range" id="probeRange-${side}" min="0" max="99" step="1" value="${v}" aria-label="${label}滑桿" oninput="setProbeCoord('${side}',this.value);document.getElementById('probeDial${side==="left"?"Left":"Right"}').textContent=String(this.value).padStart(2,'0')">
+   <input type="number" id="probeNum-${side}" min="0" max="99" step="1" value="${pad2(v)}" aria-label="${label}數字" onchange="setProbeCoord('${side}',this.value);render()"></span></label>`).join("")}
+ </div>
+ <div class="probeActions">
+  <button class="probeQuick" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">快速<br>探測</button>
+  <button class="probeStart" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">開始<br>探測${gold?'<span class="probeSurprise">驚喜掉落</span>':""}</button>
+  <button class="probeSwitch" onclick="setProbeGalaxy('${gold?"銀砂":"輝曜"}')">前往${gold?"銀砂":"輝曜"}星系 ${gold?"‹":"›"}</button>
+ </div></section>`}
+function probeFormHtml(r){const prefix=r?"xp-"+r.id:"pr";const star=r?+r.star:probeStar;
+ const galaxy=r?r.galaxy:probeGalaxy,left=r?(r.coordLeft??probeLeft):probeLeft,right=r?(r.coordRight??probeRight):probeRight;
+ return `<section class="card" ${r?'style="outline:2px solid var(--accent)"':""}><h3 style="font-size:16px">${r?"編輯探測紀錄":"這次探測得到什麼？"}</h3>
+ <p class="muted">${esc(galaxy)}星系・座標 左${pad2(left)} 右${pad2(right)}</p>
+ <input type="hidden" id="${prefix}Galaxy" value="${esc(galaxy)}">
+ ${r?`<div class="grid2"><label>左座標<input id="${prefix}Left" type="number" min="0" max="99" value="${pad2(left)}"></label>
+ <label>右座標<input id="${prefix}Right" type="number" min="0" max="99" value="${pad2(right)}"></label></div>`
+ :`<input type="hidden" id="${prefix}Left" value="${left}"><input type="hidden" id="${prefix}Right" value="${right}">`}
+ <div class="grid2">
+ <label>得到的卡（探測限定四星／五星）<input id="${prefix}Card" placeholder="手填卡名" value="${r?esc(r.card||""):""}"></label>
+ <label>日期<input id="${prefix}Date" type="date" value="${r?(r.date||""):today()}"></label></div>
+ <div class="flex">${[5,4].map(n=>`<button class="pill ${r?'probeStar-'+r.id:''} ${star===n?'active':''}" onclick="${r?`$('${prefix}Star').value='${n}';document.querySelectorAll('.probeStar-${r.id}').forEach(b=>b.classList.toggle('active',b.textContent.startsWith('${n}')))`:`probeStar=${n};render()`}">${n} 星</button>`).join("")}</div>
+ <input type="hidden" id="${prefix}Star" value="${star}">
+ <p style="margin-top:14px"><button class="primary" onclick="saveProbe('${r?r.id:""}')">${r?"儲存修改":"記錄這張卡"}</button>
+ <button onclick="${r?`expanded['probeEdit-${r.id}']=false`:"expanded.probeForm=false"};render()">取消</button></p><p id="${prefix}Msg" class="red"></p></section>`}
+window.saveProbe=async id=>{const prefix=id?"xp-"+id:"pr";const card=$(prefix+"Card").value.trim(),msg=$(prefix+"Msg");
+ if(!card){msg.textContent="請填得到的卡名（只記探測限定的四星／五星）";return}
+ const left=Math.max(0,Math.min(99,parseInt($(prefix+"Left").value,10)||0)),right=Math.max(0,Math.min(99,parseInt($(prefix+"Right").value,10)||0));
+ const rec={id:id||("probe-"+Date.now()),galaxy:$(prefix+"Galaxy").value==="輝曜"?"輝曜":"銀砂",coordLeft:left,coordRight:right,coord:`左${pad2(left)} 右${pad2(right)}`,card,star:+$(prefix+"Star").value===4?4:5,date:$(prefix+"Date").value||today()};
+ if(id){const i=probeList().findIndex(r=>r.id===id);if(i>-1)state.probes[i]=rec;expanded["probeEdit-"+id]=false}
+ else{probeList().push(rec);expanded.probeForm=false}
+ await saveState();render()};
+window.delProbe=async id=>{if(!confirm("確定要刪除這筆探測紀錄嗎？這個動作無法復原。"))return;state.probes=probeList().filter(r=>r.id!==id);await saveState();render()};
+function renderProbes(){const all=probeList();const list=all.filter(r=>probeFilter==="全部"||r.galaxy===probeFilter)
+  .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||String(b.id).localeCompare(String(a.id)));
+ const statCard=(label,st,cls)=>`<div class="stat"><b class="font-num ${cls}" style="font-size:24px">五星 ${st.five}・四星 ${st.four}</b><div class="small">${label}・共 ${st.total} 筆</div></div>`;
+ $("page").innerHTML=`<div class="flex" style="margin-top:20px"><h2>星間探測 <span class="heart">♡</span></h2>
+ ${dots("星間探測說明","<p>照遊戲星盤調左、右座標，點「開始探測」記下這次得到的卡。只記探測限定的四星／五星（抽卡抽不到的卡），常駐卡和三星以下不用記，卡名手填、再選星級。</p><p>銀砂星系消耗藍色磁石、輝曜星系消耗金色磁石（有驚喜掉落）。探測跟抽卡分開記，不會算進抽卡統計、保底和運氣稱號。紀錄存在雲端、跟著你的帳號走。</p>")}</div>
+ ${probeDialHtml()}
+ <div id="probeForm">${expanded.probeForm?probeFormHtml(null):""}</div>
+ <div class="grid4" style="margin-top:16px">${statCard("全部星系",probeStats(all),"pink")}${statCard("銀砂星系",probeStats(all.filter(r=>r.galaxy==="銀砂")),"blue")}${statCard("輝曜星系",probeStats(all.filter(r=>r.galaxy==="輝曜")),"gold")}<div class="stat"><b class="font-num" style="font-size:24px">${all.length} 筆</b><div class="small">探測限定卡紀錄</div></div></div>
+ <div class="flex" style="margin-top:24px">${["全部","銀砂","輝曜"].map(f=>`<button class="pill ${probeFilter===f?'active':''}" onclick="probeFilter='${f}';render()">${f==="全部"?"全部":f+"星系"}</button>`).join("")}</div>
+ ${list.length?list.map(r=>`<div class="card flex has-edit" style="padding:12px 40px 28px 16px"><span><b>${esc(r.card)}</b> <span class="badge ${+r.star===5?"b-gold":"b-pink"}">${+r.star===5?"五星":"四星"}</span> <span class="badge ${r.galaxy==="輝曜"?"b-gold":"b-blue"}">${esc(r.galaxy)}星系</span><br><span class="muted">座標 ${esc(probeCoordText(r))} · ${r.date?fmtD(r.date):"日期未記錄"}</span></span>
+ ${dots("探測紀錄詳情",`<p>${esc(r.galaxy)}星系・座標 ${esc(probeCoordText(r))}・${r.date||"日期未記錄"}</p><p>${+r.star===5?"五星":"四星"}：${esc(r.card)}</p>`)}
+ ${trash("刪除探測紀錄",`delProbe('${r.id}')`)}${pencil("編輯探測紀錄",`expanded['probeEdit-${r.id}']=!expanded['probeEdit-${r.id}'];render()`)}</div>${expanded["probeEdit-"+r.id]?probeFormHtml(r):""}`).join("")
+ :`<section class="card muted">${all.length?"這個星系還沒有探測紀錄。":"還沒有探測紀錄。調好座標、點「開始探測」，把探到的四星／五星限定卡記下來。"}</section>`}`}
+
 function renderForecast(){_adviceCache=null;const rows=forecastRows();const next=rows.find(r=>planFor(r.e).want&&r.e[2]!=="免五"&&r.e[4]>=today());
  const wantCount=rows.filter(r=>planFor(r.e).want).length;
  const list=rows.filter(r=>filter==="全部排期"||(filter.includes("只看要抽")?planFor(r.e).want:filter==="只看有自推的池"?(r.e[1]==="混池"||favorites.includes(r.e[1])):r.e[2]===filter));
@@ -816,8 +911,8 @@ function renderStatsPage(){const s=allStats();const[main,sub,luckLine]=luck();
  <span class="badge" style="background:#d9f2e4;color:#276749">超歐 x${pulls.filter(p=>cap70(p.pull_count)<=20).length}</span>
  <span class="badge" style="background:#ffd6e8;color:#a63a55">超非 x${pulls.filter(p=>cap70(p.pull_count)>=65).length}</span>
  <span class="badge b-gold">一發入魂 x${pulls.filter(p=>cap70(p.pull_count)<=10).length}</span>
- <span class="badge b-pink">十連雙金 x0</span>
- ${dots("成就標籤定義","<ul><li>超歐：實際 ≤20 抽出五星</li><li>超非：實際 ≥65 抽才出五星</li><li>一發入魂：實際 ≤10 抽出五星</li><li>十連雙金：現有紀錄沒有十連資訊，以同單位相鄰兩張五星段抽數合計 ≤10 近似判斷。</li></ul>")}</div>
+ <span class="badge b-pink">十連雙金 x${pulls.filter(isDoubleGold).length}</span>
+ ${dots("成就標籤定義","<ul><li>超歐：實際 ≤20 抽出五星</li><li>超非：實際 ≥65 抽才出五星</li><li>一發入魂：實際 ≤10 抽出五星</li><li>十連雙金：依紀錄上的雙金標記計算（新增／編輯五星時可勾選），不以抽數近似判斷。</li></ul>")}</div>
  <div class="flex" style="margin-top:16px;border-bottom:1px solid var(--border)">${["全部","限定","復刻"].map(t=>`<button style="background:none;border-radius:0;${analysisTab===t?"box-shadow:inset 0 -3px 0 var(--accent)":""}" onclick="analysisTab='${t}';render()">${t}<span class="font-num small">${t==="全部"?pulls.length:pulls.filter(p=>p.chain===(t==="限定"?"limited":"rerun")).length}</span></button>`).join("")}
  <span class="right">${dots("長條與墊抽說明",`<p>長條長度依實際出卡抽數（含期初墊抽，依卡池日期接鏈推算），以 70 抽為滿格，每張五星最多 70 抽，超過的舊紀錄以 70 封頂並亮紅點請重新記錄；≤30 綠、31–55 黃、&gt;55 紅。列表由新到舊，依單位日期排序，置頂的「?」條是目前墊抽。</p><p>UP平均＝該鏈想要的卡的實際出卡抽數平均（含期初墊抽，依日期接鏈推算）。</p><p>限定目前墊 ${chainPad("limited")} 抽（${70-chainPad("limited")} 抽內必得）；復刻目前墊 ${chainPad("rerun")} 抽。</p>`)}</span></div>
  ${chains.filter(([ch,name])=>analysisTab==="全部"||analysisTab===name).map(([ch,name])=>`<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--border)">
@@ -827,9 +922,9 @@ function renderStatsPage(){const s=allStats();const[main,sub,luckLine]=luck();
  return `<div class="flex" style="padding:8px 0;border-bottom:1px solid var(--border)">
  <span style="width:40px;height:40px;border-radius:16px;background:#ffe3b3;display:flex;align-items:center;justify-content:center">${EMOJI[p.character]||"♡"}</span>
  <span style="flex:1"><span class="small" style="font-size:14px;color:var(--text)">${pullInvalid(p)?invalidDot(pullInvalidText(p)):""}${esc(formatCardByName(p.card_name))}</span>${pullInvalid(p)?` <span class="badge" style="background:#fff;color:var(--danger)">${esc(pullInvalidText(p))}</span> <button style="background:none;text-decoration:underline" onclick="gotoFixPull('${(state.units.find(u=>u.label===p.pool_name)||{}).id||""}','${p.id}')">重新記錄</button>`:""}
- ${dots(formatCardByName(p.card_name)+"詳情",`<p>${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</p><p>實際 ${pc} 抽出卡 · ${p.wanted?"想要的卡":"不是想要的卡（歪）"}</p>${pullInvalid(p)?`<p>${esc(pullInvalidText(p))}。統計先以 70 抽封頂。</p>`:""}`)}
+ ${dots(formatCardByName(p.card_name)+"詳情",`<p>${esc(unitDisplayByLabel(p.pool_name))}${p.pull_date?" · "+p.pull_date:" · 日期未記錄"}</p><p>實際 ${pc} 抽出卡 · ${p.wanted?"想要的卡":"不是想要的卡（歪）"}${isDoubleGold(p)?" · 雙金":""}</p>${pullInvalid(p)?`<p>${esc(pullInvalidText(p))}。統計先以 70 抽封頂。</p>`:""}`)}
  <div class="bar" style="width:${Math.min(100,Math.max(18,pc/70*100))}%;background:repeating-linear-gradient(115deg,#ffffff26 0 10px,transparent 10px 20px),${color}">${pc} 抽
- ${pc>=65?'<span class="badge" style="background:#fff;color:#a63a55">超非</span>':pc<=20?'<span class="badge" style="background:#fff;color:#276749">超歐</span>':""}</div></span>
+ ${pc>=65?'<span class="badge" style="background:#fff;color:#a63a55">超非</span>':pc<=20?'<span class="badge" style="background:#fff;color:#276749">超歐</span>':""}${doubleGoldBadge(p)}</div></span>
  <span style="width:36px">${p.wanted?"":'<span style="display:inline-flex;width:32px;height:32px;border:2px solid var(--pink);border-radius:50%;background:var(--pink-soft);color:var(--pink);align-items:center;justify-content:center;font-weight:900;transform:rotate(-12deg)">歪</span>'}</span></div>`}).join("")
  :`<p class="muted">${analysisTab==="復刻"?`復刻還沒有計入統計的五星（目前墊 ${chainPad("rerun")} 抽）。`:"這個鏈別還沒有五星紀錄。"}</p>`}
  </section>
