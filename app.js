@@ -687,19 +687,22 @@ function probeDialHtml(){const gold=probeGalaxy==="輝曜";
    <button class="probeStart" onclick="expanded.probeForm=true;render();document.getElementById('probeForm')?.scrollIntoView({behavior:'smooth'})">開始<br>探測${gold?'<span class="probeSurprise">驚喜掉落</span>':""}</button>
   </div>
  </div></section>`}
-// 探測限定卡下拉：圖鑑沒有這批卡名，清單先放使用者記過的探測卡（去重），找不到就用搜尋文字手填，不編造卡名。
-function probeCardPicker(prefix,sel,char){const seen=new Map();
- for(const r of probeList())if(r.card&&(!char||probeCharOf(r)===char)&&!seen.has(probeCardBare(r)))seen.set(probeCardBare(r),+r.star===5?5:4);
- const opts=[...seen.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+// 探測卡下拉清單：依輝曜／銀砂「掉落思念」截圖逐字轉錄去重。輝曜五星 15＋四星 123；銀砂只有四星（與輝曜四星同一批 123 張、無五星，三星不收）。清單沒有的可用搜尋文字手填。
+const PROBE_CARDS=[["沈星回","流光輕躍",5,"月卡"],["沈星回","毛絨陷阱",5,"月卡"],["沈星回","時光碎片",5,"月卡"],["沈星回","鎏光碎夢",4,"日卡"],["沈星回","鎏光蜃影",4,"日卡"],["沈星回","匿光守護",4,"日卡"],["沈星回","匿光星闌",4,"日卡"],["沈星回","心晴暗號",4,"日卡"],["沈星回","心晴攻略",4,"日卡"],["沈星回","弦光軌跡",4,"日卡"],["沈星回","弦光淺噠",4,"日卡"],["沈星回","暇日餘香",4,"日卡"],["沈星回","暇日約定",4,"日卡"],["沈星回","細琢辰光",4,"月卡"],["沈星回","漫航悸遇",4,"月卡"],["沈星回","兩心同",4,"月卡"],["沈星回","預謀心動",4,"月卡"],["沈星回","覓光",4,"月卡"],["沈星回","蒙光",4,"月卡"],["沈星回","星音",4,"月卡"],["沈星回","聽夢",4,"月卡"],["沈星回","暖燈心願",4,"月卡"],["沈星回","春信夏至",4,"月卡"],["沈星回","朝花夕遇",4,"月卡"],["沈星回","星河同鳴",4,"月卡"],["沈星回","微光懶陽",4,"月卡"],["沈星回","指尖甜夢",4,"月卡"],["沈星回","花野秘語",4,"月卡"],["沈星回","落雪之日",4,"月卡"],["沈星回","失控訊號",4,"月卡"],["沈星回","恰至日暮",4,"月卡"],["沈星回","定格瞬間",4,"月卡"],["沈星回","咫尺心緒",4,"月卡"],["黎深","眷眷餘暉",5,"月卡"],["黎深","失序",5,"月卡"],["黎深","餘溫過午",5,"月卡"],["黎深","終序牽懷",4,"日卡"],["黎深","終序永劫",4,"日卡"],["黎深","深林晴風",4,"日卡"],["黎深","深林山眠",4,"日卡"],["黎深","心晴樂園",4,"日卡"],["黎深","心晴邂逅",4,"日卡"],["黎深","夜色霓虹",4,"日卡"],["黎深","夜色繁星",4,"日卡"],["黎深","靜謐瞬息",4,"日卡"],["黎深","靜謐心聲",4,"日卡"],["黎深","甘味成飲",4,"月卡"],["黎深","花間逢時",4,"月卡"],["黎深","第五肋間",4,"月卡"],["黎深","聲聲惜",4,"月卡"],["黎深","堆疊心跳",4,"月卡"],["黎深","末日遊戲",4,"月卡"],["黎深","預占",4,"月卡"],["黎深","命定",4,"月卡"],["黎深","長夜",4,"月卡"],["黎深","淺嘗風甜",4,"月卡"],["黎深","深語",4,"月卡"],["黎深","秘密童話",4,"月卡"],["黎深","人間至味",4,"月卡"],["黎深","夢境裂痕",4,"月卡"],["黎深","絨雪永駐",4,"月卡"],["黎深","闌珊燈火",4,"月卡"],["黎深","不期而遇",4,"月卡"],["黎深","春日迴響",4,"月卡"],["黎深","囈語成真",4,"月卡"],["黎深","糖分密約",4,"月卡"],["黎深","薄曉危影",4,"月卡"],["祁煜","花落未夏",5,"月卡"],["祁煜","聞香",5,"月卡"],["祁煜","隱秘日出",5,"月卡"],["祁煜","烽燧同天",4,"日卡"],["祁煜","烽燧金戈",4,"日卡"],["祁煜","墜浪神威",4,"日卡"],["祁煜","墜浪盈波",4,"日卡"],["祁煜","碧海夢眠",4,"日卡"],["祁煜","碧海癒痕",4,"日卡"],["祁煜","心晴瞬間",4,"日卡"],["祁煜","心晴遊戲",4,"日卡"],["祁煜","點染晨曦",4,"日卡"],["祁煜","點染虹色",4,"日卡"],["祁煜","斑斕餘暈",4,"日卡"],["祁煜","斑斕心跡",4,"日卡"],["祁煜","馭夜燈闌",4,"月卡"],["祁煜","透明洋",4,"月卡"],["祁煜","一剪春",4,"月卡"],["祁煜","輕叩心扉",4,"月卡"],["祁煜","透亮心期",4,"月卡"],["祁煜","纏繞",4,"月卡"],["祁煜","匿影",4,"月卡"],["祁煜","覓旅",4,"月卡"],["祁煜","危險距離",4,"月卡"],["祁煜","縈香入夢",4,"月卡"],["祁煜","熾雨",4,"月卡"],["祁煜","鯨落之歌",4,"月卡"],["祁煜","午後弧光",4,"月卡"],["祁煜","迷思",4,"月卡"],["祁煜","夜海",4,"月卡"],["祁煜","光墜其間",4,"月卡"],["祁煜","海底靈犀",4,"月卡"],["祁煜","純白入夜",4,"月卡"],["祁煜","繁花漫語",4,"月卡"],["祁煜","迷失於眸",4,"月卡"],["秦徹","飛羽向夜",5,"月卡"],["秦徹","無效禁錮",5,"月卡"],["秦徹","方寸盈餘",5,"月卡"],["秦徹","純白迷吮",4,"日卡"],["秦徹","純白虔願",4,"日卡"],["秦徹","戮夜渡夢",4,"日卡"],["秦徹","戮夜灼心",4,"日卡"],["秦徹","鋒尖流連",4,"日卡"],["秦徹","鋒尖欲擒",4,"日卡"],["秦徹","秋繪映眸",4,"月卡"],["秦徹","流輝",4,"月卡"],["秦徹","喧囂時速",4,"月卡"],["秦徹","人間事",4,"月卡"],["秦徹","獨占心野",4,"月卡"],["秦徹","恣肆視線",4,"月卡"],["秦徹","溫柔弧度",4,"月卡"],["秦徹","音懸一線",4,"月卡"],["秦徹","續曲交響",4,"月卡"],["秦徹","虛位以待",4,"月卡"],["夏以晝","無盡夏",5,"月卡"],["夏以晝","暗潮邊緣",5,"月卡"],["夏以晝","限定餘味",5,"月卡"],["夏以晝","殘宵緋夢",4,"日卡"],["夏以晝","殘宵蓮燼",4,"日卡"],["夏以晝","離途幻樂",4,"日卡"],["夏以晝","離途密觸",4,"日卡"],["夏以晝","長晝如昨",4,"日卡"],["夏以晝","長晝頃刻",4,"日卡"],["夏以晝","躍躍紙端",4,"月卡"],["夏以晝","奔夏一刻",4,"月卡"],["夏以晝","繞金枝",4,"月卡"],["夏以晝","適配流言",4,"月卡"],["夏以晝","回夏",4,"月卡"],["夏以晝","天際線",4,"月卡"],["夏以晝","戲中局外",4,"月卡"],["夏以晝","預支約定",4,"月卡"]];
+
+function probeCardPicker(prefix,sel,char,galaxy){const seen=new Map();
+ for(const [ch,name,star,kind] of PROBE_CARDS.filter(c=>galaxy!=="銀砂"||c[2]===4))if(!char||ch===char)seen.set(name,[star,kind]);
+ for(const r of probeList())if(r.card&&(!char||probeCharOf(r)===char)&&!seen.has(probeCardBare(r)))seen.set(probeCardBare(r),[+r.star===5?5:4,r.kind||"月卡"]);
+ const opts=[...seen.entries()].map(([name,[star,kind]])=>[name,star,kind]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  return `<span class="pickerLabel">得到的卡（探測限定四星／五星）</span><div class="picker">
  <button type="button" class="pickerBtn" aria-haspopup="listbox" aria-expanded="false" onclick="togglePicker('${prefix}CardPicker',this)"><span class="pickerMain"><b id="${prefix}CardLabel">${sel?esc(sel):"選卡片…"}</b><small>可搜尋，點了跳清單；清單沒有就手填</small></span><span class="pickerArrow">▾</span></button>
  <div class="pickerPanel" id="${prefix}CardPicker" hidden>
  <input type="search" id="${prefix}CardSearch" placeholder="搜尋卡名…" aria-label="搜尋卡名" oninput="filterPicker(this,'${prefix}CardList')" onsearch="filterPicker(this,'${prefix}CardList')">
  <div class="pickerList" id="${prefix}CardList" role="listbox" aria-label="探測限定卡清單">
- ${opts.map(([name,star])=>`<button type="button" role="option" class="pickerItem" data-search="${esc(name)}" onclick="pickProbeCard('${prefix}','${esc(name)}',${star})"><b>${esc(name)}</b><small>${char?esc(char)+"・":""}${star} 星・探測限定</small></button>`).join("")}
- </div><p class="pickerEmpty muted" ${opts.length?"hidden":""}>${opts.length?"找不到符合的卡。":"清單還沒有卡（圖鑑未收探測限定卡名）。"}<button type="button" onclick="pickCustomProbeCard('${prefix}')">用搜尋文字當卡名（手填）</button></p></div></div>
- <input type="hidden" id="${prefix}Card" value="${esc(sel||"")}">`}
-window.pickProbeCard=(prefix,name,star)=>{$(prefix+"Card").value=name;$(prefix+"CardLabel").textContent=name;
+ ${opts.map(([name,star,kind])=>`<button type="button" role="option" class="pickerItem" data-search="${esc((char||"")+name)}" onclick="pickProbeCard('${prefix}','${esc(name)}',${star},'${kind}')"><b>${char?esc(char)+"•":""}${esc(name)}</b><small>${star} 星・${kind==="日卡"?"☀️日卡":"🌙月卡"}</small></button>`).join("")}
+ </div><p class="pickerEmpty muted" ${opts.length?"hidden":""}>${opts.length?"找不到符合的卡。":"清單找不到這張卡。"}<button type="button" onclick="pickCustomProbeCard('${prefix}')">用搜尋文字當卡名（手填）</button></p></div></div>
+ <input type="hidden" id="${prefix}Card" value="${esc(sel||"")}"><input type="hidden" id="${prefix}Kind" value="">`}
+window.pickProbeCard=(prefix,name,star,kind)=>{$(prefix+"Card").value=name;$(prefix+"CardLabel").textContent=name;const k=$(prefix+"Kind");if(k&&kind)k.value=kind;
  if(star){$(prefix+"Star").value=star;if(prefix==="pr")probeStar=star;
   document.querySelectorAll(".probeStarBtn").forEach(b=>b.classList.toggle("active",b.textContent.startsWith(star+"")))}
  document.querySelectorAll(".pickerPanel").forEach(x=>x.hidden=true)};
@@ -716,7 +719,7 @@ function probeFormHtml(r){const prefix=r?"xp-"+r.id:"pr";const star=r?+r.star:pr
  ${r?`<div class="grid2"><label>左座標（0–100 偶數）<input id="${prefix}Left" type="number" min="0" max="100" step="2" value="${pad2(left)}"></label>
  <label>右座標（0–20）<input id="${prefix}Right" type="number" min="0" max="20" step="1" value="${pad2(right)}"></label></div>`
  :`<input type="hidden" id="${prefix}Left" value="${left}"><input type="hidden" id="${prefix}Right" value="${right}">`}
- ${probeCardPicker(prefix,r?probeCardBare(r):"",char)}
+ ${probeCardPicker(prefix,r?probeCardBare(r):"",char,r?r.galaxy:probeGalaxy)}
  <label>日期<input id="${prefix}Date" type="date" value="${r?(r.date||""):today()}"></label>
  <div class="flex">${[5,4].map(n=>`<button class="pill probeStarBtn ${r?'probeStar-'+r.id:''} ${star===n?'active':''}" onclick="${r?`$('${prefix}Star').value='${n}';document.querySelectorAll('.probeStar-${r.id}').forEach(b=>b.classList.toggle('active',b.textContent.startsWith('${n}')))`:`probeStar=${n};render()`}">${n} 星</button>`).join("")}</div>
  <input type="hidden" id="${prefix}Star" value="${star}">
@@ -726,7 +729,7 @@ window.saveProbe=async id=>{const prefix=id?"xp-"+id:"pr";const card=$(prefix+"C
  if(!card){msg.textContent="請選得到的卡（清單沒有就搜尋後手填，只記探測限定的四星／五星）";return}
  const left=clampLeft($(prefix+"Left").value),right=clampRight($(prefix+"Right").value);
  const character=$(prefix+"Char").value||"",bare=character&&(card.startsWith(character+"・")||card.startsWith(character+"•"))?card.slice(character.length+1):card;
- const rec={id:id||("probe-"+Date.now()),galaxy:$(prefix+"Galaxy").value==="輝曜"?"輝曜":"銀砂",coordLeft:left,coordRight:right,coord:`左${pad2(left)} 右${pad2(right)}`,character,card:bare,star:+$(prefix+"Star").value===4?4:5,date:$(prefix+"Date").value||today()};
+ const rec={id:id||("probe-"+Date.now()),galaxy:$(prefix+"Galaxy").value==="輝曜"?"輝曜":"銀砂",coordLeft:left,coordRight:right,coord:`左${pad2(left)} 右${pad2(right)}`,character,card:bare,star:+$(prefix+"Star").value===4?4:5,kind:$(prefix+"Kind")?.value||"月卡",date:$(prefix+"Date").value||today()};
  if(id){const i=probeList().findIndex(r=>r.id===id);if(i>-1)state.probes[i]=rec;expanded["probeEdit-"+id]=false}
  else{probeList().push(rec);expanded.probeForm=false}
  await saveState();render()};
@@ -753,7 +756,7 @@ function renderProbes(){const all=probeList();const list=all.filter(r=>probeFilt
   .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||String(b.id).localeCompare(String(a.id)));
  const statCard=(label,st,cls)=>`<div class="stat"><b class="font-num ${cls}" style="font-size:24px">五星 ${st.five}・四星 ${st.four}</b><div class="small">${label}・共 ${st.total} 筆</div></div>`;
  $("page").innerHTML=`<div class="flex" style="margin-top:20px"><h2>星間探測 <span class="heart">♡</span></h2>
- ${dots("星間探測說明","<p>照遊戲星盤調左、右座標，點「開始探測」記下這次得到的卡。只記探測限定的四星／五星（抽卡抽不到的卡），常駐卡和三星以下不用記，卡名手填、再選星級。</p><p>銀砂星系消耗藍色磁石、輝曜星系消耗金色磁石（有驚喜掉落）。探測跟抽卡分開記，不會算進抽卡統計、保底和運氣稱號。紀錄存在雲端、跟著你的帳號走。</p>")}</div>
+ ${dots("星間探測說明","<p>照遊戲星盤調左、右座標，點「開始探測」記下這次得到的卡。只記探測限定的四星／五星（抽卡抽不到的卡），常駐卡和三星以下不用記，卡名手填、再選星級。</p><p>銀砂星系消耗藍色磁石、輝曜星系消耗金色磁石（有驚喜掉落）。探測跟抽卡分開記，不會算進抽卡統計、保底和運氣稱號。紀錄存在雲端、跟著你的帳號走。下拉清單依兩星系掉落思念分開：輝曜含五星與四星，銀砂只有四星。</p>")}</div>
  ${probeDialHtml()}
  <div id="probeForm">${expanded.probeForm?probeFormHtml(null):""}</div>
  <div class="grid4" style="margin-top:16px">${statCard("全部星系",probeStats(all),"pink")}${statCard("銀砂星系",probeStats(all.filter(r=>r.galaxy==="銀砂")),"blue")}${statCard("輝曜星系",probeStats(all.filter(r=>r.galaxy==="輝曜")),"gold")}<div class="stat"><b class="font-num" style="font-size:24px">${all.length} 筆</b><div class="small">探測限定卡紀錄</div></div></div>
