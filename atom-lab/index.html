@@ -165,8 +165,8 @@ grid-template-columns:repeat(4,1fr);gap:8px;box-shadow:0 18px 44px rgba(0,0,0,.5
 /* 未戴護目鏡做危險實驗：眼睛受傷視覺效果 */
 #game,#hud{transition:filter 1.1s ease}
 body.eye-injured #game{filter:blur(3px) saturate(.68) brightness(.78) contrast(.92)}
-body.eye-injured #hud{filter:blur(1.2px)}
-#eyeInjury{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity 1.1s ease;
+/* 提示文字不模糊：模糊只作用在 3D 畫面，HUD 與提示保持可讀 */
+#eyeInjury{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;transition:opacity 1.1s ease;
 background:radial-gradient(ellipse 52% 42% at 50% 50%,transparent 42%,rgba(8,10,14,.55) 78%,rgba(0,0,0,.92) 100%),
 radial-gradient(ellipse 60% 46% at 46% 48%,rgba(255,90,40,.13),transparent 62%),
 radial-gradient(ellipse 60% 46% at 55% 53%,rgba(90,180,255,.11),transparent 62%)}
@@ -226,6 +226,69 @@ width:46px;height:46px;font-size:9.5px;opacity:.78}
 #actions{bottom:calc(126px + env(safe-area-inset-bottom))}
 #dash{top:calc(232px + env(safe-area-inset-top));bottom:auto}
 }
+/* ===== 滴定實驗小遊戲 ===== */
+#titration{position:fixed;inset:0;z-index:70;background:linear-gradient(180deg,#dfe9ef 0%,#b9cbd6 55%,#8fa9ba 100%);color:#17324d;font-family:"Noto Sans TC",Inter,sans-serif;overflow:hidden}
+#titTop{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;z-index:5}
+#titTask{background:rgba(255,255,255,.92);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.45;max-width:46vw;box-shadow:0 4px 14px rgba(20,40,60,.25)}
+#titTask b{color:#e85d04}
+#titProgWrap{flex:none;width:64px;height:10px;background:rgba(255,255,255,.55);border-radius:99px;margin-top:8px;overflow:hidden}
+#titProg{height:100%;width:0;background:linear-gradient(90deg,#67d7f5,#f4761b);border-radius:99px;transition:width .4s}
+#titScore{background:rgba(23,50,77,.88);color:#fff;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.5;white-space:nowrap}
+#titClose{width:38px;height:38px;border-radius:50%;border:0;background:rgba(23,50,77,.88);color:#fff;font-size:20px;flex:none}
+#titStage{position:absolute;inset:0}
+#titStand{position:absolute;left:50%;top:11%;width:220px;height:72%;transform:translateX(-50%)}
+#titStandPole{position:absolute;left:18px;top:0;bottom:26px;width:10px;background:linear-gradient(90deg,#5b6b78,#2e3d4a);border-radius:5px}
+#titStandBase{position:absolute;left:0;right:0;bottom:8px;height:20px;background:linear-gradient(180deg,#3c4d5d,#223140);border-radius:6px}
+#titClamp{position:absolute;left:18px;top:12%;width:96px;height:14px;background:#33475a;border-radius:4px;z-index:3}
+#titBurette{position:absolute;left:104px;top:0;width:34px;height:calc(100% - 58px);transition:top .3s}
+#titTube{position:absolute;left:6px;top:0;width:22px;height:78%;border:2px solid rgba(90,130,155,.85);border-top:0;border-radius:0 0 8px 8px;background:rgba(255,255,255,.35);overflow:hidden;cursor:pointer}
+#titLiquid{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(125,211,252,.55),rgba(56,150,220,.75));transition:height .12s linear}
+#titMeniscus{position:absolute;left:1px;right:1px;height:7px;border-bottom:3px solid rgba(20,80,130,.9);border-radius:50%}
+#titGrad{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(23,50,77,.75) 0 1px,transparent 1px 2%);opacity:.55}
+#titGrad span{position:absolute;right:24px;transform:translateY(-50%);font-size:10px;font-weight:700;color:#33536e}
+#titStopcock{position:absolute;left:2px;top:79%;width:30px;height:16px;background:linear-gradient(180deg,#f4a259,#e85d04);border-radius:5px;transition:transform .15s;transform-origin:center}
+#titStopcock.open{transform:rotate(90deg)}
+#titTip{position:absolute;left:13px;top:calc(79% + 16px);width:8px;height:34px;background:rgba(255,255,255,.6);border:1.5px solid rgba(90,130,155,.8);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%)}
+#titDrop{position:absolute;left:14px;top:calc(79% + 52px);width:7px;height:10px;border-radius:50% 50% 60% 60%;background:rgba(56,150,220,.9);opacity:0}
+#titDrop.fall{animation:titFall .45s ease-in}
+@keyframes titFall{0%{opacity:1;transform:translateY(0)}100%{opacity:.9;transform:translateY(56px)}}
+#titTile{position:absolute;left:50%;bottom:19%;transform:translateX(-38%);width:150px;height:16px;background:#fdfefe;border-radius:4px;box-shadow:0 5px 12px rgba(20,40,60,.3)}
+#titFlask{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:104px;height:118px;
+background:rgba(255,255,255,.28);border:2.5px solid rgba(90,130,155,.9);
+clip-path:polygon(42% 0,58% 0,58% 34%,96% 100%,4% 100%,42% 34%);overflow:hidden;transition:transform .15s}
+#titFlask.shaking{animation:titShake .55s ease-in-out}
+@keyframes titShake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-56%) rotate(-4deg)}75%{transform:translateX(-44%) rotate(4deg)}}
+#titFlaskLiquid{position:absolute;left:0;right:0;bottom:0;height:34%;background:rgba(220,240,250,.75);transition:background .35s,height .2s}
+#titMsg{position:absolute;left:50%;top:16%;transform:translateX(-50%);width:min(430px,92vw);text-align:center;font-size:14px;font-weight:700;color:#17324d;text-shadow:0 1px 0 rgba(255,255,255,.7);z-index:4}
+#titValve{position:absolute;right:10px;top:38%;width:86px;height:104px;border-radius:18px;border:2px solid #ffc08a;background:linear-gradient(180deg,#ffa14d,#e85d04);color:#fff;font-size:17px;font-weight:900;line-height:1.3;box-shadow:0 8px 20px rgba(20,40,60,.35);touch-action:none;z-index:6}
+#titValve small{font-size:10.5px;font-weight:700}
+#titValve:active,#titValve.open{filter:brightness(1.18);transform:scale(.97)}
+#titValve:disabled{opacity:.35}
+#titData{position:absolute;left:10px;bottom:calc(96px + env(safe-area-inset-bottom));background:rgba(23,50,77,.9);color:#eaf4fb;border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.6;z-index:5}
+#titData b{color:#7dd7f5}
+#titSideBtns{position:absolute;right:10px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:6}
+#titSideBtns button{border:0;border-radius:999px;padding:11px 14px;background:rgba(23,50,77,.92);color:#fff;font-size:13.5px;font-weight:800}
+#titSideBtns button:disabled{opacity:.35}
+#titActions{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:6}
+#titActions button{border:0;border-radius:13px;padding:13px 16px;background:linear-gradient(180deg,#ffa14d,#e85d04);color:#fff;font-size:15px;font-weight:900;box-shadow:0 6px 16px rgba(20,40,60,.3)}
+#titActions button.alt{background:rgba(255,255,255,.94);color:#17324d}
+#titActions input[type=range]{width:min(320px,70vw);accent-color:#e85d04}
+#titActions input[type=number]{width:92px;padding:11px;border-radius:10px;border:1.5px solid #7fa3ba;font-size:15px;text-align:center}
+#titRead{position:absolute;inset:0;z-index:8;background:rgba(13,26,38,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+#titRead .card2{background:#fdfefe;border-radius:18px;padding:16px;width:min(430px,94vw);max-height:92%;overflow:auto;color:#17324d}
+#titRead h3{margin:0 0 6px;font-size:17px}
+#titRead p{font-size:13.5px;line-height:1.55;margin:6px 0}
+#titZoom{position:relative;height:230px;border:2px solid #7fa3ba;border-radius:12px;background:linear-gradient(180deg,#f4fafc,#e2eef5);overflow:hidden;margin:10px 0}
+#titZoom .zliq{position:absolute;left:38%;right:38%;bottom:0;background:linear-gradient(180deg,rgba(125,211,252,.5),rgba(56,150,220,.8))}
+#titZoom .zmen{position:absolute;left:38%;right:38%;height:16px;border-bottom:4px solid #14507f;border-radius:50%}
+#titZoom .zgrad{position:absolute;inset:0;background:repeating-linear-gradient(180deg,rgba(23,50,77,.7) 0 1.5px,transparent 1.5px 10%)}
+#titZoom .zlab{position:absolute;left:8px;transform:translateY(-50%);font-size:13px;font-weight:800}
+#titZoom .eye{position:absolute;left:0;right:0;border-top:2.5px dashed #e85d04}
+#titZoom .eye span{position:absolute;right:8px;top:-22px;color:#e85d04;font-size:12px;font-weight:800}
+#titRead .opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#titRead .opts button{border:1.5px solid #7fa3ba;background:#fff;border-radius:11px;padding:11px 15px;font-size:15px;font-weight:800;color:#17324d}
+#titRead .opts button:active{background:#ffe3c2}
+@media(max-height:560px){#titStand{top:15%;height:64%}#titTile{bottom:22%}#titValve{top:32%}}
 </style></head><body>
 <div id="game"></div>
 <div id="eyeInjury" aria-hidden="true"></div>
@@ -298,6 +361,23 @@ width:46px;height:46px;font-size:9.5px;opacity:.78}
 <canvas id="minimap" width="164" height="164"></canvas>
 </div>
 
+<div id="titration" class="hidden" role="dialog" aria-label="滴定實驗">
+<div id="titTop"><div id="titTask"></div><div id="titProgWrap"><div id="titProg"></div></div><div id="titScore"></div>
+<button id="titClose" aria-label="離開滴定">×</button></div>
+<div id="titStage">
+<div id="titStand"><div id="titClamp"></div><div id="titBurette">
+<div id="titTube"><div id="titLiquid"></div><div id="titMeniscus"></div><div id="titGrad"></div></div>
+<div id="titStopcock"></div><div id="titTip"></div><div id="titDrop"></div>
+</div><div id="titStandPole"></div><div id="titStandBase"></div></div>
+<div id="titTile"><div id="titFlask"><div id="titFlaskLiquid"></div></div></div>
+<div id="titMsg"></div>
+</div>
+<button id="titValve">活栓<br><small>按住流動・輕點一滴</small></button>
+<div id="titData"></div>
+<div id="titSideBtns"><button id="titShake">搖晃錐形瓶</button><button id="titPlace">放置／拿取</button></div>
+<div id="titActions"></div>
+<div id="titRead" class="hidden"></div>
+</div>
 <div id="scopeView" class="hidden" role="dialog" aria-label="顯微鏡觀察">
 <div class="scopeCard"><h2 id="scopeTitle">顯微鏡觀察</h2>
 <p id="scopeDesc"></p>
@@ -760,7 +840,8 @@ if(surf){surf.scale.setScalar(c.type==='flask'?1-frac*.52:xz);surf.position.y=.0
 if(men){men.scale.setScalar(c.type==='flask'?1-frac*.52:xz);men.position.y=surf.position.y+.001;}}}
 const pr=c.obj.userData.precip;
 if(c.precipColor!=null&&vol>0){pr.visible=true;pr.material.color.setHex(c.precipColor);pr.scale.y=.016;pr.position.y=.02;}
-else pr.visible=false;}
+else pr.visible=false;
+if(c.thermometer)positionInsertedThermometer(c);}
 /* 試劑瓶 */
 const BOTTLE_STYLE={
 hcl:{glass:0x7a3b12,cap:0x2563eb,line:'1 mol/L · 500 mL',hazard:'corrosive'},
@@ -1437,13 +1518,18 @@ el.classList.remove('hidden');clearTimeout(toastTimer);
 toastTimer=setTimeout(()=>el.classList.add('hidden'),dur||5200);}
 $('toast').addEventListener('click',()=>$('toast').classList.add('hidden'));
 
-let eyeTimer=null;
+let eyeTimer=null;const EYE_INJURY_MS=11000;
 function injureEyes(r){document.body.classList.add('eye-injured');AudioSys.warn();
-logRecord('眼睛受傷','未戴護目鏡進行「'+(r?r.name:'危險實驗')+'」，眼睛受傷，視線模糊');
+const cause=r?r.name:'危險實驗';
+logRecord('眼睛受傷','未戴護目鏡進行「'+cause+'」，眼睛受傷，視線模糊');
 clearTimeout(eyeTimer);
-setTimeout(()=>showToast(icon('alert')+'眼睛受傷了！','','',''),1400);
+showToast(icon('alert')+'眼睛受傷了！','',
+'原因：沒戴護目鏡就進行「'+cause+'」，反應噴濺／冒煙傷到眼睛，視線暫時模糊變暗。<br>'+
+'處理：先停下實驗、不要揉眼睛；遊戲裡約 11 秒後視線自動恢復。真實實驗要立刻用大量清水沖洗眼睛至少 15 分鐘並就醫。<br>'+
+'下次先按右上角「護目鏡」戴好，再做危險實驗。',
+'',EYE_INJURY_MS);
 eyeTimer=setTimeout(()=>{document.body.classList.remove('eye-injured');
-showToast(icon('goggles')+'視線恢復了','','');},11000);}
+showToast(icon('goggles')+'視線恢復了','','眼睛不模糊了。下次危險實驗前記得先戴護目鏡。');},EYE_INJURY_MS);}
 function checkReaction(c,cond='mix'){const ids=contentsList(c).map(([id])=>id);
 for(const r of REACTIONS){if(r.cond!==cond)continue;
 const hit=r.b?ids.includes(r.a)&&ids.includes(r.b):ids.includes(r.a);
@@ -1513,24 +1599,7 @@ else showToast('過濾','','目前沒有沉澱可分離，液體直接通過濾�
 updateContainerVisual(c);refreshDash();}},
 {id:'electro',label:''+icon('bolt')+'電解',fn(c){placeOnEquip(c,'electrolysis',0,-.42,0);
 spawnProp('electrodes',c,{dur:4200,bubbles:0});runElectrolysis(c,false);refreshDash();}},
-{id:'titrate',label:''+icon('drop')+'滴定',fn(c){placeOnEquip(c,'burette',0,.02,0);
-spawnProp('burette',c,{dur:4200,color:buretteColor()});
-const bEntries=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
-if(bEntries.length){const[id]=bEntries.sort((a,b)=>b[1]-a[1])[0];
-const amt=Math.min(5,BURETTE.contents[id]);BURETTE.contents[id]-=amt;BURETTE.vol=Math.max(0,BURETTE.vol-amt);
-updateBuretteVisual();addSubstance(c,id,amt);return;}
-const ids=contentsList(c).map(([id])=>id);
-const hasInd=ids.some(id=>['phenol','methyl','litmus'].includes(id));
-if(!hasInd){addSubstance(c,'phenol',3);showToast('滴定準備','','已滴入酚酞指示劑。');return;}
-const ph=containerPH(c);
-if(ph!=null&&ph>7){AudioSys.pour();c.phOverride=7;c.colorHex=null;
-showToast('滴定終點','酸鹼中和','逐滴加入鹽酸，粉紅色剛好褪去——到達滴定終點！');AudioSys.chime();
-logRecord('滴定','酚酞粉紅褪去，到達終點');}
-else if(ph!=null&&ph<7){AudioSys.pour();c.phOverride=8;c.colorHex=0xff7eb6;
-showToast('滴定終點','酸鹼中和','逐滴加入氫氧化鈉，溶液變粉紅色——到達滴定終點！');AudioSys.chime();
-logRecord('滴定','酚酞變粉紅，到達終點');}
-else showToast('滴定','','溶液已接近中性。');
-updateContainerVisual(c);refreshDash();}},
+{id:'titrate',label:''+icon('drop')+'滴定',fn(c){openTitration();}},
 {id:'measure',label:''+icon('gauge')+'測量',fn(c){spawnProp('probes',c,{dur:3800});AudioSys.click();const ph=containerPH(c);
 showToast('測量結果','',
 '溫度 '+Math.round(c.temp)+'°C｜體積 '+Math.round(totalVol(c))+' mL｜質量約 '+(totalVol(c)*1.02).toFixed(1)+' g'+
@@ -1632,6 +1701,7 @@ const hits=raycaster.intersectObjects(objs,true);
 focused=null;focusedPart=null;
 if(hits.length){const d0=hits[0].distance;const first=hits[0].object.userData.ref;
 if(hits[0].object.userData.tareBtn&&first&&first.equip==='balance'){focused=first;focusedPart='tare';}
+else if(first&&first.kind==='equip'&&first.equip==='balance'&&!S.held&&balancePanItem(first)){focused=balancePanItem(first);}
 else{
 const near=hits.filter(h=>h.distance<d0+.42);
 // 瞄準溫度計／加熱板本體時不要被旁邊容器搶走（要插入／拔出／開關）
@@ -1654,8 +1724,11 @@ bi.textContent=!focused?'互動':
 (S.held&&S.held.kind==='container'&&focused.kind==='reagent')?'加入':
 (S.held&&S.held.kind==='reagent'&&(focused.kind==='container'||focused.equip==='electrolysis'||focused.equip==='burette'||focused.equip==='balance'))?'倒入':
 (S.held&&S.held.kind==='container'&&focused.equip==='electrolysis')?'電解':
-focused.kind==='equip'?'使用':'拿取';}
+(!S.held&&focused.onEquip&&focused.onEquip.equip==='balance')?'拿取':
+(!S.held&&focused.kind==='equip'&&focused.equip==='balance'&&(balancePanItem(focused)||balanceHasContents(focused)))?'拿取':
+(focused.kind==='equip'&&(focused.equip==='burette'||focused.equip==='ironstand')&&!S.held)?'滴定':focused.kind==='equip'?'使用':'拿取';}
 function promptText(f){
+if(!S.held&&f.onEquip&&f.onEquip.equip==='balance')return '互動：拿下天平上的 '+f.name;
 if(S.held&&S.held.equip==='thermometer'&&f.kind==='container')return '互動：把溫度計插入 '+f.name+' 測溫';
 if(f.equip==='thermometer'&&f.state==='inserted'&&S.held&&f.insertedInto===S.held)
 return '溫度計 '+f.temp.toFixed(1)+'°C';
@@ -1680,11 +1753,15 @@ if(S.held&&S.held.kind==='slide'&&f.kind==='equip'&&f.equip==='microscope')retur
 if(f.kind==='equip'&&f.equip==='slidebox')return '互動：從玻片盒拿一片玻片';
 if(f.kind==='equip'&&f.equip==='microscope')return f.slide?'互動：顯微鏡放大觀察玻片':'互動：使用顯微鏡';
 if(f.kind==='slide')return '互動：拿起玻片';
-if(f.kind==='equip'&&f.equip==='burette'&&S.held)return '互動：把'+S.held.name+'倒入滴定管';
+if(f.kind==='equip'&&f.equip==='burette'&&S.held&&S.held.kind==='reagent')return '互動：把'+S.held.name+'倒入滴定管';
+if(f.kind==='equip'&&f.equip==='burette')return '互動：開始滴定實驗';
+if(f.kind==='equip'&&f.equip==='ironstand'&&!S.held)return '互動：滴定實驗（鐵架台＋滴定管）';
 if(f.kind==='equip'&&f.equip==='balance'&&balanceDamaged(f))return '電子天平維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now());
 if(f.kind==='equip'&&f.equip==='balance'&&focusedPart==='tare')return '互動：天平歸零';
 if(f.kind==='equip'&&f.equip==='balance'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'直接倒在天平上';
 if(f.kind==='equip'&&f.equip==='balance'&&S.held&&S.held.kind==='container')return '互動：把容器放到天平上秤量';
+if(f.kind==='equip'&&f.equip==='balance'&&!S.held&&balancePanItem(f))return '互動：拿下天平上的 '+balancePanItem(f).name;
+if(f.kind==='equip'&&f.equip==='balance'&&!S.held&&balanceHasContents(f))return '互動：把秤盤上的 '+balanceContentsText(f)+' 拿下來';
 if(f.kind==='equip'&&f.equip==='balance')return '電子天平 '+balanceMass(f).toFixed(1)+' g';
 if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='reagent')return '互動：把'+SUB[S.held.sub].name+'倒入電解槽';
 if(f.kind==='equip'&&f.equip==='electrolysis'&&S.held&&S.held.kind==='container')return '互動：電解容器';
@@ -1855,8 +1932,8 @@ const fx=clamp(S.player.x-Math.sin(S.player.yaw)*.75,-8,8),fz=clamp(S.player.z-M
 // 中央島桌桌面高 .985、其他實驗桌 .95、地面 0
 let y=0;for(const c of colliders){if(fx>c.x1&&fx<c.x2&&fz>c.z1&&fz<c.z2)y=.95;}
 if(Math.abs(fx)<2.34&&fz>-.4-.79&&fz<-.4+.79)y=.985;
-// 玻璃物品站著直接放到地板會摔破；蹲下放、或放桌面/器材上則安全
-const isGlass=item.kind==='reagent'||item.kind==='slide'||item.equip==='thermometer'||['beaker','testtube','flask','cylinder','roundflask'].includes(item.type);
+// 只有玻璃等易碎器皿站著放地板會摔破；金屬/固體樣品/塑膠等不會破的一律不破
+const isGlass=isBreakable(item);
 if(y===0&&isGlass&&!S.player.crouch){breakGlass(item,fx,fz);return;}
 placeHeldAt(item,fx,y,fz,y>0?'桌面':'地面');
 if(y===0&&isGlass)showToast('輕輕放好了','','蹲下放玻璃器材到地板，安全不破。');}
@@ -1921,7 +1998,17 @@ sh.position.set(Math.cos(a)*rr,.006+Math.random()*.012,Math.sin(a)*rr);
 sh.rotation.set(Math.random()*.7,Math.random()*Math.PI,Math.random()*.7);
 sh.scale.y=.45;sh.castShadow=true;shards.add(sh);}
 setTimeout(()=>scene.remove(shards),45000);return shards;}
+/* 易碎判定：玻璃容器、玻片、溫度計、玻璃試劑瓶才破；
+   元素樣品（金 Au 等金屬/固體塊）、金屬與固體物質樣品、塑膠器材掉落不破、不出碎片 */
+function isBreakable(item){if(!item)return false;
+if(item.element)return false; // 週期表拿的實物樣品：金屬/固體塊，不是玻璃瓶
+if(item.kind==='reagent'){const sub=SUB[item.sub];
+if(sub&&(sub.cat==='金屬'||sub.element))return false;
+return true;} // 試劑瓶本身是玻璃瓶
+if(item.kind==='slide'||item.equip==='thermometer')return true;
+return ['beaker','testtube','flask','cylinder','roundflask'].includes(item.type);}
 function breakGlass(item,x,z){
+if(!isBreakable(item)){placeHeldAt(item,x,0,z,'地面');return;} // 不會破的就不會破
 const entries=item.kind==='container'?contentsList(item).map(([id,v])=>[id,v]):
 item.kind==='reagent'?[[item.sub,SUB[item.sub].state==='固體'?5:20]]:[];
 const name=item.name;
@@ -2393,6 +2480,26 @@ if(onPan){counted.add(item);m+=itemMass(item);}}return m;}
 function balanceMass(e){return balanceRawMass(e)-(e.balance.tare||0);}
 function tareBalance(e){e.balance.tare=balanceRawMass(e);drawBalanceDisplay(e);
 showToast('電子天平已歸零','','0.0 g');AudioSys.click();}
+/* 秤盤上的物品（容器/玻片/試劑瓶/小器材）：放上去之後要拿得下來 */
+const BALANCE_TAKEABLE_EQUIP=['thermometer','glassrod','dropper','funnel','pipette','goggles','phmeter','slidebox'];
+function balancePanItem(e){const cand=interactables.filter(item=>item!==e&&S.held!==item&&item.obj&&item.obj.visible!==false&&
+(item.kind==='container'||item.kind==='reagent'||item.kind==='slide'||BALANCE_TAKEABLE_EQUIP.includes(item.equip))&&
+(item.onEquip===e||(Math.hypot(item.obj.position.x-e.obj.position.x,item.obj.position.z-e.obj.position.z)<.13&&
+Math.abs(item.obj.position.y-(e.obj.position.y+.108))<.06)));
+cand.sort((a,b)=>(b.onEquip===e)-(a.onEquip===e));return cand[0]||null;}
+function balanceHasContents(e){return Object.values(e.balance.contents||{}).some(v=>v>0.01);}
+/* 空手對天平按互動/使用：把秤盤上的東西拿下來（物品直接拿起；直接倒的藥品拿回手上） */
+function takeFromBalance(e){const item=balancePanItem(e);
+if(item){holdItem(item);drawBalanceDisplay(e);
+showToast('已拿下 '+item.name,'','電子天平 '+balanceMass(e).toFixed(1)+' g');save();return true;}
+if(balanceHasContents(e)){const entries=Object.entries(e.balance.contents).filter(([,v])=>v>0.01);
+const label=balanceContentsText(e);e.balance.contents={};refreshBalancePan(e);
+if(entries.length===1&&SUB[entries[0][0]]){const sub=SUB[entries[0][0]];
+const bottle=makeBottle(sub);const it=reg(bottle,{kind:'reagent',sub:sub.id,name:sub.name+' '+sub.formula});
+holdItem(it);showToast('已把 '+label+' 拿下來','','電子天平 '+balanceMass(e).toFixed(1)+' g');}
+else showToast('已把秤盤上的 '+label+' 拿下來','','電子天平 '+balanceMass(e).toFixed(1)+' g');
+logRecord('天平拿下','從秤盤拿下：'+label);save();return true;}
+return false;}
 function balanceContentsText(e){const l=Object.entries(e.balance.contents).filter(([,v])=>v>0.01);
 return l.length?l.map(([id,v])=>SUB[id].name+' 約 '+Math.round(v)+(SUB[id].state==='固體'?' g':' mL')).join('、'):'（秤盤是空的）';}
 function balanceDamaged(e){return e.balance&&e.balance.damagedUntil>Date.now();}
@@ -2596,16 +2703,23 @@ c.name+' '+c.temp.toFixed(1)+'°C':
 '板面慢慢降溫中。');
 logRecord('加熱板關閉',c?c.name+' 停止加熱，'+c.temp.toFixed(1)+'°C':'加熱板關閉');}
 drawHotplateDisplay(e);refreshDash();}
+/* 溫度計插入定位：感測端（紅色球泡，local y≈.018）浸入液體、近直立固定在容器內，
+   不懸空斜靠在容器外；液面變化時跟著調整 */
+function positionInsertedThermometer(c){const thermo=c&&c.thermometer;if(!thermo||!thermo.obj)return;
+const t=CONTAINER_TYPES[c.type]||{r:.085,h:.17};
+const frac=clamp(totalVol(c)/(t.cap||250),0,1);
+const surfY=.012+frac*(t.h*.85); // 與 updateContainerVisual 液面高度一致
+const bulbY=frac>0.02?clamp(surfY*.45,.02,Math.max(.02,surfY-.015)):.022;
+thermo.obj.position.set(-t.r*.16,Math.max(.004,bulbY-.018),t.r*.1);
+thermo.obj.rotation.set(-.03,0,.07);}
 function insertThermometer(thermo,c){
 if(c.thermometer&&c.thermometer!==thermo){showToast('溫度計','',c.thermometer.temp.toFixed(1)+'°C');return false;}
 if(thermo.insertedInto&&thermo.insertedInto!==c&&thermo.insertedInto.thermometer===thermo)
 thermo.insertedInto.thermometer=null;
 if(S.held===thermo)S.held=null;
-const t=CONTAINER_TYPES[c.type]||{r:.085,h:.17};
 c.obj.add(thermo.obj);thermo.obj.visible=true;thermo.obj.scale.setScalar(1);
-thermo.obj.position.set(-t.r*.38,Math.max(.02,t.h*.3),t.r*.18);
-thermo.obj.rotation.set(-.1,0,.24);
 thermo.state='inserted';thermo.insertedInto=c;c.thermometer=thermo;
+positionInsertedThermometer(c);
 handAnim.release=performance.now();AudioSys.pick();
 showToast(icon('thermo')+'溫度計已插入 '+c.name,'',
 '目前讀數 '+thermo.temp.toFixed(1)+'°C，容器溫度 '+c.temp.toFixed(1)+'°C，液柱會即時跟著升降。對準溫度計按「拔出」可拿回來。');
@@ -2808,6 +2922,7 @@ showToast(icon('thermo')+'溫度計','',f.temp.toFixed(1)+'°C');return;}
 if(f.equip==='thermometer'&&S.held&&S.held.kind==='container'){insertThermometer(f,S.held);return;}
 if(f.equip==='thermometer'&&!S.held){holdItem(f);
 showToast(icon('thermo')+'拿起溫度計','',f.temp.toFixed(1)+'°C');return;}
+if(!S.held&&f.onEquip&&f.onEquip.equip==='balance'){takeFromBalance(f.onEquip);return;}
 if(f.kind==='equip'){useEquip(f);return;}
 if(S.held){showToast('手上已經拿著 '+S.held.name,'','先按「放下」（Q）再拿其他東西。');return;}
 if(f.element){safetyCheck(f.sub);const mesh=makeElementSample(f.element);
@@ -2832,15 +2947,14 @@ else if(f.equip==='stirrer'){if(c){placeHeldAt(c,f.obj.position.x,f.obj.position
 else if(f.equip==='electrolysis'){if(c)ACTIONS[4].fn(c);
 else if(S.held&&S.held.kind==='reagent')pourHeld();
 else runElectrolysis(ELECTRO,true);} // 空手互動：開始電解槽內內容物（空槽會說明怎麼加）
-else if(f.equip==='burette'){if(c){placeHeldAt(c,f.obj.position.x+.02,f.obj.position.y,f.obj.position.z,'滴定管下方');ACTIONS[5].fn(c);}
-else{const l=Object.entries(BURETTE.contents).filter(([,v])=>v>0.01);
-showToast('滴定管','',l.length?(l.map(([id])=>SUB[id].name).join('、')+'，約 '+Math.round(BURETTE.vol)+' mL。'):'空');}}
+else if(f.equip==='burette'){openTitration();}
 else if(f.equip==='balance'){
 if(balanceDamaged(f)){showToast(icon('alert')+'天平損壞','','維修中 '+fmtCountdown(f.balance.damagedUntil-Date.now()));AudioSys.warn();}
 else if(focusedPart==='tare')tareBalance(f);
 else if(c){placeHeldAt(c,f.obj.position.x,f.obj.position.y+.108,f.obj.position.z,'電子天平',f);drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}
 else if(S.held&&S.held.kind==='reagent')pourHeld();
 else if(S.held){const it=S.held;placeHeldAt(it,f.obj.position.x,f.obj.position.y+.108,f.obj.position.z,'電子天平',f);drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}
+else if(takeFromBalance(f)){}
 else{drawBalanceDisplay(f);showToast('電子天平','',balanceMass(f).toFixed(1)+' g');}}
 else if(f.equip==='phmeter'){if(c){spawnProp('probes',c,{dur:3800});const ph=containerPH(c);
 showToast('pH 計','','pH '+(ph!=null?ph:'—'));}
@@ -2863,7 +2977,7 @@ else if(c)showToast('顯微鏡','','');
 else showToast('顯微鏡','','');}
 else if(f.equip==='dropper'){if(c)spawnProp('dropper',c,{dur:3000});showToast('滴管','','');}
 else if(f.equip==='pipette'){if(c)spawnProp('dropper',c,{dur:3000});showToast('移液器','','');}
-else if(f.equip==='ironstand'){if(c)placeHeldAt(c,f.obj.position.x+.1,f.obj.position.y,f.obj.position.z,'鐵架台');showToast('鐵架台','','');}
+else if(f.equip==='ironstand'){if(c)placeHeldAt(c,f.obj.position.x+.1,f.obj.position.y,f.obj.position.z,'鐵架台');else openTitration();}
 else if(f.equip==='drawer'){toggleDrawer(f);}
 else if(f.equip==='tuberack'){if(c&&c.type==='testtube')returnTubeToRack(c);
 else showToast('試管架','','');}
@@ -3113,10 +3227,172 @@ updateFocus();updateFx(now);updateProps(now);updatePuddles(now);drawMinimap();
 renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 
+/* ===== 滴定實驗小遊戲：拿取卡入→調高→裝液→讀數→滴定→終點→紀錄→評分 =====
+   化學：錐形瓶 25.00 mL 0.100 M HCl＋酚酞；滴定管 0.100 M NaOH。
+   當量點 25.00 mL；酚酞 pH 8.2 以下無色、8.2–10 淡粉紅、>10 深粉紅。 */
+const TIT={step:0,initial:0,delivered:0,height:30,flaskPlaced:false,shaken:true,flowing:false,
+mistakes:[],readInit:null,readFinal:null,recInit:null,recFinal:null,endpointErr:null,
+scores:{precision:100,operation:100,record:100,knowledge:100},fastWarned:false,shakeCount:0,started:false};
+const TIT_STEPS=['拿取滴定管，卡入管架','調整滴定管高度','裝入 0.100 M NaOH','讀取初始刻度','錐形瓶放上白色底板','滴定：活栓控制流速','判斷終點','讀取最終刻度','填實驗記錄板','評分'];
+function titReading(){return TIT.initial+TIT.delivered;}
+function titPH(){const v=TIT.delivered,acid=25.00*0.100,base=v*0.100,tot=(25+v)/1000;
+if(Math.abs(acid-base)<1e-9)return 7;
+if(base<acid)return -Math.log10((acid-base)/1000/tot);
+return 14+Math.log10((base-acid)/1000/tot);}
+function titFlaskColor(){const ph=titPH();
+if(ph<8.2){ // 未達終點：搖晃後無色；接近終點未搖晃時局部粉紅
+ if(TIT.delivered>23&&!TIT.shaken)return 'rgba(255,150,190,.75)';
+ return 'rgba(220,240,250,.75)';}
+if(ph<=10)return 'rgba(255,170,205,.85)'; // 淡粉紅：終點
+return 'rgba(240,60,140,.92)';} // 深粉紅：過量
+function titMistake(msg,cat,pts){TIT.mistakes.push(msg);TIT.scores[cat]=Math.max(0,TIT.scores[cat]-pts);
+titMsg('失誤：'+msg);}
+function titMsg(m){$('titMsg').textContent=m||'';}
+for(let i=0;i<=50;i+=10){const sp=document.createElement('span');sp.textContent=i;sp.style.top=(i/50*100)+'%';$('titGrad').appendChild(sp);}
+function openTitration(){if(TIT.started&&TIT.step<9){$('titration').classList.remove('hidden');renderTitration();return;}
+Object.assign(TIT,{step:0,initial:+(Math.random()*0.8).toFixed(2),delivered:0,height:30,
+flaskPlaced:false,shaken:true,flowing:false,mistakes:[],readInit:null,readFinal:null,
+recInit:null,recFinal:null,endpointErr:null,fastWarned:false,shakeCount:0,started:true,
+scores:{precision:100,operation:100,record:100,knowledge:100}});
+$('titration').classList.remove('hidden');AudioSys.click();renderTitration();
+logRecord('滴定實驗','開始酸鹼滴定：25.00 mL 0.100 M HCl＋酚酞，滴定管裝 0.100 M NaOH');}
+function closeTitration(){$('titration').classList.add('hidden');titStopFlow();}
+function titSyncBurette(){BURETTE.contents=TIT.step>=3?{naoh:Math.max(0,50-titReading())}:{};
+BURETTE.vol=TIT.step>=3?Math.max(0,50-titReading()):0;updateBuretteVisual();}
+function renderTitration(){const s=TIT.step;
+$('titTask').innerHTML='<b>任務 '+(Math.min(s+1,10))+'/10</b> '+TIT_STEPS[s]+
+'<br>錐形瓶：25.00 mL 0.100 M HCl＋酚酞';
+$('titProg').style.width=((s)/9*100)+'%';
+const sc=TIT.scores;$('titScore').innerHTML='精準 '+sc.precision+'・操作 '+sc.operation+
+'<br>紀錄 '+sc.record+'・知識 '+sc.knowledge;
+const liqPct=TIT.step>=3?clamp((50-titReading())/50,0,1)*100:0;
+$('titLiquid').style.height=liqPct+'%';
+$('titMeniscus').style.bottom='calc('+liqPct+'% - 4px)';
+$('titBurette').style.top=(s===0?'46px':(70-TIT.height)*0.55+'px');
+$('titBurette').style.opacity=s===0?.55:1;
+$('titFlaskLiquid').style.background=titFlaskColor();
+$('titFlaskLiquid').style.height=(30+TIT.delivered*.55)+'%';
+$('titTile').style.opacity=TIT.flaskPlaced?1:.25;
+$('titFlask').style.opacity=TIT.flaskPlaced?1:.3;
+$('titValve').disabled=s!==5;
+$('titShake').disabled=!(s===5||s===6);
+$('titPlace').disabled=!(s===4||s===5);
+$('titData').innerHTML='滴定管讀數 <b>'+(s>=3?titReading().toFixed(2):'—')+' mL</b>'+
+'<br>已滴入 <b>'+TIT.delivered.toFixed(2)+' mL</b> NaOH'+
+'<br>錐形瓶 pH 約 <b>'+titPH().toFixed(1)+'</b>'+
+(TIT.readInit!=null?'<br>初始讀數紀錄 <b>'+TIT.readInit.toFixed(2)+' mL</b>':'')+
+(TIT.mistakes.length?'<br>失誤 '+TIT.mistakes.length+' 次':'');
+const A=$('titActions');A.innerHTML='';
+const btn=(label,fn,alt)=>{const b=document.createElement('button');b.textContent=label;
+if(alt)b.className='alt';b.onclick=()=>{AudioSys.click();fn();};A.appendChild(b);return b;};
+if(s===0){titMsg('先拿起滴定管，把它卡入鐵架台的管夾。');
+btn('拿取滴定管',()=>{TIT.step=1;titMsg('卡入管夾了。');renderTitration();});}
+else if(s===1){titMsg('調整高度：管尖要在錐形瓶口上方約 1–2 cm，太高會噴濺、太低會碰到瓶口。');
+const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.value=TIT.height;
+r.oninput=()=>{TIT.height=+r.value;$('titBurette').style.top=(70-TIT.height)*0.55+'px';};
+A.appendChild(r);
+btn('確定高度',()=>{if(TIT.height<42||TIT.height>68){
+titMistake(TIT.height<42?'滴定管太低，管尖快碰到瓶口':'滴定管太高，液滴容易噴濺','operation',10);
+return;}
+TIT.step=2;renderTitration();});}
+else if(s===2){titMsg('用漏斗把 0.100 M NaOH 裝入滴定管，液面接近 0 刻度，排出管尖氣泡。');
+btn('裝入 NaOH',()=>{TIT.step=3;titSyncBurette();renderTitration();});}
+else if(s===3){titMsg('點滴定管刻度放大，讀凹液面最低點。');
+btn('放大讀初始刻度',()=>titReadQuiz('init'));}
+else if(s===4){titMsg('錐形瓶裡是 HCl＋酚酞（無色）。放到滴定管下方的白色底板上，顏色才看得清楚。');
+btn('放上白色底板',()=>{TIT.flaskPlaced=true;TIT.step=5;renderTitration();});}
+else if(s===5){titMsg(TIT.delivered<22?'按住右側活栓持續流動，接近終點改輕點一滴一滴加。記得搖晃錐形瓶。':
+'接近終點了：輕點活栓一滴一滴加，每滴後搖晃，淡粉紅不褪就是終點。');
+btn('到達終點了',()=>{TIT.step=6;renderTitration();});}
+else if(s===6){const err=TIT.delivered-25.00;TIT.endpointErr=err;
+if(!TIT.shaken){titMsg('先搖晃錐形瓶，確認粉紅色搖晃後不褪，再判斷終點。');
+btn('搖晃確認',()=>titShake());}
+else if(err<-0.10){titMistake('太早停：還沒到終點，溶液搖晃後無色','precision',15);
+TIT.step=5;renderTitration();}
+else{btn('確認終點，讀最終刻度',()=>{TIT.step=7;renderTitration();});}}
+else if(s===7){titMsg('點刻度放大，讀最終凹液面最低點。');
+btn('放大讀最終刻度',()=>titReadQuiz('final'));}
+else if(s===8){titMsg('填實驗記錄板：初始與最終讀數（mL），系統幫你算滴定體積。');
+const i1=document.createElement('input');i1.type='number';i1.step='0.01';i1.placeholder='初始';
+const i2=document.createElement('input');i2.type='number';i2.step='0.01';i2.placeholder='最終';
+A.append(i1,i2);
+btn('送出紀錄',()=>{const a=parseFloat(i1.value),b=parseFloat(i2.value);
+if(isNaN(a)||isNaN(b)){titMsg('兩個讀數都要填數字喔。');return;}
+TIT.recInit=a;TIT.recFinal=b;const vol=b-a;
+if(Math.abs(a-TIT.initial)>0.05||Math.abs(b-titReading())>0.05)
+titMistake('記錄板讀數與實際刻度不合','record',20);
+titMsg('滴定體積 = '+b.toFixed(2)+' − '+a.toFixed(2)+' = '+vol.toFixed(2)+' mL');
+TIT.step=9;setTimeout(renderTitration,900);});}
+else if(s===9){const err=TIT.endpointErr!=null?TIT.endpointErr:TIT.delivered-25;
+TIT.scores.precision=Math.max(0,Math.round(100-Math.abs(err)*220-(TIT.scores.precision<100?100-TIT.scores.precision:0)));
+const total=Math.round((TIT.scores.precision+TIT.scores.operation+TIT.scores.record+TIT.scores.knowledge)/4);
+$('titProg').style.width='100%';
+titMsg('完成！滴入 '+TIT.delivered.toFixed(2)+' mL（當量點 25.00 mL，誤差 '+(err>=0?'+':'')+err.toFixed(2)+' mL）');
+$('titData').innerHTML='精準度 <b>'+TIT.scores.precision+'</b>（精準挑戰 ±0.05 mL）<br>操作 <b>'+TIT.scores.operation+
+'</b>・紀錄 <b>'+TIT.scores.record+'</b>・知識 <b>'+TIT.scores.knowledge+'</b><br>總分 <b>'+total+'</b>'+
+(TIT.mistakes.length?'<br>失誤：'+TIT.mistakes.join('；'):'<br>零失誤，漂亮！');
+logRecord('滴定完成','滴入 '+TIT.delivered.toFixed(2)+' mL，誤差 '+err.toFixed(2)+' mL，總分 '+total);
+btn('再做一次',()=>{TIT.started=false;openTitration();});
+btn('離開滴定',closeTitration,true);}}
+function titReadQuiz(which){const actual=which==='init'?TIT.initial:titReading();
+const opts=[actual,actual+0.10,actual-0.10,actual+0.22].map(v=>+v.toFixed(2))
+.sort(()=>Math.random()-.5);
+const R=$('titRead');R.classList.remove('hidden');
+const top=Math.floor(actual),frac=actual-top;
+R.innerHTML='<div class="card2"><h3>讀刻度：凹液面最低點</h3>'+
+'<p>視線要與凹液面最低點同高。滴定管刻度由上往下增大，最小刻度 0.1 mL，估讀到 0.01 mL。</p>'+
+'<div id="titZoom"><div class="zgrad"></div>'+
+'<div class="zlab" style="top:8%">'+top+'.0</div><div class="zlab" style="top:58%">'+(top+1)+'.0</div>'+
+'<div class="zliq" style="height:'+(92-frac*50)+'%"></div>'+
+'<div class="zmen" style="bottom:calc('+(92-frac*50)+'% - 8px)"></div>'+
+'<div class="eye" id="titEye" style="bottom:calc('+(92-frac*50)+'% - 2px);display:none"><span>視線同高</span></div></div>'+
+'<p id="titReadMsg">選出正確讀數（mL）：</p><div class="opts"></div></div>';
+const box=R.querySelector('.opts');
+opts.forEach(v=>{const b=document.createElement('button');b.textContent=v.toFixed(2);
+b.onclick=()=>{if(Math.abs(v-actual)<0.015){R.classList.add('hidden');
+if(which==='init'){TIT.readInit=v;TIT.step=4;}else{TIT.readFinal=v;TIT.step=8;}
+AudioSys.chime();renderTitration();}
+else{TIT.scores.knowledge=Math.max(0,TIT.scores.knowledge-12);
+$('titEye').style.display='block';
+$('titReadMsg').textContent='不對喔。看橘色虛線：視線與凹液面最低點同高，讀最低點對應的刻度，再估讀一位。再選一次。';
+AudioSys.warn();}};box.appendChild(b);});}
+function titShake(){if(TIT.step!==5&&TIT.step!==6)return;
+TIT.shaken=true;TIT.shakeCount++;
+const f=$('titFlask');f.classList.remove('shaking');void f.offsetWidth;f.classList.add('shaking');
+AudioSys.click();setTimeout(renderTitration,120);}
+let titFlowTimer=null,titPressAt=0;
+function titAddVolume(v){TIT.delivered=Math.min(50-TIT.initial,TIT.delivered+v);TIT.shaken=false;
+const d=$('titDrop');d.classList.remove('fall');void d.offsetWidth;d.classList.add('fall');
+titSyncBurette();renderTitration();}
+function titStartFlow(e){if(TIT.step!==5)return;e.preventDefault();
+titPressAt=performance.now();TIT.flowing=true;$('titValve').classList.add('open');
+$('titStopcock').classList.add('open');
+let last=performance.now();
+titFlowTimer=setInterval(()=>{const now=performance.now(),dt=(now-last)/1000;last=now;
+const held=(now-titPressAt)/1000,rate=held<0.35?0:held<1?0.9:2.6; // 輕點不連續流
+if(rate>0){if(TIT.delivered>24&&rate>1.5&&!TIT.fastWarned){TIT.fastWarned=true;
+titMistake('接近終點還開大流速，容易過量','operation',12);}
+titAddVolume(rate*dt);}},50);}
+function titStopFlow(){if(!TIT.flowing)return;TIT.flowing=false;
+clearInterval(titFlowTimer);$('titValve').classList.remove('open');
+$('titStopcock').classList.remove('open');
+if(TIT.step===5&&performance.now()-titPressAt<350){titAddVolume(0.05);AudioSys.click();} // 輕點一滴
+else renderTitration();}
+$('titValve').addEventListener('pointerdown',titStartFlow);
+addEventListener('pointerup',titStopFlow);
+$('titShake').addEventListener('click',titShake);
+$('titPlace').addEventListener('click',()=>{if(TIT.step===4){TIT.flaskPlaced=true;TIT.step=5;}
+else if(TIT.step===5){TIT.flaskPlaced=!TIT.flaskPlaced;
+if(!TIT.flaskPlaced)titMistake('滴定中拿開錐形瓶，液滴會滴到外面','operation',10);}
+renderTitration();});
+$('titClose').addEventListener('click',closeTitration);
+$('titTube').addEventListener('click',()=>{if(TIT.step===3)titReadQuiz('init');
+else if(TIT.step===7)titReadQuiz('final');});
+
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
-window.__atomlab={S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,dropHeld,
-ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,itemMass,balanceRawMass,tareBalance,drawBalanceDisplay,damageEquip,equipDamaged,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
-toggleHotplate,hotplateContainer,insertThermometer,explodeContainer,thermoRespawns,drawHotplateDisplay,refreshHeatButton,updateHotplates,updateThermometers,
+window.__atomlab={openTitration,TIT,titPH,titReading,S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,isBreakable,dropHeld,
+ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,balancePanItem,takeFromBalance,balanceHasContents,itemMass,balanceRawMass,tareBalance,drawBalanceDisplay,damageEquip,equipDamaged,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
+toggleHotplate,hotplateContainer,insertThermometer,positionInsertedThermometer,explodeContainer,thermoRespawns,drawHotplateDisplay,refreshHeatButton,updateHotplates,updateThermometers,
 enter:()=>$('btnEnter').click()};
 const __at=new URLSearchParams(location.search).get('autotest');
 if(__at==='neutral'){
@@ -3151,6 +3427,17 @@ if(__at==='balance'){pourOntoBalance(bal,[['nacl',5]]);pourOntoBalance(bal,[['cu
 else{pourOntoBalance(bal,[['hcl',20]]);}
 console.log('BALANCE_TEST',balanceMass(bal).toFixed(1),balanceDamaged(bal));
 window.__autotestDone=true;},700);}
+else if(__at==='balancetake'){
+setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
+const bal=interactables.find(i=>i.kind==='equip'&&i.equip==='balance'&&Math.abs(i.obj.position.x-2.0)<.1);
+S.player.x=2.0;S.player.z=.55;S.player.yaw=0;S.player.pitch=-.48;
+const slide=newSlide();holdItem(slide);
+placeHeldAt(slide,bal.obj.position.x,bal.obj.position.y+.108,bal.obj.position.z,'電子天平',bal);
+drawBalanceDisplay(bal);
+console.log('BALANCE_TAKE_BEFORE',balanceMass(bal).toFixed(1),!!balancePanItem(bal),S.held);
+setTimeout(()=>{useEquip(bal);
+console.log('BALANCE_TAKE_AFTER',balanceMass(bal).toFixed(1),S.held&&S.held.kind,document.querySelector('#btnInteract').textContent,document.querySelector('#prompt').textContent);
+window.__autotestDone=true;},600);},700);}
 else if(__at&&__at.startsWith('hand')){
 setTimeout(()=>{window.__atomlab.enter();S.goggles=true;$('btnGoggles').classList.add('on');
 S.player.x=0;S.player.z=2.4;S.player.yaw=0;S.player.pitch=-.22;
