@@ -3644,6 +3644,849 @@ $('titClose').addEventListener('click',closeTitration);
 $('titTube').addEventListener('click',()=>{if(TIT.step===3)titReadQuiz('init');
 else if(TIT.step===7)titReadQuiz('final');});
 
+
+
+
+
+/* ===== ATOM LAB — Laboratory Chaos：夥伴／違規拘留／訂單／動物／隨機事件／經營 =====
+   同時最多 2 位 NPC（有時 1 位、有時沒有），每日組合不同；NPC 多數做自己的事，偶爾吐槽。
+   事件比例：60% 正常實驗室、25% NPC 搗亂、15% 荒謬事件。參考圖僅供企劃參考，未使用外站圖片。 */
+const CHAOS=(()=>{
+const $c=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
+let seed=1;const srand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+const DEF={money:350,exp:0,credit:100,warnings:0,mental:37,ordersDone:0,detained:0,throwHits:0,breaks:0,pranks:0,
+affection:{},grudge:{},ach:{},titles:{},decor:{},outfit:'白袍',day:todayKey(),salaryDay:''};
+let st;try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem('atomlab-chaos-v1')||'{}'));}catch(e){st={...DEF};}
+for(const k of['affection','grudge','ach','titles','decor'])if(!st[k])st[k]={};
+function saveC(){try{localStorage.setItem('atomlab-chaos-v1',JSON.stringify(st));}catch(e){}}
+const notices=[];function notify(t){notices.unshift(t);if(notices.length>8)notices.pop();refreshHud();}
+function grade(){const s=st.credit*.55+Math.min(30,st.ordersDone*4)+Math.max(0,st.mental-20)*.25-st.warnings*4;
+return s>=88?'S':s>=76?'A':s>=64?'B+':s>=52?'B':s>=40?'C':'D';}
+function mentalLine(){const m=st.mental;
+return m>=80?'系統：你今天像個正常研究員，難得。':m>=60?'系統：精神狀態尚可，燒杯還沒跟你說話。':
+m>=40?'系統：有點累，但還能分辨鹽酸跟咖啡。':m>=25?'系統：你開始覺得儀器在看你。':
+m>0?'系統：建議下班。你的影子剛剛自己走去倒水了。':'系統：精神狀態歸零。全員一致通過：你今天是實驗室的都市傳說。';}
+
+/* ---------- UI ---------- */
+const css=document.createElement('style');css.textContent=`
+#chaosHud{position:fixed;left:10px;top:calc(138px + env(safe-area-inset-top));z-index:25;width:172px;
+background:linear-gradient(165deg,rgba(23,38,52,.92),rgba(13,22,32,.94));border:1px solid rgba(103,215,245,.45);
+border-radius:14px;padding:8px 10px;color:#eef4f8;font-size:12px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#chaosHud b{color:#ffb37a}#chaosHud .row{display:flex;gap:5px;margin-top:6px}
+#chaosHud button{flex:1;background:rgba(56,90,118,.55);color:#eef4f8;border:1px solid rgba(164,196,219,.5);
+border-radius:9px;padding:6px 0;font-size:12px;font-weight:700}
+#chaosHud button:active{background:#f4761b}
+#chaosObj{color:#8fd9f2;font-size:11.5px}
+#btnThrow{position:fixed;right:14px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:25;
+background:rgba(23,38,52,.88);color:#fff;border:1px solid rgba(255,179,122,.7);border-radius:999px;
+padding:10px 14px;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#btnThrow:active{background:#f4761b}
+#chaosAlarm{position:fixed;inset:0;z-index:35;pointer-events:none;border:6px solid rgba(230,59,46,.0)}
+#chaosAlarm.on{animation:chaosAlarmA .7s infinite alternate}
+@keyframes chaosAlarmA{from{border-color:rgba(230,59,46,.15)}to{border-color:rgba(230,59,46,.85)}}
+#detain{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;padding:18px;
+background:linear-gradient(180deg,rgba(5,8,12,.25),rgba(5,8,12,.78))}
+#detain .box{background:linear-gradient(165deg,rgba(46,60,74,.96),rgba(15,22,30,.97));border:1px solid rgba(255,179,122,.6);
+border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:center;color:#eef4f8}
+.chaosCard{border:1px solid rgba(164,196,219,.4);border-radius:13px;padding:11px 13px;margin:9px 0;text-align:left;background:rgba(255,255,255,.04)}
+.chaosCard b{color:#ffb37a}.chaosBtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chaosBtns button{background:rgba(56,90,118,.6);color:#fff;border:1px solid rgba(164,196,219,.55);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
+.chaosBtns button:active{background:#f4761b}
+@media(max-width:899px){#chaosHud{width:158px;top:calc(132px + env(safe-area-inset-top));font-size:11.5px}}
+@media(max-height:560px){#chaosHud{display:none}}`;
+document.head.appendChild(css);
+const hud=document.createElement('div');hud.id='chaosHud';hud.className='hidden';
+hud.innerHTML='<div><b>實驗室運作中</b> <span id="chaosClock">08:00</span></div>'+
+'<div>持有金額 <b id="chaosMoney">$350</b>・評價 <b id="chaosGrade">B+</b></div>'+
+'<div>信用分 <span id="chaosCredit">100</span>・精神 <span id="chaosMental">37</span>/100</div>'+
+'<div id="chaosObj">今日訂單 4 張，夥伴在做自己的事。</div>'+
+'<div class="row"><button id="chOrders">訂單</button><button id="chPartners">夥伴</button>'+
+'<button id="chShop">商店</button><button id="chDisc">紀律</button></div>';
+document.body.appendChild(hud);
+const btnThrow=document.createElement('button');btnThrow.id='btnThrow';btnThrow.className='hidden';
+btnThrow.textContent='丟紙團';document.body.appendChild(btnThrow);
+const alarmEl=document.createElement('div');alarmEl.id='chaosAlarm';document.body.appendChild(alarmEl);
+function refreshHud(){if(!$c('chaosMoney'))return;
+$c('chaosMoney').textContent='$'+st.money;$c('chaosGrade').textContent=grade();
+$c('chaosCredit').textContent=st.credit;$c('chaosMental').textContent=Math.round(st.mental);
+const o=(chaos.activeOrders&&chaos.activeOrders[0]);const _t=o?('進行中 '+(chaos.activeOrders.length)+'/3：'+o.title):(notices[0]||'今日訂單 4 張，夥伴在做自己的事。');$c('chaosObj').textContent=_t.length>30?_t.slice(0,30)+'…':_t;}
+function ach(id,name,desc){if(st.ach[id])return;st.ach[id]=1;saveC();
+showToast('成就解鎖：'+name,'',desc);logRecord('成就',name+'：'+desc);notify('成就：'+name);}
+function title(id,name,desc){if(st.titles[id])return;st.titles[id]=1;saveC();
+showToast('獲得稱號：'+name,'',desc);logRecord('稱號',name);notify('稱號：'+name);}
+function mental(d,why){st.mental=clampN(st.mental+d,0,100);saveC();refreshHud();
+if(st.mental<=0)ach('mental0','都市傳說','精神狀態歸零還站在實驗室裡。');
+if(why)notify(why+' 精神狀態 '+Math.round(st.mental)+'/100');}
+
+/* ---------- 夥伴 NPC：四種個性、每日組合、同時最多 2 位 ---------- */
+const PERSONA={
+talk:{label:'熱情話癆',catch:'欸欸欸我跟你說——',
+chat:['欸欸欸我跟你說，我昨天夢到燒杯自己去上班，還遲到。','你知道嗎，移液器其實有分心情好的跟心情不好的。','我剛剛跟週期表打招呼，它沒理我，高冷。','欸你午餐吃什麼？我先講我的，我吃空氣，配實驗室的味道。'],
+roast:['你做實驗的樣子好像在跟燒杯談判。','你的桌面比我的瀏海還亂，厲害。'],
+angry:'欸……你剛剛那下，我記住了。我會講給全實驗室聽，講三天。',
+borrow:'欸欸，借我一下器材啦，我的不知道被誰拿走了——可能是我自己。',
+help:'幫我一下啦，我這杯溶液顏色怪怪的，像它有心事。'},
+sharp:{label:'毒舌高冷',catch:'……所以呢？',
+chat:['……你站著不動，是在等溶液自己想通嗎？','數據不會騙人，人會。尤其是你。','我沒有在生氣，我只是對這個實驗室的智商感到疲倦。','護目鏡戴好。你的眼睛不值得我寫事故報告。'],
+roast:['你的實驗紀錄寫得像夢話。','這桌面，是剛被颱風登陸過嗎？'],
+angry:'很好。你成功讓我把你寫進黑名單，字體加粗。',
+borrow:'器材借我。不要問為什麼，我的在消毒，你的看起來很閒。',
+help:'過來。幫我確認這杯的 pH，我不想跟它說話。'},
+slacker:{label:'摸魚大師',catch:'先休息五分鐘……',
+chat:['先休息五分鐘……五分鐘到了再休息五分鐘。','我不是在摸魚，我是在進行靜態觀察，觀察天花板。','實驗室的椅子，是我此生最忠誠的夥伴。','如果老闆問，就說我在做長期反應，長期到下班。'],
+roast:['你這麼認真，會顯得我很廢欸，收斂一點。','你跑來跑去的，是在幫地板做壓力測試嗎？'],
+angry:'好累……連生氣都要排隊。你等我休息完再跟你算帳。',
+borrow:'欸，借我器材，我的在櫃子裡，櫃子太遠了，遠到像另一個縣市。',
+help:'幫我看一下這杯，我眼睛剛剛不小心閉起來了，閉了二十分鐘。'},
+curious:{label:'好奇寶寶',catch:'為什麼為什麼？',
+chat:['為什麼為什麼？為什麼溶液搖一搖就會變色，它害羞嗎？','你說，燒杯晚上會不會自己聊天？','如果把貓放進實驗室，它會先碰哪個東西？（不要真的放）','為什麼天平歸零的時候，看起來很像在嘆氣？'],
+roast:['你剛剛那個表情，是溶液跟你說了什麼秘密嗎？','你的桌面好豐富喔，像一個小型生態系。'],
+angry:'嗚……你為什麼丟我？我只是想知道紙團飛起來的原理而已。',
+borrow:'借我看看你的器材好不好？我想知道它跟我的有什麼不一樣。',
+help:'幫我一下，我想知道這杯為什麼是這個顏色，好奇到睡不著。'}};
+const ROSTER=[
+{id:'azhe',name:'阿哲',type:'talk',skin:0xf2c49b,hair:0x3a2a1c,coat:0xf4f8fb,shirt:0xf4761b},
+{id:'xuejie',name:'學姊',type:'sharp',skin:0xf6cfb0,hair:0x1c1c22,coat:0xeef4f8,shirt:0x33465c,serious:true},
+{id:'laochen',name:'老陳',type:'sharp',skin:0xe8b88a,hair:0x555b63,coat:0xdfe7ee,shirt:0x7a2e2e,serious:true,manager:true},
+{id:'akai',name:'阿凱',type:'slacker',skin:0xf2c49b,hair:0x243447,coat:0xf4f8fb,shirt:0x2e7d6b},
+{id:'xiaokui',name:'小葵',type:'curious',skin:0xf8d7b8,hair:0x6b3a1e,coat:0xfff6ec,shirt:0xe8a13a},
+{id:'mia',name:'米亞',type:'curious',skin:0xc98d64,hair:0x14100c,coat:0xf4f8fb,shirt:0x7a4fa3}];
+const COMBOS=[['talk','sharp'],['slacker','sharp'],['curious','slacker'],['talk','curious'],['sharp','sharp']];
+const COMBO_LINES={'talk+sharp':'話癆遇上毒舌：一個講不停，一個句句見血，實驗室音量剛好抵銷。',
+'slacker+sharp':'摸魚遇上認真：阿凱的椅子正在被學姊的眼神審判。',
+'curious+slacker':'好奇遇上摸魚：一個問為什麼，一個回答先休息。',
+'talk+curious':'話癆遇上好奇：對話永動機啟動，沒人知道誰先停。',
+'sharp+sharp':'雙毒舌同場：空氣結冰，燒杯都不敢冒泡。'};
+function mat(c,r=.6){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05});}
+function textSprite(w,h){const cv=document.createElement('canvas');cv.width=512;cv.height=160;
+const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+sp.scale.set(w,h,1);sp.userData={cv,tex};return sp;}
+function drawBubble(sp,name,line,mood){const{cv,tex}=sp.userData,g=cv.getContext('2d');
+g.clearRect(0,0,512,160);g.fillStyle='rgba(13,24,36,.92)';
+g.beginPath();g.roundRect(6,6,500,118,22);g.fill();
+g.strokeStyle=mood==='angry'?'#e63b2e':mood==='happy'?'#f7c948':'#67d7f5';g.lineWidth=4;g.stroke();
+g.fillStyle='#ffb37a';g.font='800 30px "Noto Sans TC",sans-serif';g.textAlign='left';g.fillText(name,26,46);
+g.fillStyle='#eef4f8';g.font='500 27px "Noto Sans TC",sans-serif';
+const words=String(line||'');let l1='',l2='';
+for(const ch of words){if(g.measureText(l1+ch).width<452&&!l2)l1+=ch;else l2+=ch;}
+g.fillText(l1,26,88);if(l2)g.fillText(l2.slice(0,20),26,120);
+g.fillStyle='rgba(13,24,36,.92)';g.beginPath();g.moveTo(236,124);g.lineTo(276,124);g.lineTo(256,152);g.closePath();g.fill();
+tex.needsUpdate=true;sp.visible=!!line;}
+function makeScientist(def){const g=new THREE.Group();
+const skin=mat(def.skin,.55),coat=mat(def.coat,.7),shirt=mat(def.shirt,.6),pants=mat(0x33465c,.7),hairM=mat(def.hair,.8);
+const torso=RB(.42,.62,.24,coat,.07);put(g,torso,0,1.12,0);
+const shirtM=RB(.2,.5,.02,shirt,.02);put(g,shirtM,0,1.14,.125);
+const belt=box(.43,.05,.25,M.dark);put(g,belt,0,.82,0);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.17,24,18),skin);head.castShadow=true;put(g,head,0,1.66,0);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.178,24,14,0,Math.PI*2,0,Math.PI*.52),hairM);
+hair.position.set(0,1.70,-.012);g.add(hair);
+for(const sx of[-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),M.black);
+put(g,eye,sx*.06,1.68,.155);}
+const mouth=box(.055,.012,.01,mat(0x8a4a3a,.6));put(g,mouth,0,1.575,.163);
+// 護目鏡掛在額頭
+const gog=new THREE.Mesh(new THREE.TorusGeometry(.15,.018,8,24,Math.PI),mat(0x22b8e6,.35));
+gog.position.set(0,1.76,.09);gog.rotation.x=.5;g.add(gog);
+const arms={},legs={};
+for(const side of[-1,1]){const sh=new THREE.Group();sh.position.set(side*.26,1.36,0);g.add(sh);
+const arm=RB(.11,.52,.11,coat,.045);arm.position.y=-.24;sh.add(arm);
+const hand=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),skin);hand.position.y=-.53;sh.add(hand);
+arms[side<0?'L':'R']=sh;
+const hip=new THREE.Group();hip.position.set(side*.11,.8,0);g.add(hip);
+const leg=RB(.14,.72,.15,pants,.05);leg.position.y=-.36;hip.add(leg);
+const shoe=RB(.15,.07,.26,M.black,.03);shoe.position.set(0,-.76,.045);hip.add(shoe);
+legs[side<0?'L':'R']=hip;}
+const bubble=textSprite(1.15,.36);bubble.position.y=2.18;bubble.visible=false;g.add(bubble);
+const nameSp=textSprite(.62,.19);nameSp.position.y=1.97;g.add(nameSp);
+drawBubble(nameSp,def.name,PERSONA[def.type].label,'');nameSp.visible=true;
+scene.add(g);
+const npc={kind:'npc',def,name:def.name,obj:g,arms,legs,bubble,mood:'normal',affection:st.affection[def.id]||50,
+state:'work',target:null,wait:R(4,12),speed:R(.75,1.0),phase:Math.random()*9,request:null,talkCd:0,
+followT:0,penStolen:false,home:null};
+reg(g,npc);return npc;}
+const WAYPOINTS=[[-4.6,1.8],[-1.6,1.8],[1.8,1.8],[4.6,1.8],[5.9,.2],[5.9,-3.6],[3.2,-3.1],[0,-3.1],[-3.2,-3.1],[-5.3,-1.6],[-5.3,1.8],[-3,3.9],[2.6,3.9],[5.6,3.4]];
+const WORKSPOTS=[{x:-1.6,z:1.35,ry:Math.PI},{x:1.7,z:1.35,ry:Math.PI},{x:-3.2,z:-3.7,ry:Math.PI},{x:3.4,z:-3.7,ry:Math.PI},{x:5.85,z:-2.8,ry:-Math.PI/2},{x:-5.45,z:-.6,ry:Math.PI/2}];
+let npcs=[];
+function spawnDaily(daySeed){for(const n of npcs){scene.remove(n.obj);
+const i=interactables.indexOf(n);if(i>=0)interactables.splice(i,1);}
+npcs=[];seed=daySeed;
+const roll=srand();const count=roll<.18?0:roll<.52?1:2; // 有時沒有、有時 1 位、最多 2 位
+let chosen=[];
+if(count===2){const combo=COMBOS[Math.floor(srand()*COMBOS.length)];
+for(const t of combo){const pool=ROSTER.filter(d=>d.type===t&&!chosen.includes(d));
+if(pool.length)chosen.push(pool[Math.floor(srand()*pool.length)]);}
+chaos.combo=combo.join('+');}
+else if(count===1){chosen=[ROSTER[Math.floor(srand()*ROSTER.length)]];chaos.combo=chosen[0].type;}
+else chaos.combo='none';
+chosen.forEach((def,i)=>{const n=makeScientist(def);const ws=WORKSPOTS[(i*2+RI(0,1))%WORKSPOTS.length];
+n.home=ws;n.obj.position.set(ws.x,0,ws.z);n.obj.rotation.y=ws.ry;n.state='work';n.wait=R(6,16);
+npcs.push(n);});
+if(count===0)notify('今天實驗室沒人上班，安靜得像燒杯在冥想。');
+else if(count===2&&COMBO_LINES[chaos.combo])notify(COMBO_LINES[chaos.combo]);
+else notify('今天上班：'+chosen.map(d=>d.name).join('、'));
+refreshHud();return npcs;}
+function say(n,line,mood,dur){drawBubble(n.bubble,n.name+'・'+PERSONA[n.def.type].label,line,mood||n.mood);
+n.bubbleUntil=performance.now()+(dur||4200);}
+function aff(n,d){n.affection=clampN(n.affection+d,0,100);st.affection[n.def.id]=n.affection;saveC();
+if(n.affection>=85)ach('friend','實驗室知己','有夥伴好感度達到 85。');}
+
+/* ---------- 訂單系統（含奇葩訂單） ---------- */
+const chaos={activeOrder:null,orders:[],combo:'none',clock:8*60,phase:'morning',detained:false,
+flags:{},eventT:R(55,90),animalT:R(40,75),animal:null,projectiles:[],idleT:0,logoClicks:0,danceUntil:0};
+function heldC(){return S.held&&S.held.kind==='container'?S.held:null;}
+const ORDER_DEFS=[
+{title:'基礎檢測：酸性溶液',client:'學校',desc:'手持一杯 pH 小於 4、至少 50 mL 的溶液提交。',pay:120,exp:10,
+check:()=>{const c=heldC();return c&&totalVol(c)>=50&&containerPH(c)!=null&&containerPH(c)<4;}},
+{title:'溶液配製：鹼性溶液',client:'研究機構',desc:'手持一杯 pH 大於 10、至少 50 mL 的溶液提交。',pay:160,exp:14,
+check:()=>{const c=heldC();return c&&totalVol(c)>=50&&containerPH(c)!=null&&containerPH(c)>10;}},
+{title:'樣本分析：藍色溶液',client:'研究機構',desc:'手持含有硫酸銅的藍色溶液提交。',pay:150,exp:12,
+check:()=>{const c=heldC();return c&&(c.contents.cuso4>5||c.contents.cuso4s>5);}},
+{title:'沉澱樣本',client:'學校',desc:'手持一杯有沉澱的容器提交（例如硝酸銀遇氯化鈉）。',pay:180,exp:16,
+check:()=>{const c=heldC();return c&&!!c.precipColor;}},
+{title:'加熱檢測',client:'動物中心',desc:'把一杯溶液加熱到 60°C 以上，拿著它提交。',pay:170,exp:14,
+check:()=>{const c=heldC();return c&&c.temp>=60&&totalVol(c)>10;}},
+{title:'器材整理',client:'學校',desc:'把手上的東西放到桌面上整理好，再回來提交。',pay:90,exp:8,credit:3,
+check:()=>!!chaos.flags.tidied},
+{title:'緊急訂單：90 秒酸性檢測',client:'神秘客戶',desc:'90 秒內手持 pH 小於 4 的溶液提交。客戶不肯說為什麼，越問越可疑。',pay:320,exp:24,limit:90,
+check:()=>{const c=heldC();return c&&totalVol(c)>=30&&containerPH(c)!=null&&containerPH(c)<4;}},
+{title:'老闆的咖啡失蹤了',client:'老闆',desc:'老闆的咖啡杯不見了。找到實驗室裡的咖啡杯，拿起來再提交。',pay:200,exp:10,weird:true,
+check:()=>!!chaos.flags.coffee},
+{title:'午餐神秘氣味',client:'全體同仁',desc:'冰箱附近有神秘氣味。找到便當盒，聞……不對，檢查它再提交。',pay:140,exp:10,weird:true,
+check:()=>!!chaos.flags.lunch},
+{title:'這誰的東西？',client:'管理員',desc:'桌上有一件失物。撿起來，交給任一夥伴或回來提交。',pay:110,exp:8,weird:true,
+check:()=>!!chaos.flags.lost},
+{title:'急找筆！！！',client:'學姊',desc:'有人把筆拿走了。找到筆，拿著它提交。獎勵普通，怨念很重。',pay:100,exp:8,weird:true,
+check:()=>!!chaos.flags.pen},
+{title:'貓咪 VIP 接待',client:'動物中心',desc:'等貓咪入侵時，把牠引導到門口安全區。貓是 VIP，不可怠慢。',pay:260,exp:18,weird:true,
+check:()=>!!chaos.flags.catVip},
+{title:'找摸魚研究員',client:'老闆',desc:'找到正在摸魚的研究員，跟他說話確認他還活著。',pay:130,exp:10,weird:true,
+check:()=>!!chaos.flags.foundSlacker}];
+function genOrders(){const pool=[...ORDER_DEFS].sort(()=>Math.random()-.5).slice(0,4);
+chaos.orders=pool.map((d,i)=>({...d,id:'o'+Date.now()+'_'+i,deadline:d.limit?null:null}));}
+genOrders();
+function acceptOrder(id){const o=chaos.orders.find(x=>x.id===id);if(!o||chaos.activeOrder)return;
+chaos.activeOrder=o;o.acceptedAt=performance.now();
+if(o.limit)o.deadline=performance.now()+o.limit*1000;
+chaos.flags.tidied=false;
+notify('接單：'+o.title);showToast('接單：'+o.title,o.client,o.desc);refreshHud();}
+function submitOrder(){const o=chaos.activeOrder;if(!o)return false;
+if(o.deadline&&performance.now()>o.deadline){showToast('訂單逾時','',o.title+' 已逾時，客戶的沉默比罵人還大聲。');
+chaos.activeOrder=null;genOrders();refreshHud();return false;}
+if(!o.check()){showToast('還沒完成','',o.desc);return false;}
+st.money+=o.pay;st.exp+=o.exp;st.ordersDone++;if(o.credit)st.credit=clampN(st.credit+o.credit,0,100);
+mental(o.weird?-2:3);chaos.activeOrder=null;genOrders();saveC();refreshHud();
+AudioSys.chime();
+const praise=o.weird?pick(['客戶評價：荒謬，但有效。','客戶評價：我不知道發生了什麼，但謝謝。','客戶評價：五星，下次還找你處理怪事。']):
+pick(['客戶評價：專業、準時、桌面有點亂。','客戶評價：數據漂亮，人也還行。','客戶評價：下次還找你。']);
+showToast('訂單完成 +$'+o.pay,o.title,praise+' 經驗 +'+o.exp);
+logRecord('訂單完成',o.title+' +$'+o.pay);notify('訂單完成 +$'+o.pay);
+if(st.ordersDone===1)ach('order1','第一筆訂單','完成第一筆訂單，實驗室開始賺錢了。');
+if(st.ordersDone>=5)ach('order5','訂單達人','完成 5 筆訂單。');
+return true;}
+
+/* ---------- 場景道具：訂單板／拘留室／飲水機／失物 ---------- */
+function boardTexture(){const c=document.createElement('canvas');c.width=640;c.height=420;const g=c.getContext('2d');
+g.fillStyle='#17324d';g.fillRect(0,0,640,420);g.fillStyle='#f4761b';g.fillRect(0,0,640,64);
+g.fillStyle='#fff';g.font='900 38px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText('訂單板 ORDER BOARD',320,45);
+g.font='700 27px "Noto Sans TC",sans-serif';g.textAlign='left';
+const lines=['基礎檢測・溶液配製','器材整理・樣本分析','緊急訂單・奇葩委託','完成訂單賺錢升評價'];
+lines.forEach((l,i)=>{g.fillStyle=i%2?'#8fd9f2':'#eef4f8';g.fillText('・'+l,60,130+i*66);});
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+(function buildProps(){
+const board=new THREE.Group();
+const frame=RB(1.7,1.12,.07,M.dark,.03);board.add(frame);
+const face=new THREE.Mesh(new THREE.PlaneGeometry(1.56,1.0),
+new THREE.MeshStandardMaterial({map:boardTexture(),emissive:0xffffff,emissiveMap:boardTexture(),emissiveIntensity:.35}));
+face.position.z=.045;board.add(face);
+board.position.set(-2.4,1.85,5.86);board.rotation.y=Math.PI;scene.add(board);
+reg(board,{kind:'orderboard',name:'訂單板'});
+// 拘留室（西南角）
+const cell=new THREE.Group();
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.3),
+new THREE.MeshStandardMaterial({map:signTexture('拘留室','反省區'),emissive:0xffffff,emissiveMap:signTexture('拘留室','反省區'),emissiveIntensity:.5}));
+sign.position.set(0,2.35,.02);cell.add(sign);
+for(let i=0;i<9;i++){const bar=cyl(.022,.022,2.15,M.steel);put(cell,bar,-.8+i*.2,1.08,0);}
+const topBar=box(1.75,.07,.07,M.dark);put(cell,topBar,0,2.18,0);
+const botBar=box(1.75,.07,.07,M.dark);put(cell,botBar,0,.04,0);
+const benchM=RB(1.3,.09,.4,mat(0x8a6a4a,.8),.03);put(cell,benchM,0,.48,-.75);
+cell.position.set(-6.75,0,4.55);scene.add(cell);chaos.cellPos={x:-6.75,z:5.05};
+// 飲水機
+const disp=new THREE.Group();
+const body=RB(.36,1.05,.36,M.white,.05);put(disp,body,0,.53,0);
+const bottle=cyl(.13,.15,.42,new THREE.MeshPhysicalMaterial({color:0x9fd8f5,transparent:true,opacity:.75,roughness:.1}),24);
+put(disp,bottle,0,1.28,0);
+const tapR=box(.05,.05,.08,mat(0xe63b2e,.5));put(disp,tapR,-.08,.88,.2);
+const tapB=box(.05,.05,.08,mat(0x2277cc,.5));put(disp,tapB,.08,.88,.2);
+disp.position.set(5.9,0,5.35);scene.add(disp);
+reg(disp,{kind:'dispenser',name:'飲水機'});
+// 咖啡杯（藏在北側桌下附近）
+const cup=new THREE.Group();
+const cupM=cyl(.055,.045,.1,mat(0xf4761b,.5),20);put(cup,cupM,0,.05,0);
+const coffee=cyl(.05,.05,.012,mat(0x3a2415,.35),20);put(cup,coffee,0,.098,0);
+const handle=new THREE.Mesh(new THREE.TorusGeometry(.035,.01,8,18,Math.PI),mat(0xf4761b,.5));
+handle.position.set(.06,.05,0);handle.rotation.z=-Math.PI/2;cup.add(handle);
+cup.position.set(-4.4,.95,-5.3);scene.add(cup);
+reg(cup,{kind:'chaosprop',prop:'coffee',name:'老闆的咖啡杯'});
+// 便當盒
+const lunch=new THREE.Group();
+const lb=RB(.3,.11,.22,mat(0x7ac74f,.6),.03);put(lunch,lb,0,.055,0);
+const lid=RB(.31,.035,.23,mat(0x5da83e,.6),.02);put(lunch,lid,0,.125,0);
+lunch.position.set(6.9,.95,1.6);scene.add(lunch);
+reg(lunch,{kind:'chaosprop',prop:'lunch',name:'神秘便當盒'});
+// 失物：鑰匙圈
+const lost=new THREE.Group();
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.045,.01,8,22),M.steel);ring.rotation.x=Math.PI/2;lost.add(ring);
+const key=box(.03,.008,.11,mat(0xf7c948,.35));key.position.set(.05,0,.05);lost.add(key);
+lost.position.set(.9,.99,-.15);scene.add(lost);
+reg(lost,{kind:'chaosprop',prop:'lost',name:'失物鑰匙圈'});
+// 筆
+const pen=new THREE.Group();
+const penM=cyl(.012,.012,.16,mat(0x2277cc,.4),12);penM.rotation.z=Math.PI/2;pen.add(penM);
+const tip=cyl(.001,.012,.035,M.steel,12);tip.rotation.z=-Math.PI/2;tip.position.x=.095;pen.add(tip);
+pen.position.set(-1.1,.99,-.7);scene.add(pen);chaos.penObj=pen;
+reg(pen,{kind:'chaosprop',prop:'pen',name:'筆'});
+// 惡作劇椅子（可移）
+const chair=new THREE.Group();
+const seat=cyl(.21,.21,.07,mat(0x8a3a5c,.5),26);put(chair,seat,0,.62,0);
+const post=cyl(.03,.03,.55,M.steel);put(chair,post,0,.32,0);
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const leg=box(.3,.035,.05,M.dark);
+put(chair,leg,Math.cos(a)*.15,.05,Math.sin(a)*.15,-a);}
+chair.position.set(2.9,0,1.15);scene.add(chair);chaos.chair=chair;
+reg(chair,{kind:'chaosprop',prop:'chair',name:'椅子'});
+})();
+
+/* ---------- 動物入侵：不接觸藥品，只在走道與空椅活動 ---------- */
+function makeAnimal(type){const g=new THREE.Group();
+const conf={cat:{body:0xf2a65a,belly:0xfff1e0,label:'貓'},mouse:{body:0x9aa3ad,belly:0xe8edf1,label:'老鼠'},
+dog:{body:0xc98d64,belly:0xf3e2cf,label:'狗'},pigeon:{body:0x8fa3b8,belly:0xdfe9f2,label:'鴿子'},
+rabbit:{body:0xf2f2f2,belly:0xffffff,label:'兔子'}}[type];
+const bm=mat(conf.body,.8),wm=mat(conf.belly,.8);
+const s=type==='mouse'?.55:type==='dog'?1.15:1;
+const body=new THREE.Mesh(new THREE.SphereGeometry(.17,20,14),bm);body.scale.set(1.25,.85,.85);
+body.position.y=.24*s;body.castShadow=true;g.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.115,20,14),bm);head.position.set(.2*s,.36*s,0);g.add(head);
+for(const sz of[-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.016,8,8),M.black);
+eye.position.set(.29*s,.4*s,sz*.055*s);g.add(eye);}
+if(type==='cat'||type==='dog'){for(const sz of[-1,1]){
+const ear=new THREE.Mesh(new THREE.ConeGeometry(.045,.11,4),bm);
+ear.position.set(.16*s,.5*s,sz*.07*s);ear.rotation.x=sz*.25;g.add(ear);}}
+if(type==='rabbit'){for(const sz of[-1,1]){const ear=RB(.035,.24,.02,bm,.015);
+ear.position.set(.16,.58,sz*.055);ear.rotation.z=-.18;g.add(ear);}}
+if(type==='pigeon'){const beak=new THREE.Mesh(new THREE.ConeGeometry(.025,.07,8),mat(0xf7c948,.5));
+beak.rotation.z=-Math.PI/2;beak.position.set(.33,.36,0);g.add(beak);
+for(const sz of[-1,1]){const wing=RB(.3,.02,.16,mat(0x6f879e,.8),.01);
+wing.position.set(-.02,.34,sz*.2);wing.rotation.x=sz*.5;g.add(wing);g.userData['wing'+sz]=wing;}}
+const tail=cyl(.012,.02,.3*s,bm,8);tail.rotation.z=type==='mouse'?1.35:.85;
+tail.position.set(-.26*s,.3*s,0);g.add(tail);
+const legs=[];
+for(const[lx,lz]of[[.13,.09],[.13,-.09],[-.13,.09],[-.13,-.09]]){
+const leg=cyl(.025*s,.02*s,.2*s,bm,8);leg.position.set(lx*s,.1*s,lz*s);g.add(leg);legs.push(leg);}
+g.scale.setScalar(s);scene.add(g);
+const a={kind:'animal',type,name:conf.label,obj:g,legs,state:'wander',target:null,wait:0,phase:Math.random()*9,
+follow:false,stealT:0};
+reg(g,a);return a;}
+function spawnAnimal(force){if(chaos.animal)return chaos.animal;
+const type=force||pick(['cat','mouse','dog','pigeon','rabbit']);
+const a=makeAnimal(type);
+a.obj.position.set(6.4,type==='pigeon'?2.1:0,5.2);chaos.animal=a;
+const lines={cat:'貓跳進實驗室，目標明確：佔領一把椅子。',mouse:'老鼠從櫃子邊竄出，全員尖叫的機率上升。',
+dog:'狗跑進實驗室，眼睛鎖定一切可以叼的東西。',pigeon:'鴿子從窗戶飛進來，在天花板盤旋。',
+rabbit:'兔子鑽到實驗桌底下，只露出耳朵。'};
+notify('動物入侵：'+a.name);showToast('動物入侵：'+a.name,'',lines[type]+' 對準牠按互動，引導到門口安全區。');
+logRecord('動物入侵',a.name);AudioSys.warn();return a;}
+function removeAnimal(reward){const a=chaos.animal;if(!a)return;
+scene.remove(a.obj);const i=interactables.indexOf(a);if(i>=0)interactables.splice(i,1);chaos.animal=null;
+if(reward){st.credit=clampN(st.credit+3,0,100);mental(2);saveC();refreshHud();
+ach('animal','動物救援員','把入侵動物安全引導離開實驗室。');
+if(a.type==='cat')chaos.flags.catVip=true;
+showToast('動物已安全離開','','信用分 +3。牠走之前看了你一眼，像在說下次還來。');}}
+
+/* ---------- 違規、警告、拘留 ---------- */
+function violate(points,reason){st.warnings+=points;st.credit=clampN(st.credit-points*4,0,100);
+mental(-3);saveC();refreshHud();AudioSys.warn();
+notify('違規：'+reason+'（警告 '+st.warnings+'/3）');
+if(st.warnings>=3||st.credit<62){detain(reason);return;}
+showToast('口頭警告','',reason+'。警告 '+st.warnings+'/3，信用分 '+st.credit+'。管理員正在看你。');}
+const DETAIN_LINES=['管理員：你知道這間實驗室本來很平靜嗎？本來。',
+'管理員：坐好。反省一下為什麼紙團會飛、椅子會跑、筆會失蹤。',
+'夥伴在門外小聲說：他進去了，他真的進去了。',
+'系統：拘留中。你的精神狀態與信用分正在一起反省。'];
+function detain(reason){if(chaos.detained)return;chaos.detained=true;st.detained++;saveC();
+title('public-enemy','實驗室公敵','警告累積到被管理員帶走。');
+if(st.detained>=2)title('manager-nightmare','管理員惡夢','被拘留兩次以上，管理員看到你就頭痛。');
+ach('detain','年度最不受歡迎研究員','第一次被帶到拘留室反省。');
+S.player.x=chaos.cellPos.x;S.player.z=chaos.cellPos.z;S.player.yaw=0;S.player.pitch=-.05;
+S.paused=true;$('pause').classList.add('hidden');
+const mgr=npcs.find(n=>n.def.manager)||npcs[0];
+if(mgr){mgr.obj.position.set(chaos.cellPos.x+0.5,0,3.15);mgr.obj.rotation.y=Math.PI;say(mgr,'坐好。反省。','angry',6000);}
+let left=20;
+const el=document.createElement('div');el.id='detain';
+el.innerHTML='<div class="box"><h2>拘留室</h2><p id="detainLine">'+pick(DETAIN_LINES)+'</p>'+
+'<p>原因：'+reason+'</p><p>剩餘 <b id="detainT">20</b> 秒・信用分 '+st.credit+'</p>'+
+'<p style="color:#9db8cc;font-size:13px">'+mentalLine()+'</p></div>';
+document.body.appendChild(el);
+const iv=setInterval(()=>{left--;const t=$c('detainT');if(t)t.textContent=left;
+if(left===12&&$c('detainLine'))$c('detainLine').textContent=pick(DETAIN_LINES);
+if(left<=0){clearInterval(iv);el.remove();chaos.detained=false;S.paused=false;
+st.warnings=0;st.credit=Math.max(st.credit,72);saveC();refreshHud();
+S.player.x=0;S.player.z=4.6;S.player.yaw=0;
+showToast('處分完成','','你可以回實驗室了。管理員說：下次不要再讓紙團飛了。');
+notify('拘留結束，回到實驗室。');}},1000);
+logRecord('拘留',reason);}
+
+/* ---------- 訂單經濟：四類、同時最多 3 張、評價倍率、NPC 委託 ---------- */
+chaos.activeOrders=[];
+function orderCat(o){return o.weird?'奇葩':o.limit?'緊急':(o.client==='研究機構'||o.client==='神秘客戶')?'研究':'一般';}
+function genOrders(){const pool=[...ORDER_DEFS].sort(()=>Math.random()-.5);
+const picked=[];for(const cat of['一般','研究','緊急','奇葩']){
+const d=pool.find(x=>orderCat(x)===cat&&!picked.includes(x));if(d)picked.push(d);}
+while(picked.length<4){const d=pool.find(x=>!picked.includes(x));if(!d)break;picked.push(d);}
+chaos.orders=picked.map((d,i)=>({...d,id:'o'+Date.now()+'_'+i,cat:orderCat(d)}));}
+function acceptOrder(id){const o=chaos.orders.find(x=>x.id===id);if(!o)return;
+if(chaos.activeOrders.length>=3){showToast('接單上限','','同時最多接 3 張訂單。先完成手上的，貪心會讓精神狀態先下班。');return;}
+if(chaos.activeOrders.includes(o))return;
+chaos.activeOrders.push(o);o.acceptedAt=performance.now();
+if(o.limit)o.deadline=performance.now()+o.limit*1000;
+chaos.flags.tidied=false;notify('接單（'+chaos.activeOrders.length+'/3）：'+o.title);
+showToast('接單：'+o.title,o.cat+'訂單・'+o.client,o.desc);refreshHud();}
+function evalGrade(o){const c=heldC();let score=70;
+if(c){const v=totalVol(c);if(v>=100)score+=18;else if(v>=70)score+=10;else if(v>=50)score+=4;
+const ph=containerPH(c);if(ph!=null&&(ph<=2||ph>=12))score+=8;
+if(c.temp>=80)score+=8;if(c.precipColor)score+=6;}
+if(o.deadline){const left=(o.deadline-performance.now())/1000;if(left>45)score+=16;else if(left>20)score+=8;}
+const took=(performance.now()-(o.acceptedAt||performance.now()))/1000;
+if(o.weird&&took<60)score+=14;if(took>300)score-=12;
+return score>=92?{g:'S',mult:1.25}:score>=78?{g:'A',mult:1}:{g:'B',mult:.7};}
+function submitOrder(id){const o=id?chaos.activeOrders.find(x=>x.id===id):chaos.activeOrders[0];
+if(!o)return false;
+if(o.deadline&&performance.now()>o.deadline){
+chaos.activeOrders=chaos.activeOrders.filter(x=>x!==o);genOrders();refreshHud();
+showToast('訂單失敗・報酬 $0','',o.title+' 已逾時。客戶評價：F，沉默且失望。');mental(-4);return false;}
+if(!o.check()){showToast('還沒完成','',o.desc);return false;}
+const ev=evalGrade(o);let pay=Math.round(o.pay*ev.mult);
+if(o.npcId){const gr=st.grudge[o.npcId]||0;if(gr>0){pay=Math.max(10,Math.round(pay*(1-Math.min(.5,gr*.12))));
+notify('記仇壓報酬：'+o.npcName+' 把報酬壓到 $'+pay);}}
+st.money+=pay;st.exp+=o.exp;st.ordersDone++;st.todayOrders=(st.todayOrders||0)+1;
+if(o.credit)st.credit=clampN(st.credit+o.credit,0,100);
+mental(o.weird?-2:3);chaos.activeOrders=chaos.activeOrders.filter(x=>x!==o);
+genOrders();saveC();refreshHud();AudioSys.chime();
+showToast('訂單完成・評價 '+ev.g+' +$'+pay,o.cat+'訂單・'+o.title,
+'報酬倍率 '+(ev.mult*100)+'%（S 125%／A 100%／B 70%／失敗 0%）。經驗 +'+o.exp+'。錢是你的，隨便花。');
+logRecord('訂單完成',o.title+' 評價'+ev.g+' +$'+pay);notify('訂單完成 '+ev.g+' +$'+pay);
+if(st.ordersDone===1)ach('order1','第一筆訂單','完成第一筆訂單，實驗室開始賺錢了。');
+if(st.ordersDone>=5)ach('order5','訂單達人','完成 5 筆訂單。');
+if(ev.g==='S')ach('orderS','S 級研究員','訂單拿到 S 評價，報酬 125%。');
+return true;}
+function npcCommission(n){const base=pick(ORDER_DEFS.filter(d=>!d.weird));
+const o={...base,id:'npc'+Date.now(),cat:'一般',client:n.name+'的委託',npcId:n.def.id,npcName:n.name,
+title:n.name+'委託：'+base.title,pay:Math.round(base.pay*R(.9,1.3))};
+if(chaos.activeOrders.length>=3){say(n,'你手上已經 3 張了，先做完再說。','');return;}
+chaos.activeOrders.push(o);o.acceptedAt=performance.now();
+say(n,'拜託了，做完給你 $'+o.pay+'。'+((st.grudge[n.def.id]||0)>0?'（記仇中，報酬可能被壓）':''),'happy');
+notify('NPC 委託：'+o.title);refreshHud();}
+
+/* ---------- 隨機事件：60% 正常／25% NPC 搗亂／15% 荒謬 ---------- */
+let savedLights=null;
+function powerOutage(){savedLights=[];scene.traverse(o=>{if(o.isLight){savedLights.push([o,o.intensity]);o.intensity*=.12;}});
+scene.background=new THREE.Color(0x2a3542);scene.fog.color=new THREE.Color(0x2a3542);
+showToast('突然停電','','實驗室照明中斷，安全系統運作中。先停下手邊的加熱，等待恢復。');
+notify('突發事件：停電');mental(-3);
+setTimeout(()=>{if(savedLights)savedLights.forEach(([o,v])=>o.intensity=v);savedLights=null;
+scene.background=new THREE.Color(0xdfe9f2);scene.fog.color=new THREE.Color(0xdfe9f2);
+showToast('電力恢復','','燈亮了。剛剛黑暗中好像有人摸魚了，但沒證據。');},9000);}
+function spillEvent(){spawnSpill([[pick(['water','cuso4','na2co3']),40]]);
+showToast('有人打翻東西','','地板／桌面出現需要處理的髒亂。通報管理員或自己清理，信用分會記得你的好。');
+notify('突發事件：打翻東西');chaos.flags.spill=true;}
+function alarmEvent(){alarmEl.classList.add('on');AudioSys.warn();
+showToast('安全警報','','暫停實驗，依照安全程序處理。不是演習……好吧，可能是演習。');
+notify('突發事件：安全警報');mental(-4);
+setTimeout(()=>{alarmEl.classList.remove('on');
+showToast('警報解除','','安全系統確認無異常。夥伴們假裝剛剛沒有尖叫。');},8000);}
+function argumentEvent(){if(npcs.length<2){if(npcs[0])say(npcs[0],'我想跟人吵架，但今天沒人上班。只好跟燒杯吵。','angry');return;}
+const[a,b]=npcs;a.state='argue';b.state='argue';a.argueWith=b;b.argueWith=a;a.wait=b.wait=14;
+say(a,pick(['你又把我的器材拿走！','你的桌面佔到我的宇宙了！','你摸魚的聲音太大了！']),'angry',6000);
+setTimeout(()=>say(b,pick(['證據呢？你的指控跟你的數據一樣薄弱。','我那叫靜態觀察，你不懂。','先休息五分鐘再吵，我累了。']),'angry',6000),1600);
+showToast('夥伴吵架','','兩個夥伴吵起來了。走近旁觀，或對準其中一位按互動調解。');
+notify('突發事件：夥伴吵架');chaos.argueSpectate=0;}
+function absurdEvent(){const kind=pick(['slackall','beaker','machine','boss','dance']);
+if(kind==='slackall'){npcs.forEach(n=>{n.state='slack';n.wait=16;say(n,'全員摸魚時間，誰認真誰輸。','happy',6000);});
+showToast('荒謬事件：全員摸魚','','所有夥伴同時進入摸魚模式。老闆的血壓正在路上。');}
+else if(kind==='beaker'){const cs=Object.values(S.containers).filter(c=>c!==S.held);
+if(cs.length){const c=pick(cs);c.obj.position.set(R(-4,4),.99,R(-.9,.2));
+showToast('荒謬事件：失蹤的燒杯','','一隻燒杯自己換了位置，旁邊留著水漬，像它半夜去散步了。');}
+else showToast('荒謬事件','','燒杯想失蹤，但你手上拿著它，它只好作罷。');}
+else if(kind==='machine'){showToast('荒謬事件：儀器成精','','天平自己歸零了三次，加熱板顯示的溫度像在眨眼。儀器們可能有自己的生活。');
+npcs.forEach(n=>say(n,'……剛剛儀器是不是自己動了？','',5000));}
+else if(kind==='boss'){const ok=st.credit>=80&&st.warnings===0;
+if(ok){st.money+=150;showToast('老闆突擊檢查','','老闆巡視一圈，點頭：「不錯，繼續保持。」獎金 +$150。');}
+else{const fine=Math.min(st.money,120);st.money-=fine;
+showToast('老闆突擊檢查','','老闆看著混亂的桌面與你的警告紀錄，扣獎金 $'+fine+'。');}
+saveC();refreshHud();}
+else{chaos.danceUntil=performance.now()+6000;
+showToast('荒謬事件：全員律動','','不知道為什麼，夥伴們開始原地律動。精神狀態集體不太穩定。');}
+notify('荒謬事件發生');mental(-2);logRecord('荒謬事件',kind);}
+function npcChaosEvent(){const n=pick(npcs);if(!n){spawnAnimal();return;}
+const kind=pick(['prank','complain','borrow','chat','stealdesk']);
+if(kind==='prank'){const cs=Object.values(S.containers).filter(c=>c!==S.held&&c.obj.position.y>.5);
+if(cs.length){const c=pick(cs);c.obj.position.x+=R(-.35,.35);c.obj.position.z+=R(-.2,.2);}
+say(n,'嘿嘿。','happy');showToast(n.name+' 惡作劇','','你的東西被偷偷移動了位置。證據不足，但嫌疑很重。');}
+else if(kind==='complain'){say(n,pick(PERSONA[n.def.type].roast),'angry',5500);}
+else if(kind==='borrow'){n.request=pick(['glassrod','pipette','funnel','thermometer']);
+n.state='approach';say(n,PERSONA[n.def.type].borrow,'',6000);}
+else if(kind==='stealdesk'){n.state='approach';say(n,'這張桌子現在是我的了，你去旁邊。','',5000);}
+else{n.state='approach';say(n,pick(PERSONA[n.def.type].chat),'happy',6000);}
+notify('夥伴動靜：'+n.name);}
+function randomEvent(){const r=Math.random();
+if(r<.60){pick([powerOutage,spillEvent,alarmEvent,argumentEvent,()=>spawnAnimal()])();}
+else if(r<.85){npcChaosEvent();}
+else{absurdEvent();}}
+
+/* ---------- 對話與面板 ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function openOrders(){const act=chaos.activeOrders.map(o=>
+'<div class="chaosCard"><b>進行中・'+o.cat+'訂單</b> '+esc(o.title)+'<br>'+esc(o.desc)+
+'<br>客戶：'+esc(o.client)+'・報酬 $'+o.pay+(o.deadline?'・剩餘 '+Math.max(0,Math.ceil((o.deadline-performance.now())/1000))+' 秒':'')+
+'<div class="chaosBtns"><button data-submit="'+o.id+'">提交訂單</button></div></div>').join('');
+const list=chaos.orders.map(o=>'<div class="chaosCard"><b>'+o.cat+'訂單</b> '+esc(o.title)+'<br>'+esc(o.desc)+
+'<br>客戶：'+esc(o.client)+'・報酬 $'+o.pay+'・經驗 '+o.exp+(o.limit?'・限時 '+o.limit+' 秒':'')+
+'<div class="chaosBtns"><button data-accept="'+o.id+'">接單</button></div></div>').join('');
+openPanel('<h2>訂單板</h2><p style="color:#a8c4dc">今日訂單・持有金額 <b style="color:#ffb37a">$'+st.money+
+'</b>・進行中 '+chaos.activeOrders.length+'/3・評價 '+grade()+'<br>報酬倍率：S 125%／A 100%／B 70%／失敗 0%。錢是你的，買器材、家具、裝飾都可以。</p>'+
+(act||'<p>目前沒有進行中的訂單。</p>')+'<h3>今日訂單</h3>'+list);
+document.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>{acceptOrder(b.dataset.accept);openOrders();});
+document.querySelectorAll('[data-submit]').forEach(b=>b.onclick=()=>{if(submitOrder(b.dataset.submit))closePanel();else openOrders();});}
+function openPartners(){const list=npcs.length?npcs.map(n=>'<div class="chaosCard"><b>'+n.name+'</b>・'+
+PERSONA[n.def.type].label+'<br>口頭禪：「'+PERSONA[n.def.type].catch+'」<br>好感度 '+Math.round(n.affection)+
+'・記仇 '+(st.grudge[n.def.id]||0)+'・狀態 '+({work:'做自己的事',patrol:'走動中',approach:'來找你',slack:'摸魚中',argue:'吵架中',angry:'生氣不理人'}[n.state]||n.state)+
+'<div class="chaosBtns"><button data-talk="'+n.def.id+'">說話</button><button data-comm="'+n.def.id+'">接他的委託</button></div></div>').join('')
+:'<p>今天沒有夥伴上班。實驗室安靜得只剩你的精神狀態在說話。</p>';
+openPanel('<h2>實驗室夥伴</h2><p style="color:#a8c4dc">同時最多 2 位，有時 1 位、有時沒有，每日組合不同。他們多數做自己的事，偶爾吐槽。</p>'+list+
+'<h3>惡作劇</h3><div class="chaosBtns"><button id="prankChair">移椅子</button><button id="prankPen">拿走筆</button>'+
+'<button id="prankWater">按飲水機</button><button id="prankThrow">丟紙團</button></div>'+
+'<p style="color:#9db8cc;font-size:13px">跟著夥伴走、把東西放錯位置也會觸發反應。太過分會被檢舉拘留。</p>');
+document.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{const n=npcs.find(x=>x.def.id===b.dataset.talk);
+closePanel();if(n)openDialogue(n);});
+document.querySelectorAll('[data-comm]').forEach(b=>b.onclick=()=>{const n=npcs.find(x=>x.def.id===b.dataset.comm);
+closePanel();if(n)npcCommission(n);});
+const pc=$c('prankChair'),pp=$c('prankPen'),pw=$c('prankWater'),pt=$c('prankThrow');
+if(pc)pc.onclick=()=>{closePanel();prankChair();};if(pp)pp.onclick=()=>{closePanel();prankPen();};
+if(pw)pw.onclick=()=>{closePanel();prankWater();};if(pt)pt.onclick=()=>{closePanel();throwPaper();};}
+const SHOP=[
+{id:'pipette',name:'移液器',cat:'器材',price:180,desc:'放到島桌上，吸液放液更方便。',buy:()=>placeEquip('pipette',-.5,.985,.15)},
+{id:'glassrod',name:'玻璃棒',cat:'器材',price:80,desc:'備用玻璃棒，攪拌專用。',buy:()=>placeEquip('glassrod',.55,.985,.15)},
+{id:'funnel',name:'漏斗＋濾紙',cat:'器材',price:150,desc:'過濾沉澱的好幫手。',buy:()=>placeEquip('funnel',-1.5,.985,.1)},
+{id:'thermometer',name:'溫度計',cat:'器材',price:160,desc:'備用溫度計。',buy:()=>placeEquip('thermometer',1.2,.985,.15)},
+{id:'plant',name:'盆栽',cat:'家具裝飾',price:220,desc:'放在門邊，精神狀態的小小救贖。',buy:()=>spawnDecor('plant')},
+{id:'poster',name:'元素海報',cat:'家具裝飾',price:160,desc:'貼在南牆，看起來很專業。',buy:()=>spawnDecor('poster')},
+{id:'rug',name:'地毯',cat:'家具裝飾',price:260,desc:'鋪在中央走道，摸魚都變高級。',buy:()=>spawnDecor('rug')},
+{id:'lamp',name:'檯燈',cat:'家具裝飾',price:240,desc:'放在島桌邊，氣氛組。',buy:()=>spawnDecor('lamp')},
+{id:'coffee',name:'咖啡機',cat:'便利設備',price:520,desc:'放在飲水機旁，按它喝咖啡，精神狀態 +12。',buy:()=>spawnDecor('coffee')},
+{id:'outfit',name:'新實驗袍',cat:'個人物品',price:300,desc:'換上橘邊實驗袍，夥伴會多看你一眼。',buy:()=>{st.outfit='橘邊實驗袍';}},
+{id:'goggles2',name:'彩色護目鏡',cat:'個人物品',price:200,desc:'戴上後更像主角。',buy:()=>{S.goggles=true;$('btnGoggles').classList.add('on');}},
+{id:'advlab',name:'進階實驗解鎖',cat:'解鎖新實驗',price:800,desc:'解鎖精密研究訂單與更高的訂單報酬。',buy:()=>{chaos.flags.advLab=true;genOrders();}}];
+function spawnDecor(kind){const g=new THREE.Group();
+if(kind==='plant'){const pot=cyl(.16,.12,.3,mat(0xb85c38,.7),18);put(g,pot,0,.15,0);
+for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.07,.55,6),mat(0x3e9e4f,.7));
+const a=i/7*Math.PI*2;leaf.position.set(Math.cos(a)*.12,.55,Math.sin(a)*.12);
+leaf.rotation.set(Math.sin(a)*.5,0,Math.cos(a)*.5);g.add(leaf);}
+g.position.set(7.6,0,4.9);}
+else if(kind==='poster'){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.95),
+new THREE.MeshStandardMaterial({map:boardTexture(),emissive:0xffffff,emissiveMap:boardTexture(),emissiveIntensity:.3}));
+g.add(p);g.position.set(2.8,2.0,5.9);g.rotation.y=Math.PI;}
+else if(kind==='rug'){const r=RB(3.4,.02,1.6,mat(0x7a3a5c,.9),.01);put(g,r,0,.012,0);g.position.set(0,0,2.6);}
+else if(kind==='lamp'){const base=cyl(.09,.11,.04,M.dark,18);put(g,base,0,.02,0);
+const arm=cyl(.015,.015,.5,M.steel,10);arm.rotation.z=.4;put(g,arm,.1,.28,0);
+const shade=new THREE.Mesh(new THREE.ConeGeometry(.13,.16,20,1,true),mat(0xf7c948,.5));
+shade.position.set(.22,.52,0);g.add(shade);
+const bulb=new THREE.PointLight(0xffe2b0,5,3,1.8);bulb.position.set(.22,.46,0);g.add(bulb);
+g.position.set(-2.05,.985,.18);}
+else if(kind==='coffee'){const body=RB(.34,.46,.36,M.dark,.04);put(g,body,0,.23,0);
+const pot=cyl(.09,.11,.16,new THREE.MeshPhysicalMaterial({color:0x6b3a1e,transparent:true,opacity:.9,roughness:.15}),18);
+put(g,pot,0,.1,.2);const btn=box(.06,.03,.02,mat(0xe63b2e,.4));put(g,btn,.1,.4,.19);
+g.position.set(5.25,0,5.35);reg(g,{kind:'coffeemachine',name:'咖啡機'});}
+scene.add(g);return g;}
+function openShop(){const list=SHOP.map(it=>{const owned=st.decor[it.id];
+return '<div class="chaosCard"><b>'+it.cat+'</b> '+it.name+'・$'+it.price+'<br>'+it.desc+
+'<div class="chaosBtns"><button data-buy="'+it.id+'" '+(owned&&!['pipette','glassrod','funnel','thermometer'].includes(it.id)?'disabled':'')+'>'+
+(owned&&!['pipette','glassrod','funnel','thermometer'].includes(it.id)?'已擁有':'購買')+'</button></div></div>';}).join('');
+openPanel('<h2>商店</h2><p style="color:#a8c4dc">持有金額 <b style="color:#ffb37a">$'+st.money+
+'</b>・錢是你的，買器材、家具、裝飾、個人物品、便利設備，或解鎖新實驗。</p>'+list);
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.buy);
+if(st.money<it.price){showToast('錢不夠','','需要 $'+it.price+'，你有 $'+st.money+'。去接訂單吧，研究員。');return;}
+st.money-=it.price;st.decor[it.id]=1;it.buy();saveC();refreshHud();AudioSys.chime();
+showToast('購買完成：'+it.name,'','持有金額 $'+st.money);openShop();});}
+function openDiscipline(){const achs=Object.keys(st.ach).length,titles=Object.keys(st.titles);
+openPanel('<h2>紀律・成就・名聲</h2>'+
+'<div class="chaosCard">研究員評價 <b>'+grade()+'</b>・信用分 '+st.credit+'・警告 '+st.warnings+'/3<br>'+
+'精神狀態 '+Math.round(st.mental)+'/100<br>'+mentalLine()+'<br>'+
+'完成訂單 '+st.ordersDone+'・拘留次數 '+st.detained+'・丟紙團命中 '+st.throwHits+'・惡作劇 '+st.pranks+'</div>'+
+'<div class="chaosCard"><b>稱號</b><br>'+(titles.length?titles.map(t=>({'public-enemy':'實驗室公敵','desk-breaker':'桌面破壞王',
+'equip-thief':'器材失蹤案主嫌','manager-nightmare':'管理員惡夢','slack-king':'年度最佳摸魚'}[t]||t)).join('、'):'尚無稱號。繼續作死就會有了。')+'</div>'+
+'<div class="chaosCard"><b>成就</b> 已解鎖 '+achs+' 個<br>年度最不受歡迎研究員／動物救援員／S 級研究員／實驗室知己……</div>'+
+'<div class="chaosCard"><b>今日通知</b><br>'+(notices.length?notices.map(esc).join('<br>'):'暫無通知。')+'</div>'+
+'<div class="chaosBtns"><button id="chEvent">觸發隨機事件</button><button id="chAnimal">動物入侵</button></div>');
+const ev=$c('chEvent'),an=$c('chAnimal');
+if(ev)ev.onclick=()=>{closePanel();randomEvent();};
+if(an)an.onclick=()=>{closePanel();spawnAnimal();};}
+function openDialogue(n){const p=PERSONA[n.def.type];
+if(n.state==='argue'){openPanel('<h2>'+n.name+' 正在吵架</h2><p>「'+pick(p.roast)+'」</p>'+
+'<div class="chaosBtns"><button id="dlgMed">調解</button><button id="dlgWatch">旁觀</button></div>');
+$c('dlgMed').onclick=()=>{npcs.forEach(x=>{if(x.state==='argue'){x.state='work';x.wait=8;}});
+aff(n,6);mental(2);closePanel();say(n,'……好啦，不吵了。','happy');
+ach('mediate','和平大使','成功調解夥伴吵架。');};
+$c('dlgWatch').onclick=()=>{closePanel();showToast('你選擇旁觀','','瓜子呢？實驗室禁止飲食，所以你只能乾看。');};
+return;}
+const reqLine=n.request?('他想借：'+(EQUIP[n.request]||n.request)+'。手上拿著它再來對話就能交出。'):'';
+const grudgeLine=(st.grudge[n.def.id]||0)>0?'他記得你做過的事，委託報酬可能會被壓。':'';
+openPanel('<h2>'+n.name+'・'+p.label+'</h2><p>「'+pick(p.chat)+'」</p>'+
+'<p style="color:#a8c4dc">口頭禪：「'+p.catch+'」・好感度 '+Math.round(n.affection)+
+(reqLine?'<br>'+reqLine:'')+(grudgeLine?'<br>'+grudgeLine:'')+'</p>'+
+'<div class="chaosBtns"><button id="dlgYes">當然</button><button id="dlgYou">你來做啊</button>'+
+'<button id="dlgIgnore">假裝沒聽見</button><button id="dlgThrow">丟紙團</button>'+
+'<button id="dlgComm">接他的委託</button></div>');
+$c('dlgYes').onclick=()=>{closePanel();
+if(n.request&&S.held&&S.held.equip===n.request){const item=S.held;S.held=null;scene.add(item.obj);
+item.obj.scale.setScalar(1);item.obj.position.set(n.obj.position.x+.4,.99,n.obj.position.z);
+n.request=null;aff(n,10);say(n,'謝啦，你是好人。','happy');refreshDash();}
+else if(n.def.type==='slacker'&&chaos.activeOrders.some(o=>o.title.includes('摸魚'))){chaos.flags.foundSlacker=true;aff(n,4);}
+else{aff(n,5);say(n,pick(p.chat),'happy');}
+if(n.def.type==='slacker')chaos.flags.foundSlacker=true;};
+$c('dlgYou').onclick=()=>{closePanel();aff(n,n.def.type==='sharp'?2:-4);
+say(n,n.def.type==='sharp'?'……行，我來。你站著看就好。':'欸？為什麼是我？','angry');};
+$c('dlgIgnore').onclick=()=>{closePanel();aff(n,-3);
+say(n,'……你剛剛是不是假裝沒聽見？','angry');st.grudge[n.def.id]=(st.grudge[n.def.id]||0)+1;saveC();};
+$c('dlgThrow').onclick=()=>{closePanel();throwPaper(n);};
+$c('dlgComm').onclick=()=>{closePanel();npcCommission(n);};}
+
+/* ---------- 惡作劇與投擲 ---------- */
+function prankDone(what){st.pranks++;mental(1);saveC();
+if(st.pranks>=6)title('public-enemy','實驗室公敵','惡作劇次數太多，全員都知道是你。');
+notify('惡作劇：'+what);}
+function prankChair(){if(!chaos.chair)return;chaos.chair.position.x+=R(-.8,.8);
+chaos.chair.position.z+=R(-.5,.5);chaos.chair.rotation.y+=R(-1,1);prankDone('移椅子');
+const n=pick(npcs);if(n)say(n,'誰把椅子移走了？我剛剛差點坐到空氣。','angry',5000);
+showToast('惡作劇：移椅子','','椅子換了位置。等一下有人坐下時，表情會很精彩。');}
+function prankPen(){chaos.flags.pen=true;if(chaos.penObj)chaos.penObj.visible=false;prankDone('拿走筆');
+title('equip-thief','器材失蹤案主嫌','筆在你手上失蹤了。');
+const n=npcs.find(x=>x.def.id==='xuejie')||pick(npcs);
+if(n)say(n,'我的筆呢？剛剛還在這裡。是不是你？','angry',5500);
+showToast('惡作劇：拿走筆','','筆到手了。訂單「急找筆」可以提交，但失主正在找你。');}
+function prankWater(){AudioSys.noise(.8,600,.14);prankDone('按飲水機');
+const n=pick(npcs);if(n)say(n,'你按飲水機幹嘛？它又沒惹你。','',4500);
+showToast('惡作劇：按飲水機','','咕嚕咕嚕。水桶冒了個泡，全員抬頭看你。');}
+function throwPaper(targetNpc){AudioSys.init();
+const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+const start=new THREE.Vector3(S.player.x,1.5,S.player.z).add(dir.clone().multiplyScalar(.4));
+if(targetNpc){const tp=targetNpc.obj.position.clone();tp.y=1.45;
+dir.copy(tp.sub(start)).normalize();}
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),mat(0xffffff,.9));
+ball.position.copy(start);ball.castShadow=true;scene.add(ball);
+chaos.projectiles.push({obj:ball,vel:dir.multiplyScalar(7.5).add(new THREE.Vector3(0,1.6,0)),t:0});
+prankDone('丟紙團');}
+btnThrow.addEventListener('click',()=>throwPaper());
+$c('chOrders').onclick=()=>{AudioSys.init();openOrders();};
+$c('chPartners').onclick=()=>{AudioSys.init();openPartners();};
+$c('chShop').onclick=()=>{AudioSys.init();openShop();};
+$c('chDisc').onclick=()=>{AudioSys.init();openDiscipline();};
+// 彩蛋：連點品牌字樣 7 下全員律動
+let logoT=0;$('brand').addEventListener('click',()=>{const now=performance.now();
+chaos.logoClicks=now-logoT<2500?chaos.logoClicks+1:1;logoT=now;
+if(chaos.logoClicks>=7){chaos.logoClicks=0;chaos.danceUntil=now+7000;
+ach('dance','隱藏彩蛋','連點 ATOM LAB 七下，全員律動。');
+showToast('隱藏彩蛋','','全員律動時間。精神狀態集體不太穩定，但很快樂。');mental(5);}});
+
+/* ---------- 互動覆寫：NPC／動物／訂單板／道具 ---------- */
+const _promptText=promptText,_interact=interact,_dropHeld=dropHeld,_breakGlass=breakGlass;
+promptText=function(f){
+if(f.kind==='npc')return '互動：跟 '+f.name+' 說話（'+PERSONA[f.def.type].label+'）';
+if(f.kind==='animal')return '互動：引導'+f.name+'到門口安全區';
+if(f.kind==='orderboard')return '互動：看訂單板（進行中 '+chaos.activeOrders.length+'/3）';
+if(f.kind==='dispenser')return '互動：按飲水機';
+if(f.kind==='coffeemachine')return '互動：喝咖啡（精神狀態 +12）';
+if(f.kind==='chaosprop')return '互動：'+f.name;
+return _promptText(f);};
+interact=function(){const f=focused;
+if(f&&f.kind==='npc'){AudioSys.init();
+if(f.def.type==='slacker')chaos.flags.foundSlacker=true;
+openDialogue(f);return;}
+if(f&&f.kind==='animal'){AudioSys.init();f.follow=true;
+showToast('引導'+f.name,'','牠跟著你了。走到門口（東南邊）安全區，牠就會離開。不要帶牠靠近藥品。');
+return;}
+if(f&&f.kind==='orderboard'){AudioSys.init();openOrders();return;}
+if(f&&f.kind==='dispenser'){prankWater();return;}
+if(f&&f.kind==='coffeemachine'){mental(12,'喝了咖啡。');AudioSys.chime();
+showToast('咖啡','','精神狀態 +12。'+mentalLine());return;}
+if(f&&f.kind==='chaosprop'){AudioSys.init();
+if(f.prop==='coffee'){chaos.flags.coffee=true;f.obj.visible=false;
+showToast('找到老闆的咖啡杯','','還溫的。老闆的命回來了。');}
+else if(f.prop==='lunch'){chaos.flags.lunch=true;
+showToast('神秘便當盒','','打開一看：是三天前的滷蛋。兇手找到了，氣味也找到了。');mental(-3);}
+else if(f.prop==='lost'){chaos.flags.lost=true;f.obj.visible=false;
+showToast('撿到失物鑰匙圈','','這誰的東西？交回訂單板提交，或交給夥伴。');}
+else if(f.prop==='pen'){chaos.flags.pen=true;f.obj.visible=false;
+showToast('撿到筆','','就是這支筆。學姊的怨念可以解除了。');}
+else if(f.prop==='chair'){prankChair();}
+refreshHud();return;}
+_interact();};
+dropHeld=function(){const item=S.held;_dropHeld();
+if(item&&S.held!==item){chaos.flags.tidied=true;
+const n=npcs.find(x=>Math.hypot(x.obj.position.x-S.player.x,x.obj.position.z-S.player.z)<1.4);
+if(n&&Math.random()<.7){say(n,'你把東西放我桌上幹嘛？這裡不是你的倉庫。','angry',5000);aff(n,-2);}}};
+breakGlass=function(item,x,z){st.breaks++;saveC();
+if(st.breaks>=3)title('desk-breaker','桌面破壞王','打破三件玻璃器材，桌面瑟瑟發抖。');
+_breakGlass(item,x,z);};
+
+/* ---------- 遊戲內時間：早上上班／中午聊天借東西／下午委託／傍晚抱怨加班 ---------- */
+let gameDay=1,phaseDone={};
+function clockStr(){const h=Math.floor(chaos.clock/60),m=Math.floor(chaos.clock%60);
+return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function phaseOf(){const h=chaos.clock/60;
+return h<11?'morning':h<13.5?'noon':h<16.5?'afternoon':'evening';}
+function phaseEvent(ph){if(phaseDone[ph])return;phaseDone[ph]=1;
+if(ph==='morning'){notify('早上：夥伴上班了。');
+npcs.forEach(n=>say(n,pick(['早安。今天也不要把實驗室炸了。','早……我還沒醒，溶液先自己反應。','早安！今天精神狀態如何？我先說，我的不太穩定。']),'happy',5000));}
+else if(ph==='noon'){notify('中午：聊天與借東西時間。');
+const n=pick(npcs);if(n){n.request=pick(['glassrod','pipette','funnel','thermometer']);
+n.state='approach';say(n,PERSONA[n.def.type].borrow,'',6500);}}
+else if(ph==='afternoon'){notify('下午：委託時間，訂單板更新。');genOrders();
+const n=pick(npcs);if(n)say(n,'下午了，訂單板有新委託。錢是你的，記得接。','',5500);}
+else if(ph==='evening'){notify('傍晚：抱怨加班時間。');
+npcs.forEach(n=>say(n,pick(['又要加班……我的椅子都比我早下班。','傍晚了，燒杯還沒洗，誰的？不是我的。','加班費呢？我的精神狀態已經先下班了。']),'angry',5500));}}
+function endDay(){const base=200,orderBonus=(st.todayOrders||0)*30;
+const penalty=st.warnings*40+(st.detained>0&&st.salaryDay!==todayKey()?0:0);
+let salary=Math.max(0,base+orderBonus-penalty);
+let weekly=0;if(gameDay%7===0){weekly=st.credit>=85?600:st.credit>=70?350:120;}
+st.money+=salary+weekly;st.todayOrders=0;saveC();refreshHud();
+showToast('每日薪水 +$'+salary,'第 '+gameDay+' 天',
+'基本薪水 $200＋訂單獎金 $'+orderBonus+(penalty?'－違規扣獎金 $'+penalty:'')+
+(weekly?'・每週績效獎金 +$'+weekly:'')+'。持有金額 $'+st.money+'。');
+logRecord('薪水','第'+gameDay+'天 +$'+(salary+weekly));notify('薪水入帳 +$'+(salary+weekly));
+gameDay++;chaos.clock=8*60;phaseDone={};
+spawnDaily([...todayKey()].reduce((a,c)=>a+c.charCodeAt(0),0)*7919+gameDay*104729);
+mental(8,'睡了一覺。');}
+
+/* ---------- 主迴圈 ---------- */
+function moveToward(o,tx,tz,speed,dt){const dx=tx-o.position.x,dz=tz-o.position.z;
+const d=Math.hypot(dx,dz);if(d<.08)return true;
+o.position.x+=dx/d*speed*dt;o.position.z+=dz/d*speed*dt;
+o.rotation.y=Math.atan2(dx,dz);return d<.25;}
+let lastChaosT=performance.now(),hudT=0;
+function chaosLoop(now){requestAnimationFrame(chaosLoop);
+const dt=Math.min(.05,(now-lastChaosT)/1000);lastChaosT=now;
+const active=S.started&&!S.paused&&!chaos.detained;
+hud.classList.toggle('hidden',!S.started);btnThrow.classList.toggle('hidden',!S.started);
+if(focused&&(focused.kind==='npc'||focused.kind==='animal'||focused.kind==='orderboard'))
+$('btnInteract').textContent=focused.kind==='npc'?'說話':focused.kind==='animal'?'引導':'訂單';
+if(!active)return;
+// 時鐘：1 秒 = 1 遊戲分鐘，08:00–18:00 一天
+chaos.clock+=dt;if(chaos.clock>=18*60){endDay();}
+const ph=phaseOf();if(ph!==chaos.phase){chaos.phase=ph;phaseEvent(ph);}
+hudT+=dt;if(hudT>.5){hudT=0;const ce=$c('chaosClock');if(ce)ce.textContent=clockStr()+' D'+gameDay;
+refreshHud();
+const o=chaos.activeOrders.find(x=>x.deadline);
+if(o&&performance.now()>o.deadline)submitOrder(o.id);}
+// 閒置摸魚稱號
+if(Math.hypot(joyVec.x,joyVec.y)>.1||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)chaos.idleT=0;
+else{chaos.idleT+=dt;if(chaos.idleT>75)title('slack-king','年度最佳摸魚','原地發呆超過 75 秒，阿凱都佩服你。');}
+// NPC 行為：多數做自己的事，偶爾吐槽，少主動找玩家
+const dancing=now<chaos.danceUntil;
+for(const n of npcs){n.phase+=dt*(n.state==='patrol'||n.state==='approach'?7:2.2);
+const moving=n.state==='patrol'||n.state==='approach';
+const sw=moving?Math.sin(n.phase)*.55:Math.sin(n.phase)*.08;
+n.arms.L.rotation.x=sw;n.arms.R.rotation.x=-sw;
+n.legs.L.rotation.x=-sw*.85;n.legs.R.rotation.x=sw*.85;
+if(dancing){n.obj.position.y=Math.abs(Math.sin(now/180+n.phase))*.09;
+n.arms.L.rotation.z=.9;n.arms.R.rotation.z=-.9;}
+else{n.obj.position.y=0;n.arms.L.rotation.z=.08;n.arms.R.rotation.z=-.08;}
+if(n.bubbleUntil&&now>n.bubbleUntil){n.bubble.visible=false;n.bubbleUntil=0;}
+n.talkCd-=dt;
+const distP=Math.hypot(n.obj.position.x-S.player.x,n.obj.position.z-S.player.z);
+// 跟著 NPC 惡作劇偵測
+if(distP>1.1&&distP<2.2&&moving)n.followT+=dt;else n.followT=Math.max(0,n.followT-dt);
+if(n.followT>6){n.followT=0;say(n,'你跟著我幹嘛？我的背後有寫答案嗎？','angry',5000);aff(n,-3);prankDone('跟著夥伴');}
+// 撞到夥伴
+if(distP<.42&&n.talkCd<=0){n.talkCd=6;say(n,'欸！看路。實驗室不是碰碰車場。','angry',4200);
+violate(1,'撞到夥伴 '+n.name);}
+n.wait-=dt;
+if(n.state==='work'){if(n.home)n.obj.rotation.y+=((n.home.ry-n.obj.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*dt*2;
+n.arms.R.rotation.x=-.7+Math.sin(n.phase*1.7)*.25; // 在桌邊操作器材
+if(n.wait<=0){const r=Math.random();
+if(r<.55){n.state='patrol';n.target=pick(WAYPOINTS);}
+else if(r<.72){say(n,pick(PERSONA[n.def.type].roast.concat(PERSONA[n.def.type].chat)),'',4800);n.wait=R(9,18);}
+else if(r<.80&&ph==='noon'){n.state='approach';say(n,pick(PERSONA[n.def.type].chat),'happy',5500);}
+else{n.wait=R(8,16);}}}
+else if(n.state==='patrol'){if(!n.target||moveToward(n.obj,n.target[0],n.target[1],n.speed,dt)){
+n.state='work';n.wait=R(7,15);
+const ws=pick(WORKSPOTS);n.home=ws;}}
+else if(n.state==='approach'){const tx=S.player.x+Math.sin(S.player.yaw)*1.05,tz=S.player.z+Math.cos(S.player.yaw)*1.05;
+if(moveToward(n.obj,tx,tz,n.speed*1.15,dt)||distP<1.25){n.state='work';n.wait=R(10,18);
+n.obj.rotation.y=Math.atan2(S.player.x-n.obj.position.x,S.player.z-n.obj.position.z);}}
+else if(n.state==='slack'){n.obj.rotation.z=Math.sin(n.phase*.5)*.05;
+if(n.wait<=0){n.state='work';n.obj.rotation.z=0;n.wait=R(8,14);}}
+else if(n.state==='argue'){if(n.argueWith)n.obj.rotation.y=Math.atan2(
+n.argueWith.obj.position.x-n.obj.position.x,n.argueWith.obj.position.z-n.obj.position.z);
+if(distP<2.2){chaos.argueSpectate=(chaos.argueSpectate||0)+dt;
+if(chaos.argueSpectate>5)ach('spectate','專業旁觀者','旁觀夥伴吵架超過 5 秒。');}
+if(n.wait<=0){n.state='work';n.wait=R(8,14);say(n,'……算了，先休息。','',4000);}}
+else if(n.state==='angry'){if(n.wait<=0){n.state='work';n.mood='normal';n.wait=R(8,14);}}}
+// 動物
+const a=chaos.animal;
+if(a){a.phase+=dt*9;a.legs.forEach((l,i)=>l.rotation.x=Math.sin(a.phase+(i%2)*Math.PI)*.6);
+if(a.obj.userData['wing-1']){a.obj.userData['wing-1'].rotation.x=-.5-Math.sin(a.phase)*.7;
+a.obj.userData['wing1'].rotation.x=.5+Math.sin(a.phase)*.7;}
+a.wait-=dt;
+if(a.follow){const tx=S.player.x-Math.sin(S.player.yaw)*.9,tz=S.player.z-Math.cos(S.player.yaw)*.9;
+moveToward(a.obj,tx,tz,1.7,dt);if(a.type==='pigeon')a.obj.position.y=1.6+Math.sin(now/300)*.15;
+if(Math.hypot(a.obj.position.x-6.4,a.obj.position.z-5.2)<1.1)removeAnimal(true);}
+else if(a.type==='cat'&&a.state==='wander'&&a.wait<=0){a.state='chair';a.target=[2.9,1.15];}
+else if(a.state==='chair'){if(moveToward(a.obj,a.target[0],a.target[1],1.5,dt)){
+a.obj.position.y=.68;a.state='sit';a.wait=14;
+showToast('貓佔領了椅子','','貓坐在椅子上看著你，彷彿那是牠的王座。對準牠按互動引導牠。');}}
+else if(a.state==='sit'){a.obj.position.y=.68;if(a.wait<=0){a.state='wander';a.obj.position.y=0;a.wait=R(4,8);}}
+else{if(!a.target||moveToward(a.obj,a.target[0],a.target[1],a.type==='mouse'?2.1:1.25,dt)){
+a.target=pick(WAYPOINTS);a.wait=R(1,3);}
+if(a.type==='pigeon')a.obj.position.y=2.0+Math.sin(now/350)*.2;
+if(a.type==='mouse'&&Math.random()<dt*.25){AudioSys.tone(1400,.12,'sine',.07,600);
+const n=pick(npcs);if(n)say(n,'老鼠！！！','angry',3500);}
+if(a.type==='dog'){a.stealT+=dt;if(a.stealT>9){a.stealT=0;
+showToast('狗叼走了紙團','','狗叼著一團紙在實驗室跑圈，尾巴搖得像螺旋槳。');}}}}
+// 投擲物
+for(let i=chaos.projectiles.length-1;i>=0;i--){const p=chaos.projectiles[i];
+const steps=Math.max(1,Math.ceil(dt/.016)),sdt=dt/steps;p.t+=dt;
+for(let k=0;k<steps;k++){p.vel.y-=6.5*sdt;p.obj.position.add(p.vel.clone().multiplyScalar(sdt));}
+p.obj.rotation.x+=dt*9;
+let hit=null;for(const n of npcs){if(Math.hypot(p.obj.position.x-n.obj.position.x,
+p.obj.position.z-n.obj.position.z)<.52&&p.obj.position.y<1.85&&p.obj.position.y>.4)hit=n;}
+if(hit){scene.remove(p.obj);chaos.projectiles.splice(i,1);st.throwHits++;saveC();
+st.grudge[hit.def.id]=(st.grudge[hit.def.id]||0)+1;aff(hit,-8);
+hit.mood='angry';hit.state='angry';hit.wait=12;
+say(hit,PERSONA[hit.def.type].angry,'angry',6000);
+if(hit.def.id==='laochen')ach('hitmanager','膽大包天','紙團命中管理員老陳。');
+violate(1,'丟紙團命中 '+hit.name);continue;}
+if(p.obj.position.y<=.05||p.t>4){p.obj.position.y=.045;
+if(p.t>4||p.vel.lengthSq()<.2){scene.remove(p.obj);chaos.projectiles.splice(i,1);}}}
+// 事件計時
+chaos.eventT-=dt;if(chaos.eventT<=0){chaos.eventT=R(75,140);randomEvent();}
+chaos.animalT-=dt;if(chaos.animalT<=0){chaos.animalT=R(90,160);if(!chaos.animal)spawnAnimal();}
+}
+requestAnimationFrame(chaosLoop);
+
+/* ---------- 初始化：每日組合、裝飾還原、歡迎通知 ---------- */
+spawnDaily([...todayKey()].reduce((a,c)=>a+c.charCodeAt(0),0)*7919+gameDay*104729);
+for(const id of['plant','poster','rug','lamp','coffee'])if(st.decor[id])spawnDecor(id);
+phaseEvent('morning');
+notify('今日訂單 4 張・持有金額 $'+st.money+'・評價 '+grade());
+notify(mentalLine());
+refreshHud();
+const api={st,chaos,npcs:()=>npcs,spawnAnimal,removeAnimal,randomEvent,absurdEvent,openOrders,openPartners,
+openShop,openDiscipline,openDialogue,acceptOrder,submitOrder,throwPaper,detain,violate,spawnDaily,
+setClock:(h,m)=>{chaos.clock=h*60+(m||0);phaseDone={};},endDay,prankChair,prankPen,prankWater,
+npcCommission,grade,mentalLine};
+window.__chaos=api;return api;})();
+
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
 window.__atomlab={openTitration,TIT,titPH,titReading,S,SUB,REACTIONS,addSubstance,newContainer,holdItem,interact,dropHeld,placeHeldAt,useEquip,spawnProp,props,applyQuality,renderer,handL,handR,camera,interactables,spawnSpill,puddles,pourHeld,injureEyes,breakGlass,isBreakable,dropHeld,
 ELECTRO,BURETTE,reagentRespawns,pourOntoBalance,balanceDamaged,balanceMass,balancePanItem,takeFromBalance,balanceHasContents,itemMass,balanceRawMass,tareBalance,drawBalanceDisplay,damageEquip,equipDamaged,refreshBalancePan,newSlide,applySampleToSlide,washSlide,openScope,drawScope,scheduleReagentRespawn,fmtCountdown,pourIntoElectro,runElectrolysis,updateElectroVisual,electroContentsText,electroConductivity,contentsList,updateContainerVisual,
