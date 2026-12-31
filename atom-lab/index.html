@@ -292,6 +292,70 @@ clip-path:polygon(42% 0,58% 0,58% 34%,96% 100%,4% 100%,42% 34%);overflow:hidden;
 #titRead .opts button{border:1.5px solid #7fa3ba;background:#fff;border-radius:11px;padding:11px 15px;font-size:15px;font-weight:800;color:#17324d}
 #titRead .opts button:active{background:#ffe3c2}
 @media(max-height:560px){#titStand{top:15%;height:64%}#titTile{bottom:22%}#titValve{top:32%}}
+
+/* ===== 版面照小忻截圖：深藍玻璃卡＋圓形圖示鈕＋快捷欄托盤 ===== */
+#topbar{top:calc(10px + env(safe-area-inset-top));left:12px;right:12px}
+#brand{display:flex;align-items:center;gap:7px;font-size:15px;letter-spacing:.1em}
+#brand .atomMark{width:27px;height:27px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+#brand small{color:#67d7f5;font-size:11px;margin-top:1px}
+.hbtn{width:42px;height:42px;background:linear-gradient(180deg,rgba(52,72,92,.82),rgba(24,38,52,.86));border:1px solid rgba(200,228,245,.55)}
+#quest{left:12px;top:calc(58px + env(safe-area-inset-top));width:min(218px,56vw);max-width:none;
+background:linear-gradient(165deg,rgba(38,58,78,.88),rgba(20,34,48,.9));color:#eef4f8;
+border:1px solid rgba(160,205,235,.55);border-left:1px solid rgba(160,205,235,.55);border-radius:14px;
+padding:9px 12px;backdrop-filter:blur(6px)}
+#quest b{font-size:14px}
+#quest .questSpark{color:#bfe9fa;width:16px;height:16px}
+#quest span{color:#d7e7f2;font-size:12px}
+#questToggle{background:rgba(103,215,245,.28);color:#dff3fc;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}
+#questToggle svg{width:13px;height:13px;transition:transform .2s}
+#quest.collapsed #questToggle svg{transform:rotate(180deg)}
+#minimap{right:12px;top:calc(64px + env(safe-area-inset-top));bottom:auto;width:78px;height:78px}
+#prompt{top:54%;display:flex;align-items:center;gap:10px;background:rgba(18,30,42,.88);
+border:1px solid rgba(190,220,240,.5);padding:8px 18px 8px 10px;font-size:14px;font-weight:600;
+box-shadow:0 10px 26px rgba(0,0,0,.4);backdrop-filter:blur(5px)}
+#prompt .ekey{background:#eef4f8;color:#22384c;border-radius:6px;min-width:26px;height:26px;
+display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;padding:0 5px}
+#cross{width:20px;height:20px}#cross:before{left:9px;height:20px}#cross:after{top:9px;width:20px}
+#dash{left:auto;right:12px;top:calc(152px + env(safe-area-inset-top));bottom:auto;max-width:46vw;
+background:linear-gradient(165deg,rgba(38,58,78,.88),rgba(20,34,48,.9));border-color:rgba(160,205,235,.5)}
+#joy{left:14px;bottom:calc(148px + env(safe-area-inset-bottom));width:104px;height:104px;opacity:.92;
+background:radial-gradient(circle,rgba(90,130,160,.18),rgba(30,48,66,.42));border:1.5px solid rgba(200,228,245,.55);backdrop-filter:blur(3px)}
+#knob{left:30px;top:30px;width:44px;height:44px;background:radial-gradient(circle at 35% 30%,#bdeffb,#38b6e8 72%)}
+.joyArrow{position:absolute;color:rgba(220,240,250,.75);font-size:9px;pointer-events:none}
+.joyArrow.up{top:6px;left:50%;transform:translateX(-50%)}.joyArrow.down{bottom:6px;left:50%;transform:translateX(-50%)}
+.joyArrow.left{left:7px;top:50%;transform:translateY(-50%)}.joyArrow.right{right:7px;top:50%;transform:translateY(-50%)}
+#moveBtns{left:12px;bottom:calc(262px + env(safe-area-inset-bottom));flex-direction:row;gap:7px}
+#moveBtns .tbtn.small{width:40px;height:40px;font-size:10.5px;opacity:.75}
+#touchBtns{left:50%;right:auto;transform:translateX(-42%);bottom:calc(76px + env(safe-area-inset-bottom));
+flex-direction:row;align-items:center;gap:9px;opacity:1}
+#touchBtns .tbtn.act{width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+background:linear-gradient(180deg,rgba(52,72,92,.88),rgba(24,38,52,.9));border:1.5px solid rgba(200,228,245,.55);
+color:#eef4f8;font-size:11.5px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.38);backdrop-filter:blur(4px)}
+#touchBtns .tbtn.act .ic{width:21px;height:21px}
+#touchBtns .tbtn.act.on,#touchBtns .tbtn.act:active{background:linear-gradient(180deg,#4db8e8,#1d7fb8);border-color:#bfe9fa;color:#fff}
+#btnTalk{opacity:.62}#btnTalk.on{opacity:1}
+#hotbar{bottom:calc(9px + env(safe-area-inset-bottom));gap:7px;padding:7px 9px;border-radius:17px;
+background:rgba(38,58,78,.55);border:1px solid rgba(190,220,240,.4);backdrop-filter:blur(6px)}
+.slot{width:47px;height:47px;border-radius:12px;background:linear-gradient(180deg,rgba(250,252,253,.95),rgba(214,230,240,.93))}
+.slot .ic{width:24px;height:24px;color:#2e6b94}
+#btnOps{left:auto;right:14px;bottom:calc(146px + env(safe-area-inset-bottom));width:52px;height:52px;opacity:.92}
+#actions{bottom:calc(210px + env(safe-area-inset-bottom))}
+@media(max-width:899px){
+.hbtn{width:34px;height:34px}.hbtns{gap:5px}#brand{font-size:13px}#brand .atomMark{width:23px;height:23px}
+#quest{width:min(220px,57vw)}#chaosHud{width:min(220px,57vw)}
+#minimap{width:70px;height:70px;top:calc(60px + env(safe-area-inset-top))}
+#dash{top:calc(140px + env(safe-area-inset-top))}
+#touchBtns{transform:translateX(-40%)}
+#touchBtns .tbtn.act{width:56px;height:56px}
+.slot{width:44px;height:44px}
+}
+@media(max-height:560px){
+#quest{display:none}#joy{bottom:calc(96px + env(safe-area-inset-bottom));width:88px;height:88px}
+#knob{left:24px;top:24px;width:40px;height:40px}
+#moveBtns{bottom:calc(192px + env(safe-area-inset-bottom))}
+#touchBtns{bottom:calc(70px + env(safe-area-inset-bottom))}
+#minimap{width:60px;height:60px}
+}
 </style></head><body>
 <div id="game"></div>
 <div id="eyeInjury" aria-hidden="true"></div>
@@ -331,7 +395,7 @@ clip-path:polygon(42% 0,58% 0,58% 34%,96% 100%,4% 100%,42% 34%);overflow:hidden;
 </div></div></div>
 
 <div id="hud" class="hidden">
-<div id="topbar"><div id="brand">ATOM LAB<small id="fps"></small></div>
+<div id="topbar"><div id="brand"><svg class="atomMark" viewBox="0 0 64 64" fill="none" stroke="#e8f2fa" stroke-width="3" aria-hidden="true"><ellipse cx="32" cy="32" rx="24" ry="10"/><ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="24" ry="10" transform="rotate(120 32 32)"/><circle cx="32" cy="32" r="4.5" fill="#f4761b" stroke="none"/></svg><span>ATOM LAB<small id="fps"></small></span></div>
 <div class="hbtns">
 <button class="hbtn" id="btnBag" aria-label="背包" title="背包"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21v-8.5A6 6 0 0 1 12 6a6 6 0 0 1 6 6.5V21Z"/><path d="M6 14h12M9.5 21v-3.5h5V21M9.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5"/></svg></button>
 <button class="hbtn" id="btnCodex" aria-label="圖鑑" title="圖鑑"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 21 8l-9 4.5L3 8Z"/><path d="m3.5 12.5 8.5 4.2 8.5-4.2M3.5 16.5 12 20.7l8.5-4.2"/></svg></button>
@@ -340,7 +404,7 @@ clip-path:polygon(42% 0,58% 0,58% 34%,96% 100%,4% 100%,42% 34%);overflow:hidden;
 <button class="hbtn" id="btnMute" aria-label="音效開關" title="音效開關"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3.5L13 18.5v-13L7.5 10Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></button>
 <button class="hbtn" id="btnPause" aria-label="設定與暫停" title="設定與暫停"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14" stroke-width="2.6"/></svg></button>
 </div></div>
-<div id="quest"><b>探索實驗室<button id="questToggle" aria-label="收起任務提示">–</button></b><span id="questText">試著拿起一個燒杯吧！</span></div>
+<div id="quest"><b><svg class="ic questSpark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8Z"/></svg>探索實驗室<button id="questToggle" aria-label="收起任務提示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button></b><span id="questText">點下方快捷欄，拿起一個燒杯吧！</span></div>
 <div id="cross"></div>
 <div id="prompt" class="hidden"></div>
 <div id="toast" class="hidden"></div>
@@ -352,15 +416,16 @@ clip-path:polygon(42% 0,58% 0,58% 34%,96% 100%,4% 100%,42% 34%);overflow:hidden;
 <button id="btnValveToggle" class="hidden" aria-label="滴定活栓開關"></button>
 <button id="btnTakeEquip" class="hidden" aria-label="拿起器材"></button>
 <div id="actions"></div>
-<div id="joy"><div id="knob"></div></div>
+<div id="joy"><span class="joyArrow up">▲</span><span class="joyArrow down">▼</span><span class="joyArrow left">◀</span><span class="joyArrow right">▶</span><div id="knob"></div></div>
 <div id="moveBtns">
 <button class="tbtn small" id="btnRun">奔跑</button>
-<button class="tbtn small" id="btnCrouch">蹲下</button>
+<button class="tbtn small" id="btnDrop">放下</button>
 </div>
 <div id="touchBtns">
-<button class="tbtn small" id="btnPour">倒出</button>
-<button class="tbtn small" id="btnDrop">放下</button>
-<button class="tbtn" id="btnInteract">互動</button>
+<button class="tbtn act" id="btnInteract"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12V6a1.6 1.6 0 0 1 3.2 0V5a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v6.5c0 4.4-2.8 7.5-6.6 7.5-3 0-4.6-1.2-6.2-4.2L3 12.6c-.5-1 .8-2 1.7-1.3L6 12.4V7.5A1.6 1.6 0 0 1 8 6Z"/></svg><span id="interactLabel">拿取</span></button>
+<button class="tbtn act" id="btnCrouch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4.6" r="2.1"/><path d="m12.5 7.5-2.8 3.6 3 2.2.8 5.2M9.7 11.1l-3 1.6M12.7 13.3l3.4 1.8 1 4.4"/></svg><span id="crouchLabel">蹲下</span></button>
+<button class="tbtn act" id="btnPour"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6.5 11 12 16.5 17.5 11M5 20.5h14"/></svg><span>倒出</span></button>
+<button class="tbtn act" id="btnTalk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H12l-5 4.5v-4.5H6.5A2.5 2.5 0 0 1 4 13.5Z"/><path d="M8 8h.01M12 8h.01M16 8h.01" stroke-width="2.8"/></svg><span id="talkLabel">說話</span></button>
 </div>
 <div id="keyHints"><span><span class="kbd">E</span> 拿起／加入</span><span><span class="kbd">Q</span> 放下</span><span><span class="kbd">F</span> 倒出</span><span><span class="kbd">R</span> 旋轉</span></div>
 <div id="hotbar"></div>
@@ -1676,7 +1741,7 @@ const cs=Object.values(S.containers);
 return cs.find(c=>c.onEquip&&c.onEquip.equip==='hotplate'&&c.onEquip.hotplate&&c.onEquip.hotplate.on)
 ||cs.find(c=>c.thermometer)
 ||cs.find(c=>c.onEquip&&c.onEquip.equip==='hotplate')||null;}
-function renderDash(){const el=$('dash');const c=dashContainer();
+function renderDash(){const el=$('dash');const c=dashContainer();el.style.display=(c||(S.held&&S.held.equip==='thermometer'))?'':'none';
 const heldThermo=S.held&&S.held.equip==='thermometer'?S.held:null;
 if(c){const ph=containerPH(c);const list=contentsList(c).map(([id,v])=>SUB[id].name+' '+Math.round(v)).join('、')||'空';
 const tc=c.temp>=95?'#ff6b5c':c.temp>=70?'#ff8a5c':c.temp>=45?'#ffb37a':'#eef4f8';
@@ -1725,15 +1790,16 @@ addEventListener('touchmove',e=>{for(const t of e.changedTouches){
 if(t.identifier===joyId){const r=joy.getBoundingClientRect();
 let dx=(t.clientX-(r.left+r.width/2))/(r.width/2),dy=(t.clientY-(r.top+r.height/2))/(r.height/2);
 const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}joyVec={x:dx,y:dy};
-knob.style.left=(28+dx*28)+'px';knob.style.top=(28+dy*28)+'px';}
+knob.style.left=((joy.clientWidth-44)/2+dx*28)+'px';knob.style.top=((joy.clientHeight-44)/2+dy*28)+'px';}
 else if(t.identifier===lookId&&S.started&&!S.paused){
 S.player.yaw-=(t.clientX-lx)*.005*S.settings.sens;S.player.pitch=clamp(S.player.pitch-(t.clientY-ly)*.005*S.settings.sens,-1.35,1.35);lx=t.clientX;ly=t.clientY;}}},{passive:true});
 addEventListener('touchend',e=>{for(const t of e.changedTouches){
-if(t.identifier===joyId){joyId=null;joyVec={x:0,y:0};knob.style.left='28px';knob.style.top='28px';}
+if(t.identifier===joyId){joyId=null;joyVec={x:0,y:0};knob.style.left=((joy.clientWidth-44)/2)+'px';knob.style.top=((joy.clientHeight-44)/2)+'px';}
 if(t.identifier===lookId)lookId=null;}});
 renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];
 if(t.clientX>innerWidth*.35){lookId=t.identifier;lx=t.clientX;ly=t.clientY;}},{passive:true});
 $('btnInteract').addEventListener('click',()=>interact());
+$('btnTalk').addEventListener('click',()=>interact());
 $('btnOps').addEventListener('click',()=>{$('actions').classList.toggle('open');AudioSys.click();});
 $('btnHeatToggle').addEventListener('click',()=>{AudioSys.init();
 if(heatBtnTarget)toggleHotplate(heatBtnTarget);});
@@ -1744,7 +1810,7 @@ $('btnTakeEquip').addEventListener('click',()=>{AudioSys.init();if(focused)takeE
 $('btnDrop').addEventListener('click',()=>dropHeld());
 $('btnPour').addEventListener('click',()=>pourHeld());
 $('btnRun').addEventListener('pointerdown',e=>{e.preventDefault();S.player.run=!S.player.run;e.currentTarget.classList.toggle('on',S.player.run);AudioSys.click();});
-function syncCrouchBtn(){const b=$('btnCrouch');b.textContent=S.player.crouch?'站起':'蹲下';b.classList.toggle('on',S.player.crouch);}
+function syncCrouchBtn(){const b=$('btnCrouch');const l=$('crouchLabel');if(l)l.textContent=S.player.crouch?'站起':'蹲下';b.classList.toggle('on',S.player.crouch);}
 $('btnCrouch').addEventListener('pointerdown',e=>{e.preventDefault();S.player.crouch=!S.player.crouch;syncCrouchBtn();AudioSys.click();});
 })();
 
@@ -1772,10 +1838,16 @@ focused=(pref||hits[0]).object.userData.ref;}}}
 if(focused!==updateFocus._last){updateFocus._last=focused;
 if(typeof refreshHeatButton==='function')refreshHeatButton();}
 const p=$('prompt');
-if(focused){p.textContent=promptText(focused);p.classList.remove('hidden');}
+if(focused){p.innerHTML='<span class="ekey">E</span><span></span>';
+p.lastChild.textContent=promptText(focused).replace('互動：','互動・');p.classList.remove('hidden');}
 else p.classList.add('hidden');
-const bi=$('btnInteract');
-bi.textContent=!focused?'互動':
+const bi=$('interactLabel')||$('btnInteract');
+const bt=$('btnTalk');
+if(bt){const talkable=focused&&(focused.kind==='npc'||focused.kind==='animal'||focused.kind==='orderboard');
+bt.classList.toggle('on',!!talkable);
+const tl=$('talkLabel');if(tl)tl.textContent=!focused?'說話':focused.kind==='animal'?'引導':focused.kind==='orderboard'?'訂單':'說話';}
+bi.textContent=!focused?'拿取':
+(focused.kind==='npc'||focused.kind==='animal'||focused.kind==='orderboard')?'拿取':
 (S.held&&S.held.equip==='thermometer'&&focused.kind==='container')?'插入':
 (S.held&&S.held.equip==='pipette'&&(focused.kind==='container'||focused.kind==='reagent'))?(contentsList(S.held).length?'放液':'吸液'):
 (S.held&&S.held.equip==='glassrod'&&focused.kind==='container')?'攪拌':
@@ -3418,7 +3490,7 @@ b.innerHTML=icon(icn)+'<small>'+(i+1)+'</small>';b.title=CONTAINER_TYPES[type].n
 b.onclick=()=>{AudioSys.init();if(S.held){if(S.held.type!==type)showToast('手上已經拿著 '+S.held.name,'','先放下（Q）再換容器。');return;}
 const c=newContainer(type,S.player.x,0,S.player.z);holdItem(c);handAnim.reach=performance.now();AudioSys.click();refreshDash();};
 el.appendChild(b);});}
-$('questToggle').onclick=e=>{e.stopPropagation();const q=$('quest');q.classList.toggle('collapsed');e.currentTarget.textContent=q.classList.contains('collapsed')?'+':'–';};
+$('questToggle').onclick=e=>{e.stopPropagation();$('quest').classList.toggle('collapsed');};
 function refreshQuest(){const el=$('questText');if(!el)return;
 if(!S.held)el.textContent='點下方快捷欄，拿起一個燒杯吧！';
 else if(S.held.equip==='thermometer')el.textContent='拿著溫度計，對準容器按「插入」測溫。';
@@ -3449,7 +3521,7 @@ g.fillStyle='#dff3fc';g.font='700 15px Outfit,Arial';g.textAlign='center';g.fill
 let lastT=performance.now(),fpsN=0,fpsT=0;
 function animate(now){requestAnimationFrame(animate);
 const rawDt=(now-lastT)/1000;const dt=Math.min(.05,rawDt);lastT=now;
-fpsN++;fpsT+=dt;if(fpsT>=1){$('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0;}
+fpsN++;fpsT+=rawDt;if(fpsT>=1){$('fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0;}
 if(S.started&&!S.paused){
 let mx=0,mz=0;
 if(keys.KeyW||keys.ArrowUp)mz-=1;if(keys.KeyS||keys.ArrowDown)mz+=1;
@@ -3672,17 +3744,21 @@ m>0?'系統：建議下班。你的影子剛剛自己走去倒水了。':'系統
 
 /* ---------- UI ---------- */
 const css=document.createElement('style');css.textContent=`
-#chaosHud{position:fixed;left:10px;top:calc(138px + env(safe-area-inset-top));z-index:25;width:172px;
+#chaosHud{position:fixed;left:12px;top:calc(140px + env(safe-area-inset-top));z-index:25;width:min(218px,56vw);
 background:linear-gradient(165deg,rgba(23,38,52,.92),rgba(13,22,32,.94));border:1px solid rgba(103,215,245,.45);
 border-radius:14px;padding:8px 10px;color:#eef4f8;font-size:12px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.4)}
 #chaosHud b{color:#ffb37a}#chaosHud .row{display:flex;gap:5px;margin-top:6px}
-#chaosHud button{flex:1;background:rgba(56,90,118,.55);color:#eef4f8;border:1px solid rgba(164,196,219,.5);
-border-radius:9px;padding:6px 0;font-size:12px;font-weight:700}
+#chaosHud button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(56,90,118,.5);color:#eef4f8;border:1px solid rgba(190,220,240,.5);
+border-radius:11px;padding:6px 0 5px;font-size:11.5px;font-weight:700}
+#chaosHud button svg{width:18px;height:18px;color:#dff3fc}
+#chaosHud .giftIc{width:16px;height:16px;color:#ffb37a;vertical-align:-3px;margin-right:4px}
 #chaosHud button:active{background:#f4761b}
 #chaosObj{color:#8fd9f2;font-size:11.5px}
-#btnThrow{position:fixed;right:14px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:25;
-background:rgba(23,38,52,.88);color:#fff;border:1px solid rgba(255,179,122,.7);border-radius:999px;
-padding:10px 14px;font-size:13px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+#btnThrow{position:fixed;right:14px;bottom:calc(252px + env(safe-area-inset-bottom));z-index:25;
+display:inline-flex;align-items:center;gap:7px;
+background:rgba(24,38,52,.88);color:#fff;border:1.5px solid rgba(200,228,245,.6);border-radius:999px;
+padding:10px 16px;font-size:13.5px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.4);backdrop-filter:blur(4px)}
+#btnThrow svg{width:16px;height:16px;color:#dff3fc}
 #btnThrow:active{background:#f4761b}
 #chaosAlarm{position:fixed;inset:0;z-index:35;pointer-events:none;border:6px solid rgba(230,59,46,.0)}
 #chaosAlarm.on{animation:chaosAlarmA .7s infinite alternate}
@@ -3692,22 +3768,26 @@ background:linear-gradient(180deg,rgba(5,8,12,.25),rgba(5,8,12,.78))}
 #detain .box{background:linear-gradient(165deg,rgba(46,60,74,.96),rgba(15,22,30,.97));border:1px solid rgba(255,179,122,.6);
 border-radius:18px;padding:18px;max-width:440px;width:100%;text-align:center;color:#eef4f8}
 .chaosCard{border:1px solid rgba(164,196,219,.4);border-radius:13px;padding:11px 13px;margin:9px 0;text-align:left;background:rgba(255,255,255,.04)}
+.npcPortrait{width:54px;height:54px;border-radius:14px;object-fit:cover;vertical-align:middle;border:1.5px solid rgba(190,220,240,.6)}
 .chaosCard b{color:#ffb37a}.chaosBtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .chaosBtns button{background:rgba(56,90,118,.6);color:#fff;border:1px solid rgba(164,196,219,.55);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
 .chaosBtns button:active{background:#f4761b}
-@media(max-width:899px){#chaosHud{width:158px;top:calc(132px + env(safe-area-inset-top));font-size:11.5px}}
+@media(max-width:899px){#chaosHud{width:min(205px,54vw);top:calc(136px + env(safe-area-inset-top));font-size:11.5px}}
 @media(max-height:560px){#chaosHud{display:none}}`;
 document.head.appendChild(css);
 const hud=document.createElement('div');hud.id='chaosHud';hud.className='hidden';
-hud.innerHTML='<div><b>實驗室運作中</b> <span id="chaosClock">08:00</span></div>'+
+const _ic=(d)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+hud.innerHTML='<div><svg class="giftIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg><b>實驗室運作中</b> <span id="chaosClock">08:00</span></div>'+
 '<div>持有金額 <b id="chaosMoney">$350</b>・評價 <b id="chaosGrade">B+</b></div>'+
 '<div>信用分 <span id="chaosCredit">100</span>・精神 <span id="chaosMental">37</span>/100</div>'+
 '<div id="chaosObj">今日訂單 4 張，夥伴在做自己的事。</div>'+
-'<div class="row"><button id="chOrders">訂單</button><button id="chPartners">夥伴</button>'+
-'<button id="chShop">商店</button><button id="chDisc">紀律</button></div>';
+'<div class="row"><button id="chOrders">'+_ic('<rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9.5 4.5h5V8h-5ZM9.5 12.5h5M9.5 16.5h3.5"/>')+'訂單</button>'+
+'<button id="chPartners">'+_ic('<path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3.5 12.5 8.5 4.2 8.5-4.2M3.5 16.5 12 20.7l8.5-4.2"/>')+'夥伴</button>'+
+'<button id="chShop">'+_ic('<path d="M4 10.5 5.5 4h13L20 10.5a3.2 3.2 0 0 1-6.4 0 3.2 3.2 0 0 1-6.4 0A3.2 3.2 0 0 1 4 10.5ZM5.5 13.5V20h13v-6.5M9.5 20v-4.5h5V20"/>')+'商店</button>'+
+'<button id="chDisc">'+_ic('<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 5H5a3 3 0 0 0 3.4 3M16 5h3a3 3 0 0 1-3.4 3M12 13v4M8.5 20h7M10 17h4l.7 3H9.3Z"/>')+'紀律</button></div>';
 document.body.appendChild(hud);
 const btnThrow=document.createElement('button');btnThrow.id='btnThrow';btnThrow.className='hidden';
-btnThrow.textContent='丟紙團';document.body.appendChild(btnThrow);
+btnThrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z"/></svg>丟紙團';document.body.appendChild(btnThrow);
 const alarmEl=document.createElement('div');alarmEl.id='chaosAlarm';document.body.appendChild(alarmEl);
 function refreshHud(){if(!$c('chaosMoney'))return;
 $c('chaosMoney').textContent='$'+st.money;$c('chaosGrade').textContent=grade();
@@ -3746,20 +3826,43 @@ chat:['為什麼為什麼？為什麼溶液搖一搖就會變色，它害羞嗎�
 roast:['你剛剛那個表情，是溶液跟你說了什麼秘密嗎？','你的桌面好豐富喔，像一個小型生態系。'],
 angry:'嗚……你為什麼丟我？我只是想知道紙團飛起來的原理而已。',
 borrow:'借我看看你的器材好不好？我想知道它跟我的有什麼不一樣。',
-help:'幫我一下，我想知道這杯為什麼是這個顏色，好奇到睡不著。'}};
+help:'幫我一下，我想知道這杯為什麼是這個顏色，好奇到睡不著。'},
+clumsy:{label:'迷糊努力',catch:'欸？欸欸欸——',
+chat:['我剛剛把燒杯跟量筒搞混了……但我有擦乾淨！真的！','欸？我的眼鏡呢？……啊，在我臉上。','我不是故意弄錯的，我只是跟正確答案走散了。','這次我有先看標籤三次，應該不會錯……應該。'],
+roast:['你、你不要看我，我剛剛那個是失誤示範。','你的桌面比我的還亂，我突然有自信了。'],
+angry:'嗚……紙團也欺負我，我明明很努力了。',
+borrow:'那個……可以借我器材嗎？我自己的剛剛被我放去一個很安全的地方，安全到找不到了。',
+help:'幫我看一下啦，我怕我又把兩瓶搞混，拜託拜託。'},
+manager:{label:'管理員',catch:'規矩就是規矩。',
+chat:['護目鏡。戴好。不要讓我說第二次。','桌面保持整潔，器材用完歸位，這是基本。','我巡查不是找碴，是防止你們把實驗室變成災難現場。','數據要記錄，違規也要記錄，我都記著。'],
+roast:['這張桌面，給我三分鐘內整理好。','你的操作流程，我看了血壓上升。'],
+angry:'很好。警告一次，寫進紀錄。不要有下一次。',
+borrow:'器材借我檢查一下，順便看看你有沒有亂用。',
+help:'過來，幫我確認這份紀錄，錯一個字重寫。'},
+client:{label:'訂單委託人',catch:'我們部門有個急件。',
+chat:['我們部門的樣本又出狀況了，拜託你們了。','報酬好談，準確度不能談。','上次的報告主管很滿意，這次也靠你們了。'],
+roast:['你們實驗室……很有生活感。','這桌面，是實驗的一部分嗎？'],
+angry:'欸，我是委託人欸，紙團是怎麼回事？',
+borrow:'借我看一下器材，我想確認檢測方式。',
+help:'幫我確認樣本狀態，我要回報主管。'},
+visitor:{label:'特殊事件',catch:'……你看得見我？',
+chat:['……這間實驗室，晚上會自己說話。','我只待一下下，別問我從哪來。','你手上那杯，顏色不太對。小心。'],
+roast:['……你盯著我看的時間，比盯溶液還久。','規矩？那是給看得見的人用的。'],
+angry:'……記住了。下次見面，你會知道。',
+borrow:'借我一樣東西，之後會還……大概。',
+help:'幫我一個忙，報酬你想不到。'}};
 const ROSTER=[
-{id:'azhe',name:'阿哲',type:'talk',skin:0xf2c49b,hair:0x3a2a1c,coat:0xf4f8fb,shirt:0xf4761b},
-{id:'xuejie',name:'學姊',type:'sharp',skin:0xf6cfb0,hair:0x1c1c22,coat:0xeef4f8,shirt:0x33465c,serious:true},
-{id:'laochen',name:'老陳',type:'sharp',skin:0xe8b88a,hair:0x555b63,coat:0xdfe7ee,shirt:0x7a2e2e,serious:true,manager:true},
-{id:'akai',name:'阿凱',type:'slacker',skin:0xf2c49b,hair:0x243447,coat:0xf4f8fb,shirt:0x2e7d6b},
-{id:'xiaokui',name:'小葵',type:'curious',skin:0xf8d7b8,hair:0x6b3a1e,coat:0xfff6ec,shirt:0xe8a13a},
-{id:'mia',name:'米亞',type:'curious',skin:0xc98d64,hair:0x14100c,coat:0xf4f8fb,shirt:0x7a4fa3}];
-const COMBOS=[['talk','sharp'],['slacker','sharp'],['curious','slacker'],['talk','curious'],['sharp','sharp']];
-const COMBO_LINES={'talk+sharp':'話癆遇上毒舌：一個講不停，一個句句見血，實驗室音量剛好抵銷。',
-'slacker+sharp':'摸魚遇上認真：阿凱的椅子正在被學姊的眼神審判。',
-'curious+slacker':'好奇遇上摸魚：一個問為什麼，一個回答先休息。',
-'talk+curious':'話癆遇上好奇：對話永動機啟動，沒人知道誰先停。',
-'sharp+sharp':'雙毒舌同場：空氣結冰，燒杯都不敢冒泡。'};
+{id:'xiaokui',name:'小葵',type:'curious',skin:0xf8d7b8,hair:0x3a2a22,coat:0xf7fafc,shirt:0xe8eef4,pants:0x2c3542,look:'twin',skirt:true,tie:true,badge:true,goggles:true},
+{id:'ajie',name:'阿傑',type:'talk',skin:0xf2c49b,hair:0x1e1a18,coat:0xf4f8fb,shirt:0x5b6b7d,pants:0x232830,look:'messy',hoodie:0x5b6b7d,badge:true,goggles:true},
+{id:'lin',name:'迷糊琳',type:'clumsy',skin:0xf8dcc4,hair:0xb8ab9c,coat:0xf7fafc,shirt:0x3c4c66,pants:0x2c3542,look:'bob',skirt:true,glasses:true,hoodie:0x3c4c66,goggles:true}];
+const SPECIALS={
+shen:{id:'shen',name:'沈主任',type:'manager',skin:0xf6cfb0,hair:0x241c18,coat:0xf7fafc,shirt:0x1e242c,pants:0x1e242c,look:'bun',glasses:true,longCoat:true,manager:true},
+client:{id:'client',name:'委託人',type:'client',skin:0xf2c49b,hair:0x1e1a18,coat:0x6b7078,shirt:0xdfe6ee,pants:0x2a2f36,look:'messy',tie:true,badge:true},
+visitor:{id:'visitor',name:'神秘訪客',type:'visitor',skin:0xd8b498,hair:0x14161a,coat:0x22262c,shirt:0x14161a,pants:0x1c2026,look:'hood',mask:true}};
+const COMBOS=[['xiaokui','ajie'],['lin','ajie'],['xiaokui','lin']];
+const COMBO_LINES={'xiaokui+ajie':'小葵遇上阿傑：一個問為什麼，一個講八卦，實驗室永動機啟動。',
+'lin+ajie':'迷糊琳遇上阿傑：一個弄錯東西，一個負責把故事講給全實驗室聽。',
+'xiaokui+lin':'小葵遇上迷糊琳：好奇心加迷糊，燒杯們瑟瑟發抖。'};
 function mat(c,r=.6){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.05});}
 function textSprite(w,h){const cv=document.createElement('canvas');cv.width=512;cv.height=160;
 const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
@@ -3777,38 +3880,259 @@ g.fillText(l1,26,88);if(l2)g.fillText(l2.slice(0,20),26,120);
 g.fillStyle='rgba(13,24,36,.92)';g.beginPath();g.moveTo(236,124);g.lineTo(276,124);g.lineTo(256,152);g.closePath();g.fill();
 tex.needsUpdate=true;sp.visible=!!line;}
 function makeScientist(def){const g=new THREE.Group();
-const skin=mat(def.skin,.55),coat=mat(def.coat,.7),shirt=mat(def.shirt,.6),pants=mat(0x33465c,.7),hairM=mat(def.hair,.8);
+const skin=mat(def.skin,.55),coat=mat(def.coat,.7),shirt=mat(def.shirt,.6),pants=mat(def.pants||0x33465c,.7),hairM=mat(def.hair,.8);
 const torso=RB(.42,.62,.24,coat,.07);put(g,torso,0,1.12,0);
 const shirtM=RB(.2,.5,.02,shirt,.02);put(g,shirtM,0,1.14,.125);
 const belt=box(.43,.05,.25,M.dark);put(g,belt,0,.82,0);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.17,24,18),skin);head.castShadow=true;put(g,head,0,1.66,0);
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.178,24,14,0,Math.PI*2,0,Math.PI*.52),hairM);
 hair.position.set(0,1.70,-.012);g.add(hair);
-for(const sx of[-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),M.black);
+// 依設計圖髮型：雙馬尾／亂髮／淺色鮑伯／包頭／連帽
+if(def.look==='twin'){for(const sx of[-1,1]){
+const tieB=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),mat(0x33465c,.6));
+put(g,tieB,sx*.17,1.72,-.03);
+const tail=cyl(.035,.055,.52,hairM,12);tail.position.set(sx*.19,1.42,-.06);tail.rotation.z=sx*.12;g.add(tail);}
+const bangs=RB(.24,.09,.03,hairM,.03);put(g,bangs,0,1.76,.145);}
+else if(def.look==='bob'){const bob=new THREE.Mesh(new THREE.SphereGeometry(.195,24,16),hairM);
+bob.scale.set(1,1.12,1);bob.position.set(0,1.64,-.035);g.add(bob);
+const clip=RB(.05,.014,.01,mat(0xf7c948,.4),.004);put(g,clip,.13,1.76,.14);
+const bangs=RB(.23,.08,.03,hairM,.03);put(g,bangs,0,1.77,.145);}
+else if(def.look==='bun'){const bun=new THREE.Mesh(new THREE.SphereGeometry(.085,16,12),hairM);
+put(g,bun,0,1.88,-.07);
+const strand=cyl(.016,.02,.3,hairM,8);strand.position.set(.16,1.56,.05);strand.rotation.z=.1;g.add(strand);
+const bangs=RB(.22,.07,.03,hairM,.03);put(g,bangs,-.02,1.77,.145);}
+else if(def.look==='messy'){for(let i=0;i<6;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.045,.14,8),hairM);
+const a=(i/6)*Math.PI*1.5-.4;spike.position.set(Math.sin(a)*.11,1.84,Math.cos(a)*.07-.02);
+spike.rotation.z=-Math.sin(a)*.55;spike.rotation.x=Math.cos(a)*.3;g.add(spike);}
+const bangs=RB(.24,.08,.03,hairM,.03);put(g,bangs,.01,1.75,.145);}
+else if(def.look==='hood'){const hood=new THREE.Mesh(new THREE.SphereGeometry(.215,24,16),mat(0x1c2026,.85));
+hood.scale.set(1,1.15,1.05);hood.position.set(0,1.68,-.045);g.add(hood);
+const hoodRim=new THREE.Mesh(new THREE.TorusGeometry(.155,.032,10,24),mat(0x262c34,.85));
+hoodRim.position.set(0,1.68,.085);g.add(hoodRim);}
+if(def.mask){const mask=RB(.17,.11,.03,mat(0x101318,.9),.02);put(g,mask,0,1.565,.15);}
+if(def.glasses){for(const sx of[-1,1]){
+const lens=new THREE.Mesh(new THREE.TorusGeometry(.052,.007,8,24),M.black);
+lens.position.set(sx*.065,1.68,.16);g.add(lens);}
+const bridge=box(.035,.008,.008,M.black);put(g,bridge,0,1.695,.16);}
+if(def.tie){const tieM=RB(.045,.3,.012,mat(0x2c3542,.6),.005);put(g,tieM,0,1.2,.14);}
+if(def.badge){const badge=RB(.07,.1,.012,mat(0xf4f8fb,.5),.005);put(g,badge,.13,1.08,.135);
+const badgeBar=box(.05,.02,.014,mat(0x22b8e6,.5));put(g,badgeBar,.13,1.11,.136);}
+if(def.hoodie){const hoodB=new THREE.Mesh(new THREE.TorusGeometry(.13,.045,10,20,Math.PI),mat(def.hoodie,.8));
+hoodB.position.set(0,1.42,-.1);hoodB.rotation.x=.7;g.add(hoodB);}
+if(def.longCoat){const skirtCoat=RB(.44,.5,.26,coat,.05);put(g,skirtCoat,0,.62,0);
+const beltL=box(.45,.04,.27,M.black);put(g,beltL,0,.88,0);}
+if(def.skirt){const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.17,.27,.3,20),pants);
+skirt.position.y=.78;skirt.castShadow=true;g.add(skirt);}
+if(def.id==='visitor'){const strap=RB(.05,.62,.015,mat(0x0e1116,.85),.005);
+strap.position.set(0,1.12,.14);strap.rotation.z=.65;g.add(strap);}
+for(const sx of[-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.021,10,8),M.black);
 put(g,eye,sx*.06,1.68,.155);}
 const mouth=box(.055,.012,.01,mat(0x8a4a3a,.6));put(g,mouth,0,1.575,.163);
 // 護目鏡掛在額頭
-const gog=new THREE.Mesh(new THREE.TorusGeometry(.15,.018,8,24,Math.PI),mat(0x22b8e6,.35));
-gog.position.set(0,1.76,.09);gog.rotation.x=.5;g.add(gog);
+if(def.goggles){const gog=new THREE.Mesh(new THREE.TorusGeometry(.15,.018,8,24,Math.PI),mat(0x22b8e6,.35));
+gog.position.set(0,1.76,.09);gog.rotation.x=.5;g.add(gog);}
 const arms={},legs={};
 for(const side of[-1,1]){const sh=new THREE.Group();sh.position.set(side*.26,1.36,0);g.add(sh);
 const arm=RB(.11,.52,.11,coat,.045);arm.position.y=-.24;sh.add(arm);
 const hand=new THREE.Mesh(new THREE.SphereGeometry(.055,14,10),skin);hand.position.y=-.53;sh.add(hand);
 arms[side<0?'L':'R']=sh;
 const hip=new THREE.Group();hip.position.set(side*.11,.8,0);g.add(hip);
-const leg=RB(.14,.72,.15,pants,.05);leg.position.y=-.36;hip.add(leg);
+const leg=RB(.14,.72,.15,def.skirt?skin:pants,.05);leg.position.y=-.36;hip.add(leg);
+if(def.skirt){const sock=RB(.145,.2,.155,mat(0xf4f8fb,.8),.04);sock.position.y=-.62;hip.add(sock);}
 const shoe=RB(.15,.07,.26,M.black,.03);shoe.position.set(0,-.76,.045);hip.add(shoe);
 legs[side<0?'L':'R']=hip;}
+// 手持道具：手機／杯子／燒瓶／紀錄板／澆水壺，依活動顯示
+const props={};
+const phone=RB(.075,.14,.014,M.black,.008);phone.position.set(0,-.56,.07);phone.rotation.x=-.5;
+const phoneScr=new THREE.Mesh(new THREE.PlaneGeometry(.06,.12),
+new THREE.MeshStandardMaterial({color:0x0b2f47,emissive:0x2a9fd8,emissiveIntensity:1.1}));
+phoneScr.position.z=.009;phone.add(phoneScr);arms.R.add(phone);props.phone=phone;
+const cupG=new THREE.Group();const cupM=cyl(.04,.033,.085,mat(0xf4761b,.5),16);cupG.add(cupM);
+cupG.position.set(0,-.55,.05);arms.R.add(cupG);props.cup=cupG;
+const flaskG=new THREE.Group();
+const fl=new THREE.Mesh(new THREE.CylinderGeometry(.028,.062,.13,16),
+new THREE.MeshPhysicalMaterial({color:0xbfe3f2,transparent:true,opacity:.55,roughness:.12}));
+const flLiq=new THREE.Mesh(new THREE.CylinderGeometry(.045,.058,.055,16),
+new THREE.MeshStandardMaterial({color:0x38b6e8,transparent:true,opacity:.85}));
+flLiq.position.y=-.032;flaskG.add(fl,flLiq);flaskG.position.set(0,-.5,.06);arms.L.add(flaskG);props.flask=flaskG;
+const boardG=RB(.2,.27,.015,mat(0x8a6a4a,.7),.01);boardG.position.set(0,-.52,.08);boardG.rotation.x=-.45;
+const paper=new THREE.Mesh(new THREE.PlaneGeometry(.16,.22),mat(0xf4f8fb,.85));
+paper.position.z=.009;boardG.add(paper);arms.L.add(boardG);props.board=boardG;
+const canG=new THREE.Group();const canM=cyl(.055,.065,.11,mat(0x3a9a8c,.5),16);canG.add(canM);
+const spout=cyl(.008,.016,.17,mat(0x3a9a8c,.5),10);spout.rotation.z=1.05;spout.position.set(.09,.01,0);canG.add(spout);
+canG.position.set(0,-.55,.06);arms.R.add(canG);props.can=canG;
+for(const k in props)props[k].visible=false;
 const bubble=textSprite(1.15,.36);bubble.position.y=2.18;bubble.visible=false;g.add(bubble);
 const nameSp=textSprite(.62,.19);nameSp.position.y=1.97;g.add(nameSp);
 drawBubble(nameSp,def.name,PERSONA[def.type].label,'');nameSp.visible=true;
 scene.add(g);
-const npc={kind:'npc',def,name:def.name,obj:g,arms,legs,bubble,mood:'normal',affection:st.affection[def.id]||50,
-state:'work',target:null,wait:R(4,12),speed:R(.75,1.0),phase:Math.random()*9,request:null,talkCd:0,
-followT:0,penStolen:false,home:null};
+const npc={kind:'npc',def,name:def.name,obj:g,arms,legs,head,torso,props,bubble,nameSp,mood:'normal',affection:st.affection[def.id]||50,
+state:'idle',activity:'idle',spot:null,path:[],pathI:0,target:null,wait:R(.5,2),phase:Math.random()*9,request:null,talkCd:0,
+speed:def.type==='curious'?1.42:def.type==='talk'?1.34:def.type==='manager'?1.22:def.type==='visitor'?1.08:def.type==='clumsy'?1.12:1.15,
+followT:0,penStolen:false,home:null,lastSpot:'',stuckT:0,lastX:0,lastZ:0,actLog:[],meetWith:null,repathT:0};
+npc.speed*=R(.94,1.08);
 reg(g,npc);return npc;}
-const WAYPOINTS=[[-4.6,1.8],[-1.6,1.8],[1.8,1.8],[4.6,1.8],[5.9,.2],[5.9,-3.6],[3.2,-3.1],[0,-3.1],[-3.2,-3.1],[-5.3,-1.6],[-5.3,1.8],[-3,3.9],[2.6,3.9],[5.6,3.4]];
-const WORKSPOTS=[{x:-1.6,z:1.35,ry:Math.PI},{x:1.7,z:1.35,ry:Math.PI},{x:-3.2,z:-3.7,ry:Math.PI},{x:3.4,z:-3.7,ry:Math.PI},{x:5.85,z:-2.8,ry:-Math.PI/2},{x:-5.45,z:-.6,ry:Math.PI/2}];
+/* ---------- NPC 巡邏路徑網：走道節點＋障礙避讓，不穿桌不卡 ---------- */
+const NAV=[[-6.4,-4.25],[-3.2,-4.25],[0,-4.25],[3.2,-4.25],[5.9,-4.25],
+[-6.4,-2.1],[-3.6,-2.1],[0,-2.1],[3.6,-2.1],[5.95,-2.1],
+[-6.4,.1],[-3.6,.1],[3.6,.1],[6.1,.1],
+[-6.4,2.55],[-3.6,2.55],[0,2.55],[3.6,2.55],[6.1,2.55],
+[-4.2,4.65],[-1.2,4.75],[1.4,4.65],[4.6,4.55],[6.3,4.35]];
+const WAYPOINTS=NAV;
+// 障礙 AABB（桌/櫃/拘留室），已含 NPC 半徑餘裕
+const OBST=[[-2.62,2.62,-1.47,.67],[-6.92,-.08,-6.1,-4.5],[1.08,6.12,-6.1,-4.5],
+[-8.5,-7.02,-3.72,2.52],[6.28,7.92,-4.67,-1.03],[7.13,8.6,.48,5.32],
+[1.95,5.5,4.95,6.1],[-7.95,-5.6,4.15,6.1],[-8.15,-5.7,-6.15,-4.45],[5.55,6.25,4.95,5.75]];
+function segHitsBox(x1,z1,x2,z2,b){let t0=0,t1=1;const dx=x2-x1,dz=z2-z1;
+for(const[p,q]of[[-dx,x1-b[0]],[dx,b[1]-x1],[-dz,z1-b[2]],[dz,b[3]-z1]]){
+if(Math.abs(p)<1e-9){if(q<0)return false;}else{const r=q/p;
+if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}}}
+return t0<=t1;}
+function segClear(x1,z1,x2,z2){return !OBST.some(b=>segHitsBox(x1,z1,x2,z2,b));}
+const NAV_EDGES=NAV.map(()=>[]);
+for(let i=0;i<NAV.length;i++)for(let j=i+1;j<NAV.length;j++){
+const d=Math.hypot(NAV[i][0]-NAV[j][0],NAV[i][1]-NAV[j][1]);
+if(d<3.7&&segClear(NAV[i][0],NAV[i][1],NAV[j][0],NAV[j][1])){
+NAV_EDGES[i].push([j,d]);NAV_EDGES[j].push([i,d]);}}
+function navPath(x1,z1,x2,z2){
+if(segClear(x1,z1,x2,z2))return[[x2,z2]];
+const vis=(x,z)=>NAV.map((n,i)=>[i,Math.hypot(n[0]-x,n[1]-z)])
+.filter(([i])=>segClear(x,z,NAV[i][0],NAV[i][1])).sort((a,b)=>a[1]-b[1]).slice(0,4);
+const starts=vis(x1,z1),goals=vis(x2,z2);
+if(!starts.length||!goals.length)return[[x2,z2]];
+const dist={},prev={},Q=[];
+for(const[i,d]of starts){dist[i]=d;prev[i]=-1;Q.push([d,i]);}
+let goal=-1;
+while(Q.length){Q.sort((a,b)=>a[0]-b[0]);const[d,u]=Q.shift();
+if(d>(dist[u]??1e9))continue;
+if(goals.some(([g])=>g===u)){goal=u;break;}
+for(const[v,w]of NAV_EDGES[u]){const nd=d+w;
+if(nd<(dist[v]??1e9)){dist[v]=nd;prev[v]=u;Q.push([nd,v]);}}}
+if(goal<0)goal=goals[0][0];
+const seq=[];let cur=goal;
+while(cur>=0){seq.unshift(NAV[cur]);cur=prev[cur];}
+seq.push([x2,z2]);return seq;}
+/* ---------- 活動點：做實驗／拿東西／訂單板／飲水機／坐下摸魚／電腦／週期表／澆植物／巡視 ---------- */
+const ACT_SPOTS=[
+{id:'exp-island-s',act:'experiment',label:'在島桌做實驗',x:-1.2,z:1.08,ry:Math.PI,dur:[7,12]},
+{id:'exp-island-n',act:'experiment',label:'在島桌做實驗',x:.85,z:-1.92,ry:0,dur:[7,12]},
+{id:'exp-island-e',act:'experiment',label:'在島桌做實驗',x:3.05,z:-.4,ry:-Math.PI/2,dur:[6,10]},
+{id:'exp-back-w',act:'experiment',label:'在後牆桌做實驗',x:-3.1,z:-4.42,ry:Math.PI,dur:[8,13]},
+{id:'exp-back-e',act:'experiment',label:'在後牆桌做實驗',x:3.7,z:-4.42,ry:Math.PI,dur:[8,13]},
+{id:'exp-electro',act:'experiment',label:'看電解槽',x:6.05,z:-2.85,ry:Math.PI/2,dur:[6,10]},
+{id:'fetch-shelf',act:'fetch',label:'去試劑櫃拿東西',x:-6.82,z:-.7,ry:-Math.PI/2,dur:[5,8]},
+{id:'fetch-shelf2',act:'fetch',label:'去試劑櫃拿東西',x:-6.82,z:1.15,ry:-Math.PI/2,dur:[5,8]},
+{id:'fetch-cabinet',act:'fetch',label:'去儲存櫃拿器材',x:3.7,z:4.78,ry:0,dur:[5,8]},
+{id:'order-board',act:'order',label:'看訂單板',x:-2.4,z:4.95,ry:0,dur:[5,9]},
+{id:'water',act:'water',label:'去飲水機裝水',x:5.9,z:4.68,ry:0,dur:[4,7]},
+{id:'sit-chair',act:'sit',label:'坐椅子滑手機',x:2.9,z:1.15,ry:-.6,dur:[9,15],dynamic:'chair'},
+{id:'sit-stool',act:'sit',label:'坐島桌邊摸魚',x:.2,z:.92,ry:Math.PI,dur:[8,13]},
+{id:'computer',act:'computer',label:'用電腦打紀錄',x:6.92,z:3.9,ry:Math.PI/2,dur:[8,13]},
+{id:'computer2',act:'computer',label:'用電腦打紀錄',x:6.92,z:1.9,ry:Math.PI/2,dur:[8,13]},
+{id:'periodic',act:'periodic',label:'看週期表',x:-.6,z:4.85,ry:0,dur:[6,10]},
+{id:'plant',act:'plant',label:'澆植物',x:1.95,z:4.72,ry:0,dur:[5,8]},
+{id:'inspect-w',act:'inspect',label:'巡視實驗室',x:-4.6,z:-2.1,ry:Math.PI/2,dur:[4,7]},
+{id:'inspect-e',act:'inspect',label:'巡視實驗室',x:4.7,z:2.55,ry:-Math.PI/2,dur:[4,7]},
+{id:'inspect-s',act:'inspect',label:'巡視實驗室',x:-3.6,z:3.6,ry:0,dur:[4,7]}];
+const WORKSPOTS=ACT_SPOTS.filter(a=>a.act==='experiment');
+// 永久盆栽（澆植物活動點）
+(function npcPlant(){const g=new THREE.Group();
+const pot=cyl(.17,.13,.32,mat(0xb85c38,.7),18);put(g,pot,0,.16,0);
+const trunk=cyl(.025,.035,.5,mat(0x6b4a2e,.8),10);put(g,trunk,0,.55,0);
+for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.16,12,9),mat(i%2?0x3a9a5c:0x2e7d4f,.75));
+const a=i/7*Math.PI*2;leaf.position.set(Math.cos(a)*.17,.88+(i%3)*.1,Math.sin(a)*.17);
+leaf.scale.set(1,.62,1);leaf.castShadow=true;g.add(leaf);}
+g.position.set(1.95,0,5.42);scene.add(g);})();
+const ACT_WEIGHTS={
+talk:{visit:26,meet:22,experiment:12,order:10,water:10,fetch:8,periodic:5,plant:5,inspect:2,sit:4,computer:4},
+sharp:{experiment:38,inspect:16,order:12,fetch:12,periodic:8,computer:8,visit:3,meet:3,water:4,plant:2,sit:1},
+slacker:{sit:34,water:14,computer:14,plant:8,periodic:6,experiment:8,fetch:5,order:4,visit:4,meet:5,inspect:1},
+curious:{watch:28,periodic:14,plant:12,fetch:12,experiment:14,order:7,visit:6,meet:5,water:5,computer:4,sit:3},
+clumsy:{experiment:20,fetch:18,watch:14,sit:12,water:10,plant:8,visit:7,meet:6,order:5,periodic:4,computer:4,inspect:2},
+manager:{inspect:36,order:18,experiment:16,fetch:10,periodic:8,computer:7,visit:5},
+client:{visit:44,order:30,inspect:10,water:8,periodic:8},
+visitor:{inspect:34,visit:22,periodic:16,plant:14,order:14}};
+function spotPos(spot){if(spot.dynamic==='chair'&&chaos.chair)
+return{x:chaos.chair.position.x,z:chaos.chair.position.z,ry:spot.ry};
+return{x:spot.x,z:spot.z,ry:spot.ry};}
+function setProps(n,act){const m={sit:'phone',water:'cup',fetch:'flask',inspect:'board',order:'board',plant:'can'};
+for(const k in n.props)n.props[k].visible=(m[act]===k);}
+function goTo(n,spot,act){const t=spotPos(spot);
+n.spot=spot;n.activity=act||spot.act;n.state='walk';
+n.path=navPath(n.obj.position.x,n.obj.position.z,t.x,t.z);n.pathI=0;
+n.stuckT=0;n.lastX=n.obj.position.x;n.lastZ=n.obj.position.z;n.repathT=0;
+setProps(n,n.activity==='fetch'?'flask':null);
+n.actLog.push(n.activity+':'+spot.id);if(n.actLog.length>14)n.actLog.shift();}
+function playerSpot(n,dist,side){const px=S.player.x,pz=S.player.z;
+const fx=-Math.sin(S.player.yaw),fz=-Math.cos(S.player.yaw);
+let x=px+fx*dist+(side?-fz*side:0),z=pz+fz*dist+(side?fx*side:0);
+x=Math.max(-7.4,Math.min(7.4,x));z=Math.max(-4.9,Math.min(5.1,z));
+// 落在桌子裡就退到最近走道節點
+if(OBST.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])){
+let best=NAV[0],bd=1e9;for(const nd of NAV){const d=Math.hypot(nd[0]-px,nd[1]-pz);
+if(d>1.1&&d<bd){bd=d;best=nd;}}x=best[0];z=best[1];}
+return{id:'player',act:'visit',label:'找玩家',x,z,ry:0,dur:[6,10]};}
+function chooseActivity(n){
+const w={...ACT_WEIGHTS[n.def.type]};
+// 個性記憶：好感高常來找玩家，記仇就躲開玩家；違規多時沈主任巡更勤、夥伴更愛吐槽
+if(n.affection>=70){if(w.visit)w.visit*=1.7;if(w.watch)w.watch*=1.6;}
+if((st.grudge[n.def.id]||0)>=2){if(w.visit)w.visit*=.15;if(w.watch)w.watch*=.2;if(w.experiment)w.experiment*=1.5;}
+if(n.def.id==='ajie'&&S.held&&w.visit)w.visit*=1.8; // 阿傑專挑你忙的時候干擾
+let total=0;for(const k in w)total+=w[k];
+for(let tries=0;tries<8;tries++){
+let r=Math.random()*total,cat='experiment';
+for(const k in w){r-=w[k];if(r<=0){cat=k;break;}}
+if(cat==='visit'){goTo(n,playerSpot(n,1.15,0),'visit');return;}
+if(cat==='watch'){goTo(n,playerSpot(n,1.7,.8),'watch');return;}
+if(cat==='meet'){const other=npcs.find(o=>o!==n&&!o.special&&o.state!=='argue'&&o.state!=='angry');
+if(other){const dx=n.obj.position.x-other.obj.position.x,dz=n.obj.position.z-other.obj.position.z;
+const d=Math.hypot(dx,dz)||1;
+goTo(n,{id:'meet',act:'meet',label:'找夥伴聊天',
+x:other.obj.position.x+dx/d*1.05,z:other.obj.position.z+dz/d*1.05,ry:0,dur:[7,11]},'meet');
+n.meetWith=other;return;}
+continue;}
+const pool=ACT_SPOTS.filter(a=>a.act===cat&&a.id!==n.lastSpot&&
+!npcs.some(o=>o!==n&&o.spot&&o.spot.id===a.id));
+if(!pool.length)continue;
+const spot=pick(pool);n.lastSpot=spot.id;goTo(n,spot);return;}
+const spot=pick(ACT_SPOTS.filter(a=>a.id!==n.lastSpot));n.lastSpot=spot.id;goTo(n,spot);}
+function spawnSpecial(kind){if(npcs.some(n=>n.special===kind))return null;
+const n=makeScientist(SPECIALS[kind]);n.special=kind;
+n.obj.position.set(6.3,0,4.35);n.obj.rotation.y=Math.PI;
+n.life=kind==='shen'?95:kind==='client'?80:65;n.state='idle';n.wait=.3;
+npcs.push(n);
+if(kind==='shen'){notify('沈主任巡查中：桌面與護目鏡注意。');
+showToast('沈主任來巡查','','嚴格的管理員進門了。桌面太亂、沒戴護目鏡，她都看在眼裡。');}
+else if(kind==='client'){notify('委託人來了：有新訂單。');
+showToast('委託人到訪','','來自其他部門的委託人帶著急件來了。跟他說話接訂單，報酬比較好。');
+n.forceVisit=true;}
+else{notify('神秘訪客出現了……');
+showToast('神秘訪客','','黑連帽、戴口罩的人站在門口。沒人知道他從哪來。跟他說話看看。');}
+return n;}
+function despawnNpc(n){scene.remove(n.obj);
+const i=interactables.indexOf(n);if(i>=0)interactables.splice(i,1);
+const j=npcs.indexOf(n);if(j>=0)npcs.splice(j,1);}
+function beginAct(n){
+if(n.activity==='leave'){despawnNpc(n);return;}
+n.state='act';
+const spot=n.spot;n.wait=spot?R(spot.dur[0],spot.dur[1]):R(5,9);
+setProps(n,n.activity);
+if(n.activity==='visit'){say(n,pick(PERSONA[n.def.type].chat),'happy',5600);}
+else if(n.activity==='watch'){say(n,pick(['你在做什麼？我看一下就好，真的就一下。',
+'為什麼為什麼？這杯等一下會變色嗎？','我站這裡不吵你……你剛剛加的是什麼？']),'',5200);}
+else if(n.activity==='meet'&&n.meetWith&&npcs.includes(n.meetWith)){
+const o=n.meetWith;
+if(Math.hypot(o.obj.position.x-n.obj.position.x,o.obj.position.z-n.obj.position.z)<2.4
+&&o.state!=='argue'&&o.state!=='angry'){
+o.state='act';o.activity='meet';o.meetWith=n;o.wait=n.wait;o.path=[];setProps(o,'meet');
+const comboKey=[n.def.id,o.def.id].sort().join('+');
+const comboLine={'ajie+xiaokui':'小葵你看這杯——阿傑你先聽我講八卦！',
+'ajie+lin':'琳你又弄錯了？阿傑你不要講給全實驗室聽啦！',
+'lin+xiaokui':'小葵為什麼會這樣？琳我也不知道，我剛剛才弄錯。'}[comboKey];
+say(n,comboLine||pick(PERSONA[n.def.type].chat),'happy',5600);
+setTimeout(()=>{if(npcs.includes(o))say(o,pick(PERSONA[o.def.type].roast.concat(PERSONA[o.def.type].chat)),'',5200);},1900);
+}else{n.activity='inspect';setProps(n,'inspect');}}
+else if(Math.random()<.3){say(n,pick(PERSONA[n.def.type].chat.concat(PERSONA[n.def.type].roast)),'',4600);}}
 let npcs=[];
 function spawnDaily(daySeed){for(const n of npcs){scene.remove(n.obj);
 const i=interactables.indexOf(n);if(i>=0)interactables.splice(i,1);}
@@ -3816,13 +4140,14 @@ npcs=[];seed=daySeed;
 const roll=srand();const count=roll<.18?0:roll<.52?1:2; // 有時沒有、有時 1 位、最多 2 位
 let chosen=[];
 if(count===2){const combo=COMBOS[Math.floor(srand()*COMBOS.length)];
-for(const t of combo){const pool=ROSTER.filter(d=>d.type===t&&!chosen.includes(d));
-if(pool.length)chosen.push(pool[Math.floor(srand()*pool.length)]);}
+for(const id of combo){const d=ROSTER.find(x=>x.id===id);if(d)chosen.push(d);}
 chaos.combo=combo.join('+');}
 else if(count===1){chosen=[ROSTER[Math.floor(srand()*ROSTER.length)]];chaos.combo=chosen[0].type;}
 else chaos.combo='none';
-chosen.forEach((def,i)=>{const n=makeScientist(def);const ws=WORKSPOTS[(i*2+RI(0,1))%WORKSPOTS.length];
-n.home=ws;n.obj.position.set(ws.x,0,ws.z);n.obj.rotation.y=ws.ry;n.state='work';n.wait=R(6,16);
+const doors=[[6.3,4.35],[-4.2,4.65]];
+chosen.forEach((def,i)=>{const n=makeScientist(def);
+n.obj.position.set(doors[i][0],0,doors[i][1]);n.obj.rotation.y=Math.PI;
+n.state='idle';n.wait=.25+i*.7; // 從門口走進來，馬上開始活動
 npcs.push(n);});
 if(count===0)notify('今天實驗室沒人上班，安靜得像燒杯在冥想。');
 else if(count===2&&COMBO_LINES[chaos.combo])notify(COMBO_LINES[chaos.combo]);
@@ -3830,12 +4155,15 @@ else notify('今天上班：'+chosen.map(d=>d.name).join('、'));
 refreshHud();return npcs;}
 function say(n,line,mood,dur){drawBubble(n.bubble,n.name+'・'+PERSONA[n.def.type].label,line,mood||n.mood);
 n.bubbleUntil=performance.now()+(dur||4200);}
+st.npcMem=st.npcMem||{};
+function mem(n){const m=st.npcMem[n.def.id]=st.npcMem[n.def.id]||{talks:0,helps:0,pranks:0,rps:0};
+return m;}
 function aff(n,d){n.affection=clampN(n.affection+d,0,100);st.affection[n.def.id]=n.affection;saveC();
 if(n.affection>=85)ach('friend','實驗室知己','有夥伴好感度達到 85。');}
 
 /* ---------- 訂單系統（含奇葩訂單） ---------- */
 const chaos={activeOrder:null,orders:[],combo:'none',clock:8*60,phase:'morning',detained:false,
-flags:{},eventT:R(55,90),animalT:R(40,75),animal:null,projectiles:[],idleT:0,logoClicks:0,danceUntil:0};
+flags:{},eventT:R(55,90),animalT:R(40,75),animal:null,projectiles:[],idleT:0,logoClicks:0,danceUntil:0,managerT:38,clientT:75,visitorT:120};
 function heldC(){return S.held&&S.held.kind==='container'?S.held:null;}
 const ORDER_DEFS=[
 {title:'基礎檢測：酸性溶液',client:'學校',desc:'手持一杯 pH 小於 4、至少 50 mL 的溶液提交。',pay:120,exp:10,
@@ -3858,7 +4186,7 @@ check:()=>!!chaos.flags.coffee},
 check:()=>!!chaos.flags.lunch},
 {title:'這誰的東西？',client:'管理員',desc:'桌上有一件失物。撿起來，交給任一夥伴或回來提交。',pay:110,exp:8,weird:true,
 check:()=>!!chaos.flags.lost},
-{title:'急找筆！！！',client:'學姊',desc:'有人把筆拿走了。找到筆，拿著它提交。獎勵普通，怨念很重。',pay:100,exp:8,weird:true,
+{title:'急找筆！！！',client:'迷糊琳',desc:'有人把筆拿走了。找到筆，拿著它提交。獎勵普通，怨念很重。',pay:100,exp:8,weird:true,
 check:()=>!!chaos.flags.pen},
 {title:'貓咪 VIP 接待',client:'動物中心',desc:'等貓咪入侵時，把牠引導到門口安全區。貓是 VIP，不可怠慢。',pay:260,exp:18,weird:true,
 check:()=>!!chaos.flags.catVip},
@@ -3962,7 +4290,7 @@ reg(chair,{kind:'chaosprop',prop:'chair',name:'椅子'});
 function makeAnimal(type){const g=new THREE.Group();
 const conf={cat:{body:0xf2a65a,belly:0xfff1e0,label:'貓'},mouse:{body:0x9aa3ad,belly:0xe8edf1,label:'老鼠'},
 dog:{body:0xc98d64,belly:0xf3e2cf,label:'狗'},pigeon:{body:0x8fa3b8,belly:0xdfe9f2,label:'鴿子'},
-rabbit:{body:0xf2f2f2,belly:0xffffff,label:'兔子'}}[type];
+rabbit:{body:0xf2f2f2,belly:0xffffff,label:'兔子'},chicken:{body:0xf7f3ea,belly:0xffffff,label:'雞'}}[type];
 const bm=mat(conf.body,.8),wm=mat(conf.belly,.8);
 const s=type==='mouse'?.55:type==='dog'?1.15:1;
 const body=new THREE.Mesh(new THREE.SphereGeometry(.17,20,14),bm);body.scale.set(1.25,.85,.85);
@@ -3989,12 +4317,12 @@ const a={kind:'animal',type,name:conf.label,obj:g,legs,state:'wander',target:nul
 follow:false,stealT:0};
 reg(g,a);return a;}
 function spawnAnimal(force){if(chaos.animal)return chaos.animal;
-const type=force||pick(['cat','mouse','dog','pigeon','rabbit']);
+const type=force||pick(['cat','mouse','dog','pigeon','rabbit','chicken']);
 const a=makeAnimal(type);
 a.obj.position.set(6.4,type==='pigeon'?2.1:0,5.2);chaos.animal=a;
 const lines={cat:'貓跳進實驗室，目標明確：佔領一把椅子。',mouse:'老鼠從櫃子邊竄出，全員尖叫的機率上升。',
 dog:'狗跑進實驗室，眼睛鎖定一切可以叼的東西。',pigeon:'鴿子從窗戶飛進來，在天花板盤旋。',
-rabbit:'兔子鑽到實驗桌底下，只露出耳朵。'};
+rabbit:'兔子鑽到實驗桌底下，只露出耳朵。',chicken:'一隻雞昂首走進實驗室，彷彿牠才是主任。'};
 notify('動物入侵：'+a.name);showToast('動物入侵：'+a.name,'',lines[type]+' 對準牠按互動，引導到門口安全區。');
 logRecord('動物入侵',a.name);AudioSys.warn();return a;}
 function removeAnimal(reward){const a=chaos.animal;if(!a)return;
@@ -4020,8 +4348,8 @@ if(st.detained>=2)title('manager-nightmare','管理員惡夢','被拘留兩次�
 ach('detain','年度最不受歡迎研究員','第一次被帶到拘留室反省。');
 S.player.x=chaos.cellPos.x;S.player.z=chaos.cellPos.z;S.player.yaw=0;S.player.pitch=-.05;
 S.paused=true;$('pause').classList.add('hidden');
-const mgr=npcs.find(n=>n.def.manager)||npcs[0];
-if(mgr){mgr.obj.position.set(chaos.cellPos.x+0.5,0,3.15);mgr.obj.rotation.y=Math.PI;say(mgr,'坐好。反省。','angry',6000);}
+const mgr=npcs.find(n=>n.def.manager)||spawnSpecial('shen')||npcs[0];
+if(mgr){goTo(mgr,{id:'cell',act:'inspect',label:'拘留室門口',x:chaos.cellPos.x+.6,z:3.35,ry:0,dur:[18,20]},'inspect');say(mgr,'坐好。反省。','angry',6000);}
 let left=20;
 const el=document.createElement('div');el.id='detain';
 el.innerHTML='<div class="box"><h2>拘留室</h2><p id="detainLine">'+pick(DETAIN_LINES)+'</p>'+
@@ -4080,12 +4408,14 @@ if(st.ordersDone===1)ach('order1','第一筆訂單','完成第一筆訂單，實
 if(st.ordersDone>=5)ach('order5','訂單達人','完成 5 筆訂單。');
 if(ev.g==='S')ach('orderS','S 級研究員','訂單拿到 S 評價，報酬 125%。');
 return true;}
-function npcCommission(n){const base=pick(ORDER_DEFS.filter(d=>!d.weird));
-const o={...base,id:'npc'+Date.now(),cat:'一般',client:n.name+'的委託',npcId:n.def.id,npcName:n.name,
-title:n.name+'委託：'+base.title,pay:Math.round(base.pay*R(.9,1.3))};
+function npcCommission(n){const base=n.special==='visitor'?pick(ORDER_DEFS.filter(d=>d.weird)):pick(ORDER_DEFS.filter(d=>!d.weird));
+const mult=n.special==='visitor'?1.6:1;
+const tierPay=n.special==='client'?pick([50,120,250,400]):null;
+const o={...base,pay:tierPay||Math.round(base.pay*mult),id:'npc'+Date.now(),cat:n.special==='visitor'?'奇葩':'一般',client:n.name+'的委託',npcId:n.def.id,npcName:n.name,
+title:n.name+'委託：'+base.title};
 if(chaos.activeOrders.length>=3){say(n,'你手上已經 3 張了，先做完再說。','');return;}
 chaos.activeOrders.push(o);o.acceptedAt=performance.now();
-say(n,'拜託了，做完給你 $'+o.pay+'。'+((st.grudge[n.def.id]||0)>0?'（記仇中，報酬可能被壓）':''),'happy');
+say(n,(n.special==='client'?'急件接好：':'拜託了，')+o.title+'，報酬 $'+o.pay+'。做完找我取貨付款。'+((st.grudge[n.def.id]||0)>0?'（記仇中，報酬可能被壓）':''),'happy',6500);
 notify('NPC 委託：'+o.title);refreshHud();}
 
 /* ---------- 隨機事件：60% 正常／25% NPC 搗亂／15% 荒謬 ---------- */
@@ -4106,13 +4436,13 @@ notify('突發事件：安全警報');mental(-4);
 setTimeout(()=>{alarmEl.classList.remove('on');
 showToast('警報解除','','安全系統確認無異常。夥伴們假裝剛剛沒有尖叫。');},8000);}
 function argumentEvent(){if(npcs.length<2){if(npcs[0])say(npcs[0],'我想跟人吵架，但今天沒人上班。只好跟燒杯吵。','angry');return;}
-const[a,b]=npcs;a.state='argue';b.state='argue';a.argueWith=b;b.argueWith=a;a.wait=b.wait=14;
+const[a,b]=npcs.filter(x=>!x.special);if(!b){if(a)say(a,'我想跟人吵架，但今天沒夥伴上班。只好跟燒杯吵。','angry');return;}a.state='argue';b.state='argue';a.argueWith=b;b.argueWith=a;a.wait=b.wait=16;a.path=[];b.path=[];setProps(a,null);setProps(b,null);
 say(a,pick(['你又把我的器材拿走！','你的桌面佔到我的宇宙了！','你摸魚的聲音太大了！']),'angry',6000);
 setTimeout(()=>say(b,pick(['證據呢？你的指控跟你的數據一樣薄弱。','我那叫靜態觀察，你不懂。','先休息五分鐘再吵，我累了。']),'angry',6000),1600);
 showToast('夥伴吵架','','兩個夥伴吵起來了。走近旁觀，或對準其中一位按互動調解。');
 notify('突發事件：夥伴吵架');chaos.argueSpectate=0;}
 function absurdEvent(){const kind=pick(['slackall','beaker','machine','boss','dance']);
-if(kind==='slackall'){npcs.forEach(n=>{n.state='slack';n.wait=16;say(n,'全員摸魚時間，誰認真誰輸。','happy',6000);});
+if(kind==='slackall'){npcs.filter(x=>!x.special).forEach((n,i)=>{const sp=ACT_SPOTS.find(a=>a.id===(i?'sit-stool':'sit-chair'));goTo(n,sp,'sit');n.wait=16;say(n,'全員摸魚時間，誰認真誰輸。','happy',6000);});
 showToast('荒謬事件：全員摸魚','','所有夥伴同時進入摸魚模式。老闆的血壓正在路上。');}
 else if(kind==='beaker'){const cs=Object.values(S.containers).filter(c=>c!==S.held);
 if(cs.length){const c=pick(cs);c.obj.position.set(R(-4,4),.99,R(-.9,.2));
@@ -4128,22 +4458,38 @@ saveC();refreshHud();}
 else{chaos.danceUntil=performance.now()+6000;
 showToast('荒謬事件：全員律動','','不知道為什麼，夥伴們開始原地律動。精神狀態集體不太穩定。');}
 notify('荒謬事件發生');mental(-2);logRecord('荒謬事件',kind);}
-function npcChaosEvent(){const n=pick(npcs);if(!n){spawnAnimal();return;}
+function npcChaosEvent(){const n=pick(npcs.filter(x=>!x.special));if(!n){spawnAnimal();return;}
 const kind=pick(['prank','complain','borrow','chat','stealdesk']);
 if(kind==='prank'){const cs=Object.values(S.containers).filter(c=>c!==S.held&&c.obj.position.y>.5);
 if(cs.length){const c=pick(cs);c.obj.position.x+=R(-.35,.35);c.obj.position.z+=R(-.2,.2);}
 say(n,'嘿嘿。','happy');showToast(n.name+' 惡作劇','','你的東西被偷偷移動了位置。證據不足，但嫌疑很重。');}
 else if(kind==='complain'){say(n,pick(PERSONA[n.def.type].roast),'angry',5500);}
 else if(kind==='borrow'){n.request=pick(['glassrod','pipette','funnel','thermometer']);
-n.state='approach';say(n,PERSONA[n.def.type].borrow,'',6000);}
-else if(kind==='stealdesk'){n.state='approach';say(n,'這張桌子現在是我的了，你去旁邊。','',5000);}
-else{n.state='approach';say(n,pick(PERSONA[n.def.type].chat),'happy',6000);}
+n.state='idle';n.wait=0;n.forceVisit=true;say(n,PERSONA[n.def.type].borrow,'',6000);}
+else if(kind==='stealdesk'){n.state='idle';n.wait=0;n.forceVisit=true;say(n,'這張桌子現在是我的了，你去旁邊。','',5000);}
+else{n.state='idle';n.wait=0;n.forceVisit=true;say(n,pick(PERSONA[n.def.type].chat),'happy',6000);}
 notify('夥伴動靜：'+n.name);}
+function fallEvent(){const n=pick(npcs.filter(x=>!x.special));if(!n)return;
+n.state='fall';n.wait=9;n.path=[];setProps(n,null);
+say(n,'嗚……地板偷襲我。','angry',6000);
+showToast(n.name+' 跌倒了','','走過去對準他按互動，扶他起來。');
+notify('突發事件：夥伴跌倒');}
+function orderMixupEvent(){if(chaos.activeOrders.length){const o=pick(chaos.activeOrders);
+o.pay=Math.max(30,Math.round(o.pay*.7));
+showToast('訂單搞錯了','','委託部門把訂單內容搞錯，報酬被壓到 $'+o.pay+'。全員一起嘆氣。');
+mental(-2);notify('突發事件：訂單搞錯');}
+else{genOrders();showToast('訂單搞錯了','','訂單板被重新貼了一遍，內容全換了。');}}
+function shenTidyEvent(){const shen=npcs.find(n=>n.def.id==='shen')||spawnSpecial('shen');
+if(shen)say(shen,'你們兩個很閒嗎？全員整理桌面，現在！','angry',7000);
+npcs.filter(x=>!x.special).forEach((n,i)=>goTo(n,ACT_SPOTS.find(a=>a.id===(i?'fetch-cabinet':'order-board')),'fetch'));
+showToast('沈主任突擊整理','','「你們兩個很閒嗎？」夥伴們立刻假裝很忙。');
+notify('突發事件：主任突擊整理');}
 function randomEvent(){const r=Math.random();
-if(r<.60){pick([powerOutage,spillEvent,alarmEvent,argumentEvent,()=>spawnAnimal()])();}
+if(r<.60){pick([powerOutage,spillEvent,alarmEvent,argumentEvent,()=>spawnAnimal(),fallEvent,orderMixupEvent,shenTidyEvent])();}
 else if(r<.85){npcChaosEvent();}
 else{absurdEvent();}}
 
+const PORTRAITS={"xiaokui": "data:image/jpeg;base64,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", "ajie": "data:image/jpeg;base64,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", "lin": "data:image/jpeg;base64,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", "shen": "data:image/jpeg;base64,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", "client": "data:image/jpeg;base64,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", "visitor": "data:image/jpeg;base64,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"};
 /* ---------- 對話與面板 ---------- */
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function openOrders(){const act=chaos.activeOrders.map(o=>
@@ -4158,12 +4504,12 @@ openPanel('<h2>訂單板</h2><p style="color:#a8c4dc">今日訂單・持有金�
 (act||'<p>目前沒有進行中的訂單。</p>')+'<h3>今日訂單</h3>'+list);
 document.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>{acceptOrder(b.dataset.accept);openOrders();});
 document.querySelectorAll('[data-submit]').forEach(b=>b.onclick=()=>{if(submitOrder(b.dataset.submit))closePanel();else openOrders();});}
-function openPartners(){const list=npcs.length?npcs.map(n=>'<div class="chaosCard"><b>'+n.name+'</b>・'+
+function openPartners(){const list=npcs.length?npcs.map(n=>'<div class="chaosCard">'+(PORTRAITS[n.def.id]?'<img class="npcPortrait" src="'+PORTRAITS[n.def.id]+'" alt=""> ':'')+'<b>'+n.name+'</b>・'+
 PERSONA[n.def.type].label+'<br>口頭禪：「'+PERSONA[n.def.type].catch+'」<br>好感度 '+Math.round(n.affection)+
-'・記仇 '+(st.grudge[n.def.id]||0)+'・狀態 '+({work:'做自己的事',patrol:'走動中',approach:'來找你',slack:'摸魚中',argue:'吵架中',angry:'生氣不理人'}[n.state]||n.state)+
+'・記仇 '+(st.grudge[n.def.id]||0)+'・狀態 '+(n.state==='walk'?'走去'+(n.spot?n.spot.label:'某處'):n.state==='act'?'正在'+(n.spot?n.spot.label:'做自己的事'):({idle:'想下一步',argue:'吵架中',angry:'生氣不理人',fall:'跌倒了'}[n.state]||n.state))+
 '<div class="chaosBtns"><button data-talk="'+n.def.id+'">說話</button><button data-comm="'+n.def.id+'">接他的委託</button></div></div>').join('')
 :'<p>今天沒有夥伴上班。實驗室安靜得只剩你的精神狀態在說話。</p>';
-openPanel('<h2>實驗室夥伴</h2><p style="color:#a8c4dc">同時最多 2 位，有時 1 位、有時沒有，每日組合不同。他們多數做自己的事，偶爾吐槽。</p>'+list+
+openPanel('<h2>實驗室夥伴</h2><p style="color:#a8c4dc">夥伴同時最多 2 位，有時 1 位、有時沒有，每日組合不同。沈主任會巡查、委託人會給訂單、神秘訪客隨機出現。</p>'+list+
 '<h3>惡作劇</h3><div class="chaosBtns"><button id="prankChair">移椅子</button><button id="prankPen">拿走筆</button>'+
 '<button id="prankWater">按飲水機</button><button id="prankThrow">丟紙團</button></div>'+
 '<p style="color:#9db8cc;font-size:13px">跟著夥伴走、把東西放錯位置也會觸發反應。太過分會被檢舉拘留。</p>');
@@ -4231,35 +4577,103 @@ openPanel('<h2>紀律・成就・名聲</h2>'+
 const ev=$c('chEvent'),an=$c('chAnimal');
 if(ev)ev.onclick=()=>{closePanel();randomEvent();};
 if(an)an.onclick=()=>{closePanel();spawnAnimal();};}
-function openDialogue(n){const p=PERSONA[n.def.type];
+function openDialogue(n){const p=PERSONA[n.def.type];mem(n).talks++;saveC();
+if(n.state==='fall'){openPanel('<h2>'+(PORTRAITS[n.def.id]?'<img class="npcPortrait" src="'+PORTRAITS[n.def.id]+'" alt="">':'')+n.name+' 跌倒了</h2><p>「嗚……地板剛剛偷襲我。」</p><div class="chaosBtns"><button id="dlgHelpUp">扶他起來</button><button id="dlgWatchFall">假裝沒看到</button></div>');
+$c('dlgHelpUp').onclick=()=>{closePanel();n.state='idle';n.wait=.8;n.obj.rotation.x=0;aff(n,9);mem(n).helps++;saveC();
+say(n,'謝謝你，你是好人。地板的仇我記下了。','happy',5200);};
+$c('dlgWatchFall').onclick=()=>{closePanel();aff(n,-5);say(n,'……我看到了喔。','angry',4200);};return;}
 if(n.state==='argue'){openPanel('<h2>'+n.name+' 正在吵架</h2><p>「'+pick(p.roast)+'」</p>'+
 '<div class="chaosBtns"><button id="dlgMed">調解</button><button id="dlgWatch">旁觀</button></div>');
-$c('dlgMed').onclick=()=>{npcs.forEach(x=>{if(x.state==='argue'){x.state='work';x.wait=8;}});
+$c('dlgMed').onclick=()=>{npcs.forEach(x=>{if(x.state==='argue'){x.state='idle';x.wait=.6;}});
 aff(n,6);mental(2);closePanel();say(n,'……好啦，不吵了。','happy');
 ach('mediate','和平大使','成功調解夥伴吵架。');};
 $c('dlgWatch').onclick=()=>{closePanel();showToast('你選擇旁觀','','瓜子呢？實驗室禁止飲食，所以你只能乾看。');};
 return;}
 const reqLine=n.request?('他想借：'+(EQUIP[n.request]||n.request)+'。手上拿著它再來對話就能交出。'):'';
 const grudgeLine=(st.grudge[n.def.id]||0)>0?'他記得你做過的事，委託報酬可能會被壓。':'';
-openPanel('<h2>'+n.name+'・'+p.label+'</h2><p>「'+pick(p.chat)+'」</p>'+
+openPanel('<h2>'+(PORTRAITS[n.def.id]?'<img class="npcPortrait" src="'+PORTRAITS[n.def.id]+'" alt="">':'')+n.name+'・'+p.label+'</h2><p>「'+pick(p.chat)+'」</p>'+
 '<p style="color:#a8c4dc">口頭禪：「'+p.catch+'」・好感度 '+Math.round(n.affection)+
 (reqLine?'<br>'+reqLine:'')+(grudgeLine?'<br>'+grudgeLine:'')+'</p>'+
 '<div class="chaosBtns"><button id="dlgYes">當然</button><button id="dlgYou">你來做啊</button>'+
 '<button id="dlgIgnore">假裝沒聽見</button><button id="dlgThrow">丟紙團</button>'+
-'<button id="dlgComm">接他的委託</button></div>');
+'<button id="dlgComm">'+(n.special==='client'?'接單':n.special==='visitor'?'接神秘委託':'接他的委託')+'</button>'+
+(n.def.id==='xiaokui'?'<button id="dlgAssist">請小葵協助</button><button id="dlgTrigger">實驗觸發表</button>':'')+
+(n.def.id==='ajie'?'<button id="dlgRps">跟阿傑猜拳</button>':'')+
+(n.def.id==='lin'?'<button id="dlgFind">'+(chaos.flags.linQuest?'回報尋物':'迷糊琳的尋物任務')+'</button>':'')+
+(n.def.id==='shen'?'<button id="dlgInspect">接受沈主任檢查</button>':'')+
+(n.special==='client'?'<button id="dlgDeliver">取貨付款</button>':'')+
+(n.special==='visitor'?'<button id="dlgPackage">包裹與紙條</button>':'')+
+'</div>');
 $c('dlgYes').onclick=()=>{closePanel();
 if(n.request&&S.held&&S.held.equip===n.request){const item=S.held;S.held=null;scene.add(item.obj);
 item.obj.scale.setScalar(1);item.obj.position.set(n.obj.position.x+.4,.99,n.obj.position.z);
 n.request=null;aff(n,10);say(n,'謝啦，你是好人。','happy');refreshDash();}
-else if(n.def.type==='slacker'&&chaos.activeOrders.some(o=>o.title.includes('摸魚'))){chaos.flags.foundSlacker=true;aff(n,4);}
+else if(n.def.type==='clumsy'&&chaos.activeOrders.some(o=>o.title.includes('摸魚'))){chaos.flags.foundSlacker=true;aff(n,4);}
 else{aff(n,5);say(n,pick(p.chat),'happy');}
-if(n.def.type==='slacker')chaos.flags.foundSlacker=true;};
+if(n.def.type==='clumsy')chaos.flags.foundSlacker=true;};
 $c('dlgYou').onclick=()=>{closePanel();aff(n,n.def.type==='sharp'?2:-4);
 say(n,n.def.type==='sharp'?'……行，我來。你站著看就好。':'欸？為什麼是我？','angry');};
 $c('dlgIgnore').onclick=()=>{closePanel();aff(n,-3);
 say(n,'……你剛剛是不是假裝沒聽見？','angry');st.grudge[n.def.id]=(st.grudge[n.def.id]||0)+1;saveC();};
 $c('dlgThrow').onclick=()=>{closePanel();throwPaper(n);};
-$c('dlgComm').onclick=()=>{closePanel();npcCommission(n);};}
+$c('dlgComm').onclick=()=>{closePanel();npcCommission(n);};
+const _b=id=>$c(id);
+if(_b('dlgAssist'))_b('dlgAssist').onclick=()=>{closePanel();mem(n).helps++;aff(n,3);saveC();
+const o=chaos.activeOrders[0];let hint;
+if(o&&!o.check())hint='訂單「'+o.title+'」還沒完成：'+o.desc+' 我陪你一起想！';
+else if(o)hint='訂單條件好像完成了，去訂單板提交吧！';
+else if(S.held&&S.held.kind==='container'&&totalVol(S.held)>0)hint='這杯再加一種物質試試，酸加鹼會放熱、銀離子遇氯離子會沉澱喔。';
+else hint='先去訂單板接單，或拿燒杯去左邊試劑櫃加物質，我在旁邊看！';
+say(n,hint,'happy',7000);showToast('小葵協助','',hint);};
+if(_b('dlgTrigger'))_b('dlgTrigger').onclick=()=>{
+openPanel('<h2>小葵的實驗觸發表</h2><p style="color:#a8c4dc">她自己整理的小抄，字很認真。</p>'+
+[['鹽酸＋氫氧化鈉','中和放熱，溫度上升'],['硝酸銀＋氯化鈉','白色沉澱氯化銀'],
+['硫酸銅＋氫氧化鈉','藍色沉澱氫氧化銅'],['碳酸鈉＋鹽酸','冒泡產生二氧化碳'],
+['鋅＋鹽酸','冒泡產生氫氣'],['碘液＋澱粉','變深藍色'],
+['酚酞＋鹼性溶液','變粉紅色'],['石蕊＋酸性溶液','變紅色']]
+.map(r=>'<div class="chaosCard"><b>'+r[0]+'</b><br>'+r[1]+'</div>').join(''));};
+if(_b('dlgRps'))_b('dlgRps').onclick=()=>{
+openPanel('<h2>跟阿傑猜拳</h2><p>「來來來，輸的人請飲料——實驗室飲水機那種。」</p>'+
+'<div class="chaosBtns"><button data-rps="0">剪刀</button><button data-rps="1">石頭</button><button data-rps="2">布</button></div>');
+document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=()=>{closePanel();
+const mine=+b.dataset.rps,his=RI(0,2),names=['剪刀','石頭','布'];mem(n).rps++;
+if(mine===his){say(n,'平手！再來再來，我話還沒講完。','happy',5200);aff(n,2);}
+else if((mine-his+3)%3===1){st.money+=20;aff(n,4);saveC();refreshHud();
+say(n,'欸輸了？！好啦飲料錢 $20，願賭服輸。','',5600);}
+else{aff(n,3);say(n,'我贏了！'+names[his]+'！這件事我可以講三天。','happy',5600);}
+saveC();});};
+if(_b('dlgFind'))_b('dlgFind').onclick=()=>{closePanel();
+if(!chaos.flags.linQuest){chaos.flags.linQuest=1;chaos.flags.linFound=false;
+const spots=[[5.9,4.9,'飲水機旁'],[-6.6,-2.1,'試劑櫃前'],[3.6,2.55,'電腦桌旁'],[-2.4,4.6,'訂單板下'],[6.05,-2.2,'電解區旁']];
+const sp=pick(spots);chaos.flags.linHint=sp[2];
+const g=new THREE.Group();const boxM=RB(.16,.07,.11,mat(0xe8a13a,.6),.02);put(g,boxM,0,.035,0);
+const lidM=RB(.17,.025,.12,mat(0xc47b1e,.6),.01);put(g,lidM,0,.08,0);
+g.position.set(sp[0],0,sp[1]);scene.add(g);
+reg(g,{kind:'chaosprop',prop:'linlost',name:'迷糊琳的眼鏡盒'});chaos.linItem=g;
+say(n,'我的眼鏡盒不見了……好像在'+sp[2]+'附近，幫我找找好不好？','',6500);
+notify('迷糊琳尋物任務：眼鏡盒在'+sp[2]+'附近');}
+else if(chaos.flags.linFound){chaos.flags.linQuest=0;st.money+=120;aff(n,9);mem(n).helps++;saveC();refreshHud();
+say(n,'找到了！你比我的眼鏡還可靠！這 $120 是謝禮。','happy',6200);}
+else say(n,'還沒找到嗎？好像在'+(chaos.flags.linHint||'某個地方')+'附近……對不起我太迷糊了。','',6000);};
+if(_b('dlgInspect'))_b('dlgInspect').onclick=()=>{closePanel();mem(n).helps++;
+if(S.goggles&&st.warnings===0){st.credit=clampN(st.credit+3,0,100);aff(n,4);saveC();refreshHud();
+say(n,'護目鏡有戴、紀錄乾淨。很好，繼續保持。','happy',5600);}
+else if(!S.goggles){say(n,'護目鏡呢？現在戴上。不要讓我寫警告。','angry',6000);violate(1,'沈主任檢查：沒戴護目鏡');}
+else say(n,'警告紀錄還在。把桌面整理好，我下次再查。','angry',5600);};
+if(_b('dlgDeliver'))_b('dlgDeliver').onclick=()=>{closePanel();
+const o=chaos.activeOrders.find(x=>x.npcId==='client');
+if(!o){say(n,'你還沒接我的單欸。先接單，我等你。','',5200);return;}
+if(o.check()){submitOrder(o.id);say(n,'收到！品質不錯，款項已付。我們部門下次還找你們。','happy',6200);}
+else say(n,'還沒好？主管在催了，拜託快一點。條件：'+o.desc,'angry',6500);};
+if(_b('dlgPackage'))_b('dlgPackage').onclick=()=>{
+openPanel('<h2>包裹與紙條</h2><p>神秘訪客遞來一個小包裹，紙條上寫著：</p>'+
+'<div class="chaosCard">「先回答：實驗室裡為什麼不能養雞？」</div>'+
+'<div class="chaosBtns"><button data-chk="0">因為雞會把燒杯當窩</button>'+
+'<button data-chk="1">因為雞的叫聲會干擾數據</button><button data-chk="2">因為規矩就是規矩</button></div>');
+document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{closePanel();
+if(b.dataset.chk==='0'){st.money+=150;aff(n,6);saveC();refreshHud();
+say(n,'……答對了。包裹裡的 $150 是你的。別問雞的事。','happy',6200);}
+else{mental(-2);say(n,'……錯了。包裹我先收回。雞的事，你以後會懂。','angry',6200);}});};}
 
 /* ---------- 惡作劇與投擲 ---------- */
 function prankDone(what){st.pranks++;mental(1);saveC();
@@ -4271,7 +4685,7 @@ const n=pick(npcs);if(n)say(n,'誰把椅子移走了？我剛剛差點坐到空�
 showToast('惡作劇：移椅子','','椅子換了位置。等一下有人坐下時，表情會很精彩。');}
 function prankPen(){chaos.flags.pen=true;if(chaos.penObj)chaos.penObj.visible=false;prankDone('拿走筆');
 title('equip-thief','器材失蹤案主嫌','筆在你手上失蹤了。');
-const n=npcs.find(x=>x.def.id==='xuejie')||pick(npcs);
+const n=npcs.find(x=>x.def.id==='lin')||pick(npcs);
 if(n)say(n,'我的筆呢？剛剛還在這裡。是不是你？','angry',5500);
 showToast('惡作劇：拿走筆','','筆到手了。訂單「急找筆」可以提交，但失主正在找你。');}
 function prankWater(){AudioSys.noise(.8,600,.14);prankDone('按飲水機');
@@ -4320,14 +4734,16 @@ if(f&&f.kind==='dispenser'){prankWater();return;}
 if(f&&f.kind==='coffeemachine'){mental(12,'喝了咖啡。');AudioSys.chime();
 showToast('咖啡','','精神狀態 +12。'+mentalLine());return;}
 if(f&&f.kind==='chaosprop'){AudioSys.init();
-if(f.prop==='coffee'){chaos.flags.coffee=true;f.obj.visible=false;
+if(f.prop==='linlost'){chaos.flags.linFound=true;f.obj.visible=false;
+showToast('找到眼鏡盒','','迷糊琳的眼鏡盒！拿回去給她。');}
+else if(f.prop==='coffee'){chaos.flags.coffee=true;f.obj.visible=false;
 showToast('找到老闆的咖啡杯','','還溫的。老闆的命回來了。');}
 else if(f.prop==='lunch'){chaos.flags.lunch=true;
 showToast('神秘便當盒','','打開一看：是三天前的滷蛋。兇手找到了，氣味也找到了。');mental(-3);}
 else if(f.prop==='lost'){chaos.flags.lost=true;f.obj.visible=false;
 showToast('撿到失物鑰匙圈','','這誰的東西？交回訂單板提交，或交給夥伴。');}
 else if(f.prop==='pen'){chaos.flags.pen=true;f.obj.visible=false;
-showToast('撿到筆','','就是這支筆。學姊的怨念可以解除了。');}
+showToast('撿到筆','','就是這支筆。迷糊琳的怨念可以解除了。');}
 else if(f.prop==='chair'){prankChair();}
 refreshHud();return;}
 _interact();};
@@ -4349,8 +4765,8 @@ function phaseEvent(ph){if(phaseDone[ph])return;phaseDone[ph]=1;
 if(ph==='morning'){notify('早上：夥伴上班了。');
 npcs.forEach(n=>say(n,pick(['早安。今天也不要把實驗室炸了。','早……我還沒醒，溶液先自己反應。','早安！今天精神狀態如何？我先說，我的不太穩定。']),'happy',5000));}
 else if(ph==='noon'){notify('中午：聊天與借東西時間。');
-const n=pick(npcs);if(n){n.request=pick(['glassrod','pipette','funnel','thermometer']);
-n.state='approach';say(n,PERSONA[n.def.type].borrow,'',6500);}}
+const n=pick(npcs.filter(x=>!x.special));if(n){n.request=pick(['glassrod','pipette','funnel','thermometer']);
+n.state='idle';n.wait=0;n.forceVisit=true;say(n,PERSONA[n.def.type].borrow,'',6500);}}
 else if(ph==='afternoon'){notify('下午：委託時間，訂單板更新。');genOrders();
 const n=pick(npcs);if(n)say(n,'下午了，訂單板有新委託。錢是你的，記得接。','',5500);}
 else if(ph==='evening'){notify('傍晚：抱怨加班時間。');
@@ -4375,11 +4791,10 @@ o.position.x+=dx/d*speed*dt;o.position.z+=dz/d*speed*dt;
 o.rotation.y=Math.atan2(dx,dz);return d<.25;}
 let lastChaosT=performance.now(),hudT=0;
 function chaosLoop(now){requestAnimationFrame(chaosLoop);
-const dt=Math.min(.05,(now-lastChaosT)/1000);lastChaosT=now;
+const dt=Math.min(.12,(now-lastChaosT)/1000);lastChaosT=now;
 const active=S.started&&!S.paused&&!chaos.detained;
 hud.classList.toggle('hidden',!S.started);btnThrow.classList.toggle('hidden',!S.started);
-if(focused&&(focused.kind==='npc'||focused.kind==='animal'||focused.kind==='orderboard'))
-$('btnInteract').textContent=focused.kind==='npc'?'說話':focused.kind==='animal'?'引導':'訂單';
+// 說話鈕高亮由 updateFocus 同步
 if(!active)return;
 // 時鐘：1 秒 = 1 遊戲分鐘，08:00–18:00 一天
 chaos.clock+=dt;if(chaos.clock>=18*60){endDay();}
@@ -4390,48 +4805,158 @@ const o=chaos.activeOrders.find(x=>x.deadline);
 if(o&&performance.now()>o.deadline)submitOrder(o.id);}
 // 閒置摸魚稱號
 if(Math.hypot(joyVec.x,joyVec.y)>.1||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)chaos.idleT=0;
-else{chaos.idleT+=dt;if(chaos.idleT>75)title('slack-king','年度最佳摸魚','原地發呆超過 75 秒，阿凱都佩服你。');}
-// NPC 行為：多數做自己的事，偶爾吐槽，少主動找玩家
+else{chaos.idleT+=dt;if(chaos.idleT>75)title('slack-king','年度最佳摸魚','原地發呆超過 75 秒，迷糊琳都佩服你。');}
+// NPC 行為：持續走動巡邏不同工作點，停留做動作再換下一件（個性決定去向）
 const dancing=now<chaos.danceUntil;
-for(const n of npcs){n.phase+=dt*(n.state==='patrol'||n.state==='approach'?7:2.2);
-const moving=n.state==='patrol'||n.state==='approach';
-const sw=moving?Math.sin(n.phase)*.55:Math.sin(n.phase)*.08;
-n.arms.L.rotation.x=sw;n.arms.R.rotation.x=-sw;
-n.legs.L.rotation.x=-sw*.85;n.legs.R.rotation.x=sw*.85;
-if(dancing){n.obj.position.y=Math.abs(Math.sin(now/180+n.phase))*.09;
-n.arms.L.rotation.z=.9;n.arms.R.rotation.z=-.9;}
-else{n.obj.position.y=0;n.arms.L.rotation.z=.08;n.arms.R.rotation.z=-.08;}
+const turnTo=(n,ty,dt2)=>{let d=((ty-n.obj.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;
+n.obj.rotation.y+=Math.max(-3.4*dt2,Math.min(3.4*dt2,d));};
+for(const n of npcs){
 if(n.bubbleUntil&&now>n.bubbleUntil){n.bubble.visible=false;n.bubbleUntil=0;}
+if(n.bubble.visible){const bd=Math.hypot(n.obj.position.x-S.player.x,n.obj.position.z-S.player.z);
+const bs=clampN(bd*.34,.55,1.5);n.bubble.scale.set(bs,bs*.31,1);}
+if(n.nameSp){const bd2=Math.hypot(n.obj.position.x-S.player.x,n.obj.position.z-S.player.z);const ns=clampN(bd2*.2,.34,.62);n.nameSp.scale.set(ns,ns*.31,1);}
 n.talkCd-=dt;
 const distP=Math.hypot(n.obj.position.x-S.player.x,n.obj.position.z-S.player.z);
-// 跟著 NPC 惡作劇偵測
-if(distP>1.1&&distP<2.2&&moving)n.followT+=dt;else n.followT=Math.max(0,n.followT-dt);
+if(distP>1.1&&distP<2.2&&n.state==='walk')n.followT+=dt;else n.followT=Math.max(0,n.followT-dt);
 if(n.followT>6){n.followT=0;say(n,'你跟著我幹嘛？我的背後有寫答案嗎？','angry',5000);aff(n,-3);prankDone('跟著夥伴');}
-// 撞到夥伴
 if(distP<.42&&n.talkCd<=0){n.talkCd=6;say(n,'欸！看路。實驗室不是碰碰車場。','angry',4200);
 violate(1,'撞到夥伴 '+n.name);}
+let moving=false;
+// 狀態機
+if(n.state==='idle'||n.state==='work'||n.state==='slack'||n.state==='approach'){
 n.wait-=dt;
-if(n.state==='work'){if(n.home)n.obj.rotation.y+=((n.home.ry-n.obj.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*dt*2;
-n.arms.R.rotation.x=-.7+Math.sin(n.phase*1.7)*.25; // 在桌邊操作器材
-if(n.wait<=0){const r=Math.random();
-if(r<.55){n.state='patrol';n.target=pick(WAYPOINTS);}
-else if(r<.72){say(n,pick(PERSONA[n.def.type].roast.concat(PERSONA[n.def.type].chat)),'',4800);n.wait=R(9,18);}
-else if(r<.80&&ph==='noon'){n.state='approach';say(n,pick(PERSONA[n.def.type].chat),'happy',5500);}
-else{n.wait=R(8,16);}}}
-else if(n.state==='patrol'){if(!n.target||moveToward(n.obj,n.target[0],n.target[1],n.speed,dt)){
-n.state='work';n.wait=R(7,15);
-const ws=pick(WORKSPOTS);n.home=ws;}}
-else if(n.state==='approach'){const tx=S.player.x+Math.sin(S.player.yaw)*1.05,tz=S.player.z+Math.cos(S.player.yaw)*1.05;
-if(moveToward(n.obj,tx,tz,n.speed*1.15,dt)||distP<1.25){n.state='work';n.wait=R(10,18);
-n.obj.rotation.y=Math.atan2(S.player.x-n.obj.position.x,S.player.z-n.obj.position.z);}}
-else if(n.state==='slack'){n.obj.rotation.z=Math.sin(n.phase*.5)*.05;
-if(n.wait<=0){n.state='work';n.obj.rotation.z=0;n.wait=R(8,14);}}
-else if(n.state==='argue'){if(n.argueWith)n.obj.rotation.y=Math.atan2(
-n.argueWith.obj.position.x-n.obj.position.x,n.argueWith.obj.position.z-n.obj.position.z);
+if(n.wait<=0){if(n.forceVisit){n.forceVisit=false;goTo(n,playerSpot(n,1.15,0),'visit');}
+else chooseActivity(n);}}
+else if(n.state==='walk'){
+moving=true;
+const dest=n.path[n.pathI];
+if(!dest){beginAct(n);}
+else{
+let dx=dest[0]-n.obj.position.x,dz=dest[1]-n.obj.position.z;
+let d=Math.hypot(dx,dz);
+// 找玩家/夥伴：目標移動太遠就重新規劃
+n.repathT+=dt;
+if((n.activity==='visit'||n.activity==='watch')&&n.repathT>1.6){
+n.repathT=0;const sp=playerSpot(n,n.activity==='watch'?1.7:1.15,n.activity==='watch'?.8:0);
+if(Math.hypot(sp.x-n.spot.x,sp.z-n.spot.z)>1.6){n.spot=sp;
+n.path=navPath(n.obj.position.x,n.obj.position.z,sp.x,sp.z);n.pathI=0;}}
+if(n.activity==='meet'&&n.meetWith&&n.repathT>1.6){n.repathT=0;const o=n.meetWith;
+const ox=o.obj.position.x-n.obj.position.x,oz=o.obj.position.z-n.obj.position.z,od=Math.hypot(ox,oz)||1;
+const tx=o.obj.position.x-ox/od*1.05,tz=o.obj.position.z-oz/od*1.05;
+if(Math.hypot(tx-n.spot.x,tz-n.spot.z)>1.4){n.spot={...n.spot,x:tx,z:tz};
+n.path=navPath(n.obj.position.x,n.obj.position.z,tx,tz);n.pathI=0;}}
+if(d<.13){n.pathI++;if(n.pathI>=n.path.length)beginAct(n);}
+else{
+// 避讓：其他 NPC / 玩家太近就側移減速
+let vx=dx/d,vz=dz/d,spd=n.speed;
+for(const o of npcs){if(o===n)continue;
+const ox=n.obj.position.x-o.obj.position.x,oz=n.obj.position.z-o.obj.position.z;
+const od=Math.hypot(ox,oz);
+if(od<.62&&od>.01){vx+=ox/od*.85;vz+=oz/od*.85;spd*=.62;}}
+if(distP<.6&&n.activity!=='visit'){const ox=n.obj.position.x-S.player.x,oz=n.obj.position.z-S.player.z;
+const od=Math.hypot(ox,oz)||1;vx+=ox/od*.8;vz+=oz/od*.8;spd*=.6;}
+const vm=Math.hypot(vx,vz)||1;vx/=vm;vz/=vm;
+let nx=n.obj.position.x+vx*spd*dt,nz=n.obj.position.z+vz*spd*dt;
+// 不穿桌：新位置進障礙就沿牆滑動
+if(OBST.some(b=>nx>b[0]+.06&&nx<b[1]-.06&&nz>b[2]+.06&&nz<b[3]-.06)){
+if(!OBST.some(b=>nx>b[0]+.06&&nx<b[1]-.06&&n.obj.position.z>b[2]+.06&&n.obj.position.z<b[3]-.06))nz=n.obj.position.z;
+else if(!OBST.some(b=>n.obj.position.x>b[0]+.06&&n.obj.position.x<b[1]-.06&&nz>b[2]+.06&&nz<b[3]-.06))nx=n.obj.position.x;
+else{nx=n.obj.position.x;nz=n.obj.position.z;}}
+n.obj.position.x=Math.max(-7.6,Math.min(7.6,nx));
+n.obj.position.z=Math.max(-5.1,Math.min(5.25,nz));
+turnTo(n,Math.atan2(vx,vz),dt);
+// 卡住偵測：1.4 秒沒移動就換活動，不原地發呆
+n.stuckT+=dt;
+if(n.stuckT>1.4){const moved=Math.hypot(n.obj.position.x-n.lastX,n.obj.position.z-n.lastZ);
+n.lastX=n.obj.position.x;n.lastZ=n.obj.position.z;n.stuckT=0;
+if(moved<.06){n.actLog.push('stuck-repick');chooseActivity(n);}}}}}
+else if(n.state==='act'){
+n.wait-=dt;
+// 面向：活動點方向／玩家／夥伴
+if(n.activity==='visit'||n.activity==='watch')
+turnTo(n,Math.atan2(S.player.x-n.obj.position.x,S.player.z-n.obj.position.z),dt);
+else if(n.activity==='meet'&&n.meetWith)
+turnTo(n,Math.atan2(n.meetWith.obj.position.x-n.obj.position.x,n.meetWith.obj.position.z-n.obj.position.z),dt);
+else if(n.spot)turnTo(n,n.spot.ry,dt);
+if(n.wait<=0){n.meetWith=null;chooseActivity(n);}}
+else if(n.state==='argue'){
+const o=n.argueWith;
+if(o){const od=Math.hypot(o.obj.position.x-n.obj.position.x,o.obj.position.z-n.obj.position.z);
+if(od>1.5){moving=true;n.repathT+=dt;
+if(!n.path.length||n.repathT>1.8){n.repathT=0;
+const mx=(n.obj.position.x+o.obj.position.x)/2,mz=(n.obj.position.z+o.obj.position.z)/2;
+const dx=n.obj.position.x-o.obj.position.x,dz=n.obj.position.z-o.obj.position.z,dd=Math.hypot(dx,dz)||1;
+n.path=navPath(n.obj.position.x,n.obj.position.z,mx+dx/dd*.62,mz+dz/dd*.62);n.pathI=0;}
+const dest=n.path[n.pathI];
+if(dest){const dx=dest[0]-n.obj.position.x,dz=dest[1]-n.obj.position.z,d=Math.hypot(dx,dz);
+if(d<.13)n.pathI++;
+else{n.obj.position.x+=dx/d*n.speed*1.12*dt;n.obj.position.z+=dz/d*n.speed*1.12*dt;
+turnTo(n,Math.atan2(dx,dz),dt);}}}
+else{turnTo(n,Math.atan2(o.obj.position.x-n.obj.position.x,o.obj.position.z-n.obj.position.z),dt);
+n.wait-=dt;
+if(Math.random()<dt*.22)say(n,pick(PERSONA[n.def.type].roast),'angry',3600);}}
 if(distP<2.2){chaos.argueSpectate=(chaos.argueSpectate||0)+dt;
 if(chaos.argueSpectate>5)ach('spectate','專業旁觀者','旁觀夥伴吵架超過 5 秒。');}
-if(n.wait<=0){n.state='work';n.wait=R(8,14);say(n,'……算了，先休息。','',4000);}}
-else if(n.state==='angry'){if(n.wait<=0){n.state='work';n.mood='normal';n.wait=R(8,14);}}}
+if(n.wait<=0){n.state='idle';n.wait=.8;say(n,'……算了，先休息。','',4000);}}
+else if(n.state==='fall'){n.wait-=dt;n.obj.rotation.x=-1.25;n.obj.position.y=-.55;
+if(n.wait<=0){n.state='idle';n.wait=.8;n.obj.rotation.x=0;say(n,'我自己起來了……地板，我們走著瞧。','angry',4800);}}
+else if(n.state==='angry'){n.wait-=dt;
+turnTo(n,Math.atan2(S.player.x-n.obj.position.x,S.player.z-n.obj.position.z),dt);
+if(n.wait<=0){n.mood='normal';n.state='idle';n.wait=.5;}}
+// 動畫：走路手腳擺動＋起伏；活動各有動作
+const t=now/1000+n.phase*7;
+const sitting=n.state==='act'&&(n.activity==='sit'||n.activity==='computer');
+n.obj.position.y+=(((sitting?-.3:0)+(moving?Math.abs(Math.sin(n.phase))*.035:0))-n.obj.position.y)*Math.min(1,dt*7);
+n.obj.rotation.z=moving?Math.sin(n.phase)*.03:0;
+n.obj.rotation.x=0;n.head.rotation.set(0,0,0);
+if(dancing){n.phase+=dt*9;n.obj.position.y=Math.abs(Math.sin(now/180+n.phase))*.09;
+n.arms.L.rotation.set(Math.sin(n.phase)*.8,0,.95);n.arms.R.rotation.set(-Math.sin(n.phase)*.8,0,-.95);
+n.legs.L.rotation.x=Math.sin(n.phase)*.5;n.legs.R.rotation.x=-Math.sin(n.phase)*.5;}
+else if(moving){n.phase+=dt*n.speed*5.4;const sw=Math.sin(n.phase);
+n.legs.L.rotation.x=sw*.62;n.legs.R.rotation.x=-sw*.62;
+const carry=n.props.flask.visible;
+n.arms.L.rotation.x=carry?-.85:-sw*.5;n.arms.L.rotation.z=.1;
+n.arms.R.rotation.x=sw*.5;n.arms.R.rotation.z=-.1;
+n.head.rotation.x=.04;}
+else if(n.state==='act'){
+n.legs.L.rotation.x=n.legs.R.rotation.x=0;n.arms.L.rotation.z=.1;n.arms.R.rotation.z=-.1;
+const a=n.activity;
+if(a==='experiment'){n.obj.rotation.x=.07;
+n.arms.R.rotation.x=-.95+Math.sin(t*2.3)*.3;
+n.arms.L.rotation.x=-.78+Math.cos(t*1.9)*.22;n.head.rotation.x=.3;}
+else if(a==='fetch'){const cyc=(t*.45)%1;
+n.arms.R.rotation.x=cyc<.45?-2.25+Math.sin(t*3)*.18:-.8;
+n.arms.L.rotation.x=-.85;n.head.rotation.x=cyc<.45?-.28:.18;}
+else if(a==='order'||a==='periodic'){n.arms.R.rotation.x=-1.25+Math.sin(t*1.4)*.28;
+n.arms.L.rotation.x=-.55;n.head.rotation.y=Math.sin(t*.8)*.42;n.head.rotation.x=.08;}
+else if(a==='water'){const cyc=(t*.4)%1;
+n.arms.R.rotation.x=cyc<.35?-1.15:(cyc<.7?-2.0+Math.sin(t*2)*.08:-.7);
+n.arms.L.rotation.x=-.25;n.head.rotation.x=cyc>=.35&&cyc<.7?-.22:.12;}
+else if(a==='sit'){n.legs.L.rotation.x=-1.32;n.legs.R.rotation.x=-1.32+Math.sin(t*1.6)*.07;
+n.arms.R.rotation.x=-.88;n.arms.L.rotation.x=-.82;
+n.arms.R.rotation.z=-.28;n.arms.L.rotation.z=.28;
+n.head.rotation.x=.38+Math.sin(t*2.6)*.03;n.obj.rotation.x=.08;}
+else if(a==='computer'){n.legs.L.rotation.x=-1.32;n.legs.R.rotation.x=-1.32;
+n.arms.R.rotation.x=-.92+Math.sin(t*11)*.07;n.arms.L.rotation.x=-.92+Math.cos(t*12)*.07;
+n.head.rotation.x=.16;}
+else if(a==='plant'){n.arms.R.rotation.x=-.95+Math.sin(t*1.5)*.16;n.arms.R.rotation.z=-.35;
+n.arms.L.rotation.x=-.3;n.head.rotation.x=.3;n.obj.rotation.x=.05;}
+else if(a==='inspect'){n.arms.L.rotation.x=-.8;n.arms.R.rotation.x=-.95+Math.sin(t*6)*.06;
+n.head.rotation.x=.34;}
+else if(a==='visit'||a==='meet'||a==='watch'){
+const talk=n.def.type==='talk'||a!=='watch';
+n.arms.R.rotation.x=talk?-.7+Math.sin(t*3.4)*.42:-.35;
+n.arms.L.rotation.x=talk?-.55+Math.cos(t*2.9)*.36:-.3;
+n.head.rotation.z=Math.sin(t*2.2)*.07;n.head.rotation.x=a==='watch'?.22:.05;}
+else{n.arms.L.rotation.x=Math.sin(t*1.3)*.09;n.arms.R.rotation.x=-Math.sin(t*1.3)*.09;}}
+else if(n.state==='argue'){n.arms.R.rotation.x=-1.1+Math.sin(t*5)*.45;
+n.arms.L.rotation.x=-.8+Math.cos(t*4.4)*.4;n.head.rotation.z=Math.sin(t*4)*.09;
+n.legs.L.rotation.x=.12;n.legs.R.rotation.x=-.12;}
+else if(n.state==='angry'){n.arms.L.rotation.z=.75;n.arms.R.rotation.z=-.75;
+n.arms.L.rotation.x=-.5;n.arms.R.rotation.x=-.5;n.head.rotation.x=.14;}
+else{n.phase+=dt*2;n.arms.L.rotation.x=Math.sin(n.phase)*.08;
+n.arms.R.rotation.x=-Math.sin(n.phase)*.08;n.arms.L.rotation.z=.08;n.arms.R.rotation.z=-.08;
+n.legs.L.rotation.x=n.legs.R.rotation.x=0;}}
 // 動物
 const a=chaos.animal;
 if(a){a.phase+=dt*9;a.legs.forEach((l,i)=>l.rotation.x=Math.sin(a.phase+(i%2)*Math.PI)*.6);
@@ -4461,13 +4986,41 @@ p.obj.rotation.x+=dt*9;
 let hit=null;for(const n of npcs){if(Math.hypot(p.obj.position.x-n.obj.position.x,
 p.obj.position.z-n.obj.position.z)<.52&&p.obj.position.y<1.85&&p.obj.position.y>.4)hit=n;}
 if(hit){scene.remove(p.obj);chaos.projectiles.splice(i,1);st.throwHits++;saveC();
-st.grudge[hit.def.id]=(st.grudge[hit.def.id]||0)+1;aff(hit,-8);
-hit.mood='angry';hit.state='angry';hit.wait=12;
+st.grudge[hit.def.id]=(st.grudge[hit.def.id]||0)+1;aff(hit,-8);mem(hit).pranks++;saveC();
+if(hit.def.id==='ajie')setTimeout(()=>{if(!npcs.includes(hit))return;
+say(hit,'反擊！話癆也是有脾氣的！','angry',5200);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),mat(0xffffff,.9));
+ball.position.set(hit.obj.position.x,1.5,hit.obj.position.z);scene.add(ball);
+const dir=new THREE.Vector3(S.player.x-hit.obj.position.x,0,S.player.z-hit.obj.position.z).normalize();
+chaos.projectiles.push({obj:ball,vel:dir.multiplyScalar(7).add(new THREE.Vector3(0,1.7,0)),t:0,fromNpc:true});},900);
+hit.mood='angry';hit.state='angry';hit.wait=5;hit.path=[];setProps(hit,null);
 say(hit,PERSONA[hit.def.type].angry,'angry',6000);
-if(hit.def.id==='laochen')ach('hitmanager','膽大包天','紙團命中管理員老陳。');
+if(hit.def.id==='shen')ach('hitmanager','膽大包天','紙團命中沈主任。你完了。');
 violate(1,'丟紙團命中 '+hit.name);continue;}
+if(p.fromNpc&&Math.hypot(p.obj.position.x-S.player.x,p.obj.position.z-S.player.z)<.5&&p.obj.position.y<1.8){
+scene.remove(p.obj);chaos.projectiles.splice(i,1);mental(-1);
+showToast('被紙團反擊命中','','阿傑的反擊成功。話癆的尊嚴守住了。');continue;}
 if(p.obj.position.y<=.05||p.t>4){p.obj.position.y=.045;
 if(p.t>4||p.vel.lengthSq()<.2){scene.remove(p.obj);chaos.projectiles.splice(i,1);}}}
+// 特殊 NPC：沈主任巡查／委託人給訂單／神秘訪客隨機事件
+chaos.managerT-=dt;if(chaos.managerT<=0){chaos.managerT=st.warnings>=2?R(70,110):R(150,240);spawnSpecial('shen');}
+chaos.clientT-=dt;if(chaos.clientT<=0){chaos.clientT=R(160,260);spawnSpecial('client');}
+chaos.visitorT-=dt;if(chaos.visitorT<=0){chaos.visitorT=R(220,360);spawnSpecial('visitor');}
+for(const n of[...npcs]){if(n.special&&n.activity!=='leave'){n.life-=dt;
+if(n.life<=0){goTo(n,{id:'door',act:'leave',label:'離開',x:6.3,z:4.5,ry:0,dur:[1,1]},'leave');
+if(n.special==='visitor')say(n,'……下次見。','',4000);}}}
+// 沈主任巡視檢查：靠近玩家沒戴護目鏡會被唸；委託人催促訂單
+chaos.inspectCd=(chaos.inspectCd||0)-dt;
+const _shen=npcs.find(n=>n.def.id==='shen');
+if(_shen&&chaos.inspectCd<=0&&Math.hypot(_shen.obj.position.x-S.player.x,_shen.obj.position.z-S.player.z)<2.4){
+chaos.inspectCd=28;
+if(!S.goggles){say(_shen,'護目鏡。現在戴上，不要讓我寫警告。','angry',6000);st.credit=clampN(st.credit-2,0,100);saveC();refreshHud();}
+else if(Math.random()<.5)say(_shen,'嗯，護目鏡有戴。桌面再整理一下。','',5200);}
+chaos.nagCd=(chaos.nagCd||0)-dt;
+const _client=npcs.find(n=>n.special==='client');
+if(_client&&chaos.nagCd<=0){const o=chaos.activeOrders.find(x=>x.npcId==='client');
+if(o&&performance.now()-o.acceptedAt>50000){chaos.nagCd=26;
+say(_client,'那張單好了嗎？主管已經問我三次了。','angry',6000);}}
 // 事件計時
 chaos.eventT-=dt;if(chaos.eventT<=0){chaos.eventT=R(75,140);randomEvent();}
 chaos.animalT-=dt;if(chaos.animalT<=0){chaos.animalT=R(90,160);if(!chaos.animal)spawnAnimal();}
@@ -4484,7 +5037,10 @@ refreshHud();
 const api={st,chaos,npcs:()=>npcs,spawnAnimal,removeAnimal,randomEvent,absurdEvent,openOrders,openPartners,
 openShop,openDiscipline,openDialogue,acceptOrder,submitOrder,throwPaper,detain,violate,spawnDaily,
 setClock:(h,m)=>{chaos.clock=h*60+(m||0);phaseDone={};},endDay,prankChair,prankPen,prankWater,
-npcCommission,grade,mentalLine};
+npcCommission,grade,mentalLine,chooseActivity,goTo,ACT_SPOTS,navPath,
+spawnSpecial,npcDebug:()=>npcs.map(n=>({name:n.name,type:n.def.type,state:n.state,activity:n.activity,
+spot:n.spot?n.spot.id:null,x:+n.obj.position.x.toFixed(2),z:+n.obj.position.z.toFixed(2),
+path:n.path.length-n.pathI,log:[...n.actLog]}))};
 window.__chaos=api;return api;})();
 
 /* 測試掛鉤（?autotest=1 自動示範鹽酸+碳酸鈉冒泡）*/
