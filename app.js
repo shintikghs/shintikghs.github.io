@@ -618,9 +618,9 @@ function mandatoryMap(rows){const mixed=rows.filter(r=>planFor(r.e).want&&r.e[1]
  const offset=anchor&&!mixed.some(r=>r.e[0]==="週年慶混池")&&mixed.length&&anchor.e[3]<mixed[0].e[3]?1:0;
  const map=new Map();
  mixed.forEach((r,i)=>{if((i+offset)%2===1)map.set(r.e[0],{kind:"心跳密約",pulls:10,price:150,
-   detail:"心跳密約（必買）10 抽・約 NT$150（含女主混池衣服自選×1＋一些資源，最多 1 個）"});
+   detail:"心跳密約（必買）10 抽・約 NT$150（每抽約 NT$15，含女主混池衣服自選×1＋一些資源，最多 1 個）"});
   else map.set(r.e[0],{kind:"翻頁禮包",pulls:19,price:290,
-   detail:"翻頁禮包（必買）19 抽・約 NT$290（"+LADDER.map(([n,p,pu])=>`${n} ${pu} 抽・約 NT$${p}`).join("、")+"，各最多 1 個）"})});
+   detail:"翻頁禮包（必買）19 抽・約 NT$290（每抽約 NT$15.3；"+LADDER.map(([n,p,pu])=>`${n} ${pu} 抽・約 NT$${p}`).join("、")+"，各最多 1 個）"})});
  return map}
 const packCum=(tiers,tier)=>tiers.slice(0,tier).reduce((a,[,count,each])=>a+count*each,0);
 const packCumPrice=(tiers,tier)=>tiers.slice(0,tier).reduce((a,[price,count])=>a+price*count,0);
@@ -903,7 +903,7 @@ function advicePlan(rows,mode){
    monthlyCount:0,monthlyPrice:0,monthlyDia:0,deficitLeft:0}});
  const addItem=(list,u)=>{const ex=list.find(x=>x.label===u.label);
   if(ex){ex.count++;ex.price+=u.price;ex.pulls+=u.pulls}
-  else list.push({label:u.label,count:1,price:u.price,pulls:u.pulls})};
+  else list.push({label:u.label,count:1,price:u.price,pulls:u.pulls,rate:u.rate})};
  // 划算檔先買：每池都買，不管鑽石夠不夠（不超過該池上限、不溢出）
  for(const p of pools)for(const u of p.units){
   if(u.rate<=CHEAP_RATE&&p.cheapPulls+u.pulls<=p.cap+1e-9){
@@ -972,10 +972,10 @@ function advicePlan(rows,mode){
 }
 function adviceLineText(l){
  const seg=[];
- seg.push(`基準禮包 ${fmtPulls(l.basePulls)} 抽・約 NT$${l.basePrice.toLocaleString()}`);
+ seg.push(`基準禮包 ${fmtPulls(l.basePulls)} 抽・約 NT$${l.basePrice.toLocaleString()}${l.basePulls?`（每抽約 NT$${fmtPulls(Math.round(l.basePrice/l.basePulls*10)/10)}）`:""}`);
  if(l.mand)seg.push(esc(l.mand.detail));
- if(l.cheapItems.length)seg.push(`划算檔先買 ${fmtPulls(l.cheapPulls)} 抽・約 NT$${l.cheapPrice.toLocaleString()}（${l.cheapItems.map(x=>`${esc(x.label)} ×${x.count}`).join("、")}）`);
- if(l.extraItems.length)seg.push(`補差額加買 ${fmtPulls(l.extraPulls)} 抽・約 NT$${l.extraPrice.toLocaleString()}（${l.extraItems.map(x=>`${esc(x.label)} ×${x.count}`).join("、")}）`);
+ if(l.cheapItems.length)seg.push(`划算檔先買 ${fmtPulls(l.cheapPulls)} 抽・約 NT$${l.cheapPrice.toLocaleString()}（${l.cheapItems.map(x=>`${esc(x.label)} ×${x.count}（每抽約 NT$${fmtPulls(Math.round(x.rate*10)/10)}）`).join("、")}）`);
+ if(l.extraItems.length)seg.push(`補差額加買 ${fmtPulls(l.extraPulls)} 抽・約 NT$${l.extraPrice.toLocaleString()}（${l.extraItems.map(x=>`${esc(x.label)} ×${x.count}（每抽約 NT$${fmtPulls(Math.round(x.rate*10)/10)}）`).join("、")}）`);
  if(l.monthlyCount)seg.push(`鎏金卡續買 ×${l.monthlyCount}・約 NT$${l.monthlyPrice.toLocaleString()}（每日 100 鑽，到該池結束前共領約 ${l.monthlyDia.toLocaleString()} 鑽）`);
  return `<b>${esc(l.pool)}</b> <span class="small">${l.date}</span><br>`+
   `預計總抽 ${l.need} 抽；送抽 ${l.gift} 抽；課的抽數 ${fmtPulls(l.paidPulls)} 抽（${seg.join("；")}）；`+
@@ -985,14 +985,14 @@ function adviceLineText(l){
 }
 function adviceListHtml(plan,emptyText){
  if(!plan.lines.length)return `<p><b>${emptyText}</b></p>`;
- const secretLine=plan.secret?`<li><b>密約（夏以晝／沈星回）・約 NT$340 檔</b>：12 抽，下一次夏以晝／沈星回密約開賣時就買（照開賣時間列、不等差額才買，開賣日以官方為準；12 券先計入可用券，實際開賣較晚就改用到後面的池）。約 NT$490 檔同為 12 抽，可拿 2 人四星卡＋飾品異色，只註明、不預設推薦。</li>`:"";
+ const secretLine=plan.secret?`<li><b>密約（夏以晝／沈星回）・約 NT$340 檔</b>：12 抽（每抽約 NT$28.3），下一次夏以晝／沈星回密約開賣時就買（照開賣時間列、不等差額才買，開賣日以官方為準；12 券先計入可用券，實際開賣較晚就改用到後面的池）。約 NT$490 檔同為 12 抽，可拿 2 人四星卡＋飾品異色，只註明、不預設推薦。</li>`:"";
  return `<ul>${secretLine}${plan.lines.map(l=>`<li>${adviceLineText(l)}</li>`).join("")}</ul>
  <p><b>合計約 NT$${plan.totalPrice.toLocaleString()}</b>（基準禮包約 NT$${plan.baseTotal.toLocaleString()}＋心跳密約／翻頁禮包約 NT$${plan.mandTotal.toLocaleString()}＋划算檔先買約 NT$${plan.cheapTotal.toLocaleString()}＋補差額加買約 NT$${plan.extraTotal.toLocaleString()}${plan.monthlyTotal?`＋鎏金卡 ×${plan.monthlyTotal} 約 NT$${plan.monthlyPriceTotal.toLocaleString()}`:""}${plan.secret?"＋密約約 NT$340":""}）</p>`;
 }
 function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&!r.already&&r.e[4]>=today());const avgPlan=advicePlan(rows,"avg"),worstPlan=advicePlan(rows,"worst");
  const need=wants.reduce((s,r)=>s+r.planned,0);const needDiaPulls=wants.reduce((s,r)=>s+Math.max(0,r.planned-r.gift),0);
  return `<section class="card"><div class="flex"><b>氪金建議（照需要的鑽石長期算） <span class="heart">♡</span></b>
- ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。平均與最非都照保底繼承接鏈：帶入目前墊抽與大保／小保，抽滿門檻剩的墊抽帶到同鏈下一池；起始日在池期內的已抽池不重複扣、也不列入建議。</p><p>長期最划算的買法：不是鑽石不夠才補，而是每池先下划算的禮包、把鑽石留下來。每池都買的有三種——基準禮包（預測設定選的「通常買到第幾檔」，抽數和金額都計入合計）、心跳密約／翻頁禮包（跟著要抽混池輪流，必買）、划算檔（基準以上每抽 ≤ 約 NT$25 的便宜檔，約 30r 檔以下）。這三種不管當下鑽石夠不夠都先買，因為每抽比後面貴檔便宜、先買能省下鑽留給後面的池。扣抽順序：送抽→禮包→券→鑽。禮包抽數限該池：加買上限是該池預計抽數扣掉送抽與必買／基準後剩下的抽數，不超買、不溢出帶去抵後面的池，省下的鑽才帶得走；禮包表抽數已含送鑽換算、券與鑽沒分開標，一律照「券限該池、鑽可留」保守算。</p><p>補差額加買照每抽台幣成本由低到高挑：逐池看累計差額（後面的收入不能補前面的池），從該池以前（含該池）還沒買的檔位挑最便宜的補，所以前面池子的便宜檔會先被買來省鑽；貴檔（例如約 NT$940 檔、47 元/抽）只有差額真的補不起來才會被挑到。什麼池就只有什麼禮包、不混用，只買有我推時無自推池不買禮包。</p><p>月卡（鎏金卡）最划算：每日多領 100 鑽、30 天共 3,000 鑽。有開月卡就到期後逐月續買到最後一個要抽池，續買列在續買開始後第一個開池的要抽池、金額計入合計；沒開月卡只在差額需要時建議開。買多張是延長天數、不是每日領更多，每池只算該池結束前領得到的鑽，結束後才領到的留到後面的池；消費紀錄記到月卡會自動 +30 天，年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數；三檔全買的每週隨機禮袋約 67 鑽/週、50 週約 3,350 鑽，已照週數算進收入）。禮包逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），金額全部用新台幣約數，實際以台服商店價格為準；遞進翻頁禮包跟心跳密約跟著混池輪流：週年慶混池是翻頁，下一個要抽混池是心跳密約，再下一個翻頁，依序交替；輪到翻頁的要抽混池列翻頁禮包（曇花一現約 NT$5／1 抽起，各最多 1 個）、輪到心跳的列心跳密約（約 NT$150：10 抽＋女主混池衣服自選×1＋一些資源，最多 1 個，必買），兩種都算進可買抽數，非混池沒有翻頁／心跳。密約只推夏以晝／沈星回的約 NT$340 檔（12 抽），照開賣時間列：下一次夏以晝／沈星回密約開賣時就買，不等差額觸發，開賣日以官方為準；約 NT$490 檔同為 12 抽，差別是可拿 2 個人的四星卡（約 NT$340 檔只能拿 1 人）、多一兩個飾品異色，其餘資源一樣，只註明、不預設推薦。各檔抽數已含禮包送鑽石換算的等值抽數（含小數），照表單個抽數×個數算。五人混池復刻禮包表尚無、照四人混池復刻表估算。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
+ ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。平均與最非都照保底繼承接鏈：帶入目前墊抽與大保／小保，抽滿門檻剩的墊抽帶到同鏈下一池；起始日在池期內的已抽池不重複扣、也不列入建議。</p><p>長期最划算的買法：不是鑽石不夠才補，而是每池先下划算的禮包、把鑽石留下來。每池都買的有三種——基準禮包（預測設定選的「通常買到第幾檔」，抽數和金額都計入合計）、心跳密約／翻頁禮包（跟著要抽混池輪流，必買）、划算檔（基準以上每抽 ≤ 約 NT$25 的便宜檔，約 30r 檔以下）。這三種不管當下鑽石夠不夠都先買，因為每抽比後面貴檔便宜、先買能省下鑽留給後面的池。扣抽順序：送抽→禮包→券→鑽。禮包抽數限該池：加買上限是該池預計抽數扣掉送抽與必買／基準後剩下的抽數，不超買、不溢出帶去抵後面的池，省下的鑽才帶得走；禮包表抽數已含送鑽換算、券與鑽沒分開標，一律照「券限該池、鑽可留」保守算。</p><p>補差額加買照每抽台幣成本由低到高挑：逐池看累計差額（後面的收入不能補前面的池），從該池以前（含該池）還沒買的檔位挑最便宜的補，所以前面池子的便宜檔會先被買來省鑽；跨池也照每抽成本比：例如復刻二檔（約 NT$150／6 抽、每抽約 NT$25）比新混池要買的貴檔便宜，就先在復刻池下復刻二檔、在復刻池抽掉，把鑽留給新混池，不在新混池買貴檔。每檔都標每抽約 NT$多少，可以直接對照。貴檔（例如約 NT$940 檔、每抽約 NT$47）只有全域便宜檔都買完、差額還補不起來才會被挑到。什麼池就只有什麼禮包、不混用，只買有我推時無自推池不買禮包。</p><p>月卡（鎏金卡）最划算：每日多領 100 鑽、30 天共 3,000 鑽。有開月卡就到期後逐月續買到最後一個要抽池，續買列在續買開始後第一個開池的要抽池、金額計入合計；沒開月卡只在差額需要時建議開。買多張是延長天數、不是每日領更多，每池只算該池結束前領得到的鑽，結束後才領到的留到後面的池；消費紀錄記到月卡會自動 +30 天，年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數；三檔全買的每週隨機禮袋約 67 鑽/週、50 週約 3,350 鑽，已照週數算進收入）。禮包逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），金額全部用新台幣約數，實際以台服商店價格為準；遞進翻頁禮包跟心跳密約跟著混池輪流：週年慶混池是翻頁，下一個要抽混池是心跳密約，再下一個翻頁，依序交替；輪到翻頁的要抽混池列翻頁禮包（曇花一現約 NT$5／1 抽起，各最多 1 個）、輪到心跳的列心跳密約（約 NT$150：10 抽＋女主混池衣服自選×1＋一些資源，最多 1 個，必買），兩種都算進可買抽數，非混池沒有翻頁／心跳。密約只推夏以晝／沈星回的約 NT$340 檔（12 抽），照開賣時間列：下一次夏以晝／沈星回密約開賣時就買，不等差額觸發，開賣日以官方為準；約 NT$490 檔同為 12 抽，差別是可拿 2 個人的四星卡（約 NT$340 檔只能拿 1 人）、多一兩個飾品異色，其餘資源一樣，只註明、不預設推薦。各檔抽數已含禮包送鑽石換算的等值抽數（含小數），照表單個抽數×個數算。五人混池復刻禮包表尚無、照四人混池復刻表估算。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
  ${wants.length?`<p>要抽 ${wants.length} 池平均共需要 ${need} 抽（送抽先扣後約 ${(needDiaPulls*150).toLocaleString()} 鑽等值）。</p>
  <h4>建議購買清單（平均）</h4>${adviceListHtml(avgPlan,"平均不用額外買，照目前鑽石／券／送抽／基準禮包就夠。")}
  <h4>建議購買清單（最非最多・上限）</h4>${adviceListHtml(worstPlan,"最非也夠，不用額外買。")}
