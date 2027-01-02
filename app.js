@@ -170,6 +170,12 @@ function unitStats(u){const ps=unitPulls(u).filter(p=>p.pull_count);const excess
  const total=Math.max(0,u.totalPulls!=null?u.totalPulls-excess:ps.reduce((s,p)=>s+cap70(p.pull_count),0)+capPad(u.pad));
  const actual=ps.map((p,i)=>cap70(cap70(p.pull_count)+(i===ps.length-1?capPad(u.openingPad):0)));
  return{ps,total,avg:ps.length?actual.reduce((a,b)=>a+b,0)/ps.length:null,want:ps.filter(p=>p.wanted).length,not:ps.filter(p=>!p.wanted).length,pad:capPad(u.reportedPad??(ps.length?(u.pad||0):capPad(u.openingPad)+capPad(u.pad)))}}
+// 別的男主（非自推）的日卡／生日卡單位算墊池失敗、不算歪卡：只排除在「各單位歪卡率比較」圖表，
+// 紀錄本身、墊抽／保底鏈、平均與運氣稱號都不動。依圖鑑池型與池內男主判斷，自推改了跟著改。
+function isOtherSolarBirthdayUnit(u){const pool=window.CATALOG.find(p=>p.name===u?.pool);
+ if(pool)return /日卡|生日卡/.test(pool.name)&&pool.cards.length>0&&pool.cards.every(c=>!favorites.includes(c.character));
+ const name=String(u?.pool||"");if(!/日卡|生日卡/.test(name))return false;
+ const ch=CHAR_NAMES.find(n=>name.endsWith("・"+n));return !!ch&&!favorites.includes(ch)}
 function allStats(){const us=state.units.filter(u=>!u.exclude);const ps=us.flatMap(u=>unitPulls(u));const total=us.reduce((s,u)=>s+unitStats(u).total,0);
  const want=ps.filter(p=>p.wanted).length;return{total,count:ps.length,avg:ps.length?total/ps.length:null,want,not:ps.length-want}}
 function luck(){const s=allStats();if(!s.count)return["還沒開始抽","","記錄第一張五星後就會有稱號"];
@@ -1002,7 +1008,7 @@ function renderStatsPage(){const s=allStats();const[main,sub,luckLine]=luck();
  const chains=[["limited","限定"],["rerun","復刻"]];
  const list=pulls.filter(p=>analysisTab==="全部"||p.chain===(analysisTab==="限定"?"limited":"rerun"));
  const byMonth={};expenses.forEach(e=>{const k=e.exp_date?e.exp_date.slice(0,7):"未記錄";byMonth[k]=(byMonth[k]||0)+e.amount});
- const byUnit=state.units.filter(u=>unitPulls(u).length).map(u=>[unitDisplay(u),unitStats(u)]);
+ const byUnit=state.units.filter(u=>unitPulls(u).length).map(u=>[unitDisplay(u),unitStats(u),u]);
  const chart=(title,sub,rows,empty)=>`<section class="card"><h3 style="font-size:16px">${title} ${dots(title+"說明",`<p>${sub}</p>`)}</h3>
  ${rows.length?rows.map(([label,val,detail])=>`<div class="row"><span>${esc(label)}</span><b class="font-num blue">${val}</b></div><div class="progress"><i style="width:${Math.min(100,detail)}%"></i></div>`).join(""):`<p class="muted">${empty}</p>`}</section>`;
  $("page").innerHTML=`<div class="flex" style="margin-top:20px"><h2>抽卡分析 <span class="heart">♡</span></h2>
@@ -1043,6 +1049,8 @@ function renderStatsPage(){const s=allStats();const[main,sub,luckLine]=luck();
  byUnit.sort((a,b)=>b[1].avg-a[1].avg).map(([n,st])=>[n,(st.avg?st.avg.toFixed(1):"—")+" 抽",st.avg||0]),"還沒有五星紀錄。")}
  ${chart("卡池類型比較","依圖鑑卡池名稱分類：單人池／生日卡／日卡依名稱判斷，其餘命名池為混池，伴生月卡歸其他。平均為實際出卡抽數（含期初墊抽，依日期接鏈推算）。",
  [["混池",s.total+" 抽",80],["單人池","—",10],["生日卡","—",10],["日卡","—",10],["其他","—",10]],"還沒有抽卡紀錄。")}
- ${chart("各單位歪卡率比較","歪卡率 = 不是想要的卡 ÷ 五星數 × 100%，由高到低。",
- byUnit.map(([n,st])=>[n,`${st.ps.length?Math.round(st.not/st.ps.length*100):0}%（${st.not}/${st.ps.length}）`,st.ps.length?st.not/st.ps.length*100:0]),"還沒有五星紀錄。")}`}
+ ${chart("各單位歪卡率比較","歪卡率 = 不是想要的卡 ÷ 五星數 × 100%，由高到低。別的男主（非自推）的日卡／生日卡單位算墊池失敗、不算歪卡，不列入這張圖表。",
+ byUnit.filter(([,st,u])=>st.ps.length&&!isOtherSolarBirthdayUnit(u))
+  .sort((a,b)=>(b[1].not/b[1].ps.length)-(a[1].not/a[1].ps.length)||b[1].ps.length-a[1].ps.length)
+  .map(([n,st])=>[n,`${Math.round(st.not/st.ps.length*100)}%（${st.not}/${st.ps.length}）`,st.not/st.ps.length*100]),"還沒有五星紀錄。")}`}
 init();
