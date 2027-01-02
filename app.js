@@ -630,60 +630,110 @@ function packType(e){const[name,char,type]=e;const solar=(name.includes("日卡"
  return solar?"限定日卡":mixed?"限定混池（五人）":"限定單人月卡／生日卡"}
 function planFor(e){return state.plans[e[0]]||{want:false,rank:0,outfit:true,hair:e[0]==="週年慶混池",manual:null}}
 function giftPulls(e){if(e[2]!=="限定")return 0;if(e[0].includes("生日卡"))return 20;return(e[1]==="混池"||(e[0].includes("日卡")&&!e[0].includes("生日卡")))?10:0}
-function avgPulls(e,rank){const[name,char]=e;if((name.includes("日卡")&&!name.includes("生日卡")))return[125,217,354,496][rank];
+function avgPulls(e,rank){const[name,char]=e;if((name.includes("日卡")&&!name.includes("生日卡")))return[125.2,216.6,354.4,496][rank];
  return (char==="混池"?82.67:70.86)*(rank+1)}
 // 保底繼承：限定／復刻分開接鏈，帶入目前墊抽與大保／小保，不再每池 0 墊小保重算。
 // 期望出五星 E5=47.24（混池 82.67=1.75×E5、單人 70.86=1.5×E5）；有墊 p 時距下一張五星期望 ≈ E5×(70-p)/70。
+// 與小程式同一模型（2027-01-02 對齊）：預計抽數＝平均期望四捨五入，衣服／髮型門檻只在
+// 四捨五入後平均低於門檻時才墊到門檻；墊出＝預計−期望（小數、夾 0~69）帶到同鏈下一池；
+// 平均與最非各維護一組鏈狀態（最非剩墊不同），最非需要＝最非目標上限與門檻／手動值取較多者。
 const E5=47.24;
 const isSolar=e=>e[0].includes("日卡")&&!e[0].includes("生日卡");
 function chainOf(e){return e[2]==="復刻"?"rerun":e[2]==="限定"?"limited":null}
 function initialChainState(){const st={};for(const ch of["limited","rerun"])st[ch]={pad:Math.min(69,Math.max(0,chainPad(ch)||0)),big:guaranteeInfo(ch).label.includes("大")};return st}
 function targetAvg(e,rank,st){const pad=Math.min(69,Math.max(0,st.pad||0)),rem=E5*(70-pad)/70;
- if(isSolar(e))return Math.max(1,[125,217,354,496][rank]-(E5-rem)-(st.big?0.5*E5:0));
+ if(isSolar(e))return Math.max(1,[125.2,216.6,354.4,496][rank]-(E5-rem)-(st.big?0.5*E5:0));
  const first=rem+(st.big?0:(e[1]==="混池"?0.75:0.5)*E5);
  return first+(e[1]==="混池"?82.67:70.86)*rank}
 function worstWith(e,rank,st){const pad=Math.min(69,Math.max(0,st.pad||0));
  if(isSolar(e))return Math.max(1,[150,420,700,980][rank]-pad);
  return (70-pad)+(st.big?0:70)+140*rank}
-function plannedWith(e,st){const p=planFor(e),avg=targetAvg(e,p.rank,st);
- if(p.manual!=null)return{planned:p.manual,avg};
- let need=avg;if(e[1]==="混池"){if(p.hair)need=Math.max(need,85);else if(p.outfit)need=Math.max(need,75)}
- return{planned:Math.ceil(need),avg}}
-function income(dateStr,monthlyUntilStr){const st=state.settings;const start=st.start?new Date(st.start):new Date(today()),end=new Date(dateStr);
- const days=Math.max(0,(end-start)/86400000);let dia=(Number(st.diamonds)||0)+days*4330/30,tix=Number(st.tickets)||0;
- // 鎏金卡每日多領 100 鑽：該池只算結束前領得到的，不是開卡就先算滿 3,000 鑽
- const monthlyDays=Math.max(0,((monthlyUntilStr?new Date(monthlyUntilStr):end)-start)/86400000);
- if(st.monthly)dia+=Math.min(monthlyDays,Number(st.monthlyDays)||0)*100;
- const aStart=new Date("2027-01-01");
- if(end>=aStart){const weeks=Math.min(50,Math.max(0,(end-aStart)/(7*86400000)));
-  if(st.annual[0])dia+=680+weeks*120;if(st.annual[1]){dia+=680;tix+=Math.floor(weeks)}if(st.annual[2])dia+=680;
-  // 三檔全買額外每週隨機禮袋：50 週約 3,350 鑽、平均每週約 67 鑽，照週數累計到該池結束前，不一次全給
-  if(st.annual[0]&&st.annual[1]&&st.annual[2]){const endDate=monthlyUntilStr?new Date(monthlyUntilStr):end;
-   dia+=Math.min(50,Math.max(0,(endDate-aStart)/(7*86400000)))*67}}
- // 免五 2,000 鑽在領取日計入：秦徹「寂夜花述」累計簽到 15 天、約 2027-01-01 領（條目進行中、到 2027-01-02，結束再移除顯示）。
+function breakdownWith(e,st){const p=planFor(e),avg=targetAvg(e,p.rank,st),expectedRounded=Math.round(avg);
+ const threshold=e[1]==="混池"?Math.max(p.outfit&&expectedRounded<75?75:0,p.hair&&expectedRounded<85?85:0):0;
+ const planned=p.manual!=null?p.manual:Math.max(expectedRounded,threshold);
+ const worstTarget=worstWith(e,p.rank,st);
+ const worst=Math.max(worstTarget,threshold,p.manual||0);
+ const clampPad=v=>Math.min(69,Math.max(0,v));
+ return{planned,avg,threshold,worst,worstTarget,padOut:clampPad(planned-avg),worstPadOut:clampPad(worst-worstTarget)}}
+function plannedWith(e,st){const b=breakdownWith(e,st);return{planned:b.planned,avg:b.avg}}
+const dayMs=86400000;
+const dateMs=d=>new Date(d+"T00:00:00Z").getTime();
+// 鎏金卡續買鑽石：已開就從到期日（起始日＋剩餘天數）起續買、沒開就從起始日先開，
+// 每池只算該池結束前領得到的（每日 100 鑽，多張是延長天數不是每日更多）。
+function monthlyRenewFrom(){const st=state.settings,start=st.start||today();
+ return dateMs(start)+(st.monthly?Math.max(0,Math.floor(Number(st.monthlyDays)||0))*dayMs:0)}
+function renewalDiaBy(endStr){return Math.max(0,(dateMs(endStr)-monthlyRenewFrom())/dayMs)*100}
+// 收入（與小程式同一模型）：從起始日到開池日按天數比例累積。月卡只算剩餘天數內與
+// 開池日的重疊天數；年卡照剩餘天數窗口（2027-01-01 與起始日較晚者起算），每週資源
+// 照重疊天數比例（上限 50 週），二檔每週 1 券以 150 鑽等值計入鑽石收入、不另列券；
+// 立得 680 鑽只有開通日在未來（起始日早於 2027-01-01）才加，起始日已在開通日之後
+// 視為已領、已含在目前鑽石，不重複加。三檔全開每週隨機禮袋約 67 鑽同照週數累計到開池日。
+// 券：原有券＋密約券（已開密約照天數比例每月 12 張；未開密約預計買夏以晝／沈星回
+// 68 檔 12 券先計入可用券、照開賣時間列）。免五 2,000 鑽照領取日計（秦徹・寂夜花述
+// 約 2027-01-01，其餘照開始日），領取日在起始日之前視為已領、不重複加。
+function income(dateStr){const st=state.settings;const startStr=st.start||today();
+ const start=dateMs(startStr),end=dateMs(dateStr),days=(end-start)/dayMs;
+ let dia=Number(st.diamonds)||0,tix=Math.max(0,Number(st.tickets)||0);
+ if(days>0){let inc=days*4330/30;
+  if(st.monthly){const overlap=Math.min(end,start+Math.max(0,Math.floor(Number(st.monthlyDays)||0))*dayMs)-start;
+   if(overlap>0)inc+=overlap/dayMs*100}
+  const annual=st.annual||[false,false,false];
+  if(annual.some(Boolean)){const aStart=Math.max(start,dateMs("2027-01-01"));
+   const aEnd=aStart+Math.max(0,Math.floor(Number(st.annualDays)||0))*dayMs;
+   const overlapDays=(Math.min(end,aEnd)-aStart)/dayMs;
+   if(overlapDays>0){const weeks=Math.min(50,overlapDays/7);
+    if(annual[0]&&annual[1]&&annual[2])inc+=weeks*67;
+    const equiv=[120,150,0];
+    annual.forEach((on,i)=>{if(on){inc+=weeks*equiv[i];if(aStart>start)inc+=680}})}}
+  dia+=Math.round(inc)}
  for(const e of window.FORECAST[version])if(e[2]==="免五"){const gift=e[0].includes("寂夜花述")?"2027-01-01":e[3];
-  if(end>=new Date(gift)&&new Date(gift)>=start)dia+=2000}
- return{dia:Math.floor(dia),tix}}
-function forecastRows(){let spent=0;const chains=initialChainState(),start=state.settings.start||"";
+  if(gift>=startStr&&gift<=dateStr)dia+=2000}
+ tix+=st.secret?(days>0?Math.floor(days*12/30):0):12;
+ return{dia,tix}}
+// 每池必買划算檔：基準之上每抽 ≤ 約 NT$25 的檔位，不管鑽石夠不夠都買，
+// 上限是平均預計抽數扣送抽、基準、心跳／翻頁後剩下的抽數（平均／最非買同一批），
+// 禮包抽數限該池、不溢出。沒設定基準檔或無自推跳過時不自動買。
+function cheapFor(e,planned,mandPulls,noFav,packTier){const type=packType(e),tiers=PACKS[type];
+ const items=[];let pulls=0,price=0;
+ if(!packTier||noFav)return{pulls,price,items};
+ let capLeft=Math.max(0,planned-giftPulls(e)-packCum(tiers,packTier)-mandPulls);
+ for(let i=packTier;i<tiers.length;i++){const[unitPrice,maxCount,each]=tiers[i],rate=unitPrice/each;
+  if(rate>25)break;
+  let count=0;while(count<maxCount&&each<=capLeft+1e-9){count++;capLeft-=each}
+  if(count){const label=`${type}禮包・約 NT$${unitPrice.toLocaleString()} 檔（每個 ${fmtPulls(each)} 抽${type==="復刻混池（五人）"?"，五人復刻照四人復刻估算":""}）`;
+   items.push({label,count,price:unitPrice*count,pulls:each*count,rate});pulls+=each*count;price+=unitPrice*count}}
+ return{pulls:Math.round(pulls*10)/10,price,items}}
+function entryChars(e){return e[1]==="混池"?(e[0].includes("奔湧")?["沈星回","黎深","祁煜","秦徹"]:["沈星回","黎深","祁煜","秦徹","夏以晝"]):[e[1]]}
+function forecastRows(){let spentDia=0,ticketsSpent=0;
+ const chains=initialChainState(),worstChains=initialChainState(),start=state.settings.start||"";
  const mandMap=mandatoryMap(window.FORECAST[version].map(e=>({e})));
- return window.FORECAST[version].map(e=>{const inc=income(e[3],e[4]);
+ return window.FORECAST[version].map(e=>{const inc=income(e[3]);
  const p=planFor(e);const packTier=state.settings.packs[packType(e)]||0;
- const noFav=state.settings.packScope==="fav"&&e[1]!=="混池"&&!favorites.includes(e[1]);
- // 起始日在池期內＝該池已抽、起始鑽石已是抽後數字，不重複扣，也不推進鏈（鏈狀態已含該池結果）
+ const noFav=state.settings.packScope==="fav"&&!entryChars(e).some(c=>favorites.includes(c));
+ // 起始日在池期內＝該池已抽、起始鑽石已是抽後數字，不重複扣，也不推進鏈（鏈狀態已含該池結果）；
+ // 開池日在起始日之前（含已抽）的要抽池同樣不扣、不推進。
  const already=!!(p.want&&e[2]!=="免五"&&start&&e[3]<=start&&start<=e[4]);
- const pack=p.want&&!already&&!noFav&&packTier?packCum(PACKS[packType(e)],packTier):0;
- const packPrice=p.want&&!already&&!noFav&&packTier?packCumPrice(PACKS[packType(e)],packTier):0;
+ const deducts=!!(p.want&&e[2]!=="免五"&&(!start||e[3]>start));
+ const pack=deducts&&!noFav&&packTier?packCum(PACKS[packType(e)],packTier):0;
+ const packPrice=deducts&&!noFav&&packTier?packCumPrice(PACKS[packType(e)],packTier):0;
  // 心跳／翻頁必買抽數計入該池可用抽數、抵掉要扣的鑽（只算該池，不帶到下一池）
- const mand=p.want&&!already?mandMap.get(e[0])||null:null;
- const gift=p.want&&!already?giftPulls(e):0;
- const avail=Math.max(0,Math.floor(inc.dia/150)+inc.tix-spent+gift+pack+(mand?mand.pulls:0));
- const ch=chainOf(e),st=ch?chains[ch]:{pad:0,big:false};
- const{planned,avg}=plannedWith(e,st);
- const padOut=Math.min(69,Math.max(0,planned-avg));
- const row={e,inc,avail,pack,packPrice,mand,gift,noFav,planned,avg,already,padIn:st.pad,bigIn:st.big,padOut,worst:worstWith(e,p.rank,st)};
- if(p.want&&e[2]!=="免五"&&!already){spent+=Math.max(0,planned-gift-pack-(mand?mand.pulls:0));
-  // 抽滿門檻剩的墊抽帶到同鏈下一池；最後一張是目標卡，下一池小保
-  if(ch)chains[ch]={pad:padOut,big:false}}
+ const mand=deducts?mandMap.get(e[0])||null:null;
+ const gift=deducts?giftPulls(e):0;
+ const ch=chainOf(e),st=ch?chains[ch]:{pad:0,big:false},wst=ch?worstChains[ch]:{pad:0,big:false};
+ const b=breakdownWith(e,st),wb=breakdownWith(e,wst);
+ const cheap=deducts?cheapFor(e,b.planned,mand?mand.pulls:0,noFav,packTier):{pulls:0,price:0,items:[]};
+ const renewalDia=renewalDiaBy(e[4]);
+ const diaAtStart=inc.dia+renewalDia-spentDia,tixAtStart=Math.max(0,inc.tix-ticketsSpent);
+ const avail=Math.max(0,Math.floor(diaAtStart/150))+tixAtStart+gift+pack+(mand?mand.pulls:0)+cheap.pulls;
+ const row={e,inc,avail,pack,packPrice,packTier,mand,gift,noFav,planned:b.planned,avg:b.avg,already,deducts,
+  padIn:st.pad,bigIn:st.big,padOut:b.padOut,worst:wb.worst,worstPadOut:wb.worstPadOut,
+  cheapPulls:cheap.pulls,cheapPrice:cheap.price,cheapItems:cheap.items,renewalDia,diaAtStart,tixAtStart};
+ if(deducts){const giftUsed=Math.min(b.planned,gift);
+  const packUsed=Math.min(b.planned-giftUsed,pack+(mand?mand.pulls:0)+cheap.pulls);
+  const tixUsed=Math.min(b.planned-giftUsed-packUsed,tixAtStart);
+  spentDia+=(b.planned-giftUsed-packUsed-tixUsed)*150;ticketsSpent+=tixUsed;
+  // 抽完剩墊（小數）帶到同鏈下一池；最後一張是目標卡，下一池小保。平均／最非分開接鏈。
+  if(ch){chains[ch]={pad:b.padOut,big:false};worstChains[ch]={pad:wb.worstPadOut,big:false}}}
  return row})}
 function consensus(name){const starts=[1,2,3].map(v=>window.FORECAST[v].find(e=>e[0]===name)?.[3]).filter(Boolean);
  if(starts.length<2)return"單一來源";const ds=starts.map(s=>new Date(s));return(Math.max(...ds)-Math.min(...ds))/86400000>14?"日期分歧":"多方一致"}
@@ -833,7 +883,7 @@ function renderForecast(){_adviceCache=null;const rows=forecastRows();const next
  <p class="muted">以下所有預測僅供參考，不要太依賴；此為依照玩家自行推測順序，實際排期以官方為準。</p>
  <div class="flex" style="background:#fff;border-radius:999px;padding:4px">${[1,2,3].map(v=>`<button class="ver ${version===v?'active':''}" style="flex:1" onclick="version=${v};localStorage.setItem('forecast-version',${v});render()">版本${v}</button>`).join("")}</div>
  <section class="card wantcard">${next?`<div class="flex"><b style="color:var(--want-text)">♥ 下一個要抽</b>
- ${dots("下一個要抽詳情",`<p>到時預估 ${next.inc.dia.toLocaleString()} 鑽${next.inc.tix?` ＋ ${next.inc.tix} 券`:""}${next.gift?` ＋ 送 ${next.gift} 抽`:""}${next.pack?` ＋ 基準禮包 ${fmtPulls(next.pack)} 抽`:""}${next.mand?` ＋ ${next.mand.kind} ${next.mand.pulls} 抽（必買）`:""}，約 ${next.avail} 抽。</p><p>預計抽 ${next.planned} 抽，抽完後剩約 ${Math.max(0,next.inc.dia-Math.max(0,next.planned-next.gift-next.pack-(next.mand?next.mand.pulls:0)-next.inc.tix)*150).toLocaleString()} 鑽（未計划算檔／加買與鎏金續買，照氪金建議清單為準）。</p>`)}
+ ${dots("下一個要抽詳情",`<p>到時預估 ${Math.round(next.diaAtStart).toLocaleString()} 鑽${next.tixAtStart?` ＋ ${next.tixAtStart} 券`:""}${next.gift?` ＋ 送 ${next.gift} 抽`:""}${next.pack?` ＋ 基準禮包 ${fmtPulls(next.pack)} 抽`:""}${next.mand?` ＋ ${next.mand.kind} ${next.mand.pulls} 抽（必買）`:""}${next.cheapPulls?` ＋ 划算檔 ${fmtPulls(next.cheapPulls)} 抽`:""}，約 ${next.avail} 抽。</p><p>預計抽 ${next.planned} 抽，抽完後剩約 ${Math.max(0,Math.round(next.diaAtStart-Math.max(0,next.planned-next.gift-next.pack-(next.mand?next.mand.pulls:0)-next.cheapPulls-next.tixAtStart)*150)).toLocaleString()} 鑽（未計補差額加買，照氪金建議清單為準）。</p>`)}
  <span class="right font-num pink" style="font-size:24px">約 ${next.avail} 抽</span></div>
  <p><b>${EMOJI[next.e[1]]||""} ${esc(forecastDisplay(next.e))}</b> <span class="badge b-blue">${consensus(next.e[0])}</span></p>
  ${next.e[6].startsWith("官方")?`<p class="blue" style="font-weight:500">${esc(formatTextCards(next.e[6]))}</p>`:rumorHtml(next.e)}
@@ -856,13 +906,13 @@ function forecastNote(){const st=state.settings;const free=window.FORECAST[versi
  <p>收入明細（照目前版本${version}與預測設定即時算，切版本或改設定就會更新）：</p><ul>
  <li>免費每月 4,330 鑽：日常（50×30） 1,500＋週常（150×4） 600＋家園週常（50×4） 200＋簽到 190＋分享（10×4） 40＋免費禮包（30×4） 120＋錦標賽（840×2） 1,680。日活、週活、錦標賽都包在這裡，按天數比例累積（月收入 ÷ 30 × 天數）。</li>
  <li>免五 ${free.length} 筆、累計 ${free.length*2000} 鑽：${free.map(e=>esc(forecastDisplay(e))+"（"+(e[0].includes("寂夜花述")?"約 2027-01-01 領":e[3])+"）").join("、")}，每筆送 2,000 鑽、不用抽，在領取日一次計入。</li>
- <li>月卡（鎏金卡）：${st.monthly?`有開，每日多領 100 鑽，剩餘 ${st.monthlyDays} 天；每池只算該池結束前領得到的鑽，到期後不再給鑽、不自動續開，未來續買列入氪金建議。在消費紀錄記月卡會自動 +30 天。`:"未開，不計收入；需要補差額時氪金建議會先建議開月卡（每日多領 100 鑽，每池只算結束前領得到的）。"}</li>
- <li>年卡三檔（2027-01-01 起計、50 週，可分開勾選）：一檔鑽輝華禮立得 680 鑽、每週 120 紅鑽；二檔啟願華禮立得 680 鑽、每週 1 張許願券；三檔相伴華禮立得 680 鑽＋1 心、每週 1 個相伴寶箱（寶箱不計鑽）。三檔全買另有每週隨機禮袋，50 週約 3,350 鑽、平均每週約 67 鑽，只在三檔全開時計，照週數累計到各池結束前、不一次全給。</li>
+ <li>月卡（鎏金卡）：${st.monthly?`有開，每日多領 100 鑽，剩餘 ${st.monthlyDays} 天；收入照開池日累計（只算剩餘天數內領得到的），到期後逐月續買列入氪金建議、續買鑽石照每池結束前領得到的天數算。在消費紀錄記月卡會自動 +30 天。`:"未開，氪金建議會從起始日先開鎏金卡（每日多領 100 鑽，續買鑽石照每池結束前領得到的天數算）。"}</li>
+ <li>年卡三檔（2027-01-01 起計、50 週，可分開勾選）：一檔鑽輝華禮立得 680 鑽、每週 120 紅鑽；二檔啟願華禮立得 680 鑽、每週 1 張許願券；三檔相伴華禮立得 680 鑽＋1 心、每週 1 個相伴寶箱（寶箱不計鑽）。三檔全買另有每週隨機禮袋，50 週約 3,350 鑽、平均每週約 67 鑽，只在三檔全開時計，照週數累計到各池開池日、不一次全給。年卡收入照剩餘天數算，二檔每週 1 券以 150 鑽等值計入鑽石收入；立得 680 鑽只有起始日早於 2027-01-01（開通在未來）才加，起始日已在開通日之後視為已領、已含在目前鑽石，不重複加。</li>
 </ul>
  <p>預計抽數可選疊幾階、以平均期望抽數算（2026-12-15 依抽卡機率全表，玩家整理、非官方）：混池指定限定平均 82.67 抽／張（首金指定 25%、非定向後下金必目標、最遲 140 抽），單人月卡／生日卡平均 70.86 抽／張（首金限定 50%、最遲 140 抽），疊幾階就乘幾張。日卡雙卡含 150 抽自選盒，表上中位數雙 0／1／2／3 階為 138／211／354／495 抽、最遲 150／420／700／980 抽；平均依同一套機率推算，約 125／217／354／496 抽。</p>
  <p>服裝／髮型門檻只有混池有：混池勾「要拿服裝」（累計 75 抽）；卡池推測有說會有頭髮的混池才另外勾「要拿髮型」（累計 85 抽），推測沒說頭髮就不以髮型門檻計。單人月卡／生日卡／日卡都沒有抽多少送服裝，不另外問、照平均抽數計。平均抽數小於要拿的門檻時，以較多者（門檻）計。預計抽數也能手動改，手動值優先；改疊階或服裝／髮型會回到平均估算。</p>
  <p>禮包檔位：預測設定可依類型選通常買禮包買到第幾檔（限定／復刻 × 混池／單人月卡・生日卡／日卡，混池再依人數分）。什麼池就只有什麼禮包、不混用：生日卡只有單人月卡／生日卡禮包，不會有混池禮包。要抽池開池時基準禮包累計抽數加進可用抽數，心跳密約／翻頁禮包必買抽數也加進來（跟著要抽混池輪流：週年慶混池翻頁起點，之後心跳、翻頁交替，不管鑽石夠不夠都買、都算）。預計抽數先扣送抽、再扣禮包抽數、再扣原有許願券、最後才扣鑽；送抽與禮包抽數只算在該池，沒用完不帶到下一池、不溢出抵後面的池，省下的鑽才帶得走。基準禮包金額計入氪金建議合計。檔位照禮包表（@络绎不绝的洛弈）：每檔有最多可買個數，表上的 all抽數／累計抽數是該檔全部買滿的總抽數、不是買 1 個的抽數（例如最多買 3 個、每個 2 抽，買滿共 6 抽，總價是單個價格×3）；金額改用台幣約數：以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少，實際以台服商店價格為準。預設全部不買。禮包表尚無五人混池復刻，五人復刻照四人混池復刻表估算。各檔抽數已含禮包送鑽石換算的等值抽數（含小數如 1.2 抽），照表單個抽數×買的個數算，不要用券數重算。禮包範圍可選「只買有我推的卡池」：開啟後池內沒有自推的要抽池不買禮包（混池看池內名單，奔湧至昨夜盡頭是四人池、沒有夏以晝；其餘混池五人全員）。</p>
- <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣送抽、再扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池送抽、基準禮包與心跳／翻頁必買抽數（要抽池才計入；划算檔先買、補差額加買與鎏金續買只列在氪金建議清單）。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
+ <p>試算方式：從起始日到每個排期開始日，按天數比例累積每月保底鑽石收入（月收入 ÷ 30 × 天數，跨 2027-01-01 分段計算年卡）；開始時預估鑽石 ＝ 目前鑽石 ＋ 累積收入 － 前面所有要抽池扣掉的鑽（預計抽數先扣送抽、再扣禮包抽數、再扣許願券、不足的部分才 × 150 扣鑽），可抽數 ＝ 預估鑽石 ÷ 150（取整）＋ 當時剩餘許願券 ＋ 該池送抽、基準禮包、心跳／翻頁必買與划算檔抽數（要抽池才計入；補差額加買只列在氪金建議清單，鎏金續買鑽石照每池結束前領得到的天數計入預估鑽石）。實際抽完一池後，請更新目前鑽石、許願券與起始日，試算會從新的數字往下扣。</p>
  <p>預測設定預設全部空白，不會預填任何人的鑽石、許願券或日期；亮紅點的欄位一定要填（目前鑽石、深空許願券、起始日），有開月卡／年卡時剩餘天數也要填，填好紅點就會消失。</p>
  <p>社區風聲是玩家推測、非官方；已標註到對應排期。怕有人不想被暴雷，每池預設只顯示「查看卡池社區風聲」，點開才看「網傳為××××（預測日期月/日~月/日）」；日期照預測日（只寫月份的寫該月起訖），與排期日期不同時以風聲日期為準、不改排期。</p>
  <details class="rumor"><summary>查看卡池社區風聲（沒有對應排期的）</summary><ul><li>網傳 1/21 秦徹單人池（改裝吉普車）——與現有排期日期不同，未套到其他池子</li><li>網傳 8 月混池（節氣，有新髮型）——現有排期 8 月沒有混池，未套到其他池子</li></ul></details>`}
@@ -877,84 +927,100 @@ function worstPulls(r){return r.worst}
 // 禮包抽數限該池：每池加買上限＝該池預計抽數扣送抽、基準、心跳/翻頁後剩下的抽數，買的抽數只抵該池、
 // 不溢出帶去抵後面的池；省下的鑽石才會留到後面。禮包表抽數已含送鑽換算，券與鑽的拆分表上沒分，
 // 一律照「券限該池、鑽可留」的保守口徑：加買不超買溢出，剩鑽照實際扣鑽算。
-// 鎏金卡：有開月卡就到期後逐月續買（約 NT$150/30 天、每日 100 鑽，多張是延長天數不是每日更多），
-// 收入照每池結束前領得到的鑽算；沒開月卡時只在差額需要時才建議開。
+// 鎏金卡：有開月卡就到期後逐月續買、沒開就從起始日先開（約 NT$150/30 天、每日 100 鑽，
+// 多張是延長天數不是每日更多），續買鑽石照每池結束前領得到的天數算，必列必算。
+// 與小程式同一模型（2027-01-02 對齊）：差額照逐池累計剩餘（鑽/150＋剩券）取整向上，
+// 貴檔逐個挑、照每抽成本全域排序，同一池的檔位要依序買（便宜檔先買才能買下一檔），
+// 每池貴檔上限照該池還需要的抽數逐檔封頂、不溢出；最後一池剩餘不多時，
+// 一次補滿的選項比逐個買便宜才改挑一次補滿的。
 // 密約：只推夏以晝／沈星回約 NT$340 檔（12 抽），照開賣時間列（下一次開賣就買），不等差額觸發；
 // 約 NT$490 檔同 12 抽、可拿 2 人四星卡＋飾品異色，只註明不預設推薦。
 const CHEAP_RATE=25; // 每抽 ≤ 約 NT$25 算划算檔，每池先買
 function advicePlan(rows,mode){
- const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&!r.already&&r.e[4]>=today());
- const st=state.settings,dayMs=86400000;
- const startDate=st.start?new Date(st.start):new Date(today());
- const buyDate=new Date(Math.max(new Date(today()),startDate));
- const secret=wants.length&&favorites.some(f=>["夏以晝","沈星回"].includes(f))?{pulls:12,price:340}:null;
+ const start=state.settings.start||"";
+ const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&!r.already&&r.e[4]>=today()&&(!start||r.e[3]>start));
+ const st=state.settings;
+ const secret=st.secret?null:{pulls:12,price:340};
  const pools=wants.map(r=>{
-  const need=mode==="worst"?Math.ceil(Math.max(r.planned,worstPulls(r))):r.planned;
-  const type=packType(r.e),baseTier=st.packs[type]||0,tiers=PACKS[type];
-  const basePulls=r.noFav?0:r.pack,basePrice=r.noFav?0:r.packPrice;
-  const mand=r.mand||null,mandPulls=mand?mand.pulls:0,mandPrice=mand?mand.price:0;
-  const cap=Math.max(0,need-r.gift-basePulls-mandPulls);
-  const units=[];
-  if(!r.noFav)for(let i=baseTier;i<tiers.length;i++){const[unitPrice,maxCount,each]=tiers[i];
-   for(let k=0;k<maxCount;k++)units.push({label:`${type}禮包・約 NT$${unitPrice.toLocaleString()} 檔（每個 ${fmtPulls(each)} 抽${type==="復刻混池（五人）"?"，五人復刻照四人復刻估算":""}）`,
-    price:unitPrice,pulls:each,rate:unitPrice/each,used:false})}
-  return{r,need,type,basePulls,basePrice,mand,mandPulls,mandPrice,cap,units,
-   cheapPulls:0,cheapPrice:0,cheapItems:[],extraPulls:0,extraPrice:0,extraItems:[],
-   monthlyCount:0,monthlyPrice:0,monthlyDia:0,deficitLeft:0}});
- const addItem=(list,u)=>{const ex=list.find(x=>x.label===u.label);
-  if(ex){ex.count++;ex.price+=u.price;ex.pulls+=u.pulls}
-  else list.push({label:u.label,count:1,price:u.price,pulls:u.pulls,rate:u.rate})};
- // 划算檔先買：每池都買，不管鑽石夠不夠（不超過該池上限、不溢出）
- for(const p of pools)for(const u of p.units){
-  if(u.rate<=CHEAP_RATE&&p.cheapPulls+u.pulls<=p.cap+1e-9){
-   u.used=true;p.cheapPulls+=u.pulls;p.cheapPrice+=u.price;addItem(p.cheapItems,u)}}
- // 鎏金卡續買：有開月卡就到期後逐月續買到最後一個要抽池結束
- const intervals=[];
- let coverageEnd=st.monthly?new Date(startDate.getTime()+(Number(st.monthlyDays)||0)*dayMs):buyDate;
- const lastEnd=wants.length?wants[wants.length-1].e[4]:today();
- if(st.monthly){let a=new Date(Math.max(buyDate,coverageEnd));
-  while(a<new Date(lastEnd)){const b=new Date(a.getTime()+30*dayMs);intervals.push([a,b]);a=b}
-  coverageEnd=a}
- const accruedDia=endStr=>intervals.reduce((s,[a,b])=>s+Math.max(0,(Math.min(b,new Date(endStr))-a)/dayMs),0)*100;
- // 補差額：逐池累計，挑每抽最便宜的檔補（貴檔最後才挑）
- let cumNeed=0,cumBase=0;
- pools.forEach((p,idx)=>{
-  cumNeed+=p.need;cumBase+=p.r.gift+p.basePulls+p.mandPulls+p.cheapPulls;
-  const deficit=()=>cumNeed-(cumBase+(p.r.inc.tix+(secret?secret.pulls:0))+p.r.inc.dia/150
-   +pools.slice(0,idx+1).reduce((s,x)=>s+x.extraPulls,0)+accruedDia(p.r.e[4])/150);
-  let guard=0;
-  while(deficit()>1e-9&&guard++<1000){
-   const cands=[];
-   for(const x of pools.slice(0,idx+1))for(const u of x.units)
-    if(!u.used&&x.cheapPulls+x.extraPulls+u.pulls<=x.cap+1e-9)cands.push({kind:"pack",x,u,rate:u.rate});
-   if(!st.monthly){const a=new Date(Math.max(buyDate,coverageEnd)),b=new Date(a.getTime()+30*dayMs);
-    const gainHere=Math.max(0,(Math.min(b,new Date(p.r.e[4]))-a)/dayMs)*100;
-    const gainHorizon=Math.max(0,(Math.min(b,new Date(lastEnd))-a)/dayMs)*100;
-    if(gainHere>0)cands.push({kind:"monthly",a,b,rate:150/(gainHorizon/150)})}
-   if(!cands.length)break;
-   cands.sort((x,y)=>x.rate-y.rate||x.u?.price-y.u?.price);
-   const c=cands[0];
-   if(c.kind==="pack"){c.u.used=true;c.x.extraPulls+=c.u.pulls;c.x.extraPrice+=c.u.price;addItem(c.x.extraItems,c.u)}
-   else{intervals.push([c.a,c.b]);coverageEnd=c.b}}
-  p.deficitLeft=Math.max(0,deficit())});
- // 鎏金續買列到續買開始後第一個開池的要抽池（沒有就列最後一池），金額計入該池
- for(const[a,b]of intervals){
-  const p=pools.find(x=>new Date(x.r.e[3])>a)||pools[pools.length-1];
+  const need=mode==="worst"?r.worst:r.planned;
+  return{r,need,type:packType(r.e),basePulls:r.pack,basePrice:r.packPrice,mand:r.mand,
+   mandPulls:r.mand?r.mand.pulls:0,mandPrice:r.mand?r.mand.price:0,
+   cheapPulls:r.cheapPulls,cheapPrice:r.cheapPrice,cheapItems:r.cheapItems,
+   extraPulls:0,extraPrice:0,extraItems:[],monthlyCount:0,monthlyPrice:0,monthlyDia:0,deficitLeft:0}});
+ // 逐池累計差額（後面的收入不能補前面的池）：先扣送抽、再扣課的抽數
+ // （基準＋心跳／翻頁＋划算檔）、再扣券、最後扣鑽；剩餘換算抽數（鑽/150＋剩券），
+ // 差額取整向上。券含原有券、已開密約照天數累計的券、未開密約預計買的 12 券；
+ // 年卡二檔每週 1 券已以 150 鑽等值計入收入（見 income），不另列券。
+ const shortfalls=[];{let spentDia=0,ticketsSpent=0;
+  for(const p of pools){const grossDia=p.r.inc.dia+renewalDiaBy(p.r.e[4]);
+   const giftUsed=Math.min(p.need,p.r.gift);
+   const packUsed=Math.min(p.need-giftUsed,p.basePulls+p.mandPulls+p.cheapPulls);
+   const tixBefore=Math.max(0,p.r.inc.tix-ticketsSpent);
+   const tixUsed=Math.min(p.need-giftUsed-packUsed,tixBefore);
+   const diaCost=(p.need-giftUsed-packUsed-tixUsed)*150;
+   spentDia+=diaCost;ticketsSpent+=tixUsed;
+   const surplus=(grossDia-spentDia)/150+(tixBefore-tixUsed);
+   shortfalls.push(Math.max(0,Math.ceil(-surplus)))}}
+ // 貴檔選項：基準之上逐個列（划算檔已每池必買、不再列；沒設定基準檔時划算檔也列入候選），
+ // 每池上限照還需要的抽數逐檔封頂，同一池依序買（前一個買了才能買下一個），限該池不溢出。
+ const options=[];
+ pools.forEach((p,idx)=>{if(p.r.noFav)return;const tiers=PACKS[p.type];
+  let capLeft=Math.max(0,p.need-p.r.gift-p.basePulls-p.mandPulls-p.cheapPulls),prevId=null;
+  for(let i=p.r.packTier;i<tiers.length&&capLeft>0;i++){const[unitPrice,maxCount,each]=tiers[i],rate=unitPrice/each;
+   if(p.r.packTier>0&&rate<=CHEAP_RATE)continue;
+   for(let n=1;n<=maxCount&&capLeft>0;n++){
+    if(each>capLeft+1e-9)break;
+    const id=`pack-${idx}-${i}-${n}`;
+    options.push({id,poolIdx:idx,requires:prevId,rate,price:unitPrice,pulls:each,
+     label:`${p.type}禮包・約 NT$${unitPrice.toLocaleString()} 檔（每個 ${fmtPulls(each)} 抽${p.type==="復刻混池（五人）"?"，五人復刻照四人復刻估算":""}）`});
+    prevId=id;capLeft-=each}}});
+ // 照每抽台幣成本由低到高挑補差額：先看最早還差的池，從該池以前（含該池）挑最便宜的，
+ // 所以前面池子的便宜檔會先被買來省鑽（例如復刻二檔每抽約 NT$25 比新混池貴檔便宜，
+ // 就先在復刻池下）；貴檔（約 NT$940 檔、每抽約 NT$47）只有便宜檔買完還補不起來才挑到。
+ const selected=new Set(),covered=pools.map(()=>0);
+ const select=o=>{selected.add(o.id);for(let j=o.poolIdx;j<pools.length;j++)covered[j]+=o.pulls};
+ for(;;){const idx=shortfalls.findIndex((sf,i)=>covered[i]<sf);if(idx<0)break;
+  const candidates=options.filter(o=>!selected.has(o.id)&&o.poolIdx<=idx&&(!o.requires||selected.has(o.requires)))
+   .sort((a,b)=>a.rate-b.rate||a.price-b.price);
+  if(!candidates.length)break;
+  let pick=candidates[0];
+  // 最後一池的差額是長期總差額：剩餘不多時，一次補滿的選項比逐個買便宜才改挑它。
+  if(idx===shortfalls.length-1){const remaining=shortfalls[idx]-covered[idx];
+   const finishing=candidates.filter(o=>o.pulls>=remaining).sort((a,b)=>a.price-b.price)[0];
+   if(finishing){const sim=new Set(selected);let simCovered=covered[idx],greedyCost=0;
+    while(simCovered<shortfalls[idx]){const next=options
+      .filter(o=>!sim.has(o.id)&&o.poolIdx<=idx&&(!o.requires||sim.has(o.requires)))
+      .sort((a,b)=>a.rate-b.rate||a.price-b.price)[0];
+     if(!next)break;sim.add(next.id);simCovered+=next.pulls;greedyCost+=next.price}
+    if(finishing.price<greedyCost)pick=finishing}}
+  select(pick)}
+ pools.forEach((p,idx)=>{p.deficitLeft=Math.max(0,shortfalls[idx]-covered[idx]);
+  for(const o of options)if(o.poolIdx===idx&&selected.has(o.id)){
+   p.extraPulls=Math.round((p.extraPulls+o.pulls)*10)/10;p.extraPrice+=o.price;
+   const ex=p.extraItems.find(x=>x.label===o.label);
+   if(ex){ex.count++;ex.price+=o.price;ex.pulls+=o.pulls}
+   else p.extraItems.push({label:o.label,count:1,price:o.price,pulls:o.pulls,rate:o.rate})}});
+ // 鎏金卡續買：到期後逐月續買到最後一個要抽池（沒開就從起始日先開），必列必算；
+ // 列到續買開始後第一個開池的要抽池（沒有就列最後一池），金額計入該池。
+ const renewFrom=monthlyRenewFrom(),lastEnd=wants.length?wants[wants.length-1].e[4]:today();
+ const monthlyTotal=pools.length&&renewFrom<dateMs(lastEnd)?Math.max(1,Math.ceil((dateMs(lastEnd)-renewFrom)/(30*dayMs))):0;
+ for(let i=0;i<monthlyTotal;i++){const a=renewFrom+i*30*dayMs,b=a+30*dayMs;
+  const p=pools.find(x=>dateMs(x.r.e[3])>a)||pools[pools.length-1];
   if(p){p.monthlyCount++;p.monthlyPrice+=150;
-   p.monthlyDia+=Math.max(0,(Math.min(b,new Date(p.r.e[4]))-a)/dayMs)*100}}
+   p.monthlyDia+=Math.max(0,(Math.min(b,dateMs(p.r.e[4]))-a)/dayMs)*100}}
  // 逐池結算：送抽→禮包（基準＋心跳/翻頁＋划算檔＋加買）→券→鑽
- let diaSpent=0,tixUsed=0,totalPrice=secret?secret.price:0;
+ let diaSpent=0,tixUsedTotal=0,totalPrice=secret?secret.price:0;
  const perPool={},lines=[];
  for(const p of pools){
   const paidPulls=p.basePulls+p.mandPulls+p.cheapPulls+p.extraPulls;
   const price=p.basePrice+p.mandPrice+p.cheapPrice+p.extraPrice+p.monthlyPrice;
   const rem=Math.max(0,p.need-p.r.gift-paidPulls);
-  const tixAvail=p.r.inc.tix+(secret?secret.pulls:0)-tixUsed;
-  const tixUse=Math.min(Math.max(0,tixAvail),rem);tixUsed+=tixUse;
-  const diaBefore=Math.round(p.r.inc.dia-diaSpent+accruedDia(p.r.e[4]));
+  const tixAvail=Math.max(0,p.r.inc.tix-tixUsedTotal);
+  const tixUse=Math.min(tixAvail,rem);tixUsedTotal+=tixUse;
+  const diaBefore=Math.round(p.r.inc.dia-diaSpent+renewalDiaBy(p.r.e[4]));
   const diaDeduct=Math.max(0,rem-tixUse)*150;diaSpent+=diaDeduct;
-  const diaAfter=Math.round(p.r.inc.dia-diaSpent+accruedDia(p.r.e[4]));
-  const padOut=mode==="worst"?(p.need>worstPulls(p.r)?p.r.padOut:0):p.r.padOut;
+  const diaAfter=Math.round(p.r.inc.dia-diaSpent+renewalDiaBy(p.r.e[4]));
+  const padOut=mode==="worst"?p.r.worstPadOut:p.r.padOut;
   totalPrice+=price;
   const line={pool:forecastDisplay(p.r.e),date:p.r.e[3],need:p.need,gift:p.r.gift,
    basePulls:p.basePulls,basePrice:p.basePrice,mand:p.mand,mandPulls:p.mandPulls,mandPrice:p.mandPrice,
@@ -965,10 +1031,10 @@ function advicePlan(rows,mode){
    items:[...p.cheapItems,...p.extraItems],pulls:paidPulls};
   perPool[p.r.e[0]]=line;lines.push(line)}
  const sum=k=>pools.reduce((s,p)=>s+p[k],0);
- return{wants,perPool,lines,monthlyTotal:intervals.length,totalPrice,secret,
+ return{wants,perPool,lines,monthlyTotal,totalPrice,secret,shortfall:Math.max(0,...shortfalls),
   baseTotal:sum("basePrice"),mandTotal:sum("mandPrice"),cheapTotal:sum("cheapPrice"),
-  extraTotal:sum("extraPrice"),monthlyPriceTotal:intervals.length*150,
-  coverageEnd:st.monthly?new Date(startDate.getTime()+(Number(st.monthlyDays)||0)*dayMs):null};
+  extraTotal:sum("extraPrice"),monthlyPriceTotal:monthlyTotal*150,
+  coverageEnd:st.monthly?new Date(dateMs(st.start||today())+(Number(st.monthlyDays)||0)*dayMs):null};
 }
 function adviceLineText(l){
  const seg=[];
@@ -992,7 +1058,7 @@ function adviceListHtml(plan,emptyText){
 function adviceHtml(rows){const wants=rows.filter(r=>planFor(r.e).want&&r.e[2]!=="免五"&&!r.already&&r.e[4]>=today());const avgPlan=advicePlan(rows,"avg"),worstPlan=advicePlan(rows,"worst");
  const need=wants.reduce((s,r)=>s+r.planned,0);const needDiaPulls=wants.reduce((s,r)=>s+Math.max(0,r.planned-r.gift),0);
  return `<section class="card"><div class="flex"><b>氪金建議（照需要的鑽石長期算） <span class="heart">♡</span></b>
- ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望與衣服／髮型門檻取較多者，手動改的抽數以手動為準），最非需要＝保底上限（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。平均與最非都照保底繼承接鏈：帶入目前墊抽與大保／小保，抽滿門檻剩的墊抽帶到同鏈下一池；起始日在池期內的已抽池不重複扣、也不列入建議。</p><p>長期最划算的買法：不是鑽石不夠才補，而是每池先下划算的禮包、把鑽石留下來。每池都買的有三種——基準禮包（預測設定選的「通常買到第幾檔」，抽數和金額都計入合計）、心跳密約／翻頁禮包（跟著要抽混池輪流，必買）、划算檔（基準以上每抽 ≤ 約 NT$25 的便宜檔，約 30r 檔以下）。這三種不管當下鑽石夠不夠都先買，因為每抽比後面貴檔便宜、先買能省下鑽留給後面的池。扣抽順序：送抽→禮包→券→鑽。禮包抽數限該池：加買上限是該池預計抽數扣掉送抽與必買／基準後剩下的抽數，不超買、不溢出帶去抵後面的池，省下的鑽才帶得走；禮包表抽數已含送鑽換算、券與鑽沒分開標，一律照「券限該池、鑽可留」保守算。</p><p>補差額加買照每抽台幣成本由低到高挑：逐池看累計差額（後面的收入不能補前面的池），從該池以前（含該池）還沒買的檔位挑最便宜的補，所以前面池子的便宜檔會先被買來省鑽；跨池也照每抽成本比：例如復刻二檔（約 NT$150／6 抽、每抽約 NT$25）比新混池要買的貴檔便宜，就先在復刻池下復刻二檔、在復刻池抽掉，把鑽留給新混池，不在新混池買貴檔。每檔都標每抽約 NT$多少，可以直接對照。貴檔（例如約 NT$940 檔、每抽約 NT$47）只有全域便宜檔都買完、差額還補不起來才會被挑到。什麼池就只有什麼禮包、不混用，只買有我推時無自推池不買禮包。</p><p>月卡（鎏金卡）最划算：每日多領 100 鑽、30 天共 3,000 鑽。有開月卡就到期後逐月續買到最後一個要抽池，續買列在續買開始後第一個開池的要抽池、金額計入合計；沒開月卡只在差額需要時建議開。買多張是延長天數、不是每日領更多，每池只算該池結束前領得到的鑽，結束後才領到的留到後面的池；消費紀錄記到月卡會自動 +30 天，年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數；三檔全買的每週隨機禮袋約 67 鑽/週、50 週約 3,350 鑽，已照週數算進收入）。禮包逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），金額全部用新台幣約數，實際以台服商店價格為準；遞進翻頁禮包跟心跳密約跟著混池輪流：週年慶混池是翻頁，下一個要抽混池是心跳密約，再下一個翻頁，依序交替；輪到翻頁的要抽混池列翻頁禮包（曇花一現約 NT$5／1 抽起，各最多 1 個）、輪到心跳的列心跳密約（約 NT$150：10 抽＋女主混池衣服自選×1＋一些資源，最多 1 個，必買），兩種都算進可買抽數，非混池沒有翻頁／心跳。密約只推夏以晝／沈星回的約 NT$340 檔（12 抽），照開賣時間列：下一次夏以晝／沈星回密約開賣時就買，不等差額觸發，開賣日以官方為準；約 NT$490 檔同為 12 抽，差別是可拿 2 個人的四星卡（約 NT$340 檔只能拿 1 人）、多一兩個飾品異色，其餘資源一樣，只註明、不預設推薦。各檔抽數已含禮包送鑽石換算的等值抽數（含小數），照表單個抽數×個數算。五人混池復刻禮包表尚無、照四人混池復刻表估算。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
+ ${dots("氪金建議試算方式",`<p>以需要的鑽石為主、長期一起算：把所有未結束的要抽池依順序排好，每池平均需要＝預計抽數（疊階平均期望四捨五入，衣服／髮型門檻只在四捨五入後平均低於門檻時才墊到門檻，手動改的抽數以手動為準），最非需要＝保底上限與門檻／手動值取較多者（混池／單人每張 140 抽×張數；日卡雙 0／1／2／3 階 150／420／700／980 抽）。平均與最非各照保底繼承接鏈：帶入目前墊抽與大保／小保，抽完剩墊（預計−期望的小數、夾 0~69）帶到同鏈下一池；起始日在池期內的已抽池不重複扣、也不列入建議。</p><p>長期最划算的買法：不是鑽石不夠才補，而是每池先下划算的禮包、把鑽石留下來。每池都買的有三種——基準禮包（預測設定選的「通常買到第幾檔」，抽數和金額都計入合計）、心跳密約／翻頁禮包（跟著要抽混池輪流，必買）、划算檔（基準以上每抽 ≤ 約 NT$25 的便宜檔，約 30r 檔以下）。這三種不管當下鑽石夠不夠都先買，因為每抽比後面貴檔便宜、先買能省下鑽留給後面的池。扣抽順序：送抽→禮包→券→鑽。禮包抽數限該池：加買上限是該池預計抽數扣掉送抽與必買／基準後剩下的抽數，不超買、不溢出帶去抵後面的池，省下的鑽才帶得走；禮包表抽數已含送鑽換算、券與鑽沒分開標，一律照「券限該池、鑽可留」保守算。</p><p>補差額加買照每抽台幣成本由低到高挑：逐池看累計差額（後面的收入不能補前面的池），從該池以前（含該池）還沒買的檔位挑最便宜的補，所以前面池子的便宜檔會先被買來省鑽；跨池也照每抽成本比：例如復刻二檔（約 NT$150／6 抽、每抽約 NT$25）比新混池要買的貴檔便宜，就先在復刻池下復刻二檔、在復刻池抽掉，把鑽留給新混池，不在新混池買貴檔。每檔都標每抽約 NT$多少，可以直接對照。貴檔（例如約 NT$940 檔、每抽約 NT$47）只有全域便宜檔都買完、差額還補不起來才會被挑到。什麼池就只有什麼禮包、不混用，只買有我推時無自推池不買禮包。</p><p>月卡（鎏金卡）最划算：每日多領 100 鑽、30 天共 3,000 鑽。有開月卡就到期後逐月續買到最後一個要抽池，續買列在續買開始後第一個開池的要抽池、金額計入合計；沒開月卡就從起始日先開。買多張是延長天數、不是每日領更多，續買鑽石照每池結束前領得到的天數算，結束後才領到的留到後面的池；消費紀錄記到月卡會自動 +30 天，年卡一檔／二檔／三檔可分開開、次之（只有年初週年慶能開，週年慶結束後不再推薦；已勾選的檔位收入照剩餘天數算、價格列在「未來要買的月卡／年卡」，未勾選的檔位需要補差額時逐檔建議；三檔相伴寶箱非抽卡資源、不計抽數；三檔全買的每週隨機禮袋約 67 鑽/週、50 週約 3,350 鑽，已照週數算進收入）。禮包逐池逐檔列出買幾個：每檔最多可買個數與每個抽數照禮包表（不超過上限），價格是單個價格×個數；表上的 all抽數／累計抽數是買滿的總抽數，不是買 1 個的抽數。周卡平常不買、單抽價也偏貴，不列入；直充放最後，真的缺鑽再考慮。</p><p>最非是上限，不是建議先課滿。每池先買便宜檔，抽到想要的就停，真的吃保底／歪了再照清單逐檔往上補：鑽石留著能帶到下一池，禮包抽數限該池、先買貴檔抽太歐會浪費。這樣長期利益最大。</p><p>單抽價與禮包檔位照禮包表（@络绎不绝的洛弈），金額全部用新台幣約數，實際以台服商店價格為準；遞進翻頁禮包跟心跳密約跟著混池輪流：週年慶混池是翻頁，下一個要抽混池是心跳密約，再下一個翻頁，依序交替；輪到翻頁的要抽混池列翻頁禮包（曇花一現約 NT$5／1 抽起，各最多 1 個）、輪到心跳的列心跳密約（約 NT$150：10 抽＋女主混池衣服自選×1＋一些資源，最多 1 個，必買），兩種都算進可買抽數，非混池沒有翻頁／心跳。密約只推夏以晝／沈星回的約 NT$340 檔（12 抽），照開賣時間列：下一次夏以晝／沈星回密約開賣時就買，不等差額觸發，開賣日以官方為準；約 NT$490 檔同為 12 抽，差別是可拿 2 個人的四星卡（約 NT$340 檔只能拿 1 人）、多一兩個飾品異色，其餘資源一樣，只註明、不預設推薦。各檔抽數已含禮包送鑽石換算的等值抽數（含小數），照表單個抽數×個數算。五人混池復刻禮包表尚無、照四人混池復刻表估算。排期是玩家預測、收入只算保底，實際開池日期與贈送不同時數字會變，更新目前鑽石／券／起始日後會重算。</p>`)}</div>
  ${wants.length?`<p>要抽 ${wants.length} 池平均共需要 ${need} 抽（送抽先扣後約 ${(needDiaPulls*150).toLocaleString()} 鑽等值）。</p>
  <h4>建議購買清單（平均）</h4>${adviceListHtml(avgPlan,"平均不用額外買，照目前鑽石／券／送抽／基準禮包就夠。")}
  <h4>建議購買清單（最非最多・上限）</h4>${adviceListHtml(worstPlan,"最非也夠，不用額外買。")}
@@ -1007,7 +1073,7 @@ function settingsHtml(){const st=state.settings;const missing=settingsMissing(st
  <label>深空許願券（張）${reqDot("dotTix",isEmptyVal(st.tickets))}<input id="sTix" type="number" min="0" placeholder="請填許願券張數" value="${st.tickets}" oninput="toggleReq('sTix','dotTix')"><span class="small">1 券 = 1 抽，抽卡先扣券、再扣鑽</span></label>
  <label>起始日 ${reqDot("dotStart",!st.start)} <input id="sStart" type="date" value="${st.start}" oninput="toggleReq('sStart','dotStart')"><span class="small">上面鑽石／許願券是哪一天的數字，就填那天</span></label></div>
  <label><input id="sMonthly" type="checkbox" ${st.monthly?"checked":""} onchange="toggleMonthlyReq()"> 有開月卡（鎏金卡，每日多領 100 鑽）</label>
- <label style="margin-left:24px">剩餘 ${reqDot("dotMonthlyDays",st.monthly&&isEmptyVal(st.monthlyDays))} <input id="sMonthlyDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.monthlyDays}" style="width:110px;display:inline" oninput="toggleMonthlyReq()"> 天<br><span class="small">到期後不再給鑽；在消費紀錄記月卡會自動 +30 天，未來續買列入氪金建議</span></label>
+ <label style="margin-left:24px">剩餘 ${reqDot("dotMonthlyDays",st.monthly&&isEmptyVal(st.monthlyDays))} <input id="sMonthlyDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.monthlyDays}" style="width:110px;display:inline" oninput="toggleMonthlyReq()"> 天<br><span class="small">收入照開池日累計；到期後逐月續買列入氪金建議，在消費紀錄記月卡會自動 +30 天</span></label>
  <fieldset style="border:0"><legend>年卡（2027-01-01 起計；只有年初週年慶能開，三檔可分開勾選）</legend>
  ${["年卡一檔・鑽輝華禮（680 紫鑽）：立得 680 鑽，每週 120 紅鑽（50 週）","年卡二檔・啟願華禮（NT$320）：立得 680 鑽，每週 1 張許願券（50 週）","年卡三檔・相伴華禮（NT$320）：立得 680 鑽＋1 心，每週 1 個相伴寶箱（不計鑽）（50 週）"].map((l,i)=>`<label><input id="sAnnual${i}" type="checkbox" ${st.annual[i]?"checked":""} onchange="toggleAnnualReq()"> ${l}</label>`).join("")}
  <label style="margin-left:24px">剩餘 ${reqDot("dotAnnualDays",(st.annual||[]).some(Boolean)&&isEmptyVal(st.annualDays))} <input id="sAnnualDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.annualDays}" style="width:110px;display:inline" oninput="toggleAnnualReq()"> 天</label></fieldset>
@@ -1043,7 +1109,7 @@ function forecastCard(r){const e=r.e,p=planFor(e);const isFree=e[2]==="免五";c
  const hairTheme=/髮|頭髮|髮型|束髮/.test(e[6]);
  return `<section class="card ${p.want?"wantcard":""}" style="padding:12px 16px;${e[3]<today()?"opacity:.55":""}">
  <div class="flex"><b>${EMOJI[e[1]]||""} ${esc(forecastDisplay(e))}</b>
- ${dots(forecastDisplay(e)+"試算詳情",`${official?`<p>${esc(formatTextCards(e[6]))}。</p>`:""}<p>${official?"官方消息，三個版本同步同一筆：":`版本對照（${consensus(e[0])}）：`}${[1,2,3].map(v=>{const x=window.FORECAST[v].find(y=>y[0]===e[0]);return x?`版本${v} ${x[3].replaceAll("-","/")} 開始`:""}).filter(Boolean).join("、")}。</p><p>${fmtD(e[3])} ~ ${fmtD(e[4])}</p><p>預估 ${r.inc.dia.toLocaleString()} 鑽${r.inc.tix?` ＋ ${r.inc.tix} 券`:""}${r.gift?` ＋ 送 ${r.gift} 抽`:""}${r.pack?` ＋ 基準禮包 ${fmtPulls(r.pack)} 抽`:""}${r.mand?` ＋ ${r.mand.kind} ${r.mand.pulls} 抽（必買）`:""}，約 ${r.avail} 抽。</p>${p.want?(r.already?`<p>已抽：起始日在池期內，起始鑽石已是抽後數字，不重複扣預計抽數。</p>`:`<p>預計抽 ${r.planned} 抽（帶入墊 ${Math.round(r.padIn)} 抽${r.bigIn?"、大保":"、小保"}，抽完剩墊約 ${Math.round(r.padOut)} 抽帶到下一池），抽完後剩約 ${Math.max(0,r.inc.dia-Math.max(0,r.planned-r.gift-r.pack-(r.mand?r.mand.pulls:0)-r.inc.tix)*150).toLocaleString()} 鑽（未計划算檔／加買與鎏金續買，照氪金建議清單為準）。</p>`):""}`)}
+ ${dots(forecastDisplay(e)+"試算詳情",`${official?`<p>${esc(formatTextCards(e[6]))}。</p>`:""}<p>${official?"官方消息，三個版本同步同一筆：":`版本對照（${consensus(e[0])}）：`}${[1,2,3].map(v=>{const x=window.FORECAST[v].find(y=>y[0]===e[0]);return x?`版本${v} ${x[3].replaceAll("-","/")} 開始`:""}).filter(Boolean).join("、")}。</p><p>${fmtD(e[3])} ~ ${fmtD(e[4])}</p><p>預估 ${Math.round(r.diaAtStart).toLocaleString()} 鑽${r.tixAtStart?` ＋ ${r.tixAtStart} 券`:""}${r.gift?` ＋ 送 ${r.gift} 抽`:""}${r.pack?` ＋ 基準禮包 ${fmtPulls(r.pack)} 抽`:""}${r.mand?` ＋ ${r.mand.kind} ${r.mand.pulls} 抽（必買）`:""}${r.cheapPulls?` ＋ 划算檔 ${fmtPulls(r.cheapPulls)} 抽`:""}，約 ${r.avail} 抽。</p>${p.want?(r.already?`<p>已抽：起始日在池期內，起始鑽石已是抽後數字，不重複扣預計抽數。</p>`:`<p>預計抽 ${r.planned} 抽（帶入墊 ${Math.round(r.padIn)} 抽${r.bigIn?"、大保":"、小保"}，抽完剩墊約 ${Math.round(r.padOut)} 抽帶到下一池），抽完後剩約 ${Math.max(0,Math.round(r.diaAtStart-Math.max(0,r.planned-r.gift-r.pack-(r.mand?r.mand.pulls:0)-r.cheapPulls-r.tixAtStart)*150)).toLocaleString()} 鑽（未計補差額加買，照氪金建議清單為準）。</p>`):""}`)}
  <span class="right font-num pink" style="font-size:24px">約 ${r.avail} 抽</span></div>
  <div class="flex" style="margin-top:4px">${p.want?`<span class="badge b-want">♥ 要抽</span><span class="badge">${(e[0].includes("日卡")&&!e[0].includes("生日卡"))?"雙":""}${p.rank}階${p.manual!=null?"・手動抽數":""}</span>`:""}
  ${giftPulls(e)?`<span class="badge b-gold">送 ${giftPulls(e)} 抽</span>`:""} ${r.pack?`<span class="badge b-gold">基準禮包 +${fmtPulls(r.pack)} 抽</span>`:""} ${r.mand?`<span class="badge b-gold">${r.mand.kind} +${r.mand.pulls} 抽・必買</span>`:""}
