@@ -518,7 +518,7 @@ function renderExpenses(){const total=expenses.reduce((s,e)=>s+e.amount,0);
 ${trash("刪除消費",`delExp('${e.id}')`)}${pencil("編輯消費",`expanded['expEdit-${e.id}']=!expanded['expEdit-${e.id}'];render()`)}</div>${expanded['expEdit-'+e.id]?expEditFormHtml(e):""}`).join("")
  :`<section class="card muted">${expenses.length?"這個分類還沒有消費紀錄。":"還沒有消費紀錄。用「新增消費」記下第一筆氪金。"}</section>`}`}
 let expSelName='',expSelAmt='',expSelPrice=0,expSelMax=0;
-function expProductOptions(){const base=[["30天鎏金卡（月卡）",150,"每日多領 100 鑽、30 天共 3,000 鑽，儲存後月卡剩餘天數 +30",0],["密約",0,"儲存後深空許願券（金券）自動 +12，最多買 1 個",1],["心跳密約",150,"約 NT$150（30r）、10 抽，最多買 1 個",1],["年卡一檔・鑽輝華禮",0,"680 紫鑽：立得 680 鑽，每週 120 紅鑽，最多買 1 個",1],["年卡二檔・啟願華禮",340,"約 NT$340：立得 680 鑽，每週 1 張許願券，最多買 1 個",1],["年卡三檔・相伴華禮",340,"約 NT$340：立得 680 鑽＋1 心，每週 1 個相伴寶箱，最多買 1 個",1],["周卡",225,"約 NT$225（45r）、7 抽，最多買 1 個",1],["階梯禮包・第1階",15,"約 NT$15（3r）、2 抽，最多買 1 個",1],["階梯禮包・第2階",30,"約 NT$30（6r）、3 抽，最多買 1 個",1],["階梯禮包・第3階",90,"約 NT$90（18r）、6 抽，最多買 1 個",1],["階梯禮包・第4階",150,"約 NT$150（30r）、7 抽，最多買 1 個",1],["活動小額禮包",0,"活動小額，自行填金額",0]];
+function expProductOptions(){const base=[["30天鎏金卡（月卡）",150,"每日多領 100 鑽、30 天共 3,000 鑽，儲存後月卡剩餘天數 +30",0],["密約",0,"儲存後深空許願券（金券）自動 +12，最多買 1 個",1],["心跳密約",150,"約 NT$150（30r）、10 抽，最多買 1 個",1],["年卡一檔・鑽輝華禮",0,"680 紫鑽：立得 680 鑽，每週 120 紅鑽，最多買 1 個",1],["年卡二檔・啟願華禮",320,"NT$320：立得 680 鑽，每週 1 張許願券，最多買 1 個",1],["年卡三檔・相伴華禮",320,"NT$320：立得 680 鑽＋1 心，每週 1 個相伴寶箱，最多買 1 個",1],["周卡",225,"約 NT$225（45r）、7 抽，最多買 1 個",1],["階梯禮包・第1階",15,"約 NT$15（3r）、2 抽，最多買 1 個",1],["階梯禮包・第2階",30,"約 NT$30（6r）、3 抽，最多買 1 個",1],["階梯禮包・第3階",90,"約 NT$90（18r）、6 抽，最多買 1 個",1],["階梯禮包・第4階",150,"約 NT$150（30r）、7 抽，最多買 1 個",1],["活動小額禮包",0,"活動小額，自行填金額",0]];
  const packs=Object.entries(PACKS).flatMap(([cat,tiers])=>tiers.map(([price,count,each])=>[cat+"禮包・約NT$"+price.toLocaleString()+"檔",price,"單個約 NT$"+price.toLocaleString()+"、"+fmtPulls(each)+" 抽，最多買 "+count+" 個",count]));
  return [...base,...packs]}
 function expProductMax(name){const o=expProductOptions().find(x=>x[0]===name);return o?(o[3]||0):0}
@@ -596,6 +596,8 @@ const PACKS={"限定混池（五人）":[[15,5,1.2],[30,3,2],[150,5,6],[340,5,10
 "復刻混池（五人）":[[30,1,2],[150,1,6],[340,1,10],[440,3,12],[640,3,16],[940,10,20]],
 "復刻單人月卡／生日卡":[[30,1,2],[150,1,6],[300,1,10],[440,3,12],[940,10,20]],
 "復刻日卡":[[30,1,2],[150,3,6],[340,5,10],[440,3,12],[940,10,20]]};
+// 階梯禮包（每池各階最多買 1 個）：[約台幣, 抽數]
+const LADDER=[[15,2],[30,3],[90,6],[150,7]];
 const packCum=(tiers,tier)=>tiers.slice(0,tier).reduce((a,[,count,each])=>a+count*each,0);
 const packCumPrice=(tiers,tier)=>tiers.slice(0,tier).reduce((a,[price,count])=>a+price*count,0);
 const fmtPulls=n=>Number.isInteger(Math.round(n*10)/10)?String(Math.round(n*10)/10):n.toFixed(1);
@@ -865,12 +867,14 @@ function advicePlan(rows,mode){
    while(short>=15&&buyMonthly()>0){}
    // 該池禮包：逐檔往上買（什麼池就只有什麼禮包；只買有我推時無自推池不買）
    if(!r.noFav){
+    // 階梯禮包先買（每階最多 1 個，單抽價最便宜）
+    LADDER.forEach(([price,pulls],i)=>{if(short>0){items.push({label:`階梯禮包・第${i+1}階`,count:1,price,pulls});short-=pulls;packPulls+=pulls}});
     const tiers=PACKS[packType(r.e)],base=state.settings.packs[packType(r.e)]||0;
     for(let i=base;i<tiers.length&&short>0;i++){
      const[unitPrice,maxCount,eachPulls]=tiers[i];
      const count=Math.min(maxCount,Math.ceil(short/eachPulls-1e-9));
      const inc=count*eachPulls;
-     items.push({label:`約 NT$${unitPrice.toLocaleString()} 禮包`,count,price:unitPrice*count,pulls:inc});
+     items.push({label:`${packType(r.e)}禮包・約 NT$${unitPrice.toLocaleString()} 檔（每個 ${fmtPulls(eachPulls)} 抽）`,count,price:unitPrice*count,pulls:inc});
      short-=inc;packPulls+=inc}}
    // 禮包買完還不夠：再補鎏金卡（同樣只算該池結束前領得到的）
    while(short>0&&buyMonthly()>0){}
@@ -879,7 +883,7 @@ function advicePlan(rows,mode){
   const merged=[];for(const it of items){const m=merged.find(x=>x.label===it.label);
    if(m){m.count+=it.count;m.price+=it.price;m.pulls+=it.pulls}else merged.push({...it})}
   const boughtPulls=packPulls+monthlyPullsHere;
-  const price=merged.reduce((a,x)=>a+x.price,0);totalPrice+=price;packCarry+=packPulls;
+  const price=merged.reduce((a,x)=>a+x.price,0);totalPrice+=price;packCarry+=Math.max(0,packPulls-Math.max(0,-short));
   perPool[r.e[0]]={items:merged,price,pulls:boughtPulls,needPulls};
   if(merged.length)lines.push({pool:forecastDisplay(r.e),items:merged,price,pulls:boughtPulls});
   cumDiff+=needPulls-r.planned;
@@ -890,7 +894,7 @@ function adviceLineText(l){
  const packs=l.items.filter(x=>x.label!=="鎏金卡"),cards=l.items.filter(x=>x.label==="鎏金卡");
  const parts=[];
  if(cards.length)parts.push(`建議先開鎏金卡 ×${cards[0].count}`);
- if(packs.length)parts.push(`建議「${esc(l.pool)}」購買 ${packs.map(x=>`${x.label} ×${x.count}`).join("、")}`);
+ if(packs.length)parts.push(`建議「${esc(l.pool)}」購買 ${packs.map(x=>`${x.label} ×${x.count}（+${fmtPulls(x.pulls)} 抽・約 NT$${x.price.toLocaleString()}）`).join("、")}`);
  return parts.join("；")+`（共約 NT$${l.price.toLocaleString()}，該池結束前 +${fmtPulls(l.pulls)} 抽）`;
 }
 function adviceListHtml(plan,emptyText){
@@ -918,7 +922,7 @@ function settingsHtml(){const st=state.settings;const missing=settingsMissing(st
  <label><input id="sMonthly" type="checkbox" ${st.monthly?"checked":""} onchange="toggleMonthlyReq()"> 有開月卡（鎏金卡，每日多領 100 鑽）</label>
  <label style="margin-left:24px">剩餘 ${reqDot("dotMonthlyDays",st.monthly&&isEmptyVal(st.monthlyDays))} <input id="sMonthlyDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.monthlyDays}" style="width:110px;display:inline" oninput="toggleMonthlyReq()"> 天<br><span class="small">到期後不再給鑽；在消費紀錄記月卡會自動 +30 天，未來續買列入氪金建議</span></label>
  <fieldset style="border:0"><legend>年卡（2027-01-01 起計；只有年初週年慶能開，三檔可分開勾選）</legend>
- ${["年卡一檔・鑽輝華禮（680 紫鑽）：立得 680 鑽，每週 120 紅鑽（50 週）","年卡二檔・啟願華禮（約 NT$340（¥68））：立得 680 鑽，每週 1 張許願券（50 週）","年卡三檔・相伴華禮（約 NT$340（¥68））：立得 680 鑽＋1 心，每週 1 個相伴寶箱（不計鑽）（50 週）"].map((l,i)=>`<label><input id="sAnnual${i}" type="checkbox" ${st.annual[i]?"checked":""} onchange="toggleAnnualReq()"> ${l}</label>`).join("")}
+ ${["年卡一檔・鑽輝華禮（680 紫鑽）：立得 680 鑽，每週 120 紅鑽（50 週）","年卡二檔・啟願華禮（NT$320）：立得 680 鑽，每週 1 張許願券（50 週）","年卡三檔・相伴華禮（NT$320）：立得 680 鑽＋1 心，每週 1 個相伴寶箱（不計鑽）（50 週）"].map((l,i)=>`<label><input id="sAnnual${i}" type="checkbox" ${st.annual[i]?"checked":""} onchange="toggleAnnualReq()"> ${l}</label>`).join("")}
  <label style="margin-left:24px">剩餘 ${reqDot("dotAnnualDays",(st.annual||[]).some(Boolean)&&isEmptyVal(st.annualDays))} <input id="sAnnualDays" type="number" min="0" placeholder="請填剩餘天數" value="${st.annualDays}" style="width:110px;display:inline" oninput="toggleAnnualReq()"> 天</label></fieldset>
  <h4>通常買禮包買到第幾檔 ${dots("禮包檔位說明",`<p>什麼池就只有什麼禮包、不混用：混池用混池禮包（依人數分，復刻用復刻表）、單人月卡與生日卡用單人月卡禮包（復刻用復刻表）、日卡用日卡禮包（復刻用日卡復刻表）。例如生日卡只有單人月卡／生日卡禮包，不會有混池禮包。</p><p>檔位與累計抽數照禮包表（@络绎不绝的洛弈）：原表檔位是人民幣、以 r 標示，介面改用台幣約數，以 6r = NT$30 為基準（1r 約 NT$5）換算，取整數且只往上取、不能比換算少（3r 約 NT$15、6r 約 NT$30、30r 約 NT$150、60r 約 NT$300、68r 約 NT$340、88r 約 NT$440、128r 約 NT$640、188r 約 NT$940、368r 約 NT$1,840），實際以台服商店價格為準；「買到第幾檔」的累計抽數是買齊該檔以下所有禮包（每檔都買滿最多個數）的總抽數，總價也是每檔單個價格×個數再加總；表上的 all抽數是該檔買滿的總抽數，不是買 1 個就拿到。預設全部不買。</p><p>選了之後，該類型的要抽池開池時，禮包累計抽數會加進可用抽數；預計抽數先扣送抽、再扣禮包抽數、再扣原有許願券、最後才扣鑽。送抽與禮包抽數只算在該池，沒用完不帶到下一池；沒標記要抽的池不買禮包。</p><p>禮包範圍選「只買有我推的卡池」時，池內沒有自推的要抽池不買禮包：單人月卡／生日卡／日卡看該角色是不是自推；混池看池內名單——限定混池與五人復刻混池是五人全員（一定有自推），奔湧至昨夜盡頭是四人池（沈星回／黎深／祁煜／秦徹，沒有夏以晝）。被跳過的池會標「無自推・不買禮包」。</p><p>目前排期的限定混池都是五人；復刻混池有四人（奔湧至昨夜盡頭）與五人（明日無處可逃／春天對花所做的事／于深空見證的）。禮包表尚無五人混池復刻，五人復刻暫照四人混池復刻表計算，實際以官方為準。</p>`)}</h4>
  <fieldset style="border:0"><legend>禮包買給哪些池 ${reqDot("dotPackScope",Object.values(st.packs||{}).some(v=>+v>0)&&!st.packScope)}</legend>
